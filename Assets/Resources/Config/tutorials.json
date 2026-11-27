@@ -1,0 +1,122 @@
+{
+    "offerOnFirstVisit": true,
+    "rewards": [
+        {
+            "id": "menu",
+            "prize": {
+                "type": 0,
+                "amount": 1000,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "character",
+            "prize": {
+                "type": 0,
+                "amount": 500,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "map",
+            "prize": {
+                "type": 2,
+                "amount": 2,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "battle",
+            "prize": {
+                "type": 0,
+                "amount": 1000,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "collection",
+            "prize": {
+                "type": 3,
+                "amount": 1,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "gacha",
+            "prize": {
+                "type": 8,
+                "amount": 1,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "shop",
+            "prize": {
+                "type": 0,
+                "amount": 1500,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "buffs",
+            "prize": {
+                "type": 1,
+                "amount": 20,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "library",
+            "prize": {
+                "type": 0,
+                "amount": 500,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "hidden",
+            "prize": {
+                "type": 4,
+                "amount": 1,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "boss",
+            "prize": {
+                "type": 2,
+                "amount": 3,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "minigames",
+            "prize": {
+                "type": 0,
+                "amount": 500,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "settings",
+            "prize": {
+                "type": 0,
+                "amount": 500,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        }
+    ]
+}

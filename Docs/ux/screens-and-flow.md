@@ -42,6 +42,7 @@ sweeps across the screen, the next scene loads behind it, and the new screen's p
 | **Shop** | `Shop` | The orb shop | Buy Fusion / Element / Talent Orbs in any quantity |
 | **Buffs** | `Buffs` | 22 permanent buffs in 4 groups | Buy |
 | **Library** | `Library` | A searchable in-game guide, **built from the live rules** so it is never out of date | Search; topics: Elements, Items, Stats & Rarity, Fusion, Rerolls, Talents, Buffs, Stamina & Rewards, Gacha, Battle, Save Data |
+| **Tutorial** (main menu panel) | `MainMenu` | Every module's guided tour and the tutorial book; first visits of a screen offer its tour | START TOUR (battle: starts in the next battle), read the book, see rewards |
 | **Battle** | `Battle` | Plays the auto-battle back: card views, HP/mana bars, damage numbers, talent banners, battle log | Speed 1×/2×/4×; result screen with rewards; NEXT floor, RETRY (5 stamina), back |
 
 `SampleScene` is still in the build settings but nothing uses it ([known issues](../project/roadmap.md#known-issues)).

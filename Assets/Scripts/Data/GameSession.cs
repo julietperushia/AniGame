@@ -15,6 +15,7 @@ public static class SceneNames
     public const string TeamBattle = "TeamBattle";         // 3v3 battle
     public const string Boss = "Boss";                     // one location, many gates: the 3 build slots vs one boss
     public const string Minigames = "Minigames";           // quick games with a shared cooldown
+    public const string Farm = "Farm";                     // resource farm: produces over time, upgraded with fragments
 }
 
 /// <summary>Data passed between scenes (which floor to fight, etc.).</summary>

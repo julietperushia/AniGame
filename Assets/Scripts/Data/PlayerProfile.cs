@@ -51,6 +51,17 @@ public class SaveData
     public long minigameReadyAt;
     public int minigamesPlayed;
 
+    /// <summary>Tutorials: tours finished (their one-time reward was given) and tours already offered on a first visit.</summary>
+    public List<string> tutorialsDone = new List<string>();
+
+    /// <summary>Resource farm: upgrade currency, level, when it was last collected, unpaid fractions (fragments, gold, cards, orbs, diamonds).</summary>
+    public int fragments;
+    public int farmLevel = 1;
+    public long farmLastCollect;
+    public float[] farmCarry = new float[5];
+    public int farmCollects;
+    public List<string> tutorialsOffered = new List<string>();
+
     public int battlesWon;
     public int battlesLost;
     public int packsOpened;
@@ -85,6 +96,7 @@ public class BattleRewards
     public int talentOrbs;
     public int diamonds;
     public int godOrbs;
+    public int fragments;
     public CardInstance droppedCard;
     public bool rareEncounter;
     /// <summary>Text lines (kept for logs); the result screen shows the numbers above as pictures.</summary>
@@ -348,6 +360,12 @@ public static partial class PlayerProfile
         if (data.cards == null) data.cards = new List<CardInstance>();
         if (data.clearedFloors == null) data.clearedFloors = new List<int>();
         if (data.buffs == null) data.buffs = new List<string>();
+        if (data.tutorialsDone == null) data.tutorialsDone = new List<string>();
+        if (data.tutorialsOffered == null) data.tutorialsOffered = new List<string>();
+        if (data.farmLevel < 1) data.farmLevel = 1;
+        if (data.farmCarry == null || data.farmCarry.Length < 5) data.farmCarry = new float[5];
+        if (data.farmLastCollect <= 0 || data.farmLastCollect > Now) data.farmLastCollect = Now; // the farm starts filling now
+        if (data.fragments < 0) data.fragments = 0;
         if (data.characterName == null) data.characterName = "";
         if (data.characterSource == null) data.characterSource = "";
         EnsureSlots();
@@ -960,7 +978,7 @@ public static partial class PlayerProfile
 
     /// <summary>Success: main card +1 rarity (Fusion Blessing: 3% for +2, never into Mythic/God); Roll, element, talent kept.
     /// Failure: both fodder and the orbs are lost (Fusion Protection: only 1 fodder). Lucky Fusion may refund 1 orb.</summary>
-    public static FusionResult Fuse(CardInstance main, IList<CardInstance> fodder, int materials = 0)
+    public static FusionResult Fuse(CardInstance main, IList<CardInstance> fodder, int materials = 0, bool save = true)
     {
         fodder = fodder ?? new List<CardInstance>();
         if (CanFuse(main, fodder, materials) != null) return null;
@@ -1012,7 +1030,7 @@ public static partial class PlayerProfile
             result.orbRefund = true;
         }
         result.to = main.rarity;
-        Save();
+        if (save) Save();
         return result;
     }
 
@@ -1078,7 +1096,7 @@ public static partial class PlayerProfile
                     var fodder = FodderCandidates(main).Take(GameRules.FusionFodderCount - mats).ToList();
                     if (fodder.Count + mats < GameRules.FusionFodderCount) break;
                     var startRarity = main.rarity;
-                    var res = Fuse(main, fodder, mats);
+                    var res = Fuse(main, fodder, mats, false); // auto merge saves once at the end
                     if (res == null) break;
                     r.attempts++;
                     r.orbsSpent += res.orbsSpent;
@@ -1120,7 +1138,7 @@ public static partial class PlayerProfile
     }
 
     /// <summary>Opens a pack without paying (prizes): the cards go to the collection (auto exchange applies).</summary>
-    public static List<PackItem> OpenPackFree(PackDefinition pack)
+    public static List<PackItem> OpenPackFree(PackDefinition pack, bool save = true)
     {
         if (pack == null) return new List<PackItem>();
         var items = new List<PackItem> { GiveCardItem(pack.guaranteed) };
@@ -1140,7 +1158,7 @@ public static partial class PlayerProfile
             items.Add(new PackItem { type = RewardType.GodOrb, amount = 1 });
         }
         Data.packsOpened++;
-        Save();
+        if (save) Save();
         return items;
     }
 
@@ -1181,10 +1199,10 @@ public static partial class PlayerProfile
         return null;
     }
 
-    // ================================================================== stamina (max 80, +1 per 5 min, 5 per fight)
+    // ================================================================== stamina (max 150 (+50 potion), +2 per 5 min (x2 Stamina Master), 5 per fight)
 
     public static int MaxStamina => GameRules.BaseMaxStamina + (Has(Buffs.PotionOfStamina) ? Buffs.PotionMaxStamina : 0);
-    public static int StaminaPerTick => 1 + (Has(Buffs.StaminaMaster) ? Buffs.StaminaMasterRegen : 0);
+    public static int StaminaPerTick => GameRules.BaseStaminaRegen * (Has(Buffs.StaminaMaster) ? Buffs.StaminaMasterRegen : 1);
 
     public static void UpdateStamina()
     {
@@ -1403,6 +1421,14 @@ public static partial class PlayerProfile
 
         r.gold = EarnGold(GameRules.FloorGold(location, floor));
         r.lines.Add($"+{r.gold:N0} Gold" + (Has(Buffs.GoldenTouch) ? " (Golden Touch)" : ""));
+        int frags = FarmConfig.Current.FragmentsForWin(location);
+        if (frags > 0)
+        {
+            Data.fragments += frags;
+            r.fragments = frags;
+            r.lines.Add($"+{frags} Fragments");
+            r.notes.Add($"+{frags} Fragments (upgrade your Farm)");
+        }
         if (Has(Buffs.GoldenTouch)) r.notes.Add("Golden Touch: +10% gold");
 
         // Card drop: always the player's own character, at the defeated enemy's rarity (with its talent and element)

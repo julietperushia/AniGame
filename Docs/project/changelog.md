@@ -9,6 +9,20 @@ and from dated comments in the code. They are not a full record.
 ## Unreleased (working tree, 2026-11-26)
 
 ### Added
+- **Resource farm** (main menu > FARM, scene `Farm`): one level, upgraded with fragments (10 for level 2, x2 per level,
+  max 30). Per hour: fragments 10 +10/level, gold 100 +150/level, card materials 1 +1 every 2 levels, orbs 1 +1 every 3 levels
+  (Fusion / Element / Talent weighted 1 / shop price), diamonds 1 +1 every 2 levels. Storage 4 h +30 min/level; a full
+  storage stops production. Card materials (fusion fodder): a new rarity every 4 levels (Uncommon at 5 ... Legendary at 25), each growing to
+  its full chance over 4 levels (10 / 8 / 5 / 3 / 1.5 / 0.5%). Floor wins also give fragments (2 + LOC/10). Every
+  number is in Test Mode > FARM SETTINGS (`Assets/Resources/Config/farm.json`). Code: `Data/FarmConfig.cs`,
+  `Data/PlayerProfile.Farm.cs`, `UI/FarmScreen.cs`, `UI/FarmConfigPanel.cs`. Farm tutorial added.
+- **Tutorials** (main menu > TUTORIAL): a guided tour for every module (main menu, character, map, battle,
+  collection, packs, shop, buffs, library, Hidden Location, boss, minigames, settings). A tour dims the real screen,
+  frames one object at a time and explains it (BACK / NEXT / SKIP TOUR). The first visit of a screen offers its tour;
+  finishing a tour the first time gives a small reward (Test Mode > TUTORIAL REWARDS, `tutorials.json`). The
+  TUTORIAL menu also holds the tutorial book: every tour's text plus more detail, with numbers from the live rules.
+  The battle tour starts in the next battle (fights cost stamina). Code: `Data/TutorialContent.cs`,
+  `UI/TutorialRunner.cs`, `UI/TutorialMenu.cs`, `UI/TutorialConfigPanel.cs`, `Data/TutorialConfig.cs`.
 - **Boss** (main menu, unlocked with 1 God card): one location with many gates fought in order; your 3 build slots
   against one boss that acts 3 times a round. Bosses give God Orbs, materials and gold (replays 25%). Test Mode >
   BOSS EDITOR adds/orders gates, picks each boss's character (name and picture) and sets its stats, talents and
@@ -40,6 +54,8 @@ and from dated comments in the code. They are not a full record.
   Neutral matchups add nothing.
 
 ### Changed
+- Talent Orb: 1,000 gold (was 7,000), so a talent reroll without an orb costs 1,000 gold too.
+- Stamina: max 150 (Potion of Stamina +50, so 200), regeneration +2 every 5 minutes (Stamina Master doubles it to +4).
 - Talents: Blaze / Poison ticks can miss and a miss removes every stack; Leech heals only the damage dealt;
   Burst Barrier halves Mana Regen while up; Overload keeps decaying below base; Death's Dance hits clear 10%;
   Dexterity Drive gains SPD each cast; Sleep isn't broken by attacks (−30% hits, caster Mana Regen −50%);
@@ -53,6 +69,9 @@ and from dated comments in the code. They are not a full record.
 - [talents.md](../design/talents.md) and [combat.md](../design/combat.md) rewritten for the current 74 talents.
 
 ### Fixed
+- The game froze on the Collection with thousands of cards: the grid now shows 60 cards per page (< > buttons), the
+  fusion fodder list shows the 60 weakest, and auto merge shows at most 60 result tiles and saves once at the end.
+  A pack prize opens at most 10 packs and saves once; switching a prize line to Card Pack resets its amount to 1.
 - A card with several actives no longer gets stuck when one of them can't be cast any more (Soul Swap).
 - Burst Barrier: damage beyond the barrier goes to the HP before the explosion, and the battle screen says
   "BLOCKED" only when the whole hit is held.

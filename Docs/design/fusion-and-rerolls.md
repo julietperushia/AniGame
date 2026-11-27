@@ -60,7 +60,7 @@ press it, even if you never save the result.
 |---|---|---|
 | **Stats** | All 4 rolls, re-rolled inside the card's ± range | Gold, by rarity (table below) |
 | **Element** | Element, using the [Element Orb odds](elements.md#element-orb-odds) | 1 Element Orb, or its shop price in gold (3,500) |
-| **Talent** | Talent, chosen uniformly from all 38 | 1 Talent Orb, or its shop price in gold (7,000) |
+| **Talent** | Talent, chosen uniformly from all 38 | 1 Talent Orb, or its shop price in gold (1,000) |
 
 An orb you own is always used first. **Efficient Upgrader** takes 10% off every gold reroll cost.
 

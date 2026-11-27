@@ -1,0 +1,29 @@
+{
+    "fragmentsBase": 10,
+    "fragmentsPerLevel": 10,
+    "goldBase": 100,
+    "goldPerLevel": 150,
+    "materialsBase": 1,
+    "materialsEveryLevels": 2,
+    "orbsBase": 1,
+    "orbsEveryLevels": 3,
+    "diamondsBase": 1,
+    "diamondsEveryLevels": 2,
+    "storageHoursBase": 4.0,
+    "storageHoursPerLevel": 1.0,
+    "rarityUnlockEvery": 2,
+    "rarityRampLevels": 3,
+    "rarityMaxChance": [
+        10.0,
+        8.0,
+        5.0,
+        3.0,
+        1.5,
+        0.5
+    ],
+    "upgradeCostBase": 10,
+    "upgradeCostMultiplier": 2.0,
+    "maxLevel": 50,
+    "fragmentsPerWinBase": 2,
+    "fragmentsPerWinPerLoc": 0.10000000149011612
+}

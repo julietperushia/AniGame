@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Shop (design doc section 9): Fusion Orb 1,000 gold, Element Orb 3,500 gold, Talent Orb 7,000 gold.</summary>
+/// <summary>Shop (design doc section 9): Fusion Orb 1,000 gold, Element Orb 3,500 gold, Talent Orb 1,000 gold (27 Nov).</summary>
 public class ShopScreen : MonoBehaviour
 {
     static readonly OrbType[] Items = { OrbType.Fusion, OrbType.Element, OrbType.Talent };
@@ -75,8 +75,8 @@ public class ShopScreen : MonoBehaviour
         switch (type)
         {
             case OrbType.Fusion: return "Used for <b>Fusion</b>: main card + 2 fodder of the same rarity.\nCommon/Uncommon need 1 orb, Mythic needs 20.\nAlso a 5% drop from every floor win.";
-            case OrbType.Element: return "Rerolls a card's <b>element</b> (9 elements).\nUsed before gold: with no orb a reroll costs 3,500 gold.\nOdds: cycle elements 13%, Dark/Light 11%, Neutral 8%, Non-Neutral 5%.";
-            default: return "Rerolls a card's <b>talent</b>.\nUsed before gold: with no orb a reroll costs 7,000 gold.\nAny talent on any rarity; rarity makes it up to 20% stronger.";
+            case OrbType.Element: return $"Rerolls a card's <b>element</b> (9 elements).\nUsed before gold: with no orb a reroll costs {GameRules.ElementOrbPrice:N0} gold.\nOdds: cycle elements 13%, Dark/Light 11%, Neutral 8%, Non-Neutral 5%.";
+            default: return $"Rerolls a card's <b>talent</b>.\nUsed before gold: with no orb a reroll costs {GameRules.TalentOrbPrice:N0} gold.\nAny talent on any rarity; rarity makes it up to 20% stronger.";
         }
     }
 

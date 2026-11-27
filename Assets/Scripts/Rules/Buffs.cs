@@ -63,9 +63,9 @@ public static class Buffs
     public const int HeadHunterCrit = 2;
     public const float StrongestHeroChance = 0.01f;
     public const float SecondWindChance = 0.01f;
-    public const int StaminaMasterRegen = 1;
+    public const int StaminaMasterRegen = 2;   // multiplier on the stamina regen
     public const int ElixirStamina = 2;
-    public const int PotionMaxStamina = 20;
+    public const int PotionMaxStamina = 50;
     public const int ReturningHeroesStamina = 1;
 
     const BuffCurrency G = BuffCurrency.Gold, D = BuffCurrency.Diamonds;
@@ -111,11 +111,11 @@ public static class Buffs
         new BuffDefinition { id = SecondWind, name = "Second Wind", group = BuffGroup.Combat, currency = D, price = 100,
             description = "1% chance to revive with 1 HP instead of dying (once per battle)." },
         new BuffDefinition { id = StaminaMaster, name = "Stamina Master", group = BuffGroup.Combat, currency = G, price = 40000,
-            description = "+1 stamina regen: 2 stamina every 5 minutes." },
+            description = "Doubles stamina regen: 4 stamina every 5 minutes instead of 2." },
         new BuffDefinition { id = Elixir, name = "Elixir", group = BuffGroup.Combat, currency = G, price = 15000,
             description = "+2 stamina after defeating an enemy." },
         new BuffDefinition { id = PotionOfStamina, name = "Potion of Stamina", group = BuffGroup.Combat, currency = G, price = 15000,
-            description = "+20 max stamina (80 -> 100)." },
+            description = "+50 max stamina (150 -> 200)." },
         new BuffDefinition { id = ReturningHeroes, name = "Returning Heroes", group = BuffGroup.Combat, currency = G, price = 5000,
             description = "+1 stamina when you are defeated." },
         new BuffDefinition { id = NewGeneration, name = "New Generation", group = BuffGroup.Combat, currency = D, price = 3000,

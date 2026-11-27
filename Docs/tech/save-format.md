@@ -14,6 +14,7 @@ Show Save File**, or **Main Menu › SAVE DATA › OPEN SAVE FOLDER**.
 | `anigame_save.json.bak` | A copy written on every save; used if the main file fails its integrity check |
 | `anigame_save_backup_<tag>_<timestamp>.json` | Created before a reset, a tamper recovery, or an import |
 | `character_portrait.png` | The imported player picture |
+| (in `SaveData`) `tutorialsDone`, `tutorialsOffered` | Tours finished (reward given) and tours already offered on a first visit |
 | `pictures/*.png` | Pictures imported for single cards (EDIT CARD); a build points at one with `picture = "pic:ID"` |
 | `Exports/*.anisave` | Save exports for moving to another PC |
 | `image_cache/` | Portraits downloaded at runtime |

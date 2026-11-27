@@ -114,6 +114,11 @@ public class CollectionScreen : MonoBehaviour
 
     int rarityIndex = -1;
     int elementIndex = -1;
+    const int GridPageSize = 60;   // tiles per page: thousands of tiles at once froze the game
+    const int FodderShown = 60;
+    int gridPage;
+    Button gridPrevButton, gridNextButton;
+    Text gridPageText;
     SortMode sortMode = SortMode.Power;
 
     CardInstance selected;
@@ -139,9 +144,10 @@ public class CollectionScreen : MonoBehaviour
     {
         backButton.onClick.AddListener(() => GuardUnsaved(() => GameSession.LoadScene(SceneNames.MainMenu)));
         FillDropdowns();
-        rarityFilter.onValueChanged.AddListener(v => { rarityIndex = v - 1; RebuildGrid(); });
-        elementFilter.onValueChanged.AddListener(v => { elementIndex = v - 1; RebuildGrid(); });
-        sortDropdown.onValueChanged.AddListener(v => { sortMode = (SortMode)v; RebuildGrid(); });
+        rarityFilter.onValueChanged.AddListener(v => { rarityIndex = v - 1; gridPage = 0; RebuildGrid(); });
+        elementFilter.onValueChanged.AddListener(v => { elementIndex = v - 1; gridPage = 0; RebuildGrid(); });
+        sortDropdown.onValueChanged.AddListener(v => { sortMode = (SortMode)v; gridPage = 0; RebuildGrid(); });
+        BuildGridPager();
         for (int i = 0; i < saveSlotButtons.Length; i++)
         {
             int slotIndex = i;
@@ -320,10 +326,34 @@ public class CollectionScreen : MonoBehaviour
         }
     }
 
+    void BuildGridPager()
+    {
+        if (countText == null || gridPrevButton != null) return;
+        var parent = countText.transform.parent;
+        UIFactory.TopLeft(countText.rectTransform, 20, 70, 320, 26);
+        gridPrevButton = UIFactory.CreateButton(parent, "GridPrev", "<", UIFactory.PanelLight, 18);
+        UIFactory.TopLeft((RectTransform)gridPrevButton.transform, 346, 66, 44, 32);
+        gridPageText = UIFactory.CreateText(parent, "GridPage", "", 16, UIFactory.TextDim, TextAnchor.MiddleCenter);
+        UIFactory.TopLeft(gridPageText.rectTransform, 392, 66, 114, 32);
+        gridNextButton = UIFactory.CreateButton(parent, "GridNext", ">", UIFactory.PanelLight, 18);
+        UIFactory.TopLeft((RectTransform)gridNextButton.transform, 508, 66, 44, 32);
+        gridPrevButton.onClick.AddListener(() => { gridPage--; RebuildGrid(); });
+        gridNextButton.onClick.AddListener(() => { gridPage++; RebuildGrid(); });
+    }
+
     void RebuildGrid()
     {
         UIFactory.Clear(grid);
-        var list = FilteredCards().ToList();
+        var all = FilteredCards().ToList();
+        int pages = Mathf.Max(1, (all.Count + GridPageSize - 1) / GridPageSize);
+        gridPage = Mathf.Clamp(gridPage, 0, pages - 1);
+        var list = all.Skip(gridPage * GridPageSize).Take(GridPageSize).ToList();
+        if (gridPageText != null)
+        {
+            gridPageText.text = $"Page {gridPage + 1}/{pages}";
+            gridPrevButton.interactable = gridPage > 0;
+            gridNextButton.interactable = gridPage < pages - 1;
+        }
         foreach (var c in list)
         {
             var card = c;
@@ -336,7 +366,7 @@ public class CollectionScreen : MonoBehaviour
         }
         var counts = PlayerProfile.Data.cards.GroupBy(c => c.rarity).OrderByDescending(g => g.Key)
             .Select(g => $"<color=#{ColorUtility.ToHtmlStringRGB(CardStats.RarityColor(g.Key))}>{g.Count()} {CardStats.RarityShort(g.Key)}</color>");
-        countText.text = $"{list.Count} shown / {PlayerProfile.Data.cards.Count} cards    " + string.Join("  ", counts);
+        countText.text = $"{all.Count} shown / {PlayerProfile.Data.cards.Count} cards    " + string.Join("  ", counts);
         titleText.text = "COLLECTION";
     }
 
@@ -667,7 +697,10 @@ public class CollectionScreen : MonoBehaviour
 
         UIFactory.Clear(fodderGrid);
         var candidates = PlayerProfile.FodderCandidates(selected);
-        foreach (var c in candidates)
+        // only the first cards (lowest Roll first) get tiles; chosen fodder always shows
+        var shown = candidates.Take(FodderShown).ToList();
+        foreach (var f in fodderSelection) if (f != null && !shown.Contains(f)) shown.Add(f);
+        foreach (var c in shown)
         {
             var card = c;
             var tile = CardTile.Build(fodderGrid, $"Fodder {card.uid}", 130, 182, false);
@@ -1106,7 +1139,7 @@ public class CollectionScreen : MonoBehaviour
             $"   Cards: {before} > {PlayerProfile.Data.cards.Count}\n" +
             (r.upgraded.Count > 0 ? "Cards you obtained:" : "<color=#9AA4B5>No card ranked up this time.</color>");
         UIFactory.Clear(mergeResultGrid);
-        foreach (var kv in r.upgraded.OrderByDescending(k => (int)k.Value.to))
+        foreach (var kv in r.upgraded.OrderByDescending(k => (int)k.Value.to).Take(60))
         {
             var card = PlayerProfile.FindCard(kv.Key);
             if (card == null) continue;

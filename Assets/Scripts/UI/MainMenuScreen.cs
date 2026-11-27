@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -130,7 +131,7 @@ public class MainMenuScreen : MonoBehaviour
         }
     }
 
-    Button hiddenButton, bossButton, minigamesButton;
+    Button hiddenButton, bossButton, minigamesButton, tutorialButton, farmButton;
 
     /// <summary>
     /// Bottom rows: CHARACTER / SETTINGS / RESET SAVE / QUIT, then the modes HIDDEN LOCATION (3 Mythic+ cards),
@@ -152,7 +153,7 @@ public class MainMenuScreen : MonoBehaviour
         if (hiddenButton == null)
         {
             hiddenButton = UIFactory.CreateButton(settingsRt.parent, "HiddenButton", "HIDDEN LOCATION", new Color(0.45f, 0.2f, 0.6f), 19);
-            UIFactory.TopLeft((RectTransform)hiddenButton.transform, 0, 430, 170, 60);
+            UIFactory.TopLeft((RectTransform)hiddenButton.transform, 0, 430, 124, 60);
             UIFactory.BestFit(UIFactory.ButtonLabel(hiddenButton), 11);
             hiddenButton.onClick.AddListener(() =>
             {
@@ -181,7 +182,7 @@ public class MainMenuScreen : MonoBehaviour
         if (bossButton == null)
         {
             bossButton = UIFactory.CreateButton(parent, "BossButton", "BOSS", new Color(0.75f, 0.15f, 0.22f), 22);
-            UIFactory.TopLeft((RectTransform)bossButton.transform, 175, 430, 170, 60);
+            UIFactory.TopLeft((RectTransform)bossButton.transform, 132, 430, 124, 60);
             bossButton.onClick.AddListener(() =>
             {
                 if (PlayerProfile.BossUnlocked) GameSession.LoadScene(SceneNames.Boss);
@@ -202,13 +203,43 @@ public class MainMenuScreen : MonoBehaviour
         if (minigamesButton == null)
         {
             minigamesButton = UIFactory.CreateButton(parent, "MinigamesButton", "MINIGAMES", new Color(0.15f, 0.55f, 0.75f), 20);
-            UIFactory.TopLeft((RectTransform)minigamesButton.transform, 350, 430, 170, 60);
+            UIFactory.TopLeft((RectTransform)minigamesButton.transform, 264, 430, 124, 60);
             UIFactory.BestFit(UIFactory.ButtonLabel(minigamesButton), 11);
             minigamesButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Minigames));
             TooltipTrigger.Add(minigamesButton.image, "<b>Minigames</b>\nFlappy Hero, Anime Quiz, Lucky 777, Roulette, Higher or Lower and Memory Match. Play one, then wait for the cooldown.");
         }
         int left = PlayerProfile.MinigameCooldownLeft;
         UIFactory.ButtonLabel(minigamesButton).text = left <= 0 ? "MINIGAMES" : $"MINIGAMES\n<size=14>{PlayerProfile.CooldownText(left)}</size>";
+
+        if (farmButton == null && cardsButton != null)
+        {
+            // COLLECTION shares its row with FARM
+            UIFactory.TopLeft((RectTransform)cardsButton.transform, 0, 108, 330, 76);
+            farmButton = UIFactory.CreateButton(parent, "FarmButton", "FARM", new Color(0.25f, 0.65f, 0.35f), 30);
+            UIFactory.TopLeft((RectTransform)farmButton.transform, 340, 108, 180, 76);
+            farmButton.onClick.AddListener(() =>
+            {
+                if (Application.CanStreamedLevelBeLoaded(SceneNames.Farm)) GameSession.LoadScene(SceneNames.Farm);
+                else subtitleText.text = "<color=#FF9E9E>The Farm scene isn't built yet: Tools > AniGame > Steps > Build Scenes.</color>";
+            });
+            TooltipTrigger.Add(farmButton.image, "<b>Farm</b>\nMakes fragments, gold, card materials, orbs and diamonds every hour, even while the game is closed. Collect before the storage is full; upgrade it with fragments.");
+        }
+        if (farmButton != null)
+        {
+            var fl = UIFactory.ButtonLabel(farmButton);
+            fl.text = PlayerProfile.FarmFull ? "FARM\n<size=16>FULL!</size>" : $"FARM\n<size=16>{Mathf.FloorToInt(PlayerProfile.FarmFill * 100f)}%</size>";
+        }
+
+        if (tutorialButton == null)
+        {
+            tutorialButton = UIFactory.CreateButton(parent, "TutorialButton", "TUTORIAL", new Color(0.9f, 0.6f, 0.15f), 20);
+            UIFactory.TopLeft((RectTransform)tutorialButton.transform, 396, 430, 124, 60);
+            UIFactory.BestFit(UIFactory.ButtonLabel(tutorialButton), 11);
+            tutorialButton.onClick.AddListener(() => TutorialMenu.Open(transform));
+            TooltipTrigger.Add(tutorialButton.image, "<b>Tutorial</b>\nA guided tour of every screen (each gives a small reward the first time) and the tutorial book with everything explained.");
+        }
+        int toursLeft = TutorialContent.All.Count(t => !PlayerProfile.IsTutorialDone(t.id));
+        UIFactory.ButtonLabel(tutorialButton).text = toursLeft > 0 ? $"TUTORIAL\n<size=14>{toursLeft} NEW</size>" : "TUTORIAL";
     }
 
     void RefreshProfile()

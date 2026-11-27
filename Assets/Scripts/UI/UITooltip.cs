@@ -170,7 +170,7 @@ public static class ItemInfo
             case ItemKind.TalentOrb: return head + $"Rerolls a card's talent. Used before gold; without one a reroll costs {GameRules.TalentOrbPrice:N0} gold.";
             case ItemKind.GodOrb: return head + $"God cards only: {GameRules.GodOrbSuccess * 100f:0}% chance to add +1% to every stat (max +{GameRules.GodOrbMaxStacks}%).\nNever sold: God floor enemies and diamond packs only.";
             default:
-                if (!Application.isPlaying) return head + $"Each fight costs {GameRules.StaminaCost}. +1 every 5 minutes, +{GameRules.StaminaNewFloor} for a new floor, full refill when a new LOC unlocks.";
+                if (!Application.isPlaying) return head + $"Each fight costs {GameRules.StaminaCost}. +{GameRules.BaseStaminaRegen} every 5 minutes, +{GameRules.StaminaNewFloor} for a new floor, full refill when a new LOC unlocks.";
                 int s = PlayerProfile.SecondsToNextStamina;
                 string next = s > 0 ? $"Next +{PlayerProfile.StaminaPerTick} in {s / 60}:{s % 60:00}." : "Full.";
                 return head + $"{PlayerProfile.Data.stamina}/{PlayerProfile.MaxStamina}. Each fight costs {GameRules.StaminaCost}. {next}\n+{GameRules.StaminaNewFloor} for a new floor, full refill when a new LOC unlocks.";

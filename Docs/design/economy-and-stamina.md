@@ -11,7 +11,8 @@
 | **Diamonds** | 0 | **Gold packs only** (doc 7.1), plus Treasure Hunter loot | Diamond packs, diamond buffs, build slots 2–3 |
 | **Fusion Orb** | 2 | 5% chance per win, packs, shop (1,000 gold), Treasure Hunter, Lucky Fusion refunds | Fusion |
 | **Element Orb** | 0 | Packs, shop (3,500 gold), Treasure Hunter | Element reroll |
-| **Talent Orb** | 0 | Packs, shop (7,000 gold), Treasure Hunter | Talent reroll |
+| **Talent Orb** | 0 | Packs, shop (1,000 gold), Treasure Hunter, Farm | Talent reroll |
+| **Fragments** | 0 | Farm, every floor win (2 + LOC/10) | Farm upgrades |
 | **God Orb** | 0 | 10% per win against a God enemy, diamond pack bonus | God Orb on a God card. **Never sold** |
 | **Stamina** | 80 | Regeneration and refunds ([below](#stamina)) | 5 per fight |
 
@@ -62,7 +63,7 @@ From `GameRules.cs:61-63`. Bought with gold, in any quantity.
 |---|---|---|
 | Fusion Orb | 1,000 | 950 |
 | Element Orb | 3,500 | 3,325 |
-| Talent Orb | 7,000 | 6,650 |
+| Talent Orb | 1,000 | 6,650 |
 | God Orb | not sold | — |
 
 ## Gold modifiers
@@ -94,15 +95,15 @@ From `GameRules.cs:70-75` (user rules, 15 Nov 2026) and `PlayerProfile.cs:1013-1
 
 | Rule | Value | Buff |
 |---|---|---|
-| Max stamina | 80 | **Potion of Stamina**: 100 |
+| Max stamina | 150 | **Potion of Stamina**: 200 (+50) |
 | Cost per fight | 5 | — |
-| Regeneration | +1 every 5 minutes | **Stamina Master**: +2 every 5 minutes |
+| Regeneration | +2 every 5 minutes | **Stamina Master**: doubles it, +4 every 5 minutes |
 | First clear of a floor | +2 | — |
 | Any win | — | **Elixir**: +2 |
 | Defeat | — | **Returning Heroes**: +1 |
 | Clearing a location (unlocks the next) | Refill to max | — |
 
 - Stamina is spent when you press FIGHT on the map, or RETRY on the battle screen.
-- A full bar is 16 fights. Refilling from empty takes **6 h 40 min** (3 h 20 min with Stamina Master).
+- A full bar is 30 fights (40 with Potion of Stamina). Refilling 150 from empty takes **6 h 15 min** (3 h 8 min with Stamina Master).
 - Regeneration is calculated from a saved timestamp, so it continues while the game is closed. It stops at
   max, and gains can't push stamina above max.

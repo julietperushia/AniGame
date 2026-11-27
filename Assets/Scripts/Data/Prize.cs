@@ -20,6 +20,9 @@ public class Prize
     [Tooltip("Card pack when type is Pack (common, rare, superrare, ultrarare): opened for free at once.")]
     public string packId = "common";
 
+    /// <summary>Most packs one prize opens (a bigger amount is cut to this): thousands of cards at once freeze the game.</summary>
+    public const int MaxPacks = 10;
+
     public static Prize Pack(string packId, int amount = 1) => new Prize(PrizeType.Pack, amount) { packId = packId };
 
     public Prize Clone() => new Prize(type, amount, materialTier) { packId = packId };
@@ -70,20 +73,36 @@ public static partial class PlayerProfile
     /// <summary>"Rare card, Common card, 300 Gold..." for pack contents.</summary>
     public static string DescribePackItems(IEnumerable<PackItem> items)
     {
-        var parts = new List<string>();
+        // summed up: "3 Rare cards, 2 Common cards (1 exchanged), 1,300 Gold, 2 Fusion Orbs"
+        var cards = new SortedDictionary<int, int[]>();
+        var other = new Dictionary<RewardType, int>();
         foreach (var it in items)
         {
             if (it == null) continue;
-            string s = it.amount == 1 ? "" : "s";
-            switch (it.type)
+            if (it.type == RewardType.Card)
             {
-                case RewardType.Card: parts.Add($"{CardStats.RarityName(it.rarity)} card{(it.exchanged ? " (exchanged)" : "")}"); break;
-                case RewardType.Gold: parts.Add($"{it.amount:N0} Gold"); break;
-                case RewardType.Diamonds: parts.Add($"{it.amount} Diamonds"); break;
-                case RewardType.FusionOrb: parts.Add($"{it.amount} Fusion Orb{s}"); break;
-                case RewardType.ElementOrb: parts.Add($"{it.amount} Element Orb{s}"); break;
-                case RewardType.TalentOrb: parts.Add($"{it.amount} Talent Orb{s}"); break;
-                case RewardType.GodOrb: parts.Add($"{it.amount} God Orb{s}"); break;
+                int k = -(int)it.rarity; // highest rarity first
+                if (!cards.TryGetValue(k, out var c)) cards[k] = c = new int[2];
+                c[0]++;
+                if (it.exchanged) c[1]++;
+            }
+            else { other.TryGetValue(it.type, out int a); other[it.type] = a + it.amount; }
+        }
+        var parts = new List<string>();
+        foreach (var kv in cards)
+            parts.Add($"{kv.Value[0]} {CardStats.RarityName((CardRarity)(-kv.Key))} card{(kv.Value[0] == 1 ? "" : "s")}{(kv.Value[1] > 0 ? $" ({kv.Value[1]} exchanged)" : "")}");
+        foreach (var t in new[] { RewardType.GodOrb, RewardType.Diamonds, RewardType.Gold, RewardType.FusionOrb, RewardType.ElementOrb, RewardType.TalentOrb })
+        {
+            if (!other.TryGetValue(t, out int n) || n <= 0) continue;
+            string s = n == 1 ? "" : "s";
+            switch (t)
+            {
+                case RewardType.Gold: parts.Add($"{n:N0} Gold"); break;
+                case RewardType.Diamonds: parts.Add($"{n:N0} Diamonds"); break;
+                case RewardType.FusionOrb: parts.Add($"{n} Fusion Orb{s}"); break;
+                case RewardType.ElementOrb: parts.Add($"{n} Element Orb{s}"); break;
+                case RewardType.TalentOrb: parts.Add($"{n} Talent Orb{s}"); break;
+                case RewardType.GodOrb: parts.Add($"{n} God Orb{s}"); break;
             }
         }
         return string.Join(", ", parts);
@@ -96,6 +115,7 @@ public static partial class PlayerProfile
         float exact = p.amount * Mathf.Min(1f, share);
         int n = Mathf.FloorToInt(exact);
         if (UnityEngine.Random.value < exact - n) n++;
+        if (p.type == PrizeType.Pack) n = Mathf.Min(n, Prize.MaxPacks);
         var given = new Prize(p.type, n, p.materialTier) { packId = p.packId };
         if (p.type == PrizeType.Pack) LastPackItems.Clear();
         if (n <= 0) return given;
@@ -112,7 +132,7 @@ public static partial class PlayerProfile
             {
                 var pack = Packs.Find(p.packId);
                 if (pack == null || pack.guaranteed > CardRarity.UltraRare) { given.amount = 0; break; }
-                for (int i = 0; i < n; i++) LastPackItems.AddRange(OpenPackFree(pack));
+                for (int i = 0; i < n; i++) LastPackItems.AddRange(OpenPackFree(pack, false)); // saved once below
                 break;
             }
             case PrizeType.Material:

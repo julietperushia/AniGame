@@ -166,7 +166,14 @@ public class MinigameConfigPanel : MonoBehaviour
         typeDd.options = types.Select(x => new Dropdown.OptionData(Prize.TypeName(x))).ToList();
         typeDd.value = types.IndexOf(t.prize.type);
         typeDd.RefreshShownValue();
-        Field(880, 160, t.prize.amount.ToString(), true, s => { if (int.TryParse(s, out int n)) t.prize.amount = Mathf.Max(0, n); });
+        InputField amountIn = null;
+        amountIn = Field(880, 160, t.prize.amount.ToString(), true, s =>
+        {
+            if (!int.TryParse(s, out int n)) return;
+            if (t.prize.type == PrizeType.Pack && n > Prize.MaxPacks) { n = Prize.MaxPacks; status.text = $"At most {Prize.MaxPacks} packs per prize."; }
+            t.prize.amount = Mathf.Max(0, n);
+            if (amountIn != null) amountIn.SetTextWithoutNotify(t.prize.amount.ToString());
+        });
         // last column: material rarity, or which pack (up to Ultra Rare) when the prize is a Card Pack
         var packs = Prize.PackChoices;
         var tierDd = UIFactory.CreateDropdown(row, "Tier", 18, 380f);
@@ -201,7 +208,14 @@ public class MinigameConfigPanel : MonoBehaviour
             status.text = "Changed (not saved yet).";
         });
         TooltipTrigger.Add(tierDd.targetGraphic, "Materials: which rarity. Card Pack: which pack (opened for free when won, up to the Ultra Rare Pack).");
-        typeDd.onValueChanged.AddListener(i => { t.prize.type = types[i]; FillTier(); status.text = "Changed (not saved yet)."; });
+        typeDd.onValueChanged.AddListener(i =>
+        {
+            t.prize.type = types[i];
+            // a card pack prize starts at 1 pack: an amount left over from gold (300, 1,000...) would open that many packs
+            if (t.prize.type == PrizeType.Pack && t.prize.amount > Prize.MaxPacks) { t.prize.amount = 1; amountIn.SetTextWithoutNotify("1"); }
+            FillTier();
+            status.text = "Changed (not saved yet).";
+        });
         var del = UIFactory.CreateButton(row, "Delete", "DELETE", new Color(0.6f, 0.2f, 0.25f), 18);
         UIFactory.TopLeft((RectTransform)del.transform, 1300, 0, 150, 52);
         del.onClick.AddListener(() => { g.tiers.Remove(t); Select(selected); status.text = "Line removed (not saved yet)."; });

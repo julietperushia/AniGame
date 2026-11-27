@@ -1168,7 +1168,7 @@ public class BattleScreen : MonoBehaviour
     {
         if (!PlayerProfile.TrySpendStamina(PlayerProfile.StaminaCost))
         {
-            resultHint.text = $"<color=#FF6B6B>Not enough stamina ({PlayerProfile.Data.stamina}/{PlayerProfile.StaminaCost}). +1 every {PlayerProfile.StaminaRegenSeconds / 60} min.</color>";
+            resultHint.text = $"<color=#FF6B6B>Not enough stamina ({PlayerProfile.Data.stamina}/{PlayerProfile.StaminaCost}). +{PlayerProfile.StaminaPerTick} every {PlayerProfile.StaminaRegenSeconds / 60} min.</color>";
             return;
         }
         GameSession.StartBattle(loc, fl);

@@ -35,7 +35,7 @@ public class TestModePanel : MonoBehaviour
         var p = dim.gameObject.AddComponent<TestModePanel>();
         p.onChanged = onChanged;
         var panel = UIFactory.CreatePanel(dim.transform, "Panel", new Color(0.12f, 0.05f, 0.08f, 1f), true);
-        UIFactory.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(980, 960));
+        UIFactory.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(980, 1040));
         UIFactory.AddOutline(panel, new Color(1f, 0.35f, 0.4f, 0.7f), 3f);
         var title = UIFactory.CreateText(panel.transform, "Title", "TEST MODE", 46, new Color(1f, 0.5f, 0.55f), TextAnchor.MiddleCenter, FontStyle.Bold);
         UIFactory.TopStrip(title.rectTransform, 14, 60, 20, 20);
@@ -99,6 +99,10 @@ public class TestModePanel : MonoBehaviour
         var bossEd = Btn("BOSS EDITOR", new Color(0.8f, 0.2f, 0.28f), 40, 710, 440, () => BossEditorPanel.Open(canvas));
         TooltipTrigger.Add(bossEd.image, "<b>Boss editor</b>\nAdd, remove and order the boss gates. Each boss takes its name and picture from a character of the game; set its rarity, element, talents, stats and rewards (God Orbs, materials, gold), then SAVE or TEST FIGHT.");
         var mini = Btn("MINIGAME PRIZES", new Color(0.15f, 0.55f, 0.75f), 500, 710, 440, () => MinigameConfigPanel.Open(canvas));
+        var tut = Btn("TUTORIAL REWARDS", new Color(0.85f, 0.55f, 0.15f), 40, 790, 440, () => TutorialConfigPanel.Open(canvas));
+        var farm = Btn("FARM SETTINGS", new Color(0.25f, 0.6f, 0.35f), 500, 790, 440, () => FarmConfigPanel.Open(canvas));
+        TooltipTrigger.Add(farm.image, "<b>Farm settings</b>\nEvery farm number (production, storage, card rarity, orb odds, upgrade cost, fragments per floor win), plus +fragments and +hours of production for testing.");
+        TooltipTrigger.Add(tut.image, "<b>Tutorial rewards</b>\nEach tour's one-time reward, the first-visit offers, PREVIEW a tour, and RESET TUTORIALS to test them again.");
         TooltipTrigger.Add(mini.image, "<b>Minigame prizes</b>\nThe cooldown between games and every game's prize lines. RESET COOLDOWN lets you play again right away.");
         testHidden.name = "HiddenTestToggle";
         TooltipTrigger.Add(testHidden.image, "<b>Hidden Location test</b>\nOpens the Hidden Location and every floor without changing your save. Empty build slots are filled with max-stat God test cards. Test fights cost no stamina and give no rewards or progress.");
@@ -106,7 +110,7 @@ public class TestModePanel : MonoBehaviour
         TooltipTrigger.Add(sim.image, "<b>3v3 Simulator</b>\nRun hundreds of headless 3v3 battles with the cards you pick (or random ones) and see which talents win the most.");
 
         p.info = UIFactory.CreateText(panel.transform, "Info", "", 20, new Color(0.55f, 1f, 0.6f), TextAnchor.MiddleCenter, FontStyle.Bold);
-        UIFactory.TopStrip(p.info.rectTransform, 786, 70, 40, 40);
+        UIFactory.TopStrip(p.info.rectTransform, 866, 70, 40, 40);
         UIFactory.BestFit(p.info, 12);
         var close = UIFactory.CreateButton(panel.transform, "Close", "CLOSE", UIFactory.PanelLight, 24);
         UIFactory.Place((RectTransform)close.transform, new Vector2(0.5f, 0f), new Vector2(0, 24), new Vector2(260, 60));

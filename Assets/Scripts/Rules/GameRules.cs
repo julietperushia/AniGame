@@ -60,17 +60,18 @@ public static class GameRules
     // ---------------------------------------------------------------- 9. shop (gold)
     public const int FusionOrbPrice = 1000;
     public const int ElementOrbPrice = 3500;
-    public const int TalentOrbPrice = 7000;
+    public const int TalentOrbPrice = 1000;   // user change 27 Nov (was 7,000)
 
     // ---------------------------------------------------------------- 10. build slots
     public const int SlotCount = 3;
     static readonly int[] slotCost = { 0, 300, 600 };
     public static int SlotUnlockCost(int slot) => slotCost[Mathf.Clamp(slot, 0, SlotCount - 1)];
 
-    // ---------------------------------------------------------------- stamina (user rules, 15 Nov 2026)
-    public const int BaseMaxStamina = 80;          // +20 with Potion of Stamina
+    // ---------------------------------------------------------------- stamina (user rules, 15 Nov 2026; max and regen changed 27 Nov)
+    public const int BaseMaxStamina = 150;         // +50 with Potion of Stamina (200)
     public const int StaminaCost = 5;              // per fight
-    public const int StaminaRegenSeconds = 300;    // +1 every 5 minutes (+2 with Stamina Master)
+    public const int StaminaRegenSeconds = 300;    // one regen tick every 5 minutes
+    public const int BaseStaminaRegen = 2;         // stamina per tick (Stamina Master doubles it: 4)
     public const int StaminaNewFloor = 2;          // first clear of a floor
     // Unlocking a new LOC refills stamina to max.
 

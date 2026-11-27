@@ -163,7 +163,7 @@ public class LibraryScreen : MonoBehaviour
         Add("Items", "God Orb", theme != null ? theme.godOrbIcon : null,
             $"Only works on God cards: {Pct(GameRules.GodOrbSuccess)} chance to add +1% to every stat (max +{GameRules.GodOrbMaxStacks}%); a failed orb is used up. Never sold: {Pct(GameRules.GodOrbEnemyDrop)} drop from God-rarity floor enemies, and a bonus chance in diamond packs (Ultra Rare 1%, Epic 3%, Legendary 6%).");
         Add("Items", "Stamina", theme != null ? theme.staminaIcon : null,
-            $"Every fight costs {GameRules.StaminaCost} stamina. Max {GameRules.BaseMaxStamina} (+20 with Potion of Stamina). You get it back: +1 every 5 minutes, +{GameRules.StaminaNewFloor} for beating a new floor, and a full refill when a new LOC unlocks.");
+            $"Every fight costs {GameRules.StaminaCost} stamina. Max {GameRules.BaseMaxStamina} (+{Buffs.PotionMaxStamina} with Potion of Stamina). You get it back: +{GameRules.BaseStaminaRegen} every 5 minutes, +{GameRules.StaminaNewFloor} for beating a new floor, and a full refill when a new LOC unlocks.");
 
         // ---- Stats & rarity
         var rows = new List<string[]>();
@@ -235,9 +235,16 @@ public class LibraryScreen : MonoBehaviour
 
         // ---- Stamina & rewards
         Add("Stamina & Rewards", "Stamina rules", theme != null ? theme.staminaIcon : null,
-            $"Fight cost: {GameRules.StaminaCost}. Max: {GameRules.BaseMaxStamina}. Regen: +1 every 5 minutes. Beating a floor for the first time: +{GameRules.StaminaNewFloor}. Unlocking a new LOC: full refill. Nothing else gives stamina, except buffs: Stamina Master (2 per 5 minutes), Elixir (+2 per win), Potion of Stamina (+20 max), Returning Heroes (+1 per defeat).");
+            $"Fight cost: {GameRules.StaminaCost}. Max: {GameRules.BaseMaxStamina}. Regen: +{GameRules.BaseStaminaRegen} every 5 minutes. Beating a floor for the first time: +{GameRules.StaminaNewFloor}. Unlocking a new LOC: full refill. Nothing else gives stamina, except buffs: Stamina Master (double regen: {GameRules.BaseStaminaRegen * Buffs.StaminaMasterRegen} per 5 minutes), Elixir (+2 per win), Potion of Stamina (+{Buffs.PotionMaxStamina} max), Returning Heroes (+1 per defeat).");
         Add("Stamina & Rewards", "Floor rewards", theme != null ? theme.goldIcon : null,
             "Every win: 20 x LOC + 5 x floor gold, a 5% Fusion Orb drop, and a chance to get a card of YOUR character at the enemy's rarity (Common 12%, -2% per rarity, min 1%). God enemies drop no cards but may drop a God Orb. Buffs: Golden Touch +10% gold, Hunter's Instinct +10% card chance, Rare Encounter 3% one rarity higher, Treasure Hunter +5% rare loot.", null, 0f, "gold drop loot card");
+
+        var farm = FarmConfig.Current;
+        Add("Stamina & Rewards", "Resource farm", theme != null ? theme.goldIcon : null,
+            $"Main menu > FARM makes resources every hour into a storage ({farm.storageHoursBase:0.#}h at level 1, +{farm.storageHoursPerLevel * 60f:0} min per level), even while the game is closed. " +
+            $"Per hour: fragments {farm.fragmentsBase} +{farm.fragmentsPerLevel}/level, gold {farm.goldBase} +{farm.goldPerLevel}/level, card materials {farm.materialsBase} +1 every {farm.materialsEveryLevels} levels, orbs {farm.orbsBase} +1 every {farm.orbsEveryLevels} levels, diamonds {farm.diamondsBase} +1 every {farm.diamondsEveryLevels} levels. " +
+            $"A new material rarity opens every {farm.rarityUnlockEvery} levels (up to Legendary). Upgrades cost fragments ({farm.upgradeCostBase} for level 2, x{farm.upgradeCostMultiplier:0.##} per level); every floor win gives fragments too.",
+            null, 0f, "farm fragments idle storage collect upgrade production");
 
         // ---- Gacha
         foreach (var pack in Packs.All)
