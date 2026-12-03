@@ -48,11 +48,24 @@ buffs cost gold, while fusion, collection and combat buffs cost diamonds. A "+X%
 | Returning Heroes | 5,000 | +1 stamina when you are defeated |
 | **New Generation** | **3,000 diamonds** | **Unlocks the God rarity: Mythic cards can be fused into God** |
 
+## Farm (gold + fragments)
+
+Shown under the economy buffs on the Buffs screen. Applied in `PlayerProfile.Farm.cs` (`FarmRates`,
+`FarmStorageHours`, `FarmSpeed`, `CollectFarm`, `FarmUpgradeCost`); the farm screen lists the ones you own.
+
+| Buff | Price | Effect |
+|---|---|---|
+| Farmer | 15,000 + 1,500 fragments | The farm makes 15% more fragments |
+| Lazy | 10,000 + 1,000 fragments | +10% storage capacity |
+| Hardwork | 25,000 + 3,000 fragments | Farm time runs 10% faster (production and the storage filling) |
+| Reserve | 20,000 + 2,500 fragments | On collect, 15% of the collected farm time goes back into the storage (collect 4h: 4h of loot, 36 min stay) |
+| Bargain | 15,000 + 2,000 fragments | −20% fragments per farm upgrade |
+
 ## Totals
 
 | Currency | Buffs | Total cost |
 |---|---|---|
-| Gold | 9 | 155,000 gold |
+| Gold | 9 (+5 farm) | 155,000 gold (+85,000 gold and 10,000 fragments for the farm buffs) |
 | Diamonds | 13 | 6,050 diamonds |
 
 ## Design notes

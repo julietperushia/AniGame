@@ -25,7 +25,7 @@ public class FarmScreen : MonoBehaviour
         SfxSynth.Volume = PlayerProfile.Data.sfxVolume;
         UIFactory.CreateBackground(root, new Color(0.2f, 0.5f, 0.3f, 0.9f), UIFactory.BgDark, out _);
         UIFactory.CreateTopBarWithCurrency(root, "FARM", out Button back, out _);
-        back.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        back.onClick.AddListener(() => GameSession.Back());
         var theme = UITheme.Instance;
 
         // ---- storage (left)
@@ -142,15 +142,14 @@ public class FarmScreen : MonoBehaviour
         int nx = Mathf.Min(cfg.maxLevel, lv + 1);
         levelText.text = $"FARM  LEVEL {lv}" + (maxed ? "  <size=26>(MAX)</size>" : $"  <size=24><color=#9AA4B5>/ {cfg.maxLevel}</color></size>");
 
-        int[] now = { cfg.FragmentsPerHour(lv), cfg.GoldPerHour(lv), cfg.MaterialsPerHour(lv), cfg.OrbsPerHour(lv), cfg.DiamondsPerHour(lv) };
-        int[] next = { cfg.FragmentsPerHour(nx), cfg.GoldPerHour(nx), cfg.MaterialsPerHour(nx), cfg.OrbsPerHour(nx), cfg.DiamondsPerHour(nx) };
+        float[] now = PlayerProfile.FarmRates(lv), next = PlayerProfile.FarmRates(nx); // with the farm buffs
         for (int i = 0; i < 5; i++)
         {
-            nowCells[i].text = now[i].ToString("N0");
-            nextCells[i].text = maxed ? "-" : next[i] > now[i] ? $"> {next[i]:N0}" : $"<color=#9AA4B5>{next[i]:N0}</color>";
+            nowCells[i].text = now[i].ToString("#,0.#");
+            nextCells[i].text = maxed ? "-" : next[i] > now[i] ? $"> {next[i]:#,0.#}" : $"<color=#9AA4B5>{next[i]:#,0.#}</color>";
         }
-        nowCells[5].text = Hours(cfg.StorageHours(lv));
-        nextCells[5].text = maxed ? "-" : $"> {Hours(cfg.StorageHours(nx))}";
+        nowCells[5].text = Hours(PlayerProfile.FarmStorageHours(lv));
+        nextCells[5].text = maxed ? "-" : $"> {Hours(PlayerProfile.FarmStorageHours(nx))}";
 
         int cost = PlayerProfile.FarmUpgradeCost;
         string err = PlayerProfile.CanUpgradeFarm();
@@ -161,6 +160,10 @@ public class FarmScreen : MonoBehaviour
         hintText.text = $"Fragments come from the farm itself and from every floor win (+{cfg.FragmentsForWin(loc)} per win at LOC {loc}). " +
                         "Upgrading collects the storage first, then raises every line, the storage cap and the chance of rarer materials. " +
                         $"Each level costs {cfg.upgradeCostMultiplier:0.##}x the one before.";
+        string buffs = PlayerProfile.FarmBuffSummary();
+        hintText.text += string.IsNullOrEmpty(buffs)
+            ? "\n<color=#9AA4B5>Farm buffs (BUFFS > Farm): Farmer, Lazy, Hardwork, Reserve, Bargain.</color>"
+            : $"\n<color=#9BE37B>Farm buffs: {buffs}.</color>";
 
         var c = cfg.RarityChances(lv);
         var cn = cfg.RarityChances(nx);
@@ -188,7 +191,7 @@ public class FarmScreen : MonoBehaviour
         storageFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(0f, 554f * fill), -6f);
         storageFill.color = fill >= 1f ? new Color(0.95f, 0.55f, 0.2f) : new Color(0.35f, 0.85f, 0.45f);
         storageText.text = $"{Time(stored)} / {Time(cap)}";
-        fullText.text = fill >= 1f ? "<color=#FFB23D><b>STORAGE FULL</b>: collect to keep producing.</color>" : $"Full in {Time(cap - stored)}";
+        fullText.text = fill >= 1f ? "<color=#FFB23D><b>STORAGE FULL</b>: collect to keep producing.</color>" : $"Full in {Time(PlayerProfile.FarmSecondsToFull)}";
         var p = PlayerProfile.FarmPending();
         pendingText.text = $"Fragments   <b>{p[0]:N0}</b>\nGold   <b>{p[1]:N0}</b>\nCard materials   <b>{p[2]:N0}</b>\nOrbs   <b>{p[3]:N0}</b>\nDiamonds   <b>{p[4]:N0}</b>";
         bool any = p[0] + p[1] + p[2] + p[3] + p[4] > 0;
@@ -201,7 +204,8 @@ public class FarmScreen : MonoBehaviour
     {
         var h = PlayerProfile.CollectFarm();
         if (h.Empty) { resultText.text = "Nothing to collect yet."; return; }
-        resultText.text = $"<color=#7CFC6A><b>Collected:</b></color> {h.Describe()}";
+        resultText.text = $"<color=#7CFC6A><b>Collected:</b></color> {h.Describe()}" +
+                          (h.reservedSeconds > 0 ? $"\n<color=#9BE37B>Reserve: {Time(h.reservedSeconds)} stay in the storage.</color>" : "");
         SfxSynth.Play("coin", 0.8f);
         UIFx.BurstAtPointer(new Color(0.45f, 1f, 0.55f), 1f);
         Refresh();

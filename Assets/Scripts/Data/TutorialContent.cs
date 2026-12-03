@@ -44,7 +44,7 @@ public static class TutorialContent
     {
         get
         {
-            var list = new List<TutorialDef> { Menu(), Character(), Map(), Battle(), Collection(), Gacha(), Shop(), Buffs(), Library(), Farm(), Hidden(), Boss(), Minigames(), Settings() };
+            var list = new List<TutorialDef> { Menu(), Town(), Tower(), Character(), Map(), Battle(), Collection(), Gacha(), Shop(), Buffs(), Library(), Farm(), Hidden(), Boss(), Minigames(), Settings() };
             return list;
         }
     }
@@ -68,7 +68,7 @@ public static class TutorialContent
             S(null, "Welcome to AniGame!", "In AniGame you collect ONE character: your own hero. Every card you get is that hero at a different rarity, with its own stats, element and talent.\n\nYou climb 100 locations (LOCs) of anime enemies, make your cards stronger and build the best fighter you can."),
             S("CurrencyBar", "Your resources", "Gold, Diamonds, Fusion / Element / Talent / God Orbs and Stamina. They are at the top of every screen. Hover one to see what it is for."),
             S("CurrencyBar/Stamina", "Stamina", $"Every fight costs {GameRules.StaminaCost} stamina (max {PlayerProfile.MaxStamina}). It comes back by itself: +{PlayerProfile.StaminaPerTick} every 5 minutes, even while the game is closed, +{GameRules.StaminaNewFloor} for each new floor you beat and a full refill when a new LOC opens."),
-            S("PlayButton", "PLAY", "Opens the world map: pick a LOC and a floor, choose which build fights, then FIGHT. Every win gives gold, sometimes a card or a Fusion Orb."),
+            S("PlayButton", "PLAY", "Teleports you to the Spire in town: pick a LOC, then a floor, choose which build fights and FIGHT. Every win gives gold, sometimes a card or a Fusion Orb.\n\nThis is the button screen in YOUR HOUSE: every module button teleports you to its building in town (SETTINGS opens here). BACK or Escape returns to town."),
             S("CardsButton", "COLLECTION", "All your cards. This is where you make them stronger: reroll stats, element and talent, fuse 3 cards into a higher rarity, and save your best builds into slots."),
             S("FarmButton", "FARM", "Makes fragments, gold, card materials, orbs and diamonds every hour, even while the game is closed. Collect before the storage is full, and upgrade it with fragments."),
             S("GachaButton", "GACHA", "Card packs. Gold packs are the only source of Diamonds; Diamond packs give high rarity cards and sometimes a God Orb."),
@@ -90,6 +90,61 @@ public static class TutorialContent
             B("Currencies", $"Gold: from every win, packs and dismantling. Diamonds: only from gold packs (and some buffs/prizes); spent on diamond packs, buffs and build slots. Fusion Orb ({GameRules.FusionOrbPrice:N0} gold): fusion. Element Orb ({GameRules.ElementOrbPrice:N0}): reroll the element. Talent Orb ({GameRules.TalentOrbPrice:N0}): reroll the talent. God Orb: never sold; +1% to every stat of a God card ({Pct(GameRules.GodOrbSuccess)} chance per orb, max +{GameRules.GodOrbMaxStacks}%)."),
             B("Stamina", $"A fight costs {GameRules.StaminaCost} stamina, max {PlayerProfile.MaxStamina}. +{PlayerProfile.StaminaPerTick} every 5 minutes (also while the game is closed), +{GameRules.StaminaNewFloor} for a new floor, full refill when you open a new LOC. Buffs can raise the max and the regeneration."),
             B("Where to start", "1. Take the COLLECTION tour and look at your first card.\n2. PLAY: fight LOC 1 floor 1 and keep going.\n3. Spend your first gold on a Common or Rare pack and some Fusion Orbs.\n4. Fuse duplicates into higher rarities and save your best card in slot 1."),
+        }
+    };
+
+    // ------------------------------------------------------------------ town
+
+    static TutorialDef Town() => new TutorialDef
+    {
+        id = "town", title = "The town", scene = SceneNames.Town, color = new Color(0.35f, 0.75f, 0.4f),
+        summary = "A walk past every building: what each one is for and how to get in.",
+        steps =
+        {
+            S(null, "Welcome to town!", "This is your hub and you are the knight. Walk with WASD or the arrow keys (hold Shift to run), or click the ground and your hero walks there.\n\nEvery building is one part of the game. Let's visit them!"),
+            S("world:tower", "The Spire", "The tall clock tower holds the 100 LOCs, one per floor (LOC 1 at the bottom). Go in, pick a LOC, read its enemies and FIGHT with one of your builds.\n\nBeat the last stage of a LOC to open the next floor (and refill your stamina)."),
+            S("world:house", "Your house", "The button screen: every building of the town as a button. Click one and you teleport straight to that building, which opens by itself. It also has SETTINGS, RESET SAVE and QUIT.\n\nMENU (top left) or Escape opens it from anywhere in town."),
+            S("world:chest", "The card chest", "Your card collection. Every card is your hero at some rarity: reroll its stats, element and talent, fuse 3 cards into a higher rarity, and save your best builds into your 3 slots. The chest opens by itself when you walk up to it."),
+            S("world:storage", "The Storage", "The settings: music and sound volume, graphics, full screen, and EXPORT / IMPORT SAVE to move your progress to another PC."),
+            S("world:guild", "Adventurers' Guild", "Your hero's name and picture. Every card you own follows them, except cards you gave their own name or picture."),
+            S("world:stall", "The Merchant", $"Buys you orbs with gold: Fusion Orbs ({GameRules.FusionOrbPrice:N0}) for fusion, Element Orbs ({GameRules.ElementOrbPrice:N0}) and Talent Orbs ({GameRules.TalentOrbPrice:N0}) to reroll a card's element or talent."),
+            S("world:shrine", "Fortune Teller's Tent", "The card packs. Gold packs are the only way to get Diamonds; Diamond packs give high rarity cards and sometimes a God Orb."),
+            S("world:enchant", "Wizard's Hut", "Permanent buffs, bought once with gold or diamonds: better fusion, more loot and gold, more stamina, combat bonuses."),
+            S("world:library", "Library", "The full guide with every number of the game: talents, elements, odds, costs and rules. Search it any time."),
+            S("world:barn", "Farm", "Makes fragments, gold, card materials, orbs and diamonds every hour, even while the game is closed. Collect before its storage is full, and upgrade it with fragments."),
+            S("world:tent", "Toy Maker", "The minigames: Flappy Hero, Anime Quiz, Lucky 777, Roulette, Higher or Lower and Memory Match, with prizes. Play one, then wait for the cooldown."),
+            S("world:board", "School", "Every building's guided tour and the tutorial book. The guide standing next to it gives tips: walk up to them and press E."),
+            S(null, "The open world", "Past the town the world never ends: forests, hills and animals, built around you as you walk (every save has its own map).\n\nTravellers wait out there. Walk up and press E to hear their story and see their cards. The farther from town, the stronger they are and the better they pay. Fights are free: beat one and they leave the world for good."),
+            S(null, "The Old Mine", $"Far to the east (follow the road out of town for about 70 tiles): boss fights, your 3 build slots against one huge boss. Bosses give God Orbs and materials. Sealed until you own {PlayerProfile.BossUnlockGodCards} God card. The map shows the way."),
+            S(null, "Hidden Portal", $"Far to the north (take the north road for about 70 tiles): the floating crystal leads to the Hidden Location, 3v3 battles against legendary anime teams. It wakes up when you own {GameRules.HiddenUnlockCards} cards of Mythic rarity or higher. Some travellers fight 3v3 too, with the same rule."),
+            S(null, "Getting in", "Walk up to a building, from any side, and press E (or Space). Or click it: your hero walks over and goes in. BACK or Escape brings you back to where you were.\n\nLittle signs over buildings show what needs you: the farm's fill (FULL! = collect it), READY over the Toy Maker, NEW tours over the School."),
+            S("MiniMap", "The map", "The red dot is you and the white box is what you see. (x, y) is your tile: x grows to the east, y to the north, (0, 0) is the south-west corner."),
+            S("CurrencyBar", "Your resources", "Gold, Diamonds, orbs and Stamina, always at the top. Hover one to see what it is for."),
+            S("TopBar/BackButton", "Menu", "Opens the button screen (the same as walking into your house). Escape opens it too.\n\nGood first step: walk north into the Spire and fight LOC 1!"),
+        },
+        book =
+        {
+            B("Controls", "WASD / arrow keys: walk. Shift: run. E, Space or Enter: go into the building (or talk to the person) in front of you. Click the ground: walk there. Click a building: walk to its door and go in."),
+            B("Buildings", "The Spire (the tall clock tower): the 100 LOCs, one per floor. Your House: the button screen (teleports you to any building). Card Chest: your collection. Storage: settings. Adventurers' Guild: your character. Merchant: shop. Fortune Teller's Tent: card packs. Wizard's Hut: buffs. Library: the guide. Farm: the resource farm. Toy Maker: minigames. The Old Mine: boss fights (sealed until you own a God card). Hidden Portal (the floating crystal): the 3v3 Hidden Location (asleep until you own " + GameRules.HiddenUnlockCards + " Mythic+ cards). School: tutorials."),
+            B("The button screen", "YOUR HOUSE, MENU (top left) or Escape opens the button screen: every building as a button. Clicking one teleports you to that building in town and it opens by itself. SETTINGS, RESET SAVE and QUIT stay there. BACK or Escape returns to town."),
+        }
+    };
+
+    static TutorialDef Tower() => new TutorialDef
+    {
+        id = "tower", title = "The Spire", scene = SceneNames.Tower, color = new Color(0.45f, 0.6f, 0.95f),
+        summary = "The 100 LOCs as the floors of one tower.",
+        steps =
+        {
+            S(null, "The Spire", "Every floor of this tower is one LOC, LOC 1 at the bottom and LOC 100 at the top. Scroll up and down with the mouse wheel or by dragging."),
+            S("CurrentFloor", "You are here", "Your hero stands on the highest LOC you have opened. Green floors are cleared, dark floors are still locked."),
+            S("CurrentButton", "Jump back", "Scrolls back to your current LOC."),
+            S("TowerScroll", "Pick a floor", "Click an open floor to see its stages, read the enemies and FIGHT. Beat the last stage of a LOC to open the next floor."),
+        },
+        book =
+        {
+            B("Floors and LOCs", "The Spire has one floor per LOC. A LOC opens when you beat the last stage of the LOC below it, and that also refills your stamina."),
+            B("Getting there", "Town > the tall tower north of the plaza. BACK on the location map brings you to the Spire, BACK in the Spire to the town."),
         }
     };
 

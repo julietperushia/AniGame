@@ -142,7 +142,7 @@ public static class AniGameDevBridge
 
     /// <summary>Renders every root Canvas (scene + effect overlays, in sort order) offscreen
     /// (works while Unity is in the background).</summary>
-    static void RenderCanvas(string file, int w = 1920, int h = 1080)
+    static void RenderCanvas(string file, int w = 1920, int h = 1080, bool world = false)
     {
         var canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
             .Where(c => c != null && c.isRootCanvas && c.isActiveAndEnabled)
@@ -156,6 +156,16 @@ public static class AniGameDevBridge
         cam.orthographic = true;
         cam.targetTexture = rt;
         camGo.transform.position = new Vector3(0, 0, -100);
+        cam.cullingMask = 1 << 5; // UI only: no pixel-art world sprites near the origin
+        if (world && Camera.main != null) // the pixel-art world behind the UI (worldshot)
+        {
+            var mc = Camera.main;
+            var oldTarget = mc.targetTexture;
+            mc.targetTexture = rt;
+            mc.Render();
+            mc.targetTexture = oldTarget;
+            cam.clearFlags = CameraClearFlags.Depth;
+        }
 
         var old = canvases.Select(c => (c, c.renderMode, c.worldCamera, c.planeDistance)).ToList();
         try
@@ -587,6 +597,38 @@ public static class AniGameDevBridge
                 GameSession.TestEnemyTalents = tp.Length > 1 ? tp[1] : null;
                 GameSession.StartBattle(PlayerProfile.HighestUnlockedLocation, PlayerProfile.NextFloor(PlayerProfile.HighestUnlockedLocation));
                 Append($"testbattle: {arg}");
+                break;
+            }
+            case "buildscene":
+            {
+                // buildscene:Buffs = rebuild one generated scene (<Name>Screen.BuildLayout) without touching the others
+                if (playing) { Append("Stop play mode first."); break; }
+                var st = typeof(TownScreen).Assembly.GetType(arg + "Screen");
+                var bm = st != null ? st.GetMethod("BuildLayout", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static) : null;
+                if (bm == null) { Append($"buildscene: no {arg}Screen.BuildLayout"); break; }
+                AniGameSetup.BuildScene(arg, c => bm.Invoke(null, new object[] { c }));
+                Append($"buildscene: {arg} rebuilt");
+                break;
+            }
+            case "npctalk":
+            {
+                var ts = UnityEngine.Object.FindFirstObjectByType<TownScreen>();
+                Append("npctalk: " + (ts != null ? ts.TalkToNearestNpc() : "no TownScreen"));
+                break;
+            }
+            case "worldshot":
+                RenderCanvas(Path.Combine(Dir, (string.IsNullOrEmpty(arg) ? "worldshot" : arg) + ".png"), 1920, 1080, true);
+                break;
+            case "townwarp":
+            {
+                // townwarp:x,y = reload the town with the hero standing at tile (x, y) (play mode)
+                var xy = arg.Split(',');
+                if (!playing || xy.Length != 2 || !float.TryParse(xy[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float wx) || !float.TryParse(xy[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float wy)) { Append("townwarp: play mode and x,y needed"); break; }
+                GameSession.TownSpawn = null;
+                GameSession.TeleportTo = null;
+                GameSession.TownFeet = new Vector2(wx, wy);
+                UnityEngine.SceneManagement.SceneManager.LoadScene(SceneNames.Town);
+                Append($"townwarp: {wx}, {wy}");
                 break;
             }
             case "shot":

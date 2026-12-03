@@ -23,7 +23,7 @@ public class BossScreen : MonoBehaviour
         BossConfig.Reload(); // pick up edits made in the boss editor
         UIFactory.CreateBackground(root, new Color(0.45f, 0.06f, 0.1f, 0.9f), UIFactory.BgDark, out _);
         UIFactory.CreateTopBarWithCurrency(root, "BOSS", out Button back, out _);
-        back.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        back.onClick.AddListener(() => GameSession.Back());
 
         var cfg = BossConfig.Current;
         if (!PlayerProfile.BossUnlocked)

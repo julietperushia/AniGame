@@ -60,6 +60,13 @@ public class SaveData
     public long farmLastCollect;
     public float[] farmCarry = new float[5];
     public int farmCollects;
+
+    /// <summary>Open world: the seed the whole map is made from (0 = not made yet) and the NPCs beaten (they are gone for good).</summary>
+    public int worldSeed;
+    public List<string> npcDefeated = new List<string>();
+    /// <summary>Where the hero last stood in the town / world (tiles): the game reopens there.</summary>
+    public bool hasTownPos;
+    public float townX, townY;
     public List<string> tutorialsOffered = new List<string>();
 
     public int battlesWon;
@@ -362,6 +369,7 @@ public static partial class PlayerProfile
         if (data.buffs == null) data.buffs = new List<string>();
         if (data.tutorialsDone == null) data.tutorialsDone = new List<string>();
         if (data.tutorialsOffered == null) data.tutorialsOffered = new List<string>();
+        if (data.npcDefeated == null) data.npcDefeated = new List<string>();
         if (data.farmLevel < 1) data.farmLevel = 1;
         if (data.farmCarry == null || data.farmCarry.Length < 5) data.farmCarry = new float[5];
         if (data.farmLastCollect <= 0 || data.farmLastCollect > Now) data.farmLastCollect = Now; // the farm starts filling now
@@ -496,6 +504,7 @@ public static partial class PlayerProfile
         if (Has(b.id)) return "Already owned";
         if (b.currency == BuffCurrency.Gold && Data.gold < b.price) return $"Needs {b.price:N0} gold";
         if (b.currency == BuffCurrency.Diamonds && Data.diamonds < b.price) return $"Needs {b.price:N0} diamonds";
+        if (b.fragments > 0 && Data.fragments < b.fragments) return $"Needs {b.fragments:N0} fragments (you have {Data.fragments:N0})";
         return null;
     }
 
@@ -506,6 +515,7 @@ public static partial class PlayerProfile
         if (err != null) return err;
         if (b.currency == BuffCurrency.Gold) SpendGold(b.price);
         else Data.diamonds -= b.price;
+        if (b.fragments > 0) Data.fragments -= b.fragments;
         Data.buffs.Add(b.id);
         if (b.id == Buffs.PotionOfStamina) Data.stamina = Mathf.Min(MaxStamina, Data.stamina + Buffs.PotionMaxStamina);
         Save();

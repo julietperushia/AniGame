@@ -2,7 +2,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Background music from UITheme (menuMusic / battleMusic / gachaMusic, provided in Assets/Art/UserArt/Audio).
+/// Background music: the sound bank's tracks (Assets/Art/SoundSFX: menu, town, calm, night, battle) first, else UITheme
+/// (menuMusic / battleMusic / gachaMusic, provided in Assets/Art/UserArt/Audio).
 /// Created automatically, survives scene loads and cross-fades when the track changes. Silent when no clip is set.
 /// </summary>
 public class MusicPlayer : MonoBehaviour
@@ -33,12 +34,35 @@ public class MusicPlayer : MonoBehaviour
         PlayFor(SceneManager.GetActiveScene().name);
     }
 
+    /// <summary>Which sound-bank track a screen plays.</summary>
+    static string MusicId(string scene)
+    {
+        switch (scene)
+        {
+            case SceneNames.Battle: case SceneNames.TeamBattle: return "battle";
+            case SceneNames.Town: case SceneNames.Tower: case SceneNames.LocationMap: return "town";
+            case SceneNames.MainMenu: case SceneNames.Character: return "menu";
+            case SceneNames.HiddenLocation: case SceneNames.Boss: case SceneNames.Minigames: return "night";
+            default: return "calm"; // collection, library, buffs, shop, gacha, farm
+        }
+    }
+
     void PlayFor(string scene)
     {
+        AudioClip clip = null;
+        var bank = SoundBank.Instance;
+        if (bank != null)
+        {
+            clip = bank.Music(MusicId(scene));
+            if (clip == null) clip = bank.Music("menu");
+        }
         var theme = UITheme.Instance;
-        if (theme == null) return;
-        AudioClip clip = scene == SceneNames.Battle ? theme.battleMusic : scene == SceneNames.Gacha ? theme.gachaMusic : theme.menuMusic;
-        if (clip == null) clip = theme.menuMusic;
+        if (clip == null && theme != null)
+        {
+            clip = scene == SceneNames.Battle ? theme.battleMusic : scene == SceneNames.Gacha ? theme.gachaMusic : theme.menuMusic;
+            if (clip == null) clip = theme.menuMusic;
+        }
+        if (clip == null && current.clip == null) return;
         if (current.clip == clip && current.isPlaying) return;
         var next = current == a ? b : a;
         next.clip = clip;

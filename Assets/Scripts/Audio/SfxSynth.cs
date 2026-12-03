@@ -64,10 +64,34 @@ public class SfxSynth : MonoBehaviour
         if (!Application.isPlaying || Volume <= 0f) return;
         var s = Instance;
         if (s == null || s.source == null) return;
-        var clip = s.GetClip(id);
+        // real recordings from Assets/Art/SoundSFX (Resources/SoundBank) first
+        var bank = SoundBank.Instance;
+        if (bank != null && bank.Sfx(id, out AudioClip real, out float bankVolume))
+        {
+            s.source.pitch = pitch;
+            s.source.PlayOneShot(real, Mathf.Clamp01(volume * Volume * bankVolume));
+            return;
+        }
+        var clip = s.GetClip(Fallback(id));
         if (clip == null) return;
         s.source.pitch = pitch;
         s.source.PlayOneShot(clip, Mathf.Clamp01(volume * Volume));
+    }
+
+    /// <summary>Sound-bank ids that have a synthesised stand-in when the bank doesn't have them.</summary>
+    static string Fallback(string id)
+    {
+        switch (id)
+        {
+            case "sword_hit": return "hit";
+            case "sword_crit": return "crit";
+            case "sword_swing": return "swing";
+            case "sword_miss": return "miss";
+            case "charge_up": return "charge";
+            case "hurt": return "impact";
+            case "pack": return "buff";
+            default: return id;
+        }
     }
 
     AudioClip GetClip(string id)

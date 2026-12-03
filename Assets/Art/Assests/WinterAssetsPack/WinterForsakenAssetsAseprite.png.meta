@@ -1,0 +1,572 @@
+fileFormatVersion: 2
+guid: 1f278d55b23b5a44697b0c0c8a4e78a6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4146349136290305296
+    second: WinterForsakenAssetsAseprite_0
+  - first:
+      213: -2257886164063643939
+    second: WinterForsakenAssetsAseprite_1
+  - first:
+      213: 7522324828663250218
+    second: WinterForsakenAssetsAseprite_2
+  - first:
+      213: 5676839792757851556
+    second: WinterForsakenAssetsAseprite_3
+  - first:
+      213: 509375952308941036
+    second: WinterForsakenAssetsAseprite_4
+  - first:
+      213: 5962379751354624086
+    second: WinterForsakenAssetsAseprite_5
+  - first:
+      213: -7970443869313680437
+    second: WinterForsakenAssetsAseprite_6
+  - first:
+      213: 1338312173253671623
+    second: WinterForsakenAssetsAseprite_7
+  - first:
+      213: -7664530585918852988
+    second: WinterForsakenAssetsAseprite_8
+  - first:
+      213: -8536359057196774899
+    second: WinterForsakenAssetsAseprite_9
+  - first:
+      213: 6526488993240934672
+    second: WinterForsakenAssetsAseprite_10
+  - first:
+      213: 1131100985732902208
+    second: WinterForsakenAssetsAseprite_11
+  - first:
+      213: -8789709003478639306
+    second: WinterForsakenAssetsAseprite_12
+  - first:
+      213: 7382298307256716395
+    second: WinterForsakenAssetsAseprite_13
+  - first:
+      213: -8764760255620934581
+    second: WinterForsakenAssetsAseprite_14
+  - first:
+      213: 2879813772429571911
+    second: WinterForsakenAssetsAseprite_15
+  - first:
+      213: 4014724363277191346
+    second: WinterForsakenAssetsAseprite_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 257
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fa2ba8cd653576c0800000000000000
+      internalID: -4146349136290305296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_1
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 96
+        width: 30
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd697bf1f706aa0e0800000000000000
+      internalID: -2257886164063643939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_2
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 96
+        width: 29
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2df291a39aa46860800000000000000
+      internalID: 7522324828663250218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_3
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 96
+        width: 30
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a5422ed6bf28ce40800000000000000
+      internalID: 5676839792757851556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_4
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 95
+        width: 29
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce03086dabaa11700800000000000000
+      internalID: 509375952308941036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_5
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 118
+        width: 24
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65869773bc0aeb250800000000000000
+      internalID: 5962379751354624086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_6
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 130
+        width: 33
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcb3e53b78b436190800000000000000
+      internalID: -7970443869313680437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_7
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 127
+        width: 17
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cabd55b4d3a29210800000000000000
+      internalID: 1338312173253671623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_8
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 129
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 480b0306a0e12a590800000000000000
+      internalID: -7664530585918852988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_9
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 0
+        width: 52
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0a09904aa2c88980800000000000000
+      internalID: -8536359057196774899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_10
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 81
+        width: 32
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0196f98192fb29a50800000000000000
+      internalID: 6526488993240934672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_11
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 80
+        width: 29
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04d24bb8a5a72bf00800000000000000
+      internalID: 1131100985732902208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_12
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 82
+        width: 27
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63d5a903b3ea40680800000000000000
+      internalID: -8789709003478639306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_13
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 0
+        width: 59
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6c01068231337660800000000000000
+      internalID: 7382298307256716395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_14
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 0
+        width: 59
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4490463cf05d5680800000000000000
+      internalID: -8764760255620934581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_15
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 0
+        width: 42
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74731fc3e5727f720800000000000000
+      internalID: 2879813772429571911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WinterForsakenAssetsAseprite_16
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 0
+        width: 40
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b84e38998a27b730800000000000000
+      internalID: 4014724363277191346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      WinterForsakenAssetsAseprite_0: -4146349136290305296
+      WinterForsakenAssetsAseprite_1: -2257886164063643939
+      WinterForsakenAssetsAseprite_10: 6526488993240934672
+      WinterForsakenAssetsAseprite_11: 1131100985732902208
+      WinterForsakenAssetsAseprite_12: -8789709003478639306
+      WinterForsakenAssetsAseprite_13: 7382298307256716395
+      WinterForsakenAssetsAseprite_14: -8764760255620934581
+      WinterForsakenAssetsAseprite_15: 2879813772429571911
+      WinterForsakenAssetsAseprite_16: 4014724363277191346
+      WinterForsakenAssetsAseprite_2: 7522324828663250218
+      WinterForsakenAssetsAseprite_3: 5676839792757851556
+      WinterForsakenAssetsAseprite_4: 509375952308941036
+      WinterForsakenAssetsAseprite_5: 5962379751354624086
+      WinterForsakenAssetsAseprite_6: -7970443869313680437
+      WinterForsakenAssetsAseprite_7: 1338312173253671623
+      WinterForsakenAssetsAseprite_8: -7664530585918852988
+      WinterForsakenAssetsAseprite_9: -8536359057196774899
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

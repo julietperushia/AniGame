@@ -6,9 +6,129 @@ Newest first. From now on, add an entry under **Unreleased** with every meaningf
 Entries dated before the initial commit are **reconstructed** from the names of the `_Backup_before_*` folders
 and from dated comments in the code. They are not a full record.
 
-## Unreleased (working tree, 2026-11-26)
+## Unreleased (working tree, 2026-11-29)
+
+### Changed (traveller economy, 3v3 log, saved position)
+- **Traveller rewards cut** (they never run out and fights are free, so they pay about a replay): 1v1 = the floor's
+  gold (was 3x), 1 diamond per 25 LOC (1-4; was 3 + LOC/4), 1 Fusion Orb, 10% Element / 10% Talent Orb; 3v3 =
+  Hidden Location replay gold (25% of a first clear; was 2x a first clear), 1 + Hidden LOC / 4 diamonds (1-6; was a
+  first clear's), 1 Fusion Orb, 10% / 10% orbs (was 70% / 70%). Card chance: 1v1 = the normal floor chance (was
+  2x + 10%), 3v3 = 5% (was 50%). God Orb from a God traveller = the floor chance (was 2x). Numbers at the top of
+  `PlayerProfile.World.cs` (`NpcFusionOrbs`, `NpcOrbChance`, `NpcTeamCardChance`, `NpcDiamondLocStep`).
+- **3v3 battle log scrolls** (last 250 lines, follows the newest line unless you scrolled up), like the 1v1 log.
+- **The hero's place is saved**: `SaveData.hasTownPos / townX / townY` follow the hero every frame, are written when
+  leaving town (buildings, MENU, fights), on quit / pause and every minute of walking; a new session starts there.
+
+### Added (farm buffs, gold + fragments)
+- **Farmer** (+15% farm fragments), **Lazy** (+10% storage), **Hardwork** (farm time x1.1: production and filling),
+  **Reserve** (on collect, 15% of the collected farm time goes back into the storage), **Bargain** (-20% upgrade
+  fragments). `BuffDefinition.fragments` (extra price), `BuffGroup.Farm` (shown under the economy column),
+  pixel-art icons until UI art is regenerated (`Buffs.PixelIcon`). Farm screen: production / storage / "full in"
+  include the buffs, a line lists the owned ones, Reserve shows what stayed in the storage.
+- Dev bridge: `buildscene:Name` rebuilds one generated scene (used for Buffs).
+
+### Added (open world)
+- **An endless world around the town**, in chunks of 16 x 16 tiles built as you walk (the 5 x 5 chunks around the
+  hero, two per frame, nearest first; chunks more than 3 away are freed). Everything comes from a **world seed** in
+  the save (`worldSeed`, made on the first visit), so the same save always shows the same world, like a Minecraft
+  seed. Grass and winding dirt roads on a Tilemap (dual-grid edges), four biomes (forest, pine woods, rocky, meadow)
+  with trees, rocks, stumps and grass, campfires, and wandering animals (bear, boar, bunny, deer, stag, fox, wolf,
+  bird). Roads continue the town's four exits.
+- **Travellers (NPCs)**: one or two per chunk (none next to town), with a seeded name, rank, story, challenge and
+  win / lose lines. E or click opens their dialog: story (NEXT), power, mode, their card(s) shown like a LOC enemy,
+  the reward, FIGHT / LEAVE.
+  - **Farther = stronger**: power = about 1 + 4.2 per chunk past the first (+-3), the LOC their card comes from.
+  - **1v1** (active slot vs that campaign floor's card) or **3v3** (28 % of travellers from 3 chunks out: your 3
+    slots vs a Hidden Location team scaled to their power). 3v3 needs the Hidden Location rule (3 Mythic+ cards):
+    without it FIGHT is off and they say you are too weak.
+  - **Free** (no stamina), retry until you win, never touches LOC / Hidden progress. 1v1 runs in `Battle`, 3v3 in
+    `TeamBattle` (`GameSession.StartNpcBattle`); BACK / TOWN return to where you stood.
+  - **Pays once**, scaled with power: gold, diamonds, Fusion Orbs, a chance of an Element / Talent Orb and of a
+    card (your hero at the rarity of their card; a God enemy can drop a God Orb). Then they **leave for good**: the
+    save only keeps the ids of beaten travellers (`npcDefeated`, `"chunkX,chunkY,index"`).
+- **The Old Mine and the Hidden Portal left the town**: the mine stands about 4.5 chunks east on the east road, the
+  portal about 4.5 chunks north beside the north road. The button screen's BOSS / HIDDEN still teleport there.
+- **The minimap follows you**: 64 x 48 tiles around the hero (built from the loaded chunks), travellers in red, the
+  mine (gold) and portal (purple) pinned to the edge while far away.
+- Library > Town: "The open world" and "Travellers". Town tour: an open-world step; mine and portal steps give the way.
+- Dev bridge: `townwarp:x,y` (reload the town with the hero there), `npctalk` (dialog of the nearest traveller),
+  `worldshot:name`; `render` now draws the UI layer only.
+- Files: `Town/WorldGen.cs` (seeded generation), `Town/WorldStreamer.cs` (chunks, tilemap, minimap colours),
+  `Town/WorldNpc.cs`, `Town/WorldAnimal.cs`, `Town/NpcDialog.cs`, `Data/NpcInfo.cs`, `Data/PlayerProfile.World.cs`.
+  `TownGrid` keeps one walk grid per loaded chunk (unloaded = blocked); A* searches a window around the hero.
+
+### Changed
+- The camera no longer stops at the town's edges. A bakery was added in the south-east corner of town.
+
+### Changed (town is the whole game)
+- **The game starts in the town** (Town is the first scene; when Unity opens the button screen by itself it goes
+  straight to the town). The old main menu is now the **button screen**: YOUR HOUSE, MENU or Escape in town opens it;
+  its "< TOWN" / Escape returns. Its module buttons **teleport** the hero to the building (light burst, the knight
+  materialises) and the building opens by itself: PLAY = Spire, COLLECTION / build slots = card chest, FARM, GACHA,
+  SHOP, BUFFS, LIBRARY, CHARACTER, HIDDEN (if open), BOSS (if open), MINIGAMES, TUTORIAL = school. SETTINGS, RESET
+  and QUIT stay on the button screen.
+- **Storage** (the Storage House, where the Tavern was) opens SETTINGS in town; EXPORT / IMPORT SAVE opens the
+  button screen's save panel.
+- **Minimap** (top left): the town, a red dot for the hero, the visible area, and the hero's tile as (x, y)
+  (x east, y north, (0, 0) = south-west corner).
+- **Clean hitboxes**: the walk grid comes from the visible pixels of each sprite (8 px cells, a cell blocks when a
+  third of it is solid): houses block their lower 78 %, trees only their trunk, bushes / props their lower half.
+  No more invisible walls.
+- **The Spire is tall, not deep**: only its base blocks, so you can walk behind it (the tower hides the knight).
+
+### Changed (tours, battle pause, BACK)
+- **Town tour** visits every building: the camera glides to it and the tour frames it (steps target `world:<id>`;
+  `TutorialRunner.WorldRect` / `WorldFocus` are provided by the town). 17 steps: Spire, house, chest, guild,
+  merchant, fortune teller, wizard, library, farm, toy maker, school, old mine, portal, getting in, resources, menu.
+- **Battle tour pauses the battle**: playback waits between events and inside them (`UI/PausableWait.cs`) while
+  `TutorialRunner.HoldBattle` is true: the tour is running, queued for this battle, or its first-battle offer is
+  up (the first battle waits for START TOUR / NOT NOW). 1v1 and 3v3.
+- **BACK / Escape go to the previous screen** (`GameSession.Back`, a history kept by `GameSession.LoadScene`):
+  e.g. Hidden Location > CHANGE TEAM > BACK = Hidden Location. Fights are never returned to; going to a screen
+  already in the trail cuts the trail there. With no history, BACK goes to the town (location map: the Spire).
+
+### Added (sound, Escape, portal)
+- **Real music and sounds** from `Assets/Art/SoundSFX`, collected into `Assets/Resources/SoundBank.asset` by
+  `Editor/SoundBankBuilder.cs` (builds itself when missing; Tools > AniGame > Steps > Build Sound Bank to redo it;
+  entries editable in the Inspector). Music per screen (`Audio/MusicPlayer.cs`): menu = Willow's Waltz (main menu,
+  character), town = Mosslight Market (town, Spire, map), calm = Tea Beneath the Trees (collection, library, buffs,
+  shop, gacha, farm), night = Burrow Beneath the Stars (Hidden Location, boss, minigames), battle = BGM7 Twilight
+  Battle (1v1 and 3v3 fights). Sounds (`Audio/SfxSynth.cs` plays bank clips first, synth as fallback): every button
+  = Menu Select 1-4, opening a pack = pack_open, attacks = human_atk_sword, hits = sword_hit (crits louder + a
+  human_damage cry), misses/evades = sword_miss, charging = human_charge, knock-outs = human_damage. Music .mp3/.ogg
+  is used when a .wav copy exists (the .wav copies are not needed).
+- **Escape** (`UI/EscapeRouter.cs`): closes the top dialog (CLOSE / X / CANCEL / OK / NOT NOW), otherwise presses
+  the screen's BACK (in town: MENU). Dialogs with their own Escape handling and the guided tours keep theirs.
+- **Town**: buildings can be used from any side (walk up to any wall and press E; clicking a building walks to the
+  door or the nearest free wall). The Hidden Portal always spins; entering it plays a portal animation (the crystal
+  speeds up, the knight is pulled in, purple flash) and coming back pops the knight out of it. The Hidden Location
+  screen shows the animated crystal (`UI/UIFrameAnim.cs`).
+
+### Changed
+- **Town art now comes from the packs in `Assets/Art/Assests`** (replacing the generated art): the player is the
+  animated Knight (idle 4 + walk 7 frames, flipped for left), buildings from Tiny Top-Down Village (Spire = the clock
+  tower made 7 bands taller; house = Stone Village House; Adventurers' Guild = character; Merchant House = shop;
+  Fortune Teller's Tent = gacha; Wizard Hut = buffs; Library; Farmer's House = farm; Toy Maker's = minigames;
+  Mine Entrance = bosses; School = tutorials; Tavern and Church as scenery), the portal shard GIF (9 frames) as the
+  Hidden Portal, Mystic Woods grass/dirt (dual-grid paths), trees, bushes, chest (opens when you come
+  close), signs, crates and slimes, and trees/rocks/flowers from pixel_16_woods. Map 40x30 tiles; 16 px art drawn at
+  2x (32 px per tile), the knight at 1x. Spire screen uses the clock tower pieces at 6x.
 
 ### Added
+- **Pixel-art town** (scene `Town`), the new hub: a 44x32-tile Stardew-style town drawn at 32 px per tile. Walk with
+  WASD / arrows (Shift runs) or click to walk (A* on an 8 px walk grid); E / Space / Enter or a click on a building goes
+  in, and leaving a module brings you back out of its door. Buildings: The Spire (LOCs), House + Card Chest
+  (collection), Hero Statue (character), Orb Merchant (shop), Pack Shrine (gacha), Enchanter (buffs), Library, Farm,
+  Arcade Tent (minigames), Boss Gate (chained while locked), Hidden Portal (grey while asleep), notice board + sage
+  (tutorials, tips). Signs over buildings show the farm fill, minigame READY, new tours and unlock progress. Pixel
+  camera: URP Pixel Perfect Camera, 640x360 reference (3x at 1080p). MENU opens the classic main menu.
+- **The Spire** (scene `Tower`): the 100 LOCs as floors of one tall tower, LOC 1 at the bottom; click a floor to open it
+  on the location map. The location map's BACK returns to the Spire; every other screen's BACK returns to town.
+- Art: original pixel art generated by script (`Assets/Resources/Pixel`, 59 sprites + `town_layout.json` with
+  positions, colliders, doors and the walk grid). Import settings by `Editor/PixelArtImporter.cs`
+  (Tools > AniGame > Reimport Pixel Art). Scenes: `Editor/TownSceneBuilder.cs` builds Town and Tower by itself once
+  (or Tools > AniGame > Steps > Build Town Scenes). Code: `Scripts/Town/*`. Town and Spire tutorials and Library
+  entries (Library > Town) added.
 - **Resource farm** (main menu > FARM, scene `Farm`): one level, upgraded with fragments (10 for level 2, x2 per level,
   max 30). Per hour: fragments 10 +10/level, gold 100 +150/level, card materials 1 +1 every 2 levels, orbs 1 +1 every 3 levels
   (Fusion / Element / Talent weighted 1 / shop price), diamonds 1 +1 every 2 levels. Storage 4 h +30 min/level; a full

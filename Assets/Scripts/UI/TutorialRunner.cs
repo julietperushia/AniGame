@@ -20,6 +20,31 @@ public class TutorialRunner : MonoBehaviour
     public static bool BattleTourQueued;
     public static bool IsRunning => instance != null && instance.def != null;
 
+    /// <summary>
+    /// True while a battle must wait: a tour is running on the battle screen, the battle tour is about to start,
+    /// or the first-battle tour offer is up (or about to appear). Battle playback checks this between events.
+    /// </summary>
+    public static bool HoldBattle
+    {
+        get
+        {
+            string scene = SceneManager.GetActiveScene().name;
+            if (scene != SceneNames.Battle && scene != SceneNames.TeamBattle) return false;
+            if (IsRunning) return true;
+            if (instance == null) return false;
+            if (instance.offerDef != null && instance.offerBox != null && instance.offerBox.activeSelf) return true;
+            if (scene == SceneNames.Battle && (BattleTourQueued || pendingTour == "battle" || instance.awaitOffer)) return true;
+            return false;
+        }
+    }
+    bool awaitOffer; // the first-battle offer will appear in a moment
+
+    /// <summary>World objects as tour targets ("world:id" in a step): the town gives their screen rectangle
+    /// (pixels) and pans its camera to them.</summary>
+    public static System.Func<string, Rect?> WorldRect;
+    public static System.Action<string> WorldFocus;
+    static bool IsWorld(string target) => target != null && target.StartsWith("world:");
+
     const float PanelWidth = 640f;
     RectTransform root;
     readonly Image[] dims = new Image[4];
@@ -83,14 +108,25 @@ public class TutorialRunner : MonoBehaviour
         r.HideOffer();
         if (r.donePanel != null) r.donePanel.SetActive(false);
         r.StopAllCoroutines();
+        r.awaitOffer = scene == SceneNames.Battle && TutorialConfig.Current.offerOnFirstVisit
+                       && !PlayerProfile.WasTutorialOffered("battle") && !PlayerProfile.IsTutorialDone("battle");
         r.StartCoroutine(r.AfterLoad(scene));
     }
 
     IEnumerator AfterLoad(string scene)
     {
-        yield return new WaitForSecondsRealtime(0.75f); // the scene builds its UI and slides its panels in
+        try
+        {
+            yield return new WaitForSecondsRealtime(0.75f); // the scene builds its UI and slides its panels in
+            yield return AfterLoadSteps(scene);
+        }
+        finally { awaitOffer = false; }
+    }
+
+    IEnumerator AfterLoadSteps(string scene)
+    {
         if (SceneManager.GetActiveScene().name != scene || def != null) yield break;
-        if (scene == SceneNames.MainMenu && !PlayerProfile.HasCharacter) yield break; // about to open character creation
+        if ((scene == SceneNames.MainMenu || scene == SceneNames.Town) && !PlayerProfile.HasCharacter) yield break; // about to open character creation
 
         if (!string.IsNullOrEmpty(pendingTour))
         {
@@ -172,6 +208,7 @@ public class TutorialRunner : MonoBehaviour
     {
         Unhook();
         var st = def.steps[index];
+        WorldFocus?.Invoke(IsWorld(st.target) ? st.target.Substring(6) : null);
         titleText.text = st.title.ToUpperInvariant();
         bodyText.text = st.text;
         counterText.text = $"{def.title.ToUpperInvariant()}   {index + 1} / {def.steps.Count}";
@@ -210,6 +247,7 @@ public class TutorialRunner : MonoBehaviour
         def = null;
         preview = false;
         target = null;
+        WorldFocus?.Invoke(null);
         SetOverlay(false);
         if (pausedTime) { Time.timeScale = savedTimeScale; pausedTime = false; }
         if (wasPreview || silent) return;
@@ -270,7 +308,7 @@ public class TutorialRunner : MonoBehaviour
         }
         var st = def.steps[index];
         if (target != null && !target.gameObject.activeInHierarchy) target = null;
-        if (target == null && !string.IsNullOrEmpty(st.target) && Time.realtimeSinceStartup < findUntil)
+        if (target == null && !string.IsNullOrEmpty(st.target) && !IsWorld(st.target) && Time.realtimeSinceStartup < findUntil)
         {
             target = Resolve(st.target);
             if (target != null && st.click)
@@ -313,6 +351,15 @@ public class TutorialRunner : MonoBehaviour
     bool TargetRect(out Rect r)
     {
         r = default;
+        if (def != null && index < def.steps.Count && IsWorld(def.steps[index].target))
+        {
+            var px = WorldRect?.Invoke(def.steps[index].target.Substring(6));
+            if (px == null) return false;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, px.Value.min, null, out Vector2 a);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, px.Value.max, null, out Vector2 b);
+            r = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+            return r.width > 2f && r.height > 2f;
+        }
         if (target == null) return false;
         var corners = new Vector3[4];
         target.GetWorldCorners(corners);

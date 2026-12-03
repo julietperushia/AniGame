@@ -29,7 +29,7 @@ public static class AniGameSetup
     const string TalentFolder = "Assets/Scriptable Objects/Talent";
     public const string ReportPath = "Logs/AniGame_Report.txt";
 
-    static readonly string[] SceneOrder = { SceneNames.MainMenu, SceneNames.Character, SceneNames.LocationMap, SceneNames.Collection, SceneNames.Gacha, SceneNames.Shop, SceneNames.Buffs, SceneNames.Library, SceneNames.Battle, SceneNames.HiddenLocation, SceneNames.TeamBattle, SceneNames.Boss, SceneNames.Minigames, SceneNames.Farm };
+    static readonly string[] SceneOrder = { SceneNames.Town, SceneNames.MainMenu, SceneNames.Character, SceneNames.LocationMap, SceneNames.Collection, SceneNames.Gacha, SceneNames.Shop, SceneNames.Buffs, SceneNames.Library, SceneNames.Battle, SceneNames.HiddenLocation, SceneNames.TeamBattle, SceneNames.Boss, SceneNames.Minigames, SceneNames.Farm, SceneNames.Tower };
 
     // ------------------------------------------------------------------ menu
 
@@ -455,6 +455,8 @@ public static class AniGameSetup
         BuildScene(SceneNames.Boss, c => BossScreen.BuildLayout(c));
         BuildScene(SceneNames.Minigames, c => MinigamesScreen.BuildLayout(c));
         BuildScene(SceneNames.Farm, c => FarmScreen.BuildLayout(c));
+        BuildScene(SceneNames.Town, c => TownScreen.BuildLayout(c));
+        BuildScene(SceneNames.Tower, c => TowerScreen.BuildLayout(c));
 
         // Build settings: our scenes first, keep any other scenes that were already listed.
         var list = new List<EditorBuildSettingsScene>();
@@ -467,7 +469,7 @@ public static class AniGameSetup
         return $"Scenes: {string.Join(", ", SceneOrder)} built and added to Build Settings.";
     }
 
-    static void BuildScene(string name, Action<RectTransform> build)
+    internal static void BuildScene(string name, Action<RectTransform> build)
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 

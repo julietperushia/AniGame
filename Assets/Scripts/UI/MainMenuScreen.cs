@@ -47,14 +47,23 @@ public class MainMenuScreen : MonoBehaviour
             GameSession.LoadScene(SceneNames.Character);
             return;
         }
-        if (buffsButton != null) buffsButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Buffs));
-        if (libraryButton != null) libraryButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Library));
-        if (characterButton != null) characterButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Character));
+        // The game lives in the town: this button screen opens from YOUR HOUSE, or MENU / Escape in town.
+        // When Unity opens it by itself (game start), go straight to the town.
+        if (!GameSession.Navigated && Application.CanStreamedLevelBeLoaded(SceneNames.Town))
+        {
+            GameSession.Navigated = true;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(SceneNames.Town);
+            return;
+        }
+        BuildBackButton();
+        if (buffsButton != null) buffsButton.onClick.AddListener(() => Teleport("enchant", SceneNames.Buffs));
+        if (libraryButton != null) libraryButton.onClick.AddListener(() => Teleport("library", SceneNames.Library));
+        if (characterButton != null) characterButton.onClick.AddListener(() => Teleport("guild", SceneNames.Character));
         SetupSavePanel();
-        playButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.LocationMap));
-        cardsButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Collection));
-        gachaButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Gacha));
-        shopButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Shop));
+        playButton.onClick.AddListener(() => Teleport("tower", SceneNames.LocationMap));
+        cardsButton.onClick.AddListener(() => Teleport("chest", SceneNames.Collection));
+        gachaButton.onClick.AddListener(() => Teleport("shrine", SceneNames.Gacha));
+        shopButton.onClick.AddListener(() => Teleport("stall", SceneNames.Shop));
         resetButton.onClick.AddListener(OnReset);
         quitButton.onClick.AddListener(() =>
         {
@@ -98,6 +107,35 @@ public class MainMenuScreen : MonoBehaviour
         TestModePanel.AddButton(transform, () => { RefreshProfile(); BuildShowcase(); BuildHiddenButton(); });
         StartCoroutine(RefreshLoop());
         StartCoroutine(TitleAnimation());
+        if (GameSession.OpenSaveData && savePanel != null)
+        {
+            GameSession.OpenSaveData = false; // asked from the town's Storage > Settings
+            OpenSavePanel();
+        }
+    }
+
+    /// <summary>A module that is a building in town: go back to town and teleport the hero there (it then opens).
+    /// Without the town scene, the module opens directly.</summary>
+    void Teleport(string spot, string fallbackScene, System.Action fallback = null)
+    {
+        if (Application.CanStreamedLevelBeLoaded(SceneNames.Town))
+        {
+            GameSession.TeleportTo = spot;
+            SfxSynth.Play("charge_up", 0.5f, 1.2f);
+            GameSession.LoadScene(SceneNames.Town);
+        }
+        else if (fallbackScene != null) GameSession.LoadScene(fallbackScene);
+        else fallback?.Invoke();
+    }
+
+    /// <summary>BACK (and Escape) returns to the town.</summary>
+    void BuildBackButton()
+    {
+        if (!Application.CanStreamedLevelBeLoaded(SceneNames.Town)) return;
+        var back = UIFactory.CreateButton(transform, "BackButton", "< TOWN", UIFactory.PanelLight, 26);
+        UIFactory.Place((RectTransform)back.transform, new Vector2(0f, 1f), new Vector2(24f, -16f), new Vector2(170f, 56f));
+        back.onClick.AddListener(() => GameSession.Back(SceneNames.Town));
+        TooltipTrigger.Add(back.image, "<b>Back to town</b> (Escape)\nThe buttons here teleport you to their building in town.");
     }
 
     IEnumerator RefreshLoop()
@@ -157,7 +195,7 @@ public class MainMenuScreen : MonoBehaviour
             UIFactory.BestFit(UIFactory.ButtonLabel(hiddenButton), 11);
             hiddenButton.onClick.AddListener(() =>
             {
-                if (PlayerProfile.HiddenUnlocked) GameSession.LoadScene(SceneNames.HiddenLocation);
+                if (PlayerProfile.HiddenUnlocked) Teleport("portal", SceneNames.HiddenLocation);
                 else
                 {
                     SfxSynth.Play("fail", 0.6f);
@@ -185,7 +223,7 @@ public class MainMenuScreen : MonoBehaviour
             UIFactory.TopLeft((RectTransform)bossButton.transform, 132, 430, 124, 60);
             bossButton.onClick.AddListener(() =>
             {
-                if (PlayerProfile.BossUnlocked) GameSession.LoadScene(SceneNames.Boss);
+                if (PlayerProfile.BossUnlocked) Teleport("boss", SceneNames.Boss);
                 else
                 {
                     SfxSynth.Play("fail", 0.6f);
@@ -205,7 +243,7 @@ public class MainMenuScreen : MonoBehaviour
             minigamesButton = UIFactory.CreateButton(parent, "MinigamesButton", "MINIGAMES", new Color(0.15f, 0.55f, 0.75f), 20);
             UIFactory.TopLeft((RectTransform)minigamesButton.transform, 264, 430, 124, 60);
             UIFactory.BestFit(UIFactory.ButtonLabel(minigamesButton), 11);
-            minigamesButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Minigames));
+            minigamesButton.onClick.AddListener(() => Teleport("tent", SceneNames.Minigames));
             TooltipTrigger.Add(minigamesButton.image, "<b>Minigames</b>\nFlappy Hero, Anime Quiz, Lucky 777, Roulette, Higher or Lower and Memory Match. Play one, then wait for the cooldown.");
         }
         int left = PlayerProfile.MinigameCooldownLeft;
@@ -219,7 +257,7 @@ public class MainMenuScreen : MonoBehaviour
             UIFactory.TopLeft((RectTransform)farmButton.transform, 340, 108, 180, 76);
             farmButton.onClick.AddListener(() =>
             {
-                if (Application.CanStreamedLevelBeLoaded(SceneNames.Farm)) GameSession.LoadScene(SceneNames.Farm);
+                if (Application.CanStreamedLevelBeLoaded(SceneNames.Farm)) Teleport("barn", SceneNames.Farm);
                 else subtitleText.text = "<color=#FF9E9E>The Farm scene isn't built yet: Tools > AniGame > Steps > Build Scenes.</color>";
             });
             TooltipTrigger.Add(farmButton.image, "<b>Farm</b>\nMakes fragments, gold, card materials, orbs and diamonds every hour, even while the game is closed. Collect before the storage is full; upgrade it with fragments.");
@@ -235,7 +273,7 @@ public class MainMenuScreen : MonoBehaviour
             tutorialButton = UIFactory.CreateButton(parent, "TutorialButton", "TUTORIAL", new Color(0.9f, 0.6f, 0.15f), 20);
             UIFactory.TopLeft((RectTransform)tutorialButton.transform, 396, 430, 124, 60);
             UIFactory.BestFit(UIFactory.ButtonLabel(tutorialButton), 11);
-            tutorialButton.onClick.AddListener(() => TutorialMenu.Open(transform));
+            tutorialButton.onClick.AddListener(() => Teleport("board", null, () => TutorialMenu.Open(transform)));
             TooltipTrigger.Add(tutorialButton.image, "<b>Tutorial</b>\nA guided tour of every screen (each gives a small reward the first time) and the tutorial book with everything explained.");
         }
         int toursLeft = TutorialContent.All.Count(t => !PlayerProfile.IsTutorialDone(t.id));
@@ -272,7 +310,7 @@ public class MainMenuScreen : MonoBehaviour
             rt.pivot = new Vector2(0.5f, 0.5f);
             tile.SetInstance(card, slot.build);
             tile.SetBadge(i == PlayerProfile.ActiveSlot ? $"SLOT {i + 1}  MAIN" : $"SLOT {i + 1}", i == PlayerProfile.ActiveSlot ? UIFactory.Accent2 : UIFactory.Accent);
-            tile.button.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Collection));
+            tile.button.onClick.AddListener(() => Teleport("chest", SceneNames.Collection));
             shown++;
         }
         for (int i = 0; i < showcase.childCount; i++)

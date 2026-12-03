@@ -18,7 +18,7 @@ public class LibraryScreen : MonoBehaviour
     public ScrollRect scroll;
     public Text countText;
 
-    static readonly string[] Categories = { "All", "Elements", "Items", "Stats & Rarity", "Fusion", "Rerolls", "Talents", "Buffs", "Stamina & Rewards", "Gacha", "Battle", "Save Data" };
+    static readonly string[] Categories = { "All", "Elements", "Items", "Stats & Rarity", "Fusion", "Rerolls", "Talents", "Buffs", "Stamina & Rewards", "Gacha", "Battle", "Save Data", "Town" };
 
     class Entry
     {
@@ -47,7 +47,7 @@ public class LibraryScreen : MonoBehaviour
 
     void Start()
     {
-        backButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        backButton.onClick.AddListener(() => GameSession.Back());
         searchInput.onValueChanged.AddListener(_ => ApplyFilter());
         foreach (var c in Categories)
         {
@@ -230,7 +230,7 @@ public class LibraryScreen : MonoBehaviour
         // ---- Buffs
         foreach (var b in Buffs.All)
             Add("Buffs", b.name, theme != null ? theme.BuffIcon(b.id) : null,
-                $"{b.description}\n<color=#9AA4B5>{Buffs.GroupName(b.group)}  |  {(b.currency == BuffCurrency.Gold ? $"{b.price:N0} gold" : $"{b.price:N0} diamonds")}  |  permanent</color>" +
+                $"{b.description}\n<color=#9AA4B5>{Buffs.GroupName(b.group)}  |  {Buffs.PriceText(b)}  |  permanent</color>" +
                 (PlayerProfile.Has(b.id) ? "  <color=#7CFC6A>OWNED</color>" : ""));
 
         // ---- Stamina & rewards
@@ -243,7 +243,7 @@ public class LibraryScreen : MonoBehaviour
         Add("Stamina & Rewards", "Resource farm", theme != null ? theme.goldIcon : null,
             $"Main menu > FARM makes resources every hour into a storage ({farm.storageHoursBase:0.#}h at level 1, +{farm.storageHoursPerLevel * 60f:0} min per level), even while the game is closed. " +
             $"Per hour: fragments {farm.fragmentsBase} +{farm.fragmentsPerLevel}/level, gold {farm.goldBase} +{farm.goldPerLevel}/level, card materials {farm.materialsBase} +1 every {farm.materialsEveryLevels} levels, orbs {farm.orbsBase} +1 every {farm.orbsEveryLevels} levels, diamonds {farm.diamondsBase} +1 every {farm.diamondsEveryLevels} levels. " +
-            $"A new material rarity opens every {farm.rarityUnlockEvery} levels (up to Legendary). Upgrades cost fragments ({farm.upgradeCostBase} for level 2, x{farm.upgradeCostMultiplier:0.##} per level); every floor win gives fragments too.",
+            $"A new material rarity opens every {farm.rarityUnlockEvery} levels (up to Legendary). Upgrades cost fragments ({farm.upgradeCostBase} for level 2, x{farm.upgradeCostMultiplier:0.##} per level); every floor win gives fragments too. Farm buffs (BUFFS, paid with gold + fragments): Farmer +{Buffs.FarmerBonus * 100f:0}% fragments, Lazy +{Buffs.LazyStorage * 100f:0}% storage, Hardwork farm time x{1f + Buffs.HardworkSpeed:0.##}, Reserve {Buffs.ReserveShare * 100f:0}% of the collected time goes back into the storage, Bargain -{Buffs.BargainDiscount * 100f:0}% upgrade cost.",
             null, 0f, "farm fragments idle storage collect upgrade production");
 
         // ---- Gacha
@@ -263,6 +263,21 @@ public class LibraryScreen : MonoBehaviour
             (GameRules.HealingFatigueOn ? $" After round {GameRules.HealingFatigueAfterRound} all healing received drops by {GameRules.HealingFatiguePerRound}% more every round (healing fatigue)." : "") +
             $" After {GameRules.MaxRounds} rounds the battle is a draw.",
             null, 0f, "damage crit evasion mana enrage round formula healing fatigue");
+        Add("Town", "Getting around", PixelArt.Get("knight_idle_0"),
+            "The town is the hub. WASD / arrow keys walk (Shift runs), or click the ground to walk there. Walk to a building's door and press E, Space or Enter to go in, or click the building: your hero walks to the door and goes in. Leaving a module brings you back out of the same door. MENU (top left) or Escape opens the button screen (also in YOUR HOUSE): its buttons teleport you to their building. BACK / Escape always returns to the screen you came from. The map in the top-left corner shows where you are and your (x, y) tile.",
+            null, 0f, "town walk move keys wasd click enter door hub map");
+        Add("Town", "Buildings", PixelArt.Get("obj_chest_0"),
+            "The Spire (tall clock tower): the 100 LOCs. Your House: the button screen (every building as a button that teleports you there). Card Chest: collection. Storage: settings and save export. Adventurers' Guild: character. Merchant: shop. Fortune Teller's Tent: card packs. Wizard's Hut: buffs. Library: this guide. Farm: resource farm. Toy Maker: minigames. School and the guide: tutorials and tips. Out in the world: the Old Mine, boss fights, far east along the road (sealed until you own " + PlayerProfile.BossUnlockGodCards + " God card), and the Hidden Portal (floating crystal), the Hidden Location, far north along the road (asleep until you own " + GameRules.HiddenUnlockCards + " Mythic+ cards).",
+            null, 0f, "town building house chest guild merchant fortune teller wizard library farm toy maker mine boss portal crystal school guide");
+        Add("Town", "The open world", PixelArt.Get("obj_fp_pine"),
+            "Past the town the world never ends. It is built around you as you walk, in chunks of 16 x 16 tiles: forests, pine woods, rocky hills and meadows, roads that lead out of every side of town, campfires and animals. Every save has its own world, made from a seed kept in the save, so it is the same every time you come back (and on another PC after EXPORT / IMPORT SAVE). The Old Mine is about 70 tiles east along the east road, the Hidden Portal about 70 tiles north along the north road: the map (top left) shows them in gold and purple, at its edge while they are far away.",
+            null, 0f, "open world chunk seed endless forest road mine portal map explore");
+        Add("Town", "Travellers", PixelArt.Get("obj_sign"),
+            "One or two travellers wait in most chunks (red dots on the map). Walk up and press E, or click them: they tell their story and show their card (1v1) or team (3v3) in full detail, with the reward. The farther from town, the stronger they are: their power is the LOC their card comes from (about +4 per chunk). 1v1: your active build slot against their card. 3v3: your 3 build slots against their team, with the Hidden Location rule (3 cards of Mythic rarity or higher), otherwise they won't fight you. Fights are free (no stamina) and you can retry as often as you like; they never count for LOC or Hidden Location progress. Beat one and they pay once, about what a replay pays because they never run out: 1v1 = the floor's gold, 1 diamond per 25 LOC (1-4), 1 Fusion Orb, 10% Element / 10% Talent Orb and the normal floor card chance; 3v3 = Hidden Location replay gold (25%), 1-6 diamonds, 1 Fusion Orb, 10% / 10% orbs and a 5% card chance. Then they leave the world for good. Your hero's place is saved: the game reopens where you stood.",
+            null, 0f, "npc traveller traveler duel 1v1 3v3 power reward defeat fight free world");
+        Add("Town", "The Spire", PixelArt.Get("tower_floor_a"),
+            "The tall clock tower north of the plaza holds the 100 LOCs, one per floor, LOC 1 at the bottom. Click an open floor to see its stages and fight. Your hero stands on your current LOC; cleared floors are green, locked floors dark. BACK on the location map returns to the Spire.",
+            null, 0f, "spire tower floor loc location climb");
         Add("Save Data", "Move your save to another PC", null,
             $"Main menu > SETTINGS > EXPORT / IMPORT SAVE > EXPORT SAVE FILE writes one .{SaveTransfer.Extension} file with everything: cards and builds, slots, buffs, currencies, orbs, stamina, LOC progress, stats, settings and your character's name and picture. Copy it to the other PC (USB, cloud drive, email), then SETTINGS > EXPORT / IMPORT SAVE > IMPORT SAVE FILE there. Your old save on that PC is backed up first. Stamina keeps regenerating for the time in between.",
             null, 0f, "export import backup transfer pc computer load file");

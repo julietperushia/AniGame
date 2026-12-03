@@ -32,7 +32,7 @@ public class LocationMapScreen : MonoBehaviour
 
     void Start()
     {
-        backButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        backButton.onClick.AddListener(() => GameSession.Back(GameSession.MapBack));
         fightButton.onClick.AddListener(OnFight);
         cardsButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Collection));
         for (int i = 0; i < slotButtons.Length; i++)

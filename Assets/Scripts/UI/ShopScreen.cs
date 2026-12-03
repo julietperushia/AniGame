@@ -17,7 +17,7 @@ public class ShopScreen : MonoBehaviour
 
     void Start()
     {
-        backButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        backButton.onClick.AddListener(() => GameSession.Back());
         gachaButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Gacha));
         myCardsButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Collection));
         for (int i = 0; i < Items.Length; i++)

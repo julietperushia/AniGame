@@ -58,6 +58,8 @@ public class TutorialConfig
             rewards = new List<TutorialReward>
             {
                 new TutorialReward("menu", G(1000)),
+                new TutorialReward("town", G(500)),
+                new TutorialReward("tower", G(500)),
                 new TutorialReward("character", G(500)),
                 new TutorialReward("map", new Prize(PrizeType.FusionOrbs, 2)),
                 new TutorialReward("battle", G(1000)),

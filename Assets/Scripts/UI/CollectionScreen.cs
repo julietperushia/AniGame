@@ -142,7 +142,7 @@ public class CollectionScreen : MonoBehaviour
 
     void Start()
     {
-        backButton.onClick.AddListener(() => GuardUnsaved(() => GameSession.LoadScene(SceneNames.MainMenu)));
+        backButton.onClick.AddListener(() => GuardUnsaved(() => GameSession.Back()));
         FillDropdowns();
         rarityFilter.onValueChanged.AddListener(v => { rarityIndex = v - 1; gridPage = 0; RebuildGrid(); });
         elementFilter.onValueChanged.AddListener(v => { elementIndex = v - 1; gridPage = 0; RebuildGrid(); });

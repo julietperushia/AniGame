@@ -41,7 +41,7 @@ public class GachaScreen : MonoBehaviour
 
     void Start()
     {
-        backButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        backButton.onClick.AddListener(() => GameSession.Back());
         myCardsButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.Collection));
         for (int i = 0; i < Packs.All.Length && i < openButtons.Length; i++)
         {
@@ -217,7 +217,7 @@ public class GachaScreen : MonoBehaviour
         if (items == null) return;
         lastPack = pack;
         messageText.text = "";
-        SfxSynth.Play("buff");
+        SfxSynth.Play("pack", 1f);
         ShowReveal(pack, items);
     }
 

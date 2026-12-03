@@ -18,12 +18,39 @@ public class HiddenLocationScreen : MonoBehaviour
         canvas.gameObject.AddComponent<HiddenLocationScreen>();
     }
 
+    /// <summary>The town's portal crystal (the animated portal shard), floating behind the screen.
+    /// Locked: big in the middle above the message. Open: in the bottom-right corner behind the panels.</summary>
+    Image AddCrystal(bool locked)
+    {
+        var frames = UIFrameAnim.PortalFrames();
+        if (frames == null) return null;
+        float scale = locked ? 3f : 2.5f;
+        var img = UIFactory.CreateImage(root, "PortalCrystal", locked ? new Color(0.75f, 0.7f, 0.85f, 0.9f) : new Color(1f, 1f, 1f, 0.85f), frames[0]);
+        var size = new Vector2(frames[0].rect.width * scale, frames[0].rect.height * scale);
+        if (locked) UIFactory.Place(img.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 230f), size);
+        else UIFactory.Place(img.rectTransform, new Vector2(1f, 0f), new Vector2(-30f, 20f), size);
+        var glow = UIFactory.Theme != null && UIFactory.Theme.glow != null
+            ? UIFactory.CreateImage(root, "PortalGlow", new Color(0.65f, 0.45f, 1f, locked ? 0.25f : 0.35f), UIFactory.Theme.glow) : null;
+        if (glow != null)
+        {
+            glow.rectTransform.anchorMin = glow.rectTransform.anchorMax = img.rectTransform.anchorMin;
+            glow.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            glow.rectTransform.anchoredPosition = locked ? new Vector2(0f, 230f) : new Vector2(-30f - size.x / 2f, 20f + size.y / 2f);
+            glow.rectTransform.sizeDelta = size * 1.8f;
+            glow.transform.SetSiblingIndex(img.transform.GetSiblingIndex());
+        }
+        UIFrameAnim.Add(img, frames, locked ? 4f : 6.7f);
+        UIFx.Bob(img.rectTransform, 10f, 1.1f);
+        return img;
+    }
+
     void Start()
     {
         root = (RectTransform)transform;
         UIFactory.CreateBackground(root, new Color(0.32f, 0.12f, 0.45f, 0.9f), UIFactory.BgDark, out _);
+        AddCrystal(!PlayerProfile.HiddenUnlocked);
         UIFactory.CreateTopBarWithCurrency(root, "HIDDEN LOCATION", out Button back, out _);
-        back.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        back.onClick.AddListener(() => GameSession.Back());
 
         var db = CardDatabase.Instance;
         if (db == null || db.hiddenLocations.Count == 0)

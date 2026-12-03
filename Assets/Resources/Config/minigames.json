@@ -1,5 +1,5 @@
 {
-    "cooldownMinutes": 0,
+    "cooldownMinutes": 5,
     "games": [
         {
             "id": "flappy",

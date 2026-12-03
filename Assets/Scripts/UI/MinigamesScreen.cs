@@ -39,7 +39,7 @@ public class MinigamesScreen : MonoBehaviour
         SfxSynth.Volume = PlayerProfile.Data.sfxVolume;
         UIFactory.CreateBackground(root, new Color(0.12f, 0.35f, 0.5f, 0.9f), UIFactory.BgDark, out _);
         UIFactory.CreateTopBarWithCurrency(root, "MINIGAMES", out Button back, out _);
-        back.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        back.onClick.AddListener(() => GameSession.Back());
 
         banner = UIFactory.CreateText(root, "Banner", "", 30, UIFactory.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
         UIFactory.TopStrip(banner.rectTransform, 110, 50, 40, 40);

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 public enum BuffCurrency { Gold, Diamonds }
-public enum BuffGroup { Fusion, Collection, Economy, Combat }
+public enum BuffGroup { Fusion, Collection, Economy, Combat, Farm }
 
 /// <summary>One permanent buff (bought once, kept forever).</summary>
 public class BuffDefinition
@@ -11,6 +11,8 @@ public class BuffDefinition
     public BuffGroup group;
     public BuffCurrency currency;
     public int price;
+    /// <summary>Extra price in farm fragments (farm buffs: gold AND fragments; 0 = none).</summary>
+    public int fragments;
     public string description;
 }
 
@@ -44,6 +46,11 @@ public static class Buffs
     public const string PotionOfStamina = "potion_of_stamina";
     public const string ReturningHeroes = "returning_heroes";
     public const string NewGeneration = "new_generation";
+    public const string Farmer = "farmer";
+    public const string Lazy = "lazy";
+    public const string Hardwork = "hardwork";
+    public const string Reserve = "reserve";
+    public const string Bargain = "bargain";
 
     // effect numbers
     public const float FusionBlessingChance = 0.03f;
@@ -67,6 +74,11 @@ public static class Buffs
     public const int ElixirStamina = 2;
     public const int PotionMaxStamina = 50;
     public const int ReturningHeroesStamina = 1;
+    public const float FarmerBonus = 0.15f;        // farm fragments
+    public const float LazyStorage = 0.10f;        // farm storage capacity
+    public const float HardworkSpeed = 0.10f;      // farm time runs faster
+    public const float ReserveShare = 0.15f;       // share of the collected time that goes back into the storage
+    public const float BargainDiscount = 0.20f;    // farm upgrade cost
 
     const BuffCurrency G = BuffCurrency.Gold, D = BuffCurrency.Diamonds;
 
@@ -120,7 +132,36 @@ public static class Buffs
             description = "+1 stamina when you are defeated." },
         new BuffDefinition { id = NewGeneration, name = "New Generation", group = BuffGroup.Combat, currency = D, price = 3000,
             description = "Unlocks the GOD rarity: Mythic cards can be fused into God." },
+        // Farm (gold + fragments)
+        new BuffDefinition { id = Farmer, name = "Farmer", group = BuffGroup.Farm, currency = G, price = 15000, fragments = 1500,
+            description = "The farm makes 15% more fragments." },
+        new BuffDefinition { id = Lazy, name = "Lazy", group = BuffGroup.Farm, currency = G, price = 10000, fragments = 1000,
+            description = "+10% farm storage capacity." },
+        new BuffDefinition { id = Hardwork, name = "Hardwork", group = BuffGroup.Farm, currency = G, price = 25000, fragments = 3000,
+            description = "Time on the farm runs 10% faster: everything is made (and the storage fills) 10% sooner." },
+        new BuffDefinition { id = Reserve, name = "Reserve", group = BuffGroup.Farm, currency = G, price = 20000, fragments = 2500,
+            description = "When you collect, 15% of the collected time goes back into the storage (collect 4h: you get 4h of loot and 36 min stay stored)." },
+        new BuffDefinition { id = Bargain, name = "Bargain", group = BuffGroup.Farm, currency = G, price = 15000, fragments = 2000,
+            description = "-20% fragments to upgrade the farm." },
     };
+
+    /// <summary>Pixel-art picture for buffs that have no generated icon yet (farm buffs).</summary>
+    public static string PixelIcon(string id)
+    {
+        switch (id)
+        {
+            case Farmer: return "bld_farm";
+            case Lazy: return "obj_chest_0";
+            case Hardwork: return "obj_stump";
+            case Reserve: return "obj_crate";
+            case Bargain: return "obj_sign";
+        }
+        return null;
+    }
+
+    /// <summary>"15,000 gold + 1,500 fragments".</summary>
+    public static string PriceText(BuffDefinition b) =>
+        b == null ? "" : (b.currency == BuffCurrency.Gold ? $"{b.price:N0} gold" : $"{b.price:N0} diamonds") + (b.fragments > 0 ? $" + {b.fragments:N0} fragments" : "");
 
     static Dictionary<string, BuffDefinition> byId;
 
@@ -141,6 +182,7 @@ public static class Buffs
             case BuffGroup.Fusion: return "Fusion & RNG";
             case BuffGroup.Collection: return "Cards & Collection";
             case BuffGroup.Economy: return "Economy & Resources";
+            case BuffGroup.Farm: return "Farm";
             default: return "Combat & Exploration";
         }
     }

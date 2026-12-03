@@ -35,6 +35,7 @@ From `PlayerProfile.cs:11-55`:
 | Account | `buffs` (list of buff ids), `clearedFloors` (one count per LOC: how many floors are cleared) |
 | Stats | `battlesWon`, `battlesLost`, `packsOpened`, `fusionsSucceeded`, `fusionsFailed`, `goldSpent`, `cashbackEarned` |
 | Settings | `battleSpeed` (1/2/4), `sfxVolume` |
+| Open world | `worldSeed` (the whole map comes from it; 0 = not made yet, made on the first town visit), `npcDefeated` (ids `"chunkX,chunkY,index"` of beaten travellers: the only change a player makes to the world), `hasTownPos` / `townX` / `townY` (where the hero last stood, in tiles; the game reopens there) |
 | Protection | `integrity` (HMAC of everything else) |
 
 `CardInstance`: `uid`, `key` (always `"player"`), `rarity` (int), `build` {`hp`, `atk`, `def`, `spd`, `element`

@@ -18,7 +18,7 @@ public class BuffsScreen : MonoBehaviour
 
     void Start()
     {
-        backButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        backButton.onClick.AddListener(() => GameSession.Back());
         for (int i = 0; i < buyButtons.Length && i < Buffs.All.Length; i++)
         {
             int index = i;
@@ -37,7 +37,10 @@ public class BuffsScreen : MonoBehaviour
     }
 
     static string Price(BuffDefinition b) =>
-        b.currency == BuffCurrency.Gold ? $"<color=#FFD54F>{b.price:N0} gold</color>" : $"<color=#6FD3FF>{b.price:N0} diamonds</color>";
+        (b.currency == BuffCurrency.Gold ? $"<color=#FFD54F>{b.price:N0} gold</color>" : $"<color=#6FD3FF>{b.price:N0} diamonds</color>") +
+        (b.fragments > 0 ? $" + <color=#9BE37B>{b.fragments:N0} fragments</color>" : "");
+
+    static string Short(int n) => n >= 1000 ? (n / 1000f).ToString("0.#") + "K" : n.ToString();
 
     void Refresh()
     {
@@ -51,12 +54,12 @@ public class BuffsScreen : MonoBehaviour
             string reason = PlayerProfile.CanBuyBuff(b);
             buyButtons[i].interactable = !has && reason == null;
             var label = UIFactory.ButtonLabel(buyButtons[i]);
-            label.text = has ? "OWNED" : confirmIndex == i ? "CONFIRM?" : (b.currency == BuffCurrency.Gold ? $"{b.price:N0} G" : $"{b.price:N0} D");
+            label.text = has ? "OWNED" : confirmIndex == i ? "CONFIRM?" : b.fragments > 0 ? $"{Short(b.price)} G\n{Short(b.fragments)} F" : (b.currency == BuffCurrency.Gold ? $"{b.price:N0} G" : $"{b.price:N0} D");
             buyButtons[i].image.color = has ? new Color(0.25f, 0.6f, 0.35f) : confirmIndex == i ? UIFactory.Accent2 : (b.currency == BuffCurrency.Gold ? new Color(0.75f, 0.55f, 0.12f) : new Color(0.2f, 0.55f, 0.85f));
             if (cardBackgrounds != null && i < cardBackgrounds.Length && cardBackgrounds[i] != null)
                 cardBackgrounds[i].color = has ? new Color(0.1f, 0.2f, 0.14f, 0.95f) : new Color(0.08f, 0.07f, 0.15f, 0.95f);
             if (priceTexts != null && i < priceTexts.Length && priceTexts[i] != null)
-                priceTexts[i].text = has ? "<color=#7CFC6A>Active</color>" : Price(b);
+                priceTexts[i].text = has ? "<color=#7CFC6A>Active</color>" : b.fragments > 0 ? $"<color=#FFD54F>{b.price:N0}</color> + <color=#9BE37B>{b.fragments:N0} F</color>" : Price(b);
         }
         summaryText.text = $"{owned} / {Buffs.All.Length} buffs owned";
     }
@@ -116,18 +119,19 @@ public class BuffsScreen : MonoBehaviour
         screen.cardBackgrounds = new Image[n];
         screen.priceTexts = new Text[n];
 
-        var groups = new[] { BuffGroup.Fusion, BuffGroup.Collection, BuffGroup.Economy, BuffGroup.Combat };
+        // four columns; the farm buffs sit under the economy ones
+        var columns = new[] { new[] { BuffGroup.Fusion }, new[] { BuffGroup.Collection }, new[] { BuffGroup.Economy, BuffGroup.Farm }, new[] { BuffGroup.Combat } };
         const float colW = 448f, gap = 18f;
-        float total = groups.Length * colW + (groups.Length - 1) * gap;
-        for (int g = 0; g < groups.Length; g++)
+        float total = columns.Length * colW + (columns.Length - 1) * gap;
+        for (int g = 0; g < columns.Length; g++)
         {
-            var group = groups[g];
+            var group = columns[g][0];
             var col = UIFactory.CreatePanel(canvas, $"Group {group}", new Color(0.04f, 0.03f, 0.09f, 0.88f), true);
             UIFactory.Place(col.rectTransform, new Vector2(0.5f, 1f), new Vector2(-total / 2f + colW / 2f + g * (colW + gap), -116f), new Vector2(colW, 860f));
             var header = UIFactory.CreateText(col.transform, "Header", Buffs.GroupName(group).ToUpperInvariant(), 26, UIFactory.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
             UIFactory.TopStrip(header.rectTransform, 10, 40, 10, 10);
             UIFactory.AddShadow(header, UIFactory.ShadowColor, 2f);
-            string hint = group == BuffGroup.Economy ? "paid with gold" : group == BuffGroup.Combat ? "stamina buffs: gold, others: diamonds" : "paid with diamonds";
+            string hint = group == BuffGroup.Economy ? "paid with gold (farm: gold + fragments)" : group == BuffGroup.Combat ? "stamina buffs: gold, others: diamonds" : "paid with diamonds";
             var sub = UIFactory.CreateText(col.transform, "Hint", hint, 17, UIFactory.TextDim, TextAnchor.MiddleCenter, FontStyle.Italic);
             UIFactory.TopStrip(sub.rectTransform, 48, 24, 10, 10);
 
@@ -136,10 +140,18 @@ public class BuffsScreen : MonoBehaviour
             var v = UIFactory.AddVertical(content, 10f, 4);
             v.childControlHeight = true;
 
+            foreach (var part in columns[g])
+            {
+            if (part != group)
+            {
+                var partHeader = UIFactory.CreateText(content, "Sub " + part, Buffs.GroupName(part).ToUpperInvariant() + "   <size=15><color=#9AA4B5>gold + fragments</color></size>", 24, UIFactory.Gold, TextAnchor.LowerCenter, FontStyle.Bold);
+                UIFactory.SetLayoutSize(partHeader, colW - 24, 44f);
+                UIFactory.AddShadow(partHeader, UIFactory.ShadowColor, 2f);
+            }
             for (int i = 0; i < n; i++)
             {
                 var b = Buffs.All[i];
-                if (b.group != group) continue;
+                if (b.group != part) continue;
                 var card = UIFactory.CreatePanel(content, b.id, new Color(0.08f, 0.07f, 0.15f, 0.95f), true);
                 UIFactory.SetLayoutSize(card, colW - 24, 112f);
                 screen.cardBackgrounds[i] = card;
@@ -159,6 +171,7 @@ public class BuffsScreen : MonoBehaviour
                 var buy = UIFactory.CreateButton(card.transform, "Buy", "BUY", UIFactory.Accent, 18);
                 UIFactory.Place((RectTransform)buy.transform, new Vector2(1f, 0f), new Vector2(-8, 10), new Vector2(112, 56));
                 screen.buyButtons[i] = buy;
+            }
             }
         }
 

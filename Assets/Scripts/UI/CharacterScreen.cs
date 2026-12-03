@@ -43,7 +43,7 @@ public class CharacterScreen : MonoBehaviour
     {
         firstTime = !PlayerProfile.HasCharacter;
         backButton.gameObject.SetActive(!firstTime);
-        backButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.MainMenu));
+        backButton.onClick.AddListener(() => GameSession.Back());
         titleText.text = firstTime ? "CREATE YOUR CHARACTER" : "YOUR CHARACTER";
         subtitleText.text = firstTime
             ? "Pick a name and a picture. This is the only character you will collect: every card you get is this hero, in a different rarity."
@@ -204,7 +204,7 @@ public class CharacterScreen : MonoBehaviour
         SfxSynth.Play("win", 0.7f);
         UIFx.BurstAtPointer(UIFactory.Accent2, 1f);
         SfxSynth.Play("sparkle", 0.6f);
-        if (firstTime) GameSession.LoadScene(SceneNames.MainMenu);
+        if (firstTime) GameSession.LoadScene(GameSession.Hub);
         else { Message("<color=#7CFC6A>Saved! Your cards now show the new name and picture (cards with their own name or picture keep it).</color>"); RefreshPreview(); }
     }
 

@@ -62,6 +62,7 @@ public class BattleScreen : MonoBehaviour
     int floor;
     int slotIndex;
     Card enemyCard;
+    NpcInfo npc;              // a wandering NPC of the open world (free fight, no campaign progress)
     readonly List<string> logLines = new List<string>();
     readonly int[] speeds = { 1, 2, 4 };
     int speedIndex;
@@ -108,7 +109,21 @@ public class BattleScreen : MonoBehaviour
         if (saveLogButton != null) saveLogButton.onClick.AddListener(SaveBattleLog);
         UpdateSpeedLabel();
 
-        if (GameSession.HasPendingBattle)
+        if (GameSession.HasPendingNpcBattle && GameSession.PendingNpc != null)
+        {
+            npc = GameSession.PendingNpc;
+            GameSession.HasPendingNpcBattle = false;
+            GameSession.HasPendingBattle = false;
+            location = npc.loc;
+            floor = npc.floor;
+            backButton.onClick.RemoveAllListeners();
+            mapButton.onClick.RemoveAllListeners();
+            backButton.onClick.AddListener(() => GameSession.LoadScene(GameSession.Hub));
+            mapButton.onClick.AddListener(() => GameSession.LoadScene(GameSession.Hub));
+            var mapLabel = UIFactory.ButtonLabel(mapButton);
+            if (mapLabel != null) mapLabel.text = "TOWN";
+        }
+        else if (GameSession.HasPendingBattle)
         {
             location = GameSession.PendingLocation;
             floor = GameSession.PendingFloor;
@@ -137,6 +152,7 @@ public class BattleScreen : MonoBehaviour
 
         int floors = db.FloorCount(location);
         titleText.text = $"LOC {location}  -  FLOOR {floor}/{floors}";
+        if (npc != null) titleText.text = $"<color=#FFD54F>{npc.name.ToUpperInvariant()}</color>  <size=26>{npc.title}  -  POWER LOC {npc.power}</size>";
         string anime = string.IsNullOrEmpty(enemyCard.anime) ? "" : $"{enemyCard.anime}  |  ";
         subtitleText.text = $"{anime}{enemyCard.DisplayName}  |  {CardStats.RarityName(enemyCard.rarity)}  |  Power {CardStats.EnemyPower(enemyCard)}  |  You: slot {slotIndex + 1}";
         if (backgroundGradient != null)
@@ -205,6 +221,7 @@ public class BattleScreen : MonoBehaviour
         {
             while (processed < engine.Events.Count)
             {
+                while (TutorialRunner.HoldBattle && !skipping) yield return null; // tutorial / its offer on screen
                 var e = engine.Events[processed++];
                 if (skipping) PlayInstant(e);
                 else yield return PlayEvent(e);
@@ -272,7 +289,7 @@ public class BattleScreen : MonoBehaviour
     object Wait(float seconds)
     {
         if (skipping) return null;
-        return new WaitForSecondsRealtime(seconds * baseDelay / Speed);
+        return new PausableWait(seconds * baseDelay / Speed); // stops while the battle tutorial is on screen
     }
 
     CardView ViewFor(CardRuntime rt)
@@ -573,7 +590,7 @@ public class BattleScreen : MonoBehaviour
             UIFx.GlowFlash(backLayer, FxPos(attacker, backLayer), new Color(1f, 0.55f, 0.1f, 0.8f), 700f, 0.4f);
             UIFx.Ring(popupLayer, at, new Color(1f, 0.8f, 0.3f, 0.9f), 620f, 160f, 0.28f);
             UIFx.Sparks(popupLayer, at + new Vector2(0f, 180f), new Color(1f, 0.85f, 0.35f), 6, 220f, 46f, 0.35f, 0f);
-            SfxSynth.Play("charge", 0.85f);
+            SfxSynth.Play("charge_up", 0.85f);
             yield return Wait(0.3f);
         }
         else yield return Wait(0.13f);
@@ -581,7 +598,7 @@ public class BattleScreen : MonoBehaviour
         Color ghost = crit ? new Color(1f, 0.75f, 0.25f) : new Color(0.65f, 0.75f, 1f);
         attacker.Dash(dir, crit ? 240f : 200f, ghost);
         UIFx.Streaks(popupLayer, FxPos(attacker, popupLayer), dir, new Color(1f, 1f, 1f, 0.55f), crit ? 8 : 5, 420f, 0.3f);
-        SfxSynth.Play("swing", crit ? 0.9f : 0.6f, crit ? 0.85f : 1f);
+        SfxSynth.Play("sword_swing", crit ? 0.9f : 0.65f, crit ? 0.9f : 1f);
         meleeActor = attacker;
         meleeDir = dir;
         yield return Wait(0.09f);
@@ -594,7 +611,7 @@ public class BattleScreen : MonoBehaviour
             attacker.WindUp(dir, false);
             yield return Wait(0.12f);
             attacker.Dash(dir, 250f, new Color(0.65f, 0.75f, 1f));
-            SfxSynth.Play("swing", 0.6f);
+            SfxSynth.Play("sword_swing", 0.6f);
         }
         if (dodger != null)
         {
@@ -604,8 +621,8 @@ public class BattleScreen : MonoBehaviour
             var at = FxPos(dodger, popupLayer);
             UIFx.Streaks(popupLayer, at, dir, new Color(0.75f, 0.95f, 1f, 0.85f), 8, 480f, 0.36f);
             UIFx.TextSlam(popupLayer, at + new Vector2(0f, 200f), miss ? "MISS!" : "EVADE!", miss ? new Color(0.8f, 0.85f, 0.9f) : new Color(0.55f, 0.95f, 1f), 76, 0.85f, dir * 6f);
-            SfxSynth.Play("whoosh", 0.9f, 1.1f);
-            SfxSynth.Play("miss", 0.45f);
+            SfxSynth.Play("whoosh", 0.5f, 1.1f);
+            SfxSynth.Play("sword_miss", 0.75f);
         }
         yield return Wait(0.2f);
         if (attacker != null) attacker.ReturnHome(0.28f);
@@ -665,6 +682,7 @@ public class BattleScreen : MonoBehaviour
 
         Popup(target, DamageLabel(e), DamageColor(e.kind), e.crit ? 64 : 50);
         SfxSynth.Play(DamageSfx(e.kind), e.crit ? 1f : 0.8f, Random.Range(0.92f, 1.08f));
+        if (e.crit) SfxSynth.Play("hurt", 0.5f, Random.Range(0.95f, 1.05f));
         yield return Wait(e.crit ? 0.62f : 0.34f);
     }
 
@@ -684,7 +702,7 @@ public class BattleScreen : MonoBehaviour
                 UIFx.GlowFlash(backLayer, FxPos(actor, backLayer), new Color(1f, 0.6f, 0.1f, 0.7f), 620f, 0.5f);
                 UIFx.Ring(popupLayer, FxPos(actor, popupLayer), new Color(1f, 0.75f, 0.2f, 0.9f), 520f, 120f, 0.4f);
                 Popup(actor, "CHARGING", new Color(1f, 0.75f, 0.2f), 40);
-                SfxSynth.Play("charge", 0.6f);
+                SfxSynth.Play("charge_up", 0.6f);
                 return true;
             case "release":
                 if (actor == null) return false;
@@ -832,6 +850,7 @@ public class BattleScreen : MonoBehaviour
         {
             UIFx.Shake(arena, 0.35f, 14f);
             SfxSynth.Play("impact", 0.8f, 0.8f);
+            SfxSynth.Play("hurt", 0.8f, 0.9f);
         }
         if (playerDown) { playerView.KnockOut(-1f); UIFx.Puff(popupLayer, FxPos(playerView, popupLayer), new Color(0.6f, 0.6f, 0.7f)); }
         else if (enemyDown) playerView.Victory();
@@ -893,10 +912,10 @@ public class BattleScreen : MonoBehaviour
     {
         switch (kind)
         {
-            case DamageKind.Critical: return "crit";
+            case DamageKind.Critical: return "sword_crit";
             case DamageKind.Burn: return "burn";
             case DamageKind.Poison: return "poison";
-            default: return "hit";
+            default: return "sword_hit";
         }
     }
 
@@ -963,13 +982,13 @@ public class BattleScreen : MonoBehaviour
         resultNotes.text = "";
         resultDropView.gameObject.SetActive(false);
         UIFactory.Clear(rewardRow);
-        resultSubtitle.text = $"LOC {location}  -  Floor {floor}  |  {enemyCard.DisplayName}";
+        resultSubtitle.text = npc != null ? $"{npc.name} ({npc.title})  |  {enemyCard.DisplayName}" : $"LOC {location}  -  Floor {floor}  |  {enemyCard.DisplayName}";
 
         if (victory)
         {
             SfxSynth.Play("win");
-            var r = PlayerProfile.ApplyVictory(location, floor);
-            resultTitle.text = r.firstClear ? "FLOOR CLEARED!" : "VICTORY!";
+            var r = npc != null ? PlayerProfile.ApplyNpcVictory(npc) : PlayerProfile.ApplyVictory(location, floor);
+            resultTitle.text = npc != null ? "VICTORY!" : r.firstClear ? "FLOOR CLEARED!" : "VICTORY!";
             resultTitle.color = UIFactory.Gold;
 
             var chips = new List<(ItemKind kind, int amount)> { (ItemKind.Gold, r.gold) };
@@ -991,14 +1010,14 @@ public class BattleScreen : MonoBehaviour
                 resultCardLabel.text = $"NEW CARD!  <color=#{ColorUtility.ToHtmlStringRGB(CardStats.RarityColor(r.droppedCard.rarity))}>{CardStats.RarityName(r.droppedCard.rarity).ToUpperInvariant()}</color>";
                 SfxSynth.Play("buff", 0.8f);
             }
-            else resultCardLabel.text = $"<color=#9AA4B5>No card this time ({PlayerProfile.CardDropChance(enemyCard) * 100f:0.#}% chance)</color>";
+            else resultCardLabel.text = npc != null ? "<color=#9AA4B5>No card this time</color>" : $"<color=#9AA4B5>No card this time ({PlayerProfile.CardDropChance(enemyCard) * 100f:0.#}% chance)</color>";
             resultNotes.text = string.Join("\n", r.notes);
-            SetupNextButton();
+            if (npc == null) SetupNextButton();
         }
         else
         {
             SfxSynth.Play("lose");
-            int staminaBack = PlayerProfile.ApplyDefeat();
+            int staminaBack = npc != null ? 0 : PlayerProfile.ApplyDefeat(); // NPC fights are free: nothing to give back
             resultTitle.text = timedOut ? "TIME UP" : "DEFEAT";
             resultTitle.color = UIFactory.Bad;
             if (staminaBack > 0) LayoutRewardChips(new List<(ItemKind, int)> { (ItemKind.Stamina, staminaBack) });
@@ -1009,10 +1028,17 @@ public class BattleScreen : MonoBehaviour
                 "- Reroll stats or talent, or fuse to raise rarity\n" +
                 "- Save other builds to slots 2-3 and pick one on the map" +
                 (staminaBack > 0 ? "\n\n<color=#7CFC6A>Returning Heroes gave you stamina back.</color>" : "");
+            if (npc != null) resultBody.text = $"{npc.name}: \"{npc.loseLine}\"\n\n" + resultBody.text + "\n\n<color=#7CFC6A>Free fight: try again as often as you like.</color>";
         }
 
         retryButton.onClick.RemoveAllListeners();
-        retryButton.onClick.AddListener(() => TryStart(location, floor));
+        if (npc != null)
+        {
+            var again = npc;
+            retryButton.gameObject.SetActive(!victory); // a beaten NPC is gone
+            retryButton.onClick.AddListener(() => GameSession.StartNpcBattle(again));
+        }
+        else retryButton.onClick.AddListener(() => TryStart(location, floor));
         StartCoroutine(ResultFx(victory));
     }
 

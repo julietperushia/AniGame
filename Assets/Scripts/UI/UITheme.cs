@@ -106,7 +106,8 @@ public class UITheme : ScriptableObject
         if (string.IsNullOrEmpty(id) || buffIconIds == null || buffIcons == null) return null;
         for (int i = 0; i < buffIconIds.Length && i < buffIcons.Length; i++)
             if (buffIconIds[i] == id) return buffIcons[i];
-        return null;
+        string px = Buffs.PixelIcon(id);
+        return px != null ? PixelArt.Get(px) : null;
     }
 
     public Sprite PackArt(int index) => packArt != null && index >= 0 && index < packArt.Length ? packArt[index] : null;

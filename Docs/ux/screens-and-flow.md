@@ -12,8 +12,13 @@ editable. But rebuilding the scenes overwrites manual edits. See [architecture](
 ```mermaid
 flowchart TD
     MM[Main Menu] -->|first launch| CH[Character]
-    CH --> MM
-    MM -->|PLAY| LM[Location Map]
+    CH --> TW
+    MM -->|PLAY| TW[Town]
+    TW -->|MENU| MM
+    TW -->|The Spire| SP[Spire / Tower]
+    SP -->|a floor| LM[Location Map]
+    LM -->|BACK| SP
+    TW -->|buildings| CO
     MM -->|MY CARDS| CO[Collection / My Cards]
     MM -->|GACHA| GA[Gacha]
     MM -->|SHOP| SH[Shop]
@@ -34,6 +39,8 @@ sweeps across the screen, the next scene loads behind it, and the new screen's p
 
 | Screen | Scene | Purpose | Key actions |
 |---|---|---|---|
+| **Town** | `Town` | The hub: a walkable pixel-art town, every module is a building (see the Library > Town), inside an endless seeded world (chunks built as you walk) with travellers to duel, the Old Mine (east) and the Hidden Portal (north) | WASD / arrows / click to walk, E or click a building / traveller; traveller dialog: story, their card(s), reward, FIGHT (1v1 = Battle, 3v3 = TeamBattle, free), LEAVE; MENU, TUTORIAL |
+| **The Spire** | `Tower` | The 100 LOCs as the floors of a tower, LOC 1 at the bottom, hero on the current LOC | Click a floor (opens it on the location map), GO TO LOC n |
 | **Main Menu** | `MainMenu` | Hub. Shows your builds and currencies. Shows save warnings once (for example after a tampered save) | PLAY, MY CARDS, GACHA, SHOP, BUFFS, LIBRARY, CHARACTER; SAVE DATA panel: export / import / open folder / reset save; QUIT |
 | **Character** | `Character` | Create (first launch) or edit your character: name (≤20 characters) and picture (import from the PC / a path / a URL, or pick a built-in anime portrait) | Save; cards preview the change live |
 | **Location Map** | `LocationMap` | Locations list (left), floors of the chosen location (middle), the floor's enemy and rewards (right) | Choose a build slot, FIGHT (5 stamina) |

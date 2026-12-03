@@ -15,6 +15,7 @@ public class TeamBattleScreen : MonoBehaviour
     RectTransform root, arena, fxLayer;
     StatBar playerHp, playerMana, enemyHp, enemyMana;
     Text title, roundText, orderText, playerStatus, enemyStatus, logText;
+    ScrollRect logScroll;
     Button speedButton, skipButton;
     GameObject resultPanel;
     Text resultTitle, resultBody;
@@ -27,7 +28,8 @@ public class TeamBattleScreen : MonoBehaviour
     bool skipping, finished;
     bool bossMode, testFight;
     int bossGate;
-    string BackScene => bossMode ? SceneNames.Boss : SceneNames.HiddenLocation;
+    NpcInfo npc;              // a wandering NPC of the open world: free 3v3, no Hidden Location progress
+    string BackScene => npc != null ? GameSession.Hub : bossMode ? SceneNames.Boss : SceneNames.HiddenLocation;
 
     float Speed => Speeds[Mathf.Clamp(speedIndex, 0, Speeds.Length - 1)] * 0.6f;
 
@@ -48,7 +50,14 @@ public class TeamBattleScreen : MonoBehaviour
             StartBoss();
             return;
         }
-        if (GameSession.HasPendingHiddenBattle)
+        if (GameSession.HasPendingNpcBattle && GameSession.PendingNpc != null)
+        {
+            npc = GameSession.PendingNpc;
+            GameSession.HasPendingNpcBattle = false;
+            location = npc.loc;
+            floor = npc.floor;
+        }
+        else if (GameSession.HasPendingHiddenBattle)
         {
             location = GameSession.PendingHiddenLocation;
             floor = GameSession.PendingHiddenFloor;
@@ -120,6 +129,8 @@ public class TeamBattleScreen : MonoBehaviour
             var gate = BossConfig.Current.Gate(bossGate);
             title.text = $"BOSS  -  GATE {bossGate}/{BossConfig.Current.gates.Count}" + (gate != null ? $"   <size=24><color=#FFB0B0>{gate.name}</color></size>" : "") + (testFight ? "   <size=22><color=#FFB23D>TEST FIGHT</color></size>" : "");
         }
+        else if (npc != null)
+            title.text = $"<color=#FFD54F>{npc.name.ToUpperInvariant()}</color>  <size=24>{npc.title}  -  3v3" + (loc != null ? $"  <color=#C9CEDA>{loc.anime}</color>" : "") + "</size>";
         else
         title.text = $"HIDDEN LOC {location}  -  FLOOR {floor}/{GameRules.HiddenFloorsPerLocation}" + (loc != null ? $"   <size=24><color=#C9CEDA>{loc.anime}</color></size>" : "");
         title.rectTransform.sizeDelta = new Vector2(1100, 80);
@@ -153,9 +164,15 @@ public class TeamBattleScreen : MonoBehaviour
 
         var logBox = UIFactory.CreatePanel(root, "LogBox", new Color(0.03f, 0.03f, 0.07f, 0.85f), true);
         UIFactory.Place(logBox.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 16), new Vector2(1860, 200));
-        logText = UIFactory.CreateText(logBox.transform, "Log", "", 17, UIFactory.TextMain, TextAnchor.LowerLeft);
-        UIFactory.Stretch(logText.rectTransform, 16, 8, 16, 8);
-        logText.verticalOverflow = VerticalWrapMode.Truncate;
+        var logHint = UIFactory.CreateText(logBox.transform, "Hint", "BATTLE LOG  -  scroll for more", 14, UIFactory.TextDim, TextAnchor.UpperRight, FontStyle.Italic);
+        UIFactory.TopStrip(logHint.rectTransform, 4, 20, 16, 24);
+        logScroll = UIFactory.CreateScroll(logBox.transform, "LogScroll", true, out RectTransform logContent);
+        UIFactory.Stretch((RectTransform)logScroll.transform, 16, 8, 16, 8);
+        UIFactory.AddVertical(logContent, 0f, 4);
+        logText = UIFactory.CreateText(logContent, "Log", "", 17, UIFactory.TextMain, TextAnchor.UpperLeft);
+        logText.verticalOverflow = VerticalWrapMode.Overflow;
+        logScroll.horizontal = false;
+        logScroll.scrollSensitivity = 30f;
 
         fxLayer = UIFactory.CreateRect("Fx", root);
         UIFactory.Stretch(fxLayer);
@@ -215,6 +232,7 @@ public class TeamBattleScreen : MonoBehaviour
         {
             while (processed < engine.Events.Count)
             {
+                while (TutorialRunner.HoldBattle && !skipping) yield return null; // a tour is on screen
                 var e = engine.Events[processed++];
                 if (skipping) PlayInstant(e);
                 else yield return PlayEvent(e, engine);
@@ -234,6 +252,12 @@ public class TeamBattleScreen : MonoBehaviour
             var gate = BossConfig.Current.Gate(bossGate);
             ShowResult(true, $"You defeated {(gate != null ? gate.name : "the boss")} (gate {bossGate}) in {engine.Round} rounds.", rewards, false);
         }
+        else if (victory && npc != null)
+        {
+            foreach (var v in playerViews) v.Victory();
+            var rewards = PlayerProfile.ApplyNpcVictory(npc);
+            ShowResult(true, $"You beat {npc.name} in {engine.Round} rounds.", rewards, false);
+        }
         else if (victory)
         {
             foreach (var v in playerViews) v.Victory();
@@ -245,6 +269,11 @@ public class TeamBattleScreen : MonoBehaviour
             int back = testFight || PlayerProfile.HiddenTestMode ? 0 : PlayerProfile.ApplyDefeat();
             string why = state == BattleState.Draw ? $"Time is up after {engine.Round} rounds." : $"Your team fell in round {engine.Round}.";
             ShowResult(false, why + (back > 0 ? $"\nReturning Heroes: +{back} stamina." : "") + "\nThe boss acts several times a round: try faster cards, healing or debuffs in your 3 slots.", null, false);
+        }
+        else if (npc != null)
+        {
+            string why = state == BattleState.Draw ? $"Time is up after {engine.Round} rounds." : $"Your team fell in round {engine.Round}.";
+            ShowResult(false, $"{npc.name}: \"{npc.loseLine}\"\n{why}\n<color=#7CFC6A>Free fight: try again as often as you like.</color>", null, false);
         }
         else
         {
@@ -285,8 +314,15 @@ public class TeamBattleScreen : MonoBehaviour
     {
         if (string.IsNullOrEmpty(line)) return;
         logLines.Add(line);
-        if (logLines.Count > 9) logLines.RemoveAt(0);
+        while (logLines.Count > 250) logLines.RemoveAt(0); // the last 250 lines; scroll up to read them
+        // follow the newest line unless the player scrolled up to read
+        bool atBottom = logScroll == null || logScroll.verticalNormalizedPosition <= 0.02f || logScroll.content.rect.height <= logScroll.viewport.rect.height + 1f;
         logText.text = string.Join("\n", logLines);
+        if (logScroll != null && atBottom)
+        {
+            Canvas.ForceUpdateCanvases();
+            logScroll.verticalNormalizedPosition = 0f;
+        }
     }
 
     void PlayInstant(BattleEvent e)
@@ -339,7 +375,7 @@ public class TeamBattleScreen : MonoBehaviour
             case BattleEventType.NormalAttack:
                 Log(e.text);
                 if (actorView != null) actorView.Lunge(dir, Wait(0.3f));
-                SfxSynth.Play("impact", e.crit ? 0.8f : 0.5f);
+                SfxSynth.Play("sword_swing", e.crit ? 0.8f : 0.55f);
                 yield return new WaitForSeconds(Wait(0.22f));
                 break;
             case BattleEventType.Damage:
@@ -348,6 +384,8 @@ public class TeamBattleScreen : MonoBehaviour
                 bool crit = e.kind == DamageKind.Critical;
                 var side = SideOf(e.target);
                 foreach (var v in side) v.Shake(Wait(0.2f), crit ? 12f : 6f);
+                SfxSynth.Play(crit ? "sword_crit" : e.kind == DamageKind.Burn ? "burn" : e.kind == DamageKind.Poison ? "poison" : "sword_hit", crit ? 0.9f : 0.6f, Random.Range(0.94f, 1.06f));
+                if (crit) SfxSynth.Play("hurt", 0.45f);
                 DamagePopup.Spawn(fxLayer, PopupPos(e.target, null) + new Vector2(Random.Range(-60f, 60f), 0), (crit ? "CRIT " : "") + e.amount.ToString("N0"),
                                   crit ? new Color(1f, 0.75f, 0.2f) : e.kind == DamageKind.True ? new Color(0.8f, 0.6f, 1f) : e.kind == DamageKind.Burn ? new Color(1f, 0.55f, 0.2f) : e.kind == DamageKind.Poison ? new Color(0.5f, 1f, 0.4f) : Color.white,
                                   crit ? 46 : 36);
@@ -362,7 +400,7 @@ public class TeamBattleScreen : MonoBehaviour
             case BattleEventType.Evaded:
                 Log(e.text);
                 DamagePopup.Spawn(fxLayer, PopupPos(e.target, null), e.miss ? "MISS" : "EVADE", new Color(0.7f, 0.85f, 1f), 34);
-                SfxSynth.Play("miss", 0.5f);
+                SfxSynth.Play("sword_miss", 0.7f);
                 yield return new WaitForSeconds(Wait(0.25f));
                 break;
             case BattleEventType.TurnSkipped:
@@ -422,8 +460,19 @@ public class TeamBattleScreen : MonoBehaviour
             foreach (var n in rewards.notes) sb.Append("<color=#C9A2FF>").Append(n).Append("</color>\n");
         }
         int cost = bossMode ? BossConfig.Current.staminaCost : PlayerProfile.StaminaCost;
-        sb.Append($"\n<size=18><color=#9AA4B5>Stamina {PlayerProfile.Data.stamina}/{PlayerProfile.MaxStamina} (each fight costs {cost})</color></size>");
+        if (npc == null) sb.Append($"\n<size=18><color=#9AA4B5>Stamina {PlayerProfile.Data.stamina}/{PlayerProfile.MaxStamina} (each fight costs {cost})</color></size>");
         resultBody.text = sb.ToString();
+        if (npc != null)
+        {
+            UIFactory.ButtonLabel(mapButton).text = "TOWN";
+            nextButton.gameObject.SetActive(false);
+            retryButton.gameObject.SetActive(!fatal && !victory); // a beaten NPC is gone
+            retryButton.onClick.RemoveAllListeners();
+            var again = npc;
+            retryButton.onClick.AddListener(() => { if (PlayerProfile.NpcTeamProblem() is string p) resultBody.text = p; else GameSession.StartNpcBattle(again); });
+            SfxSynth.Play(victory ? "buff" : "lose", 0.7f);
+            return;
+        }
         if (bossMode)
         {
             UIFactory.ButtonLabel(nextButton).text = "NEXT GATE";
