@@ -57,19 +57,20 @@ From `PlayerProfile.cs:11-55`:
 
 ## Versioning and resets
 
-From `PlayerProfile.Load`, `PlayerProfile.cs:160-166`. The save is **replaced by a new game** (the old one is
-backed up) when either:
+From `PlayerProfile.Load`. Since the Setup.exe updates (Dec 2026) a save is **never replaced because of a version
+change**. When `version` ≠ `PlayerProfile.SaveVersion` (2) or `dataVersion` ≠ the current campaign sheet hash
+(`CardDatabase.dataVersion`, the MD5 of `campaign.csv`), the save is backed up (`anigame_save_backup_v<n>_...` /
+`..._campaign_<hash>_...`), then kept: `version` and `dataVersion` are updated and `Validate()` repairs what changed
+(missing lists, cards and slots). A save from a **newer** game version (the player installed an older Setup.exe) is
+also kept, with a one-time warning. `lastGameVersion` records the game version that last opened the save.
 
-- `version` ≠ `PlayerProfile.SaveVersion` (2), or
-- `dataVersion` ≠ the current `CardDatabase.dataVersion`, which is the **MD5 of `campaign.csv`**.
-
-So **any edit to the campaign sheet wipes every player's progress.** That is fine during development, but it
-must be solved before players have real saves ([roadmap](../project/roadmap.md#open-design-questions)).
+So editing the campaign sheet no longer wipes progress; cleared floors simply carry over by LOC and floor number.
 
 ### Rules for changing the save
 
 - Adding a field is safe: `JsonUtility` gives missing fields their default, and `Validate()` repairs null lists.
-- Renaming or removing a field loses that data. Increase `SaveVersion` only if you accept a reset.
+- Renaming or removing a field loses that data. If a change needs converting old saves, increase `SaveVersion` and
+  convert in `Load` (the save is kept, never reset).
 - Enum values (`rarity`, `element`) are stored as integers. **Only add new values at the end.**
 - Buff ids are stored as strings. **Never rename them.**
 

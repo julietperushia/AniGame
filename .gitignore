@@ -8,6 +8,8 @@
 /[Oo]bj/
 /[Bb]uild/
 /[Bb]uilds/
+# Setup.exe files and installer scripts made by Tools > AniGame > Release Builder
+/[Rr]eleases/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 *.log
@@ -75,18 +77,22 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
 # ---- AniGame: backups and logs (not part of the game)
-# Project backups made before big changes (_Backup_before_*), anywhere in the project
-_[Bb]ackup*/
-[Bb]ackup*/
-*_[Bb]ackup/
-# Single-file backups and merge leftovers
+# Every file or folder with "backup" anywhere in its name, in any letter case, anywhere in the project:
+# _Backup_before_*/, *_backup/, anigame_save_backup_*.json, DocumentLayout.backup.json, Foo.Backup.cs ...
+*[Bb][Aa][Cc][Kk][Uu][Pp]*
+# Single-file backups, editor swap files and merge leftovers (and their Unity .meta files)
 *.bak
-*.bak.meta
-*.backup
-*.backup.meta
+*.bak.*
+*.bak[0-9]*
+*.old
+*.old.meta
 *.orig
-*.orig.meta
+*.orig.*
+*.prev
+*.swp
+*.swo
 *~
+*~.meta
 # Logs anywhere (Unity's /Logs/ folder and *.log are already ignored above);
 # this also covers the dev bridge output and simulation CSVs in Logs/AniGameBridge, Logs/TalentMatrix, Logs/HiddenSim
 [Ll]ogs/

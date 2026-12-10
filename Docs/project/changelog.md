@@ -8,6 +8,39 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Added (releases and updates)
+- **Tools > AniGame > Release Builder** (`Editor/ReleaseBuilder.cs`, bridge `release` / `makesetup`): version bump
+  (patch / minor / major), Windows x64 build to `Builds/Windows/<version>`, Inno Setup script and (with Inno Setup 6
+  installed) `Releases/AniGame_Setup_<version>.exe`. A newer Setup.exe updates the installed game in place (fixed
+  AppId), asks to close a running game (`Data/GameInstance.cs` mutex), removes the old game data, warns on
+  downgrades; Force Single Instance is on. First build: 1.0.0, 2 min, 337 MB.
+
+### Changed (saves survive updates)
+- A save from an older game version or campaign sheet is **kept and updated** (backup first) instead of starting a
+  new game; a newer-version save is kept with a warning. New field `SaveData.lastGameVersion`.
+  `.gitignore`: `/Releases/`.
+
+### Changed (20 boss gates)
+- **The Boss location has 20 gates**, one per picture in `Assets/Art/Assests/Boss` (copied as 5:6 PNGs to
+  `Assets/Resources/Config/Pictures/boss_<name>.png`, used as `res:boss_<name>`; each new boss is a custom
+  character in `bosses.json` with its anime). Gate 1 Gintoki keeps the user's numbers (now with his picture). Gates
+  2-20: Mai Sakurajima, Maomao, Violet Evergarden, Megumin, Rem, Kaguya Shinomiya, L, Light Yagami, Asuna Yuuki,
+  Edward Elric, Zero Two, Ken Kaneki, Saber, Frieren, Levi, Eren Yeager, Naruto Uzumaki, Monkey D. Luffy, Satoru
+  Gojou. Stats = gate 1's x1.03 per gate with a small personal twist each; gates 16-20 are God (same real stats);
+  1 talent up to gate 10, 2 from gate 11; rewards: gold 5,000 + 2,500 per gate, God Orbs 1-4, God materials 1-7.
+  The old gates 2-6 (Luffy, Lucy, Makima, Goku, Hinata) were replaced (backup:
+  `Logs/AniGameBridge/bosses_before_20_gates.json`).
+- Dev bridge: `configreload` (re-read the config JSONs after editing them by hand).
+
+### Added (talent balancer)
+- **Tools > AniGame > Talent Balancer** (`Editor/TalentBalancer.cs`, `Editor/TalentBalancerWindow.cs`, bridge
+  `balance` / `balancestatus` / `balancestop` / `balanceapply` / `balancerevert`): measures every talent in 1v1
+  (all vs all, every rarity) and 3v3 (on one card of a random team, random rarities) with fixed seeds, then for each
+  talent outside 45-55% in either mode finds the number of its own that best moves both win rates and searches a
+  value for it (model-guided steps, best real point kept); stuck talents get another number in the next pass.
+  Runs in the background, changes stay in memory until APPLY TICKED (Undo / REVERT). Results in
+  `Logs/TalentBalancer`. See [editor-tools.md](../tech/editor-tools.md#talent-balancer).
+
 ### Changed (traveller economy, 3v3 log, saved position)
 - **Traveller rewards cut** (they never run out and fights are free, so they pay about a replay): 1v1 = the floor's
   gold (was 3x), 1 diamond per 25 LOC (1-4; was 3 + LOC/4), 1 Fusion Orb, 10% Element / 10% Talent Orb; 3v3 =

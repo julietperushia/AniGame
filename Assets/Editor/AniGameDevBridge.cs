@@ -527,6 +527,29 @@ public static class AniGameDevBridge
                 // bosssim[:battles] - every boss gate vs your 3 build slots and vs random max God teams
                 Append(FloorCheck.BossSim(arg));
                 break;
+            case "release":
+            {
+                // release[:patch|minor|major|same][|nosetup] - build the Windows game (+ Setup.exe with Inno Setup); the editor waits for it
+                if (playing) { Append("Stop play mode first."); break; }
+                var rp = (arg ?? "").ToLowerInvariant().Split('|');
+                var bump = ReleaseBuilder.Bump.Patch;
+                if (rp[0] == "minor") bump = ReleaseBuilder.Bump.Minor; else if (rp[0] == "major") bump = ReleaseBuilder.Bump.Major; else if (rp[0] == "same") bump = ReleaseBuilder.Bump.Same;
+                bool setup = !rp.Contains("nosetup");
+                Append($"release: building {ReleaseBuilder.Bumped(ReleaseBuilder.CurrentVersion, bump)}{(setup ? " + Setup.exe" : "")}...");
+                Append(ReleaseBuilder.Build(bump, setup)); // blocks the editor until the build is done
+                break;
+            }
+            case "makesetup":
+            {
+                string lv = string.IsNullOrEmpty(arg) ? ReleaseBuilder.LatestBuiltVersion() : arg;
+                Append(lv == null ? "setup: no build yet" : ReleaseBuilder.MakeSetup(lv));
+                break;
+            }
+            case "configreload":
+                // configreload - forget the cached configs so the next use reads Assets/Resources/Config/*.json again (after editing a file by hand)
+                BossConfig.Reload(); MinigameConfig.Reload(); FarmConfig.Reload();
+                Append($"configreload: bosses {BossConfig.Current.gates.Count} gates, {BossConfig.Current.characters?.Count ?? 0} custom characters");
+                break;
             case "configsave":
                 // configsave - writes the boss and minigame configs (or their defaults) to Assets/Resources/Config
                 // configsave:reset - writes the built-in defaults instead
@@ -599,6 +622,37 @@ public static class AniGameDevBridge
                 Append($"testbattle: {arg}");
                 break;
             }
+            case "balance":
+            {
+                // balance[:quick|thorough][|rounds=N][|tol=0.05][|lock=A,B] - talent balancer in the background (1v1 + 3v3, every rarity)
+                var bs = new TalentBalancerSettings();
+                foreach (var part in (arg ?? "").Split('|'))
+                {
+                    string p = part.Trim().ToLowerInvariant();
+                    if (p == "quick") { var q = TalentBalancerSettings.Quick(); q.locked = bs.locked; bs = q; }
+                    else if (p == "thorough") { bs.pairBattles = 27; bs.teamBattles = 400; bs.rounds = 4; bs.maxSteps = 5; }
+                    else if (p.StartsWith("rounds=") && int.TryParse(p.Substring(7), out int rr)) bs.rounds = rr;
+                    else if (p.StartsWith("pair=") && int.TryParse(p.Substring(5), out int pb)) bs.pairBattles = pb;
+                    else if (p.StartsWith("team=") && int.TryParse(p.Substring(5), out int tb)) bs.teamBattles = tb;
+                    else if (p.StartsWith("tol=") && float.TryParse(p.Substring(4), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float tol)) { bs.tolerance1v1 = tol; bs.tolerance3v3 = tol; }
+                    else if (p.StartsWith("lock=")) bs.locked = part.Trim().Substring(5).Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+                }
+                Append(TalentBalancer.Start(bs));
+                break;
+            }
+            case "balancestatus":
+                if (TalentBalancer.Last == null) TalentBalancer.Load();
+                Append("balance: " + TalentBalancer.Status() + (TalentBalancer.Running || TalentBalancer.Last == null ? "" : "\n" + TalentBalancer.Summary(TalentBalancer.Last, 40)));
+                break;
+            case "balancestop":
+                Append(TalentBalancer.Stop());
+                break;
+            case "balanceapply":
+                Append(TalentBalancer.Apply());
+                break;
+            case "balancerevert":
+                Append(TalentBalancer.Revert());
+                break;
             case "buildscene":
             {
                 // buildscene:Buffs = rebuild one generated scene (<Name>Screen.BuildLayout) without touching the others

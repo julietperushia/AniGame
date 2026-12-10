@@ -11,6 +11,8 @@ public enum OrbType { Fusion, Element, Talent, God }
 public class SaveData
 {
     public int version = PlayerProfile.SaveVersion;
+    /// <summary>Game version (Application.version) that last opened this save.</summary>
+    public string lastGameVersion = "";
     /// <summary>CardDatabase.dataVersion this save was made with (campaign sheet hash).</summary>
     public string dataVersion;
 
@@ -195,13 +197,26 @@ public static partial class PlayerProfile
             data = loaded;
         }
 
+        // A save from another game version or campaign sheet is KEPT (players update the game with each new
+        // Setup.exe): a backup is made, then Validate() repairs what changed (missing lists, removed cards, slots).
         string current = CurrentDataVersion;
         if (data != null && (data.version != SaveVersion || (!string.IsNullOrEmpty(current) && data.dataVersion != current)))
         {
-            BackupSave(data.version != SaveVersion ? $"v{data.version}" : (data.dataVersion ?? "legacy"));
-            Debug.Log("[AniGame] Save made with an older game version or campaign sheet; starting a new save (old one backed up).");
-            data = null;
+            BackupSave(data.version != SaveVersion ? $"v{data.version}" : "campaign_" + (string.IsNullOrEmpty(data.dataVersion) ? "legacy" : data.dataVersion.Substring(0, Mathf.Min(8, data.dataVersion.Length))));
+            if (data.version > SaveVersion)
+            {
+                LoadWarning = "This save was made by a newer version of AniGame. It still works, but please install the newest version (a backup of the save was kept).";
+                Debug.LogWarning("[AniGame] " + LoadWarning);
+            }
+            else
+            {
+                Debug.Log($"[AniGame] Save from an older game version / campaign sheet: kept and updated (backup made). v{data.version} -> v{SaveVersion}");
+                data.version = SaveVersion;
+            }
+            if (!string.IsNullOrEmpty(current)) data.dataVersion = current;
+            data.lastGameVersion = Application.version;
         }
+        else if (data != null && data.lastGameVersion != Application.version) data.lastGameVersion = Application.version;
 
         if (data == null) NewGame();
         else Validate();
