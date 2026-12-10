@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-public enum OrbType { Fusion, Element, Talent, God }
+public enum OrbType { Fusion, Element, Talent, God, Clone }
 
 /// <summary>Everything saved to disk (JSON in Application.persistentDataPath).</summary>
 [Serializable]
@@ -28,6 +28,10 @@ public class SaveData
     public int elementOrbs;
     public int talentOrbs;
     public int godOrbs;
+    /// <summary>Clone Orbs (shop, 50,000 gold): copy a card into a frozen clone.</summary>
+    public int cloneOrbs;
+    /// <summary>Set once the save was moved to unique cards (one card = one build, in one slot).</summary>
+    public bool uniqueCardsMigrated;
 
     public int stamina = GameRules.BaseMaxStamina;
     public long staminaTimestamp;
@@ -227,6 +231,9 @@ public static partial class PlayerProfile
     public static void Save()
     {
         if (data == null) return;
+#if UNITY_EDITOR
+        if (dryRun) return; // dev tests on a fake save (PlayerProfile.DevTests.cs)
+#endif
         try
         {
             string json = Sign(data);
@@ -366,7 +373,7 @@ public static partial class PlayerProfile
     {
         var card = AddCard(CardRarity.Common, RandomBuild(CardRarity.Common));
         data.slots[0].cardUid = card.uid;
-        data.slots[0].build = card.build.Clone();
+        data.slots[0].build = card.build;
         data.activeSlot = 0;
     }
 
@@ -400,12 +407,19 @@ public static partial class PlayerProfile
         }
         foreach (var s in data.slots)
             if (s.HasCard && FindCard(s.cardUid) == null) s.cardUid = 0;
+        if (!data.uniqueCardsMigrated)
+        {
+            MigrateUniqueCards();
+            data.uniqueCardsMigrated = true;
+        }
         if (data.cards.Count == 0) GiveStarterCard();
         if (!data.slots.Any(s => s.HasCard) && data.cards.Count > 0)
         {
-            data.slots[0].cardUid = data.cards[0].uid;
-            data.slots[0].build = data.cards[0].build.Clone();
+            var first = data.cards.FirstOrDefault(c => !c.clone) ?? data.cards[0];
+            data.slots[0].cardUid = first.uid;
+            data.slots[0].build = first.build;
         }
+        SyncSlots();
         data.activeSlot = ValidActiveSlot(data.activeSlot);
         if (data.stamina > MaxStamina) data.stamina = MaxStamina;
         if (data.materials == null || data.materials.Length != GameRules.MaxTier + 1)
@@ -422,6 +436,37 @@ public static partial class PlayerProfile
         {
             var c = s.HasCard ? FindCard(s.cardUid) : null;
             if (c != null && c.Tier >= GameRules.MaxTier && s.build != null) EnsureGodTalents(s.build);
+        }
+    }
+
+    /// <summary>Old saves kept a separate build per slot, so one card could sit in several slots with different
+    /// rolls. Now a card has one build and lives in one slot: the first slot's build becomes the card's build, and
+    /// every other slot holding the same card gets a free, frozen clone with that slot's build.</summary>
+    static void MigrateUniqueCards()
+    {
+        var seen = new HashSet<int>();
+        int clones = 0;
+        foreach (var s in data.slots)
+        {
+            if (!s.HasCard) continue;
+            var card = FindCard(s.cardUid);
+            if (card == null) continue;
+            var b = s.build ?? card.build;
+            if (seen.Add(card.uid)) { card.build = b; continue; }
+            var copy = new CardInstance
+            {
+                uid = data.nextUid++, key = PlayerCardKey, rarity = card.rarity, build = b.Clone(),
+                godBonus = card.godBonus, clone = true,
+            };
+            data.cards.Add(copy);
+            s.cardUid = copy.uid;
+            clones++;
+        }
+        if (clones > 0)
+        {
+            string msg = $"Cards are now unique: one card, one build, one slot. {clones} slot{(clones == 1 ? "" : "s")} that shared a card got a free CLONE with the same build (clones can battle and be sold, but not changed).";
+            LoadWarning = string.IsNullOrEmpty(LoadWarning) ? msg : LoadWarning + "\n\n" + msg;
+            Debug.Log("[AniGame] " + msg);
         }
     }
 
@@ -569,6 +614,7 @@ public static partial class PlayerProfile
             case OrbType.Fusion: return Data.fusionOrbs;
             case OrbType.Element: return Data.elementOrbs;
             case OrbType.Talent: return Data.talentOrbs;
+            case OrbType.Clone: return Data.cloneOrbs;
             default: return Data.godOrbs;
         }
     }
@@ -580,16 +626,18 @@ public static partial class PlayerProfile
             case OrbType.Fusion: Data.fusionOrbs = Mathf.Max(0, Data.fusionOrbs + amount); break;
             case OrbType.Element: Data.elementOrbs = Mathf.Max(0, Data.elementOrbs + amount); break;
             case OrbType.Talent: Data.talentOrbs = Mathf.Max(0, Data.talentOrbs + amount); break;
+            case OrbType.Clone: Data.cloneOrbs = Mathf.Max(0, Data.cloneOrbs + amount); break;
             default: Data.godOrbs = Mathf.Max(0, Data.godOrbs + amount); break;
         }
     }
 
     public static string OrbName(OrbType type) =>
-        type == OrbType.Fusion ? "Fusion Orb" : type == OrbType.Element ? "Element Orb" : type == OrbType.Talent ? "Talent Orb" : "God Orb";
+        type == OrbType.Fusion ? "Fusion Orb" : type == OrbType.Element ? "Element Orb" : type == OrbType.Talent ? "Talent Orb" : type == OrbType.Clone ? "Clone Orb" : "God Orb";
 
     /// <summary>Base shop price (God Orbs are not sold).</summary>
     public static int OrbPrice(OrbType type) =>
-        type == OrbType.Fusion ? GameRules.FusionOrbPrice : type == OrbType.Element ? GameRules.ElementOrbPrice : type == OrbType.Talent ? GameRules.TalentOrbPrice : 0;
+        type == OrbType.Fusion ? GameRules.FusionOrbPrice : type == OrbType.Element ? GameRules.ElementOrbPrice : type == OrbType.Talent ? GameRules.TalentOrbPrice
+        : type == OrbType.Clone ? GameRules.CloneOrbPrice : 0;
 
     /// <summary>Shop price after Merchant's Favor.</summary>
     public static int OrbShopPrice(OrbType type)
@@ -674,11 +722,8 @@ public static partial class PlayerProfile
 
     public static CardInstance FindCard(int uid) => uid <= 0 ? null : Data.cards.FirstOrDefault(c => c.uid == uid);
 
-    public static int RandomRoll(int tier)
-    {
-        int dev = GameRules.MaxDeviation(tier);
-        return UnityEngine.Random.Range(-dev, dev + 1);
-    }
+    /// <summary>One stat Roll: bell curve within +-MaxDeviation (high rolls are rare).</summary>
+    public static int RandomRoll(int tier) => GameRules.BellRoll(tier, UnityEngine.Random.Range);
 
     /// <summary>A fresh build: each stat rolled within +-MaxDeviation, element by Element Orb odds, a random talent.</summary>
     public static BuildData RandomBuild(CardRarity rarity, string talent = null, CardElement? element = null, string talent2 = null)
@@ -757,8 +802,73 @@ public static partial class PlayerProfile
 
     public static bool IsInSlot(int uid) => Data.slots.Any(s => s.unlocked && s.cardUid == uid);
 
-    /// <summary>Locked by the player, or automatically because a build slot uses it.</summary>
-    public static bool IsProtected(CardInstance card) => card != null && (card.locked || IsInSlot(card.uid));
+    /// <summary>Locked by the player, in a build slot, or a clone: never fodder, never turned into materials or gold.</summary>
+    public static bool IsProtected(CardInstance card) => card != null && (card.locked || IsInSlot(card.uid) || card.clone);
+
+    public static int SlotOf(int uid)
+    {
+        for (int i = 0; i < Data.slots.Count; i++) if (Data.slots[i].unlocked && Data.slots[i].cardUid == uid) return i;
+        return -1;
+    }
+
+    /// <summary>Every slot points at its card's own build (the same object), so a slot always shows the card as it is.</summary>
+    static void SyncSlots()
+    {
+        foreach (var s in Data.slots)
+        {
+            if (!s.HasCard) continue;
+            var c = FindCard(s.cardUid);
+            if (c != null && c.build != null) s.build = c.build;
+        }
+    }
+
+    // ================================================================== Clone Orb
+
+    public static string CanClone(CardInstance card)
+    {
+        if (card == null) return "No card selected";
+        if (Data.cloneOrbs < 1) return $"Needs 1 Clone Orb (shop: {GameRules.CloneOrbPrice:N0} gold)";
+        return null;
+    }
+
+    /// <summary>Uses 1 Clone Orb: a new frozen copy of the card (same rarity, build and God Orb bonus).</summary>
+    public static string CloneCard(CardInstance card, out CardInstance copy)
+    {
+        copy = null;
+        string err = CanClone(card);
+        if (err != null) return err;
+        Data.cloneOrbs--;
+        copy = new CardInstance
+        {
+            uid = Data.nextUid++, key = PlayerCardKey, rarity = card.rarity, build = card.build.Clone(),
+            godBonus = card.godBonus, clone = true,
+        };
+        Data.cards.Add(copy);
+        Save();
+        return null;
+    }
+
+    public static string CanSellClone(CardInstance card)
+    {
+        if (card == null) return "No card selected";
+        if (!card.clone) return "Only clones can be sold";
+        if (card.locked) return "Unlock the clone first";
+        if (IsInSlot(card.uid)) return "Take the clone out of its slot first";
+        return null;
+    }
+
+    /// <summary>A clone sells for half a Clone Orb.</summary>
+    public static string SellClone(CardInstance card, out int gold)
+    {
+        gold = 0;
+        string err = CanSellClone(card);
+        if (err != null) return err;
+        RemoveCard(card);
+        gold = GameRules.CloneSellValue;
+        Data.gold += gold;
+        Save();
+        return null;
+    }
 
     public static void ToggleLock(CardInstance card)
     {
@@ -773,8 +883,9 @@ public static partial class PlayerProfile
 
     public static string CanDismantle(CardInstance card)
     {
-        if (!Has(Buffs.SalvageExpert)) return "Buy the Salvage Expert buff to dismantle cards";
         if (card == null) return "No card selected";
+        if (card.clone) return "Clones can't be dismantled: SELL them instead";
+        if (!Has(Buffs.SalvageExpert)) return "Buy the Salvage Expert buff to dismantle cards";
         if (IsProtected(card)) return "Locked or slotted cards can't be dismantled";
         return null;
     }
@@ -795,6 +906,7 @@ public static partial class PlayerProfile
     public static string CanUseGodOrb(CardInstance card)
     {
         if (card == null) return "No card selected";
+        if (card.clone) return "Clones are frozen: their stats can't change";
         if (card.rarity != CardRarity.God) return "God Orbs only work on God cards";
         if (card.godBonus >= GameRules.GodOrbMaxStacks) return $"This card already has the max +{GameRules.GodOrbMaxStacks}%";
         if (Data.godOrbs < 1) return "Needs 1 God Orb (God floor drops and diamond packs)";
@@ -837,13 +949,23 @@ public static partial class PlayerProfile
         return null;
     }
 
+    /// <summary>Puts a card in a slot (taking it out of any other slot: a card lives in one slot only). A different
+    /// <paramref name="build"/> (an unsaved reroll) becomes the card's build first.</summary>
     public static string SaveToSlot(int index, CardInstance card, BuildData build)
     {
         var slot = GetSlot(index);
-        if (slot == null || card == null || build == null) return "Nothing to save";
+        if (slot == null || card == null) return "Nothing to save";
         if (!slot.unlocked) return $"Slot {index + 1} is locked";
+        if (build != null && build != card.build)
+        {
+            string err = KeepBuild(card, build, false);
+            if (err != null) return err;
+        }
+        int from = SlotOf(card.uid);
+        foreach (var other in Data.slots) if (other != slot && other.cardUid == card.uid) other.cardUid = 0;
+        if (from >= 0 && from != index && Data.activeSlot == from) Data.activeSlot = index; // the main card keeps being main
         slot.cardUid = card.uid;
-        slot.build = build.Clone();
+        slot.build = card.build;
         var active = GetSlot(Data.activeSlot);
         if (active == null || !active.unlocked || !active.HasCard) Data.activeSlot = index;
         Save();
@@ -875,7 +997,7 @@ public static partial class PlayerProfile
         if (slot == null || !slot.unlocked || !slot.HasCard) return null;
         var card = FindCard(slot.cardUid);
         if (card == null) return null;
-        var rt = CardRuntime.ForBuild(card, slot.build);
+        var rt = CardRuntime.ForBuild(card, card.build);
         ApplyCombatBuffs(rt);
         return rt;
     }
@@ -904,11 +1026,29 @@ public static partial class PlayerProfile
         return Has(Buffs.EfficientUpgrader) ? Mathf.RoundToInt(cost * (1f - Buffs.EfficientUpgraderDiscount)) : cost;
     }
 
+    /// <summary>Makes an (unsaved) reroll the card's build: the slot that holds the card follows. Clones can't change.</summary>
+    public static string KeepBuild(CardInstance card, BuildData build, bool save = true)
+    {
+        if (card == null || build == null) return "Nothing to keep";
+        if (card.clone) return "Clones are frozen";
+        if (build != card.build)
+        {
+            var b = build.Clone();
+            b.name = card.build != null ? card.build.name : b.name;        // name and picture belong to the card, not the roll
+            b.picture = card.build != null ? card.build.picture : b.picture;
+            card.build = b;
+            SyncSlots();
+        }
+        if (save) Save();
+        return null;
+    }
+
     /// <summary>Spends gold and returns a copy of <paramref name="from"/> with all 4 stats re-rolled. Null reason = ok.</summary>
     public static string RerollStats(CardInstance card, BuildData from, out BuildData result)
     {
         result = null;
         if (card == null || from == null) return "No card selected";
+        if (card.clone) return "Clones can't be rerolled";
         int cost = StatRerollPrice(card.Tier);
         if (Data.gold < cost) return $"Needs {cost:N0} gold";
         SpendGold(cost);
@@ -939,6 +1079,7 @@ public static partial class PlayerProfile
     {
         result = null;
         if (card == null || from == null) return "No card selected";
+        if (card.clone) return "Clones can't be rerolled";
         string err = PayOrbOrGold(OrbType.Element);
         if (err != null) return err;
         result = from.Clone();
@@ -951,6 +1092,7 @@ public static partial class PlayerProfile
     {
         result = null;
         if (card == null || from == null) return "No card selected";
+        if (card.clone) return "Clones can't be rerolled";
         if (CardDatabase.Instance == null || CardDatabase.Instance.RandomTalent() == null) return "No talents in the database";
         string err = PayOrbOrGold(OrbType.Talent);
         if (err != null) return err;
@@ -984,6 +1126,7 @@ public static partial class PlayerProfile
     public static string CanFuse(CardInstance main, IList<CardInstance> fodder, int materials = 0)
     {
         if (main == null) return "Pick a main card";
+        if (main.clone) return "Clones can't be fused";
         if (!GameRules.CanFuseFrom(main.Tier)) return "God is the maximum rarity";
         if (main.rarity == CardRarity.Mythic && !GodUnlocked) return "GOD rarity is locked: buy the New Generation buff";
         fodder = fodder ?? new List<CardInstance>();
@@ -1063,7 +1206,7 @@ public static partial class PlayerProfile
 
     /// <summary>Fusion main for a tier: slotted/locked cards first (they rank up), then the best Roll.</summary>
     static CardInstance PickMain(int tier) =>
-        Data.cards.Where(c => c.Tier == tier).OrderByDescending(c => IsInSlot(c.uid)).ThenByDescending(c => c.locked)
+        Data.cards.Where(c => c.Tier == tier && !c.clone).OrderByDescending(c => IsInSlot(c.uid)).ThenByDescending(c => c.locked)
             .ThenByDescending(c => c.build.TotalRoll).FirstOrDefault();
 
     /// <summary>Upper bound if every fusion succeeds: (fusions, orbs, cards used as fodder) for the target and orb budget.</summary>
@@ -1072,7 +1215,7 @@ public static partial class PlayerProfile
         int top = Mathf.Min((int)target, GodUnlocked ? GameRules.MaxTier : GameRules.MaxTier - 1);
         var free = new int[GameRules.MaxTier + 1];
         var guarded = new int[GameRules.MaxTier + 1];
-        foreach (var c in Data.cards) { if (IsProtected(c)) guarded[c.Tier]++; else free[c.Tier]++; }
+        foreach (var c in Data.cards) { if (c.clone) continue; if (IsProtected(c)) guarded[c.Tier]++; else free[c.Tier]++; }
         var mats = (int[])Data.materials.Clone();
         int budget = Mathf.Min(Mathf.Max(0, maxOrbs), Data.fusionOrbs);
         int fusions = 0, orbs = 0, cards = 0;
@@ -1215,6 +1358,7 @@ public static partial class PlayerProfile
     public static string BuyOrbs(OrbType type, int quantity)
     {
         if (type == OrbType.God) return "God Orbs can't be bought";
+        if (OrbPrice(type) <= 0) return "Not for sale";
         quantity = Mathf.Max(1, quantity);
         int cost = OrbShopPrice(type) * quantity;
         if (Data.gold < cost) return $"Needs {cost:N0} gold";
@@ -1293,6 +1437,7 @@ public static partial class PlayerProfile
     public static string CanExchange(CardInstance card)
     {
         if (card == null) return "No card selected";
+        if (card.clone) return "Clones can't become materials (SELL them instead)";
         if (card.locked) return "Unlock the card first";
         if (IsInSlot(card.uid)) return "This card is in a build slot";
         if (Data.cards.Count <= 1) return "You need to keep at least one card";
@@ -1364,7 +1509,12 @@ public static partial class PlayerProfile
         var card = AddCard(CardRarity.God, build);
         if (!Data.buffs.Contains(Buffs.NewGeneration)) Data.buffs.Add(Buffs.NewGeneration);
         var slot = GetSlot(ActiveSlot);
-        if (slot != null && slot.unlocked) { slot.cardUid = card.uid; slot.build = card.build.Clone(); }
+        if (slot != null && slot.unlocked)
+        {
+            foreach (var other in Data.slots) if (other.cardUid == card.uid) other.cardUid = 0;
+            slot.cardUid = card.uid;
+            slot.build = card.build;
+        }
         Save();
         return card;
     }

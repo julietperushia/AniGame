@@ -132,8 +132,7 @@ public static class TeamSimulator
     static int Roll(System.Random rng, int tier, bool average)
     {
         if (average) return 0;
-        int dev = GameRules.MaxDeviation(tier);
-        return rng.Next(-dev, dev + 1);
+        return GameRules.BellRoll(tier, rng.Next);
     }
 
     /// <summary>Builds one card from a slot (random parts rolled with rng).</summary>

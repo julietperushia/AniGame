@@ -1,129 +1,128 @@
 # Editor tools
 
-**Source of truth:** `Assets/Editor/AniGameSetup.cs`, `Assets/Editor/CampaignGenerator.cs`,
-`Assets/Editor/CardImporter.cs`, `Assets/Editor/AnimeArtGenerator*.cs`, `Assets/Editor/AniGameDevBridge.cs`,
-`Assets/Editor/DebugTalents.cs`
+**Source of truth:** `Assets/Editor/*.cs` (`AniGameSetup`, `CampaignGenerator`, `HiddenLocationGenerator`,
+`TownSceneBuilder`, `PixelArtImporter`, `SoundBankBuilder`, `AnimeArtGenerator*`, `ReleaseBuilder`, `GameIconSetup`,
+`TalentBalancer*`, `TalentMatrixWindow`, `TeamSimulatorWindow`, `FloorCheck`, `TalentEditor`, `CardImporter`,
+`DebugTalents`, `AniGameDevBridge`), `Assets/Scripts/UI/TestModePanel.cs`
 
 ## Tools › AniGame menu
 
 | Menu item | What it does |
 |---|---|
-| **Build Everything** | Runs steps 1–5 below plus project settings. Safe to run again. Report goes to `Logs/AniGame_Report.txt` |
-| Steps › 1. Repair Talent Assets | Creates a talent asset for every non-abstract `Talent` class that is missing one, and fills empty names and descriptions |
+| **Build Everything** | Steps 1–5 below plus project settings (Run In Background, product name). Safe to run again. Report: `Logs/AniGame_Report.txt` |
+| Steps › 1. Repair Talent Assets | Creates an asset for every `Talent` class that has none, fills empty names and descriptions |
 | Steps › 2. Update Cards From Legacy CSV | Legacy: `Assets/Data/cards.csv` → `Assets/Cards/` |
 | Steps › 3. Build Card Database | Rebuilds `Assets/Resources/CardDatabase.asset` |
 | Steps › 4. Generate UI Art | Fills `UITheme.asset` from `Assets/Art/UserArt/`, generating placeholders for anything missing |
-| Steps › 5. Build Scenes | Builds all 9 scenes with `UIFactory` and writes the build settings. **Overwrites manual scene edits** |
-| Campaign › Generate From Sheet | `campaign.csv` → floor cards, portraits and database ([data-pipeline.md](data-pipeline.md#generating)) |
-| Campaign › Generate Without Downloading Images | Same, but doesn't download images |
-| Campaign › Validate Sheet Only | Reports errors and warnings without changing anything |
-| **Simulate Balance** | Seeded balance report ([below](#simulate-balance)) |
+| Steps › 5. Build Scenes | Builds the generated scenes with `UIFactory` and writes the build settings. **Overwrites manual scene edits** |
+| Steps › Build Town Scenes | Builds the Town and Tower scenes (also done automatically when they are missing) and keeps Town first in the build |
+| Steps › Build Sound Bank | `Assets/Art/SoundSFX` → `Resources/SoundBank.asset` (music and SFX by file-name rules) |
+| Campaign › Generate From Sheet / Without Downloading Images / Validate Sheet Only | `campaign.csv` → floor cards, portraits, database ([data-pipeline.md](data-pipeline.md#campaign-sheet)) |
+| Hidden Location › Generate / Fetch characters again (AniList) | Builds the 20 × 3 Hidden Location from `hidden_locations.csv` (fetches from AniList the first time) |
+| Reimport Pixel Art | Import settings for `Resources/Pixel` (32 PPU, point filter, pivots) |
+| Sync Talent Descriptions | Regenerates every auto description from the talent numbers |
+| **1v1 Talent Matrix** | Every talent against every other on identical cards (ranking, matchups) |
+| **3v3 Simulator** | Headless 3v3 battles with chosen or random cards |
+| **Talent Balancer** | Brings talents toward 50% in 1v1 and 3v3 by changing their numbers ([below](#talent-balancer)) |
+| **Release Builder** | Builds the Windows game and its Setup.exe ([below](#release-builder-setupexe-updates)) |
+| Apply Game Icon | Sets the Spire icon (`Assets/Art/Icon`) as Default Icon and every Windows size |
+| **Simulate Balance** | Seeded balance report ([below](#simulators)) |
 | Open Main Menu Scene | Opens `Assets/Scenes/MainMenu.unity` |
-| Save Data › Delete Save | Deletes `anigame_save.json` (asks first) |
-| Save Data › Refill Stamina + 10,000 Gold (cheat) | For testing |
-| Save Data › Show Save File | Shows the save in Explorer |
-| Save Data › Export / Import Save File… | `.anisave` transfer ([save-format.md](save-format.md#export-and-import-anisave)) |
+| Save Data › Delete Save / Show Save File / Export / Import… / Refill Stamina + 10,000 Gold (cheat) | Save tools ([save-format.md](save-format.md)) |
 
-Build Everything also enables **Run In Background** (so auto-battles keep running when the window loses focus)
-and sets the product name to `AniGame` if it is still the default.
+Other menus: **Tools › Card Importer** (legacy CSV importer) and **Tools › Debug Talents** (prints every talent
+asset's names). Talent assets have a custom Inspector (`TalentEditor`: description status, sync).
 
-Other menus: **Tools › Card Importer** (the legacy CSV importer window) and **Tools › Debug Talents** (prints
-every talent asset's name and its normalised name to the Console).
+## Test Mode (in game)
+
+The button screen's **TEST MODE** button exists only in the editor and development builds
+([screens](../ux/screens-and-flow.md#test-mode)): open every LOC, resources, a God card, all buffs, HP multiplier
+override, 3v3 test switch, simulators, and the editors for bosses, minigame prizes, tutorial rewards and the farm.
 
 ## Release Builder (Setup.exe updates)
 
-**Tools › AniGame › Release Builder** (`Assets/Editor/ReleaseBuilder.cs`; bridge `release[:patch|minor|major|same][|nosetup]`,
+**Tools › AniGame › Release Builder** (`Editor/ReleaseBuilder.cs`; bridge `release[:patch|minor|major|same][|nosetup]`,
 `makesetup[:version]`).
 
-- **BUILD PATCH / MINOR / MAJOR / REBUILD** raise the version (Player Settings › Version, `1.0.0` -> `1.0.1` / `1.1.0`
-  / `2.0.0`), build the Windows x64 game into `Builds/Windows/<version>/` (scenes from the build settings, Force
-  Single Instance on), and write `Releases/installer/AniGame_<version>.iss`. With **Inno Setup 6** installed (free,
-  jrsoftware.org) it compiles `Releases/AniGame_Setup_<version>.exe`; otherwise press **MAKE SETUP** after installing it.
+- **BUILD PATCH / MINOR / MAJOR / REBUILD** raise the version (Player Settings › Version, `1.0.0` → `1.0.1` / `1.1.0`
+  / `2.0.0`), build the Windows x64 game into `Builds/Windows/<version>/` (normal, non-development build: no Test
+  Mode; Force Single Instance on) and write `Releases/installer/AniGame_<version>.iss`. With **Inno Setup 6**
+  installed (free, jrsoftware.org) it compiles `Releases/AniGame_Setup_<version>.exe`; otherwise press **MAKE SETUP**
+  after installing it.
+- **Finding Inno Setup** (`ReleaseBuilder.FindIscc`, bridge `findiscc`): the ISCC.exe field (a file or its folder),
+  the Program Files folders, Inno Setup's install location in the Windows registry (any drive or folder), PATH, and
+  `X:\Inno Setup 6`, `X:\App\…`, `X:\Apps\…`, `X:\Programs\…`, `X:\Tools\…` on every fixed drive. A path found
+  automatically is remembered in the field (this PC: `D:\App\Inno Setup 6\ISCC.exe`).
 - **How players update:** they run the newest Setup.exe. The fixed `AppId` (`ReleaseBuilder.AppGuid`, **never change
-  it**) makes it find the installed game and install over it in the same folder (`%LOCALAPPDATA%\Programs\AniGame`,
-  no admin rights). If the game is running (it holds the mutex `GameInstance.MutexName`) the setup asks to close it.
-  The old `AniGame_Data` folder is removed first, so deleted content doesn't linger. Installing an older version over
-  a newer one shows a warning. Start menu entry, optional desktop icon, uninstaller.
-- **Saves survive updates:** they live in `%USERPROFILE%\AppData\LocalLow\<company>\AniGame`, outside the game folder,
-  and a save from an older version or campaign sheet is now kept and updated (with a backup) instead of being
-  replaced by a new game ([save-format.md](save-format.md#versioning-and-resets)). **Don't change the Company Name
-  after the first release**: it is part of the save path.
+  it**) finds the installed game and installs over it (`%LOCALAPPDATA%\Programs\AniGame`, no admin rights). A running
+  game (mutex `GameInstance.MutexName`) is asked to close; the old `AniGame_Data` folder is removed first; installing
+  an older version over a newer one warns. Start menu entry, optional desktop icon, uninstaller. The installer uses
+  `Assets/Art/Icon/AniGame.ico`.
+- **Saves survive updates**: they live in `%USERPROFILE%\AppData\LocalLow\<company>\AniGame` and old saves are kept
+  and updated ([save-format.md](save-format.md#versioning-and-resets)). **Set the Company Name before the first public
+  release and never change it after**: it is part of the save path (it is still `DefaultCompany`).
 - `Builds/` and `Releases/` are git-ignored. A build takes ~2 min and ~340 MB (1.0.0).
 
 ## Talent Balancer
 
-**Tools › AniGame › Talent Balancer** (`Assets/Editor/TalentBalancer.cs`, window `TalentBalancerWindow.cs`; bridge
-`balance`). Brings every talent toward a 50% win rate in **1v1 and 3v3** by changing the talent's own numbers.
+**Tools › AniGame › Talent Balancer** (`Editor/TalentBalancer.cs`, window `TalentBalancerWindow.cs`; bridge `balance`).
 
-- **Measuring.** 1v1: every talent against every other, both cards the same rarity (Common ... God, one battle per
-  rarity per pass, sides swapped), Roll 0, Neutral. 3v3: the talent on the first card of a team (random rarity; a
-  God card gets a random partner talent), the other 5 cards random, against a random team, sides swapped. Battles
-  have **fixed seeds** (common random numbers), so a change is measured on exactly the same battles.
-- **Tuning.** A talent outside the band (default 45-55% in both modes) is probed: each of its non-zero int / float
-  fields (not the mana cost: above 100 a 1v1 card can never cast) is moved +30% and both win rates re-measured.
-  The number whose straight-line model can bring both modes closest to the band is searched step by step (the
-  model is re-fitted after every real measurement); the best real point is kept. A talent left at a limit, stuck,
-  or with 1v1 and 3v3 pulling apart gets **another of its numbers** in the next pass.
-- **Limits.** x0.4 to x2.5 of the original value; whole numbers stay >= 1; chances stay within 0-100% (fractions
-  of chances, reductions, thresholds within 0-1). Locked talents are measured but never changed.
-- **Safety.** While it runs, the changed numbers live in memory only; STOP, a recompile or entering Play mode puts
-  every number back (what was found is kept as an unfinished result). The assets change only with **APPLY TICKED**
-  (descriptions follow, Undo works); **REVERT** puts the old numbers back if they weren't edited since.
-- **Output.** `Logs/TalentBalancer/balance_result.csv` (talent, changes, numbers tried, 1v1 / 3v3 before and after,
-  status, sensitivities) and `last_result.json` (read by the window and by APPLY).
-- Presets: QUICK (9 per opponent, 150 3v3, 2 passes, ~8 min), NORMAL (18 / 240 / 3 passes, ~15-25 min),
-  THOROUGH (27 / 400 / 4 passes). About 1,400 battles a second.
-- Statuses: `ok` (already in the band), `balanced`, `improved` (closer, still outside), `limit` (a number reached
-  its limit), `opposite` (1v1 and 3v3 need opposite changes), `stuck` (no tried value was better), `no knob` (no
-  number moves it), `locked`.
+- **Measuring.** 1v1: every talent against every other, both cards the same rarity (Common … God, one battle per
+  rarity per pass, sides swapped), Roll 0, Neutral. 3v3: the talent on the first card of a team (random rarity; a God
+  card gets a random partner talent), 5 random other cards, sides swapped. **Fixed seeds** (common random numbers).
+- **Tuning.** A talent outside the band (default 45–55% in both modes) has each non-zero int / float field (not the
+  mana cost) probed +30%; the number whose straight-line model brings both modes closest to the band is searched step
+  by step; the best real point is kept. Talents left at a limit, stuck, or pulled apart get another number next pass.
+- **Limits.** x0.4 to x2.5 of the original; whole numbers ≥ 1; chances within 0–100%. Locked talents only measured.
+- **Safety.** Changes live in memory while it runs; STOP, a recompile or Play mode restores everything. Assets change
+  only with **APPLY TICKED** (Undo, descriptions follow); **REVERT** restores numbers not edited since.
+- **Output.** `Logs/TalentBalancer/balance_result.csv`, `last_result.json`. Presets QUICK (~8 min), NORMAL
+  (~15–25 min), THOROUGH. About 1,400 battles a second.
+- The last NORMAL run (9 Dec) was **not applied**, and the stat rolls changed since (10 Dec): run it again before
+  applying anything.
 
-## Simulate Balance
+## Simulators
 
-`AniGameSetup.SimulateBalance` (`AniGameSetup.cs:481`) uses fixed seed 42, so its results are repeatable. It
-reports:
+| Tool | Where | What |
+|---|---|---|
+| Simulate Balance | Tools menu, bridge `simulate` | Seed 42: card power by rarity, player builds vs campaign cards |
+| 1v1 talent matrix | Tools window, Test Mode, bridge `talentmatrix[:battles][\|Rarity]` | Every talent vs every talent; CSVs in `Logs/AniGameBridge/TalentMatrix` |
+| 3v3 simulator | Tools window, Test Mode, bridge `teamsim` | Headless 3v3 batches |
+| Hidden Location sim | Test Mode, bridge `hiddensim[:battlesPerFloor]` | Every Hidden floor vs teams of 3 max-stat God cards |
+| Floor sim | bridge `floorsim[:battles][\|from-to][\|max]` | Every talent alone vs every campaign floor of a LOC range; CSVs in `Logs/AniGameBridge/FloorSim` |
+| Floor check | bridge `floorcheck[:Talents]` | Your slot cards vs every campaign floor (casts, stuck turns) |
+| Boss sim | bridge `bosssim[:battles]` | Every boss gate vs your build slots and vs max God teams |
 
-1. Player card power by rarity: worst roll, roll 0, best roll, and talent bonus.
-2. Simulated battles between player builds and campaign cards (see the method for the full list of scenarios).
-
-Use it after any change to `GameRules`, talents, elements or the damage formula. There are no automated tests,
-so this is the main regression check ([architecture.md](architecture.md#testing)).
+There are no automated tests: these are the regression checks ([architecture.md](architecture.md#testing)).
 
 ## Dev Bridge
 
-`Assets/Editor/AniGameDevBridge.cs` is an editor-only helper. It is safe to delete and is never included in a
-build. It lets an **outside tool or AI assistant** drive the open editor through files:
+`Assets/Editor/AniGameDevBridge.cs` is an editor-only helper (never in a build). It lets an outside tool or AI
+assistant drive the open editor through files:
 
-- It writes compile results and editor errors to `Logs/AniGameBridge/bridge_log.txt` (status in
-  `compile_status.txt`).
-- Every 2 seconds it checks `Logs/AniGameBridge/command.txt` and runs **one** command from a fixed list.
+- It writes compile results and editor errors to `Logs/AniGameBridge/bridge_log.txt` (status in `compile_status.txt`).
+- Every 2 seconds it reads `Logs/AniGameBridge/command.txt` and runs its lines (`wait:seconds` pauses; a recompile or
+  entering Play drops the rest of the queue). Unity processes commands in edit mode or when focused.
 
 | Command | Effect |
 |---|---|
-| `refresh` | Asset refresh / recompile |
-| `build` | Build Everything |
-| `campaign` / `campaign:nodownload` | Generate the campaign (with or without image downloads) |
-| `validate` | Validate the sheet |
-| `scenes`, `settings`, `database` | Run the matching setup step |
-| `simulate` | Simulate Balance |
-| `release[:patch\|minor\|major\|same][\|nosetup]` / `makesetup[:version]` | Build the Windows game (+ Setup.exe) / compile the Setup.exe of a build |
-| `configreload` | Re-read the config JSONs (bosses, minigames, farm) after editing them by hand |
-| `balance[:quick\|thorough][\|rounds=N][\|pair=N][\|team=N][\|tol=0.05][\|lock=A,B]` | Start the Talent Balancer in the background |
-| `balancestatus` / `balancestop` | Progress (or the last result's summary) / stop and restore every number |
-| `balanceapply` / `balancerevert` | Write the last result's ticked changes into the talent assets / put the old numbers back |
-| `status` | Write status to the log |
-| `tick:on` / `tick:off` | Keep Play mode advancing frames while Unity is in the background |
-| `open:SceneName` | Open a scene |
-| `play` / `stop` | Enter or leave Play mode |
-| `shot:name`, `render:name` | Save a Game view screenshot / render the UI canvas to `Logs/AniGameBridge/<name>.png` |
-| `ui:Type.Method[:arg]` | Call a UI method (testing) |
-| `cheat`, `newgame` | Give resources / start a new save |
-| `buff:all`, `buff:none`, `buff:<id>` | Set owned buffs |
-| `character:Name`, `character:gallery:KEY` | Set the player's character |
-| `talentmatrix[:battles][\|Rarity]` | 1v1 talent matrix, CSVs in `Logs/AniGameBridge/TalentMatrix` |
-| `matrixtry:Talent.field=value;...` | The matrix with talent numbers changed in memory only |
-| `floorcheck[:Talents]` | Your slot cards vs every campaign floor (casts, stuck turns) |
-| `floorsim[:battles][\|from-to][\|max]` | Every talent alone vs every campaign floor of a LOC range (default 6 battles, LOC 60-100, the 1v1 matrix card; `max` = max God card). Runs in the background; CSVs in `Logs/AniGameBridge/FloorSim` |
-| `bosssim[:battles]` | Every boss gate vs your build slots and vs max God teams |
+| `refresh`, `status` | Asset refresh / recompile; editor status (scene, play mode, focus) |
+| `build`, `scenes`, `settings`, `database`, `art` | Build Everything / one setup step |
+| `buildscene:Name` | Rebuild one generated scene (`<Name>Screen.BuildLayout`) |
+| `campaign[:nodownload]`, `validate` | Generate / validate the campaign |
+| `hiddengen[:refetch]`, `hiddentest[:on\|off]` | Build the Hidden Location / the 3v3 test switch |
+| `simulate`, `talentmatrix`, `matrixtry:Talent.field=value;...`, `teamsim`, `hiddensim`, `floorsim`, `floorcheck`, `bosssim` | Simulators (above); `matrixtry` changes talent numbers in memory only |
+| `talenttest:A,B\|C\|Rarity\|n` | n headless battles between talent sets, with the first battle's log |
+| `balance…`, `balancestatus`, `balancestop`, `balanceapply`, `balancerevert` | Talent Balancer |
+| `talentsync`, `talentdesc[:Name]` | Sync / print talent descriptions (`talentsync` also saves unsaved Inspector edits) |
+| `release…`, `makesetup[:version]`, `findiscc`, `seticon`, `articon` | Release build / Setup.exe / where Inno Setup was found / apply the game icon / regenerate the Clone Orb icon |
+| `configreload`, `configsave[:reset]` | Re-read the JSON configs after editing them by hand / write them (or the defaults) |
+| `uniquetest`, `savetest` | Unique cards + clones + rolls checks on a fake save / export-import round trip |
+| `open:Scene`, `play`, `stop`, `tick:on\|off` | Scenes and Play mode (`tick` keeps frames advancing in the background) |
+| `shot:name`, `render:name[@WxH]`, `worldshot:name` | Screenshot (works unfocused) / render the UI canvases / camera + canvases → `Logs/AniGameBridge/<name>.png` |
+| `ui:Type.Method[:arg]`, `click:Button`, `rect:Name`, `menu:Path`, `quality[:i]` | UI testing helpers |
+| `townwarp:x,y`, `npctalk` | Play mode: reload the town at a tile / open the nearest traveller's dialog |
+| `testbattle:A\|B`, `statuspreview[:off]` | Play: fight the next floor with given talents / show a test card with many statuses |
+| `cheat`, `newgame`, `buff:all\|none\|id`, `character:Name\|gallery:KEY` | Change the real save (testing) |
 
-To use it: open the project in Unity, write a command into `Logs/AniGameBridge/command.txt`, then read
-`bridge_log.txt`. `Logs/` is ignored by git.
+Commands that open the Battle scene, open packs or start minigames change the **real save**. `Logs/` is ignored by git.

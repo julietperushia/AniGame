@@ -9,7 +9,7 @@ public class Nothingness : PassiveTalent
     public override string DefaultName => "Nothingness";
     public override string DefaultDescription =>
         $"Does nothing by itself... but any card that gets it from another talent (copied by Mimic, drawn by Gamble, or any other way) " +
-        $"instantly takes true damage equal to {P(copyPenalty)} of its max HP.";
+        $"instantly takes true damage equal to {P(copyPenalty)} of its max HP. Mimic can't keep it: every Mimic cast copies it again and pays again.";
 
     /// <summary>Every way of getting Nothingness in battle (Mimic, Gamble...) goes through BattleEngine.InitTalent, which calls this.</summary>
     public override void OnLearnedInBattle(CardRuntime self, CardRuntime enemy)

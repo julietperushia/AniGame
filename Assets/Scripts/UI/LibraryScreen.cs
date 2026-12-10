@@ -160,6 +160,9 @@ public class LibraryScreen : MonoBehaviour
             $"Rerolls a card's element. Used first when you have one; without one the reroll costs {GameRules.ElementOrbPrice:N0} gold. Shop price {GameRules.ElementOrbPrice:N0} gold.");
         Add("Items", "Talent Orb", theme != null ? theme.talentOrbIcon : null,
             $"Rerolls a card's talent (any talent can appear on any rarity). Used first when you have one; without one the reroll costs {GameRules.TalentOrbPrice:N0} gold. Shop price {GameRules.TalentOrbPrice:N0} gold.");
+        Add("Items", "Clone Orb", theme != null ? theme.OrbIcon(OrbType.Clone) : null,
+            $"Copies a card into a CLONE with the same rarity, stats, element and talent (Collection > CLONE). Clones are frozen: they can battle from a slot and be sold for {GameRules.CloneSellValue:N0} gold (half the price), nothing else: no rerolls, God Orbs, fusion, renaming, fodder or materials. Shop price {GameRules.CloneOrbPrice:N0} gold.",
+            null, 0f, "clone copy duplicate frozen sell");
         Add("Items", "God Orb", theme != null ? theme.godOrbIcon : null,
             $"Only works on God cards: {Pct(GameRules.GodOrbSuccess)} chance to add +1% to every stat (max +{GameRules.GodOrbMaxStacks}%); a failed orb is used up. Never sold: {Pct(GameRules.GodOrbEnemyDrop)} drop from God-rarity floor enemies, and a bonus chance in diamond packs (Ultra Rare 1%, Epic 3%, Legendary 6%).");
         Add("Items", "Stamina", theme != null ? theme.staminaIcon : null,
@@ -174,21 +177,24 @@ public class LibraryScreen : MonoBehaviour
             rows.Add(new[] { CardStats.RarityName(r), $"x{GameRules.RarityMultiplier(t):0.00}", $"±{GameRules.MaxDeviation(t)}", $"+{(GameRules.TalentPower(t) - 1f) * 100f:0}%", CardStats.Power(r, zero).ToString(), t == GameRules.MaxTier ? "-" : Pct(GameRules.CardDropChance(r)) });
         }
         Add("Stats & Rarity", "Card stats", theme != null ? theme.Frame(CardRarity.Legendary) : null,
-            $"Every card is your character, so cards only differ by rarity and build. Each stat = (100 + Roll) x rarity multiplier. HP = HP stat x {GameRules.HpMultiplier}. Power = HP stat + ATK + DEF + SPD.",
+            $"Every card is your character, so cards only differ by rarity and build. Each stat = (100 + Roll) x rarity multiplier. HP = HP stat x {GameRules.HpMultiplier}. Power = HP stat + ATK + DEF + SPD. Rolls are random on a bell curve: most land near 0, the edges of the range are rare.",
             rt => Table(rt, new[] { "Rarity", "Stats", "Roll", "Talent", "Power (Roll 0)", "Floor drop" }, rows, new[] { 210f, 130f, 110f, 120f, 200f, 160f }, true), 46f * 10 + 10f, "power hp atk def spd roll multiplier rarity tier");
         Add("Stats & Rarity", "Rarity order", theme != null ? theme.Frame(CardRarity.God) : null,
             string.Join("  >  ", Enumerable.Range(0, GameRules.MaxTier + 1).Select(t => $"<color=#{RColor((CardRarity)t)}>{CardStats.RarityName((CardRarity)t)}</color>")) +
             "\nGOD is locked until you buy the New Generation buff.", null, 0f, "common uncommon rare super ultra epic legendary mythic god");
         Add("Stats & Rarity", "Build slots", null,
-            $"3 slots (free / {GameRules.SlotUnlockCost(1)} / {GameRules.SlotUnlockCost(2)} diamonds). Each slot keeps a card with its own Roll, element and talent, so you can keep different builds of the same card. Pick the slot on the map before FIGHT. Slotted cards are locked automatically and can't be used as fodder.",
-            null, 0f, "slot lock");
+            $"3 slots (free / {GameRules.SlotUnlockCost(1)} / {GameRules.SlotUnlockCost(2)} diamonds). One card = one build, and a card sits in one slot at most: PUT IN S# moves it. To keep a build and still reroll, CLONE the card first (Clone Orb) and put the clone in a slot. Pick the slot on the map before FIGHT. Slotted cards are locked automatically and can't be used as fodder.",
+            null, 0f, "slot lock clone unique");
+        Add("Stats & Rarity", "Clones", theme != null ? theme.OrbIcon(OrbType.Clone) : null,
+            $"Made with a Clone Orb ({GameRules.CloneOrbPrice:N0} gold): an exact copy of a card. Clones battle like any card and sell for {GameRules.CloneSellValue:N0} gold (SELL CLONE). They can't be rerolled, God-Orbed, fused, renamed, used as fodder or turned into materials. Saves from before unique cards turned every extra slot that shared a card into a free clone.",
+            null, 0f, "clone copy frozen sell");
 
         // ---- Fusion
         var frows = new List<string[]>();
         for (int t = 0; t < GameRules.MaxTier; t++)
             frows.Add(new[] { $"{CardStats.RarityName((CardRarity)t)} > {CardStats.RarityName((CardRarity)(t + 1))}", Pct(GameRules.FusionBaseRate(t)), GameRules.FusionOrbCost(t).ToString(), "2" });
         Add("Fusion", "Fusion", theme != null ? theme.fusionOrbIcon : null,
-            "Main card + 2 fodder cards of the same rarity + Fusion Orbs. Success: the main card goes up one rarity and keeps its Roll, element and talent (every slot using it ranks up too). Fail: the 2 fodder and the orbs are lost, the main card stays. Locked or slotted cards can't be fodder. Mythic > God needs New Generation.",
+            "Main card + 2 fodder cards of the same rarity + Fusion Orbs. Success: the main card goes up one rarity and keeps its Roll, element and talent (its slot ranks up too). Fail: the 2 fodder and the orbs are lost, the main card stays. Locked, slotted or cloned cards can't be fodder, and clones can't be fused. Mythic > God needs New Generation.",
             rt => Table(rt, new[] { "Fusion", "Success", "Fusion Orbs", "Fodder" }, frows, new[] { 380f, 180f, 200f, 150f }, false), 46f * 9 + 10f, "fodder orb success fail rank up");
         Add("Fusion", "Auto merge", theme != null ? theme.fusionOrbIcon : null,
             "Collection > AUTO MERGE fuses for you: pick the highest rarity you want and the most Fusion Orbs you are willing to spend. It shows the most it could cost before you confirm, then fuses lowest rarity first (slotted and locked cards are only ever upgraded, never used as fodder) and reports successes, fails, the cards you got and what your buffs saved.",
@@ -200,15 +206,15 @@ public class LibraryScreen : MonoBehaviour
         var rrows = new List<string[]>();
         for (int t = 0; t <= GameRules.MaxTier; t++) rrows.Add(new[] { CardStats.RarityName((CardRarity)t), $"{GameRules.StatRerollCost(t):N0}", $"{GameRules.DismantleGold(t):N0}" });
         Add("Rerolls", "Stat reroll", theme != null ? theme.goldIcon : null,
-            "Rerolls all 4 Rolls (HP, ATK, DEF, SPD) at once for gold. You see the old and new build side by side, then save the new one to a slot or discard it. Efficient Upgrader: -10% gold.",
+            "Rerolls all 4 Rolls (HP, ATK, DEF, SPD) at once for gold. You see the old and new build side by side, then KEEP the new one (the card's slot follows) or discard it. Clones can't be rerolled. Efficient Upgrader: -10% gold.",
             rt => Table(rt, new[] { "Rarity", "Stat reroll (gold)", "Dismantle (gold)" }, rrows, new[] { 260f, 300f, 300f }, true), 46f * 10 + 10f, "roll cost gold dismantle salvage");
         Add("Rerolls", "Element and talent rerolls", theme != null ? theme.talentOrbIcon : null,
-            $"No pop-up: the new roll shows on the card, so you can keep rerolling, then press SAVE TO SLOT. Uses 1 Element / Talent Orb if you have one (no gold). With no orb, it costs the orb's price in gold ({GameRules.ElementOrbPrice:N0} / {GameRules.TalentOrbPrice:N0}). Preview, then save to a slot or discard.", null, 0f, "orb element talent");
+            $"The new roll shows on the card, so you can keep rerolling, then press KEEP. Uses 1 Element / Talent Orb if you have one (no gold). With no orb, it costs the orb's price in gold ({GameRules.ElementOrbPrice:N0} / {GameRules.TalentOrbPrice:N0}). Preview, then keep or discard.", null, 0f, "orb element talent");
         Add("Fusion", "Card materials", theme != null ? theme.diamondIcon : null,
-            "Collection > MATERIALS / EXCHANGE turns cards you don't need into materials: 1 card = 1 material of its rarity (Common Material, SR Material...). Materials take no space and count as fodder cards of their rarity: fusion and auto merge use them first. Exchange the selected card, every unlocked card up to a rarity, or switch on AUTO EXCHANGE so new cards from packs and drops become materials right away (also on the Gacha screen).",
+            "Collection > MATERIALS / EXCHANGE turns cards you don't need into materials: 1 card = 1 material of its rarity (Common Material, SR Material...). Clones can't become materials. Materials take no space and count as fodder cards of their rarity: fusion and auto merge use them first. Exchange the selected card, every unlocked card up to a rarity, or switch on AUTO EXCHANGE so new cards from packs and drops become materials right away (also on the Gacha screen).",
             null, 0f, "material exchange space fodder auto exchange common sr");
         Add("Rerolls", "Dismantling", theme != null ? theme.BuffIcon(Buffs.SalvageExpert) : null,
-            "Unlocked by the Salvage Expert buff. Turns a card that is not locked or slotted into gold: half the stat reroll cost of its rarity (table above).", null, 0f, "salvage gold");
+            $"Unlocked by the Salvage Expert buff. Turns a card that is not locked or slotted into gold: half the stat reroll cost of its rarity (table above). Clones are sold instead: {GameRules.CloneSellValue:N0} gold each, no buff needed.", null, 0f, "salvage gold sell clone");
 
         // ---- Talents
         var db = CardDatabase.Instance;
@@ -258,6 +264,9 @@ public class LibraryScreen : MonoBehaviour
         }
 
         // ---- Battle
+        Add("Battle", "Late LOCs", theme != null ? theme.Frame(CardRarity.Mythic) : null,
+            $"From LOC {GameRules.LateLocBuffFrom} on, floor enemies get +{(GameRules.LateLocBuff - 1f) * 100f:0}% HP, ATK, DEF and SPD (already included in the POWER shown on the map). Bosses and the Hidden Location grow with the best possible card instead.",
+            null, 0f, "loc 80 late enemy stronger buff");
         Add("Battle", "How a battle works", theme != null ? theme.Frame(CardRarity.Epic) : null,
             $"One card against one enemy. The faster card acts first each round. Damage = (100 x ATK x current ATK + 638,000) / (87 x DEF) x element bonus. Base crit 5% (x1.35 damage), base evasion rating 5 (4.8% evade chance). Mana fills every turn; an active talent fires when it is full. From round {GameRules.EnrageStartRound} both fighters get +{GameRules.EnragePercent}% ATK per round (enrage)." +
             (GameRules.HealingFatigueOn ? $" After round {GameRules.HealingFatigueAfterRound} all healing received drops by {GameRules.HealingFatiguePerRound}% more every round (healing fatigue)." : "") +
@@ -290,8 +299,8 @@ public class LibraryScreen : MonoBehaviour
             "Talents and skills can't be evaded, only normal attacks. A card that has cast Precision can't have its critical hits evaded.",
             null, 0f, "evasion evade dodge rating chance cap diminishing returns precision");
         Add("Battle", "Reading the animations", theme != null ? theme.sparkle : null,
-            "Normal hit: the attacker winds up, dashes in with afterimages and a white slash hits. CRITICAL: a longer golden wind-up, a double gold slash, light burst, screen flash, a short slow-motion and a CRITICAL! slam. EVADE: the defender hops aside leaving a blue afterimage and wind streaks. Talents light up the card with rays; heals rise in green, burn in orange sparks, poison in green bubbles. SPEED x1/x2/x4 speeds everything up, SKIP jumps to the result.",
-            null, 0f, "animation crit critical evade dodge attack effect speed skip");
+            "Normal hit: the attacker winds up, dashes in with afterimages and a white slash hits. CRITICAL: a longer golden wind-up, a double gold slash, light burst, screen flash, a short slow-motion and a CRITICAL! slam. EVADE: the defender hops aside leaving a blue afterimage and wind streaks. Talents light up the card with rays; heals rise in green, burn in orange sparks, poison in green bubbles. SPEED x1/x1.5 speeds everything up. PAUSE stops the fight: read the log, then RESUME, RETRY or EXIT (a paid fight's stamina is lost if you leave or retry).",
+            null, 0f, "animation crit critical evade dodge attack effect speed pause retry");
         Add("Battle", "Combat buffs", theme != null ? theme.BuffIcon(Buffs.StrongestHero) : null,
             "The Flash: +2 evasion rating. Head Hunter: +2% crit. Strongest Hero: 1% chance the enemy starts at half HP. Second Wind: 1% chance to survive a lethal hit with 1 HP (once per battle).");
     }

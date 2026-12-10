@@ -2,163 +2,183 @@
 
 | | |
 |---|---|
-| **Genre** | Single-player card battler / auto-battler with gacha-style progression |
-| **Engine** | Unity 6000.2.15f1, URP, uGUI |
-| **Platform** | Windows (current build). Other platforms: **TBD** |
+| **Genre** | Single-player card battler / auto-battler with gacha-style progression, wrapped in a pixel-art town |
+| **Engine** | Unity 6000.2.15f1, URP 2D, uGUI, Input System |
+| **Platform** | Windows x64 (Release Builder + Setup.exe updates). Other platforms: **TBD** |
 | **Players** | 1, offline |
-| **Status** | Playable vertical slice: all 9 screens, full campaign data, full rule set |
-| **Last verified** | 2026-11-24 against commit `53e815d` + working tree |
+| **Status** | Feature-complete prototype: town + open world, campaign, 3v3 modes, side modes, release pipeline (version 1.0.0 built) |
+| **Last verified** | 2026-12-10 against the working tree |
 
 ---
 
 ## 1. Pitch
 
-**You are the card.** Make a character (your own name, your own picture) and climb 100 anime-themed locations,
-beating one character from a different anime on each floor. You never collect other characters. You collect
-*copies of yourself* at different rarities, and fuse them to raise your one card from **Common** to **God**.
+**You are the card.** Make a character (your own name, your own picture), walk out of your pixel-art town and climb
+the **Spire**: 100 anime-themed locations, one character from a different anime on each floor. You never collect
+other characters. You collect *copies of yourself* at different rarities, and fuse them to raise your card from
+**Common** to **God**.
 
-Every win pays gold. Gold buys packs, orbs and rerolls. Each reroll is a gamble on your card's stats, element or
-talent. Permanent buffs gradually tilt the odds toward you.
+Every win pays gold. Gold buys packs, orbs and rerolls; each reroll is a gamble on your card's stats, element or
+talent. Permanent buffs tilt the odds toward you. Later, your three best cards fight together as a team in the
+Hidden Location and against 20 bosses, and travellers in the endless world around the town offer free duels.
 
 ## 2. Design pillars
 
-*Inferred from the current build. Confirm or replace them.*
-
-1. **One card, many decisions.** Depth comes from upgrading a single card: rarity, four stat rolls, element,
-   talent, and three saved builds. You never manage a 30-card deck.
-2. **Readable auto-battles.** Fights resolve on their own, then play back with anime-style effects, damage
-   numbers and a full battle log, so you can see *why* you won or lost.
-3. **Gambling without real money.** Fusion, rerolls and packs are all random, but both currencies are earned
-   in play. Diamonds come only from gold packs. Permanent buffs soften bad luck, but there is no pity counter.
-4. **A long climb.** 100 locations, ~2,350 floors, 9 rarities. The final rarity (God) is locked behind a
-   late-game buff.
+1. **One card, many decisions.** Depth comes from upgrading your character: rarity, four stat rolls, element,
+   talent (two on God cards). Three build slots; to keep a build while you keep rolling, clone it.
+2. **Readable auto-battles.** Fights resolve on their own and play back with anime-style effects, damage numbers
+   and a full battle log you can pause and scroll, so you can see *why* you won or lost.
+3. **Gambling without real money.** Fusion, rerolls, packs and stat rolls are random, but every currency is earned
+   in play. Buffs soften bad luck; there is no pity counter.
+4. **A long climb in a cosy world.** 100 locations (~2,350 floors), 9 rarities, then 3v3 end-game modes, all reached
+   by walking around a town that keeps growing into an endless map.
 
 ## 3. Player character
 
-- Created on first launch (`Assets/Scripts/UI/CharacterScreen.cs`): a name (1–20 characters) and a picture,
-  either imported from the PC (a file, path or URL) or picked from the built-in anime portraits.
-- **The character is the only one you collect** (user rule, 15 Nov 2026). Every card you own, whether it came
-  from a pack, a floor drop or your starter, shows your character's name and art.
-  Cards differ only in rarity and build (`Assets/Scripts/Data/PlayerProfile.cs:17`).
-- You can change the name and picture at any time. All your cards update with it.
+- Created on first launch (`UI/CharacterScreen.cs`, the Adventurers' Guild in town): a name (1–20 characters) and a
+  picture, imported from the PC (a file, path or URL) or picked from the built-in anime portraits.
+- **The character is the only one you collect** (user rule, 15 Nov 2026). Every card you own shows your character's
+  name and art; cards differ only in rarity and build. A single card can be given its own name and picture
+  (click its name in the Collection).
+- In town the player is a pixel-art knight.
 
 ## 4. Core loop
 
 ```mermaid
 flowchart LR
-    A[Pick a floor on the<br/>Location Map] -->|5 stamina| B[Auto-battle]
-    B -->|win| C[Gold, orbs,<br/>chance of a card]
-    B -->|lose| H[Hints: change element,<br/>reroll, fuse]
+    T[Town] -->|The Spire| A[Pick a floor]
+    A -->|5 stamina| B[Auto-battle]
+    B -->|win| C[Gold, fragments, orbs,<br/>chance of a card]
+    B -->|lose| H[Hints: element,<br/>reroll, fuse]
     C --> D{Spend}
     D --> E[Gacha packs<br/>gold → diamonds]
-    D --> F[My Cards:<br/>fuse, reroll, save builds]
+    D --> F[Collection:<br/>fuse, reroll, keep, clone]
     D --> G[Shop orbs /<br/>permanent buffs]
     E --> F
     F --> A
     G --> A
     H --> F
+    T --> W[Open world:<br/>free traveller duels]
+    T --> S[Farm, minigames,<br/>tutorials]
+    F -->|3 Mythic+ / 1 God| X[Hidden Location /<br/>Boss gates 3v3]
 ```
 
-**Moment to moment:** choose a floor and a build slot, press FIGHT, watch the battle at 1×/2×/4× speed, collect
-the rewards, then retry or move to the next floor.
+**Moment to moment:** walk to a building, choose a floor and a build slot, press FIGHT, watch the battle at x1 or
+x1.5 (PAUSE any time), collect the rewards, then retry or move to the next floor.
 
-**Session:** stamina caps a session at about 16 fights (80 stamina ÷ 5 per fight), plus the stamina you earn
-back from first clears, Elixir and location clears. It refills at 1 point every 5 minutes. Between sessions,
-the player spends what they earned in My Cards, Gacha, Shop and Buffs.
+**Session:** stamina caps a session at about 30 fights (150 stamina ÷ 5), plus stamina earned back from first clears,
+buffs and LOC clears. It regenerates 2 points every 5 minutes. Between fights the player upgrades cards, opens
+packs, collects the farm, plays a minigame (5-minute cooldown) or explores for travellers (free fights).
 
-**Long term:** clear locations in order (each one unlocks the next and refills stamina), raise your card's
-rarity, and buy permanent buffs. The New Generation buff unlocks the God rarity.
+**Long term:** clear locations in order (each one unlocks the next and refills stamina), raise your card's rarity,
+buy permanent buffs. New Generation unlocks God. Three Mythic+ cards open the Hidden Location; one God card opens
+the bosses.
 
 ## 5. Progression
 
 | Axis | Range | Driven by | Details |
 |---|---|---|---|
-| Card rarity | Common → God (9 tiers) | Fusion: main card + 2 same-rarity copies + Fusion Orbs | [fusion-and-rerolls.md](design/fusion-and-rerolls.md) |
-| Card build | 4 stat rolls, element, talent | Gold rerolls, Element Orbs, Talent Orbs | [cards-and-rarity.md](design/cards-and-rarity.md) |
+| Card rarity | Common → God (9 tiers) | Fusion: main card + 2 same-rarity copies (or materials) + Fusion Orbs | [fusion-and-rerolls.md](design/fusion-and-rerolls.md) |
+| Card build | 4 stat rolls (±10 … ±50, bell curve), element, talent | Gold rerolls, Element / Talent Orbs; Clone Orbs to keep builds | [cards-and-rarity.md](design/cards-and-rarity.md) |
 | God power | +0% → +20% all stats | God Orbs (50% success each) | [fusion-and-rerolls.md](design/fusion-and-rerolls.md#god-orb) |
 | Campaign | LOC 1 → 100 | Clearing every floor of a location | [campaign.md](design/campaign.md) |
-| Account | 22 permanent buffs | Gold and diamonds | [buffs.md](design/buffs.md) |
+| End game | Hidden Location 20 × 3 floors, 20 boss gates | Your 3 build slots as a team | [hidden-location-and-boss.md](design/hidden-location-and-boss.md) |
+| Account | 27 permanent buffs | Gold, diamonds, fragments | [buffs.md](design/buffs.md) |
+| Farm | Level 1 → 50 | Fragments | [farm.md](design/farm.md) |
 | Build slots | 1 → 3 | Diamonds (0 / 300 / 600) | [cards-and-rarity.md](design/cards-and-rarity.md#build-slots) |
 
-Rarity raises every stat by 5% per tier (God = +40%), widens the stat roll range, and makes the talent up to
-20% stronger. Enemy power rises steadily from 100 at LOC 1 to 1,090 at LOC 100. See the
+Rarity raises every stat by 5% per tier (God = +40%), widens the stat roll range, and makes talents up to 20%
+stronger. Enemy power rises from 100 at LOC 1 to 1,090 at LOC 100 (+10% from LOC 80). See the
 [difficulty curve](design/campaign.md#difficulty-curve).
 
 ## 6. Systems summary
 
 | System | In one paragraph | Spec |
 |---|---|---|
-| **Combat** | 1v1, turn-based, fully automatic. The faster card acts first each round. Each turn: status effects → passive talent → active talent (if mana is full) → normal attack → mana gain. Both fighters enrage from round 20 (+10% ATK each round). Round 50 ends in a draw. | [combat.md](design/combat.md) |
-| **Elements** | 9 elements. A five-element cycle (Fire > Tree > Rock > Lightning > Water > Fire), Dark ⇄ Light, and two special elements, Neutral and Non-Neutral. Advantage is ±25%, same element is −12.5%. | [elements.md](design/elements.md) |
-| **Talents** | 38 talents, each card has one. Active talents fire when the mana bar is full; passive talents trigger on battle start, turn start, or after attacking. Talent strength scales with rarity. | [talents.md](design/talents.md) |
-| **Fusion** | Main card + 2 fodder of the same rarity + Fusion Orbs → +1 rarity. Success falls from 100% (Common) to 15% (Mythic → God). On a fail, the orbs and the fodder are lost. | [fusion-and-rerolls.md](design/fusion-and-rerolls.md) |
-| **Rerolls** | Gold rerolls all 4 stats. An Element or Talent Orb (or its gold price) rerolls the element or talent. The result is a preview until you save it to a slot. | [fusion-and-rerolls.md](design/fusion-and-rerolls.md#rerolls) |
-| **Economy** | Gold (from fights) and diamonds (from gold packs only). Four orb types. Gold Cashback, Golden Touch and discount buffs. | [economy-and-stamina.md](design/economy-and-stamina.md) |
-| **Gacha** | 3 gold packs and 3 diamond packs, 5 items each. Slot 1 is always a card of the pack's rarity. No pity. | [gacha-packs.md](design/gacha-packs.md) |
-| **Buffs** | 22 permanent upgrades in 4 groups (Fusion, Collection, Economy, Combat). Each is bought once and kept forever. | [buffs.md](design/buffs.md) |
-| **Stamina** | Max 80, each fight costs 5, +1 every 5 minutes. Refunds for first clears, location clears and some buffs. | [economy-and-stamina.md](design/economy-and-stamina.md#stamina) |
-| **Campaign** | 100 locations, each themed on one anime, 12–36 floors per location. Floors unlock in order. | [campaign.md](design/campaign.md) |
+| **Combat** | 1v1, turn-based, automatic. The faster card acts first each round. Each turn: status effects → turn-start talents → active talent (if mana is full) → normal attack → mana gain. Enrage from round 20 (+10% ATK per round), healing fatigue after round 10, draw at round 50 (at the default HP ×10). | [combat.md](design/combat.md) |
+| **3v3** | The 3 build slots become one team (added HP / ATK / DEF, shared mana and statuses); each card acts on its own SPD. Used by the Hidden Location, bosses and team travellers. | [hidden-location-and-boss.md](design/hidden-location-and-boss.md) |
+| **Elements** | 9 elements: a five-element cycle, Dark ⇄ Light, Neutral and Non-Neutral. Advantage ±25%, same element −12.5%. | [elements.md](design/elements.md) |
+| **Talents** | 74 talents (40 active, 34 passive); every card has one, God cards two. Numbers scale with rarity. | [talents.md](design/talents.md) |
+| **Fusion** | Main card + 2 fodder of the same rarity (cards or materials) + Fusion Orbs → +1 rarity. 100% (Common) down to 15% (Mythic → God). | [fusion-and-rerolls.md](design/fusion-and-rerolls.md) |
+| **Rerolls & clones** | Gold rerolls all 4 stats; Element / Talent Orbs (or gold) reroll element or talent. A reroll is a preview until you KEEP it. One card = one build; a Clone Orb copies a card into a frozen clone. | [fusion-and-rerolls.md](design/fusion-and-rerolls.md#rerolls) |
+| **Economy** | Gold (fights), diamonds (gold packs, first clears in 3v3, travellers, farm…), fragments (wins, farm), five orb types. | [economy-and-stamina.md](design/economy-and-stamina.md) |
+| **Gacha** | 3 gold packs and 3 diamond packs, 5 items each; slot 1 is always a card of the pack's rarity. No pity. | [gacha-packs.md](design/gacha-packs.md) |
+| **Buffs** | 27 permanent upgrades in 5 groups (Fusion, Collection, Economy, Combat, Farm), bought once. | [buffs.md](design/buffs.md) |
+| **Stamina** | Max 150, each fight costs 5, +2 every 5 minutes. Refunds for first clears, LOC clears and buffs. | [economy-and-stamina.md](design/economy-and-stamina.md#stamina) |
+| **Campaign** | 100 locations on the Spire, each themed on one anime, 12–36 floors each. | [campaign.md](design/campaign.md) |
+| **Town & world** | Walkable pixel-art town; every module is a building; endless seeded world with travellers, the Old Mine and the Hidden Portal. | [town-and-open-world.md](design/town-and-open-world.md) |
+| **Side modes** | Resource farm (production over time, fragments); 6 minigames drawn at random with prizes; 16 guided tours with one-time rewards. | [farm.md](design/farm.md), [minigames.md](design/minigames.md), [screens](ux/screens-and-flow.md#tutorials) |
 
 ## 7. Screens
 
-Main Menu · Character · Location Map · My Cards (Collection) · Gacha · Shop · Buffs · Library · Battle.
-Flow and purpose: [ux/screens-and-flow.md](ux/screens-and-flow.md).
+Town · The Spire · Button screen (main menu) · Character · Location Map · Collection · Gacha · Shop · Buffs ·
+Library · Battle · Hidden Location · Team Battle · Boss · Minigames · Farm. Flow and purpose:
+[ux/screens-and-flow.md](ux/screens-and-flow.md).
 
 ## 8. Content in the current build
 
 | Content | Count | Source |
 |---|---|---|
-| Locations | 100 | `Assets/Data/campaign.csv` |
-| Floors (enemy cards) | 2,358 | `Assets/Data/campaign.csv` |
-| Anime series | 82 | `ANIME` column |
-| Talents | 38 (25 active, 13 passive) | `Assets/Scripts/Talents/` |
-| Permanent buffs | 22 | `Assets/Scripts/Rules/Buffs.cs` |
+| Campaign locations / floors | 100 / 2,358 (82 anime) | `Assets/Data/campaign.csv` |
+| Hidden Location | 20 LOCs × 3 floors × 3 characters (20 anime) | `Assets/Data/hidden_locations.csv` |
+| Boss gates | 20 | `Assets/Resources/Config/bosses.json` |
+| Talents | 74 (40 active, 34 passive) | `Assets/Scriptable Objects/Talent/` |
+| Permanent buffs | 27 | `Assets/Scripts/Rules/Buffs.cs` |
 | Gacha packs | 6 | `Assets/Scripts/Rules/Packs.cs` |
+| Minigames | 6 | `Assets/Scripts/UI/Minigames/` |
+| Guided tours | 16 | `Assets/Scripts/Data/TutorialContent.cs` |
 | Rarities / elements | 9 / 9 | `CardRarity.cs`, `CardElement.cs` |
-| Sound effects | 21, synthesised at runtime | `Assets/Scripts/Audio/SfxSynth.cs` |
-| Music | 3 slots (menu, battle, gacha), empty by default | `Assets/Art/UserArt/Audio/` |
+| Scenes | 16 (+ the unused `SampleScene`) | `ProjectSettings/EditorBuildSettings.asset` |
+| Music | 5 tracks (menu, town, calm, night, battle) | `Assets/Art/SoundSFX` → `Resources/SoundBank.asset` |
+| Sound effects | Recorded clips for clicks, packs, sword hits…; everything else synthesised (`SfxSynth`) | `Assets/Art/SoundSFX`, `Audio/SfxSynth.cs` |
 
 ## 9. Monetisation
 
-**None in the current build.** Gold and diamonds are both earned through play, and nothing is sold for real
-money. Whether that stays true is **TBD**.
+**None.** Every currency is earned through play, and nothing is sold for real money. Whether that stays true is
+**TBD**.
 
 ## 10. Audience, platform and release
 
-**TBD.** The code doesn't say who the game is for, which platforms beyond Windows are planned, or whether a
-public release is planned. Section 11 matters before any public release.
+- Windows x64 builds and installers are made with **Tools › AniGame › Release Builder**; a newer `Setup.exe`
+  updates an installed game in place and saves survive updates ([editor-tools.md](tech/editor-tools.md#release-builder-setupexe-updates)).
+- Test Mode only exists in the editor and in development builds; release builds don't have it.
+- Audience, other platforms and whether a public release is planned: **TBD**. Section 11 matters before any public
+  release.
 
 ## 11. Content and IP notes
 
-Write these down honestly now, so nobody mistakes them for original content later:
+Write these down honestly, so nobody mistakes them for original content later:
 
-- **Characters and art.** Every campaign enemy is a real anime character. The sheet links portraits hosted on
-  MyAnimeList and AniList (`IMAGE` column). The generator downloads them into `Assets/Campaign/Images/`, and
-  `RemoteImageCache` downloads missing ones at runtime.
-- **Mechanics.** The rules are modelled on the community game *Anigame* (a Discord card bot), and code
-  comments say so: "Anigame rule", "like Anigame raid bosses". The damage formula comes from a community
-  Anigame calculator (`Assets/Scripts/Battle/BattleEngine.cs:327-330`), and the status-effect numbers follow
-  Anigame talent texts (`Assets/Scripts/Battle/StatusEffects.cs:4-9`). Even the name "AniGame" is close.
-- Before any public release you would need to replace the characters and portraits with original or licensed
-  ones, and choose a distinct name.
+- **Characters and art.** Every campaign enemy, Hidden Location character and boss is a real anime character.
+  Portraits come from MyAnimeList / AniList URLs (downloaded into `Assets/Campaign/Images/`, `RemoteImageCache` at
+  runtime) and from pictures the user added (`Assets/Art/Assests/Boss`).
+- **Mechanics.** The rules are modelled on the community game *Anigame* (a Discord card bot); code comments say so,
+  and the damage formula comes from a community Anigame calculator. Even the name "AniGame" is close.
+- **Town art and audio** are third-party packs with their own licences and credit requirements (some forbid NFT /
+  AI use) ([art-and-audio-guide.md](art/art-and-audio-guide.md#third-party-art-in-the-town-credits)).
+- Before any public release: replace or license the characters and portraits, choose a distinct name, check every
+  pack licence, and set the Player Settings company name (it is part of the save path and can't change later).
 
 ## 12. Decision log
 
-Collected from dated or attributed code comments. Decisions from the original design doc are the defaults
-everywhere else.
+From dated or attributed code comments and the user's requests. Decisions from the original design doc are the
+defaults everywhere else.
 
 | Date | Decision | Where |
 |---|---|---|
-| — | One card type: every stat has a base of 100 | `Assets/Scripts/Rules/GameRules.cs:12` |
-| — | Every talent can appear at every rarity. Talent strength grows up to +20% at God | `Assets/Scripts/Rules/GameRules.cs:32` |
-| — | Extra Fusion Orbs no longer raise the fusion success rate | `Assets/Scripts/Rules/GameRules.cs:43` |
-| — | God Orb: works only on God cards, can fail, is never sold | `Assets/Scripts/Rules/GameRules.cs:80` |
-| — | Floor enemies use the sheet's stats unchanged (the POWER column already scales them) | `Assets/Scripts/Rules/GameRules.cs:91` |
-| — | Burn halved to 5% per stack and capped at 4 stacks (at 10%, Blaze won 76% of even fights) | `Assets/Scripts/Battle/StatusEffects.cs:7` |
-| — | Regeneration capped at 3 stacks (uncapped stacks caused most timed-out draws) | `Assets/Scripts/Talents/Active/Regeneration.cs:7` |
-| 15 Nov 2026 | Stamina rules: max 80, 5 per fight, +1 every 5 minutes, +2 on a first clear, refill when a location unlocks | `Assets/Scripts/Rules/GameRules.cs:70` |
-| 15 Nov 2026 | The list of 22 permanent buffs and their mixed gold/diamond prices | `Assets/Scripts/Rules/Buffs.cs:18` |
-| 15 Nov 2026 | Your own character is the only character you can collect | `Assets/Scripts/Data/PlayerProfile.cs:17` |
+| — | One card type: every stat has a base of 100 | `Rules/GameRules.cs` |
+| — | Every talent can appear at every rarity; talent strength grows up to +20% at God | `Rules/GameRules.cs` |
+| — | Extra Fusion Orbs don't raise the fusion success rate | `Rules/GameRules.cs` |
+| — | Floor enemies use the sheet's stats (the POWER column already scales them) | `Rules/GameRules.cs` |
+| 15 Nov 2026 | Your own character is the only character you can collect; 22 permanent buffs | `Data/PlayerProfile.cs`, `Rules/Buffs.cs` |
+| 26 Nov 2026 | HP multiplier and healing fatigue in `GameBalance.asset`; Silence becomes a passive | `Rules/GameBalance.cs` |
+| 27 Nov 2026 | Talent Orb 7,000 → 1,000 gold; max stamina 150, +2 per 5 minutes; resource farm (makes card materials) | `Rules/GameRules.cs`, `Data/FarmConfig.cs` |
+| 28–29 Nov 2026 | The game lives in a pixel-art town; endless seeded world with travellers; mine and portal moved out of town | `Scripts/Town/` |
+| 29 Nov 2026 | Travellers pay about a replay; 5 farm buffs (gold + fragments) | `Data/PlayerProfile.World.cs`, `Rules/Buffs.cs` |
+| 9 Dec 2026 | 20 boss gates ("gentle ladder"); saves survive updates; Release Builder + Setup.exe | `bosses.json`, `Editor/ReleaseBuilder.cs` |
+| 10 Dec 2026 | Stat rolls ±(10 + 5 × tier) on a bell curve; one card = one build, Clone Orb (50,000, sells 25,000); old extra slots became free clones | `Rules/GameRules.cs`, `Data/PlayerProfile.cs` |
+| 10 Dec 2026 | Minigames drawn at random; no SKIP, max speed x1.5, PAUSE menu; campaign LOC 80+ enemies +10% (bosses and Hidden Location not buffed: they already scale with the max stat) | `UI/MinigamesScreen.cs`, `UI/BattlePauseMenu.cs`, `Rules/GameRules.cs` |
+| 10 Dec 2026 | Mimic pays Nothingness on every copy; Hex swap is permanent; Silence −25% damage taken; Dominance +12% DEF when behind; Momentum heals 20% at max stacks | `Scripts/Talents/` |
 
 ## 13. Open design questions
 

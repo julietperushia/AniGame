@@ -35,6 +35,7 @@ public class UITheme : ScriptableObject
     public Sprite elementOrbIcon;
     public Sprite talentOrbIcon;
     public Sprite godOrbIcon;
+    public Sprite cloneOrbIcon;
     public Sprite arrow;        // right-pointing arrow (library charts)
 
     [Header("Talent + buff icons (names / ids parallel to the sprite arrays)")]
@@ -85,7 +86,8 @@ public class UITheme : ScriptableObject
         return elementIcons != null && i >= 0 && i < elementIcons.Length ? elementIcons[i] : null;
     }
 
-    public Sprite OrbIcon(OrbType type) => type == OrbType.Fusion ? fusionOrbIcon : type == OrbType.Element ? elementOrbIcon : type == OrbType.Talent ? talentOrbIcon : godOrbIcon;
+    public Sprite OrbIcon(OrbType type) => type == OrbType.Fusion ? fusionOrbIcon : type == OrbType.Element ? elementOrbIcon : type == OrbType.Talent ? talentOrbIcon
+        : type == OrbType.Clone ? (cloneOrbIcon != null ? cloneOrbIcon : fusionOrbIcon) : godOrbIcon;
 
     public static string IconKey(string name) =>
         string.IsNullOrEmpty(name) ? "" : name.Replace(" ", "").Replace("-", "").Replace("_", "").Replace("'", "").ToLowerInvariant();

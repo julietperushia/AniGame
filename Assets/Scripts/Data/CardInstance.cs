@@ -33,11 +33,14 @@ public class CardInstance
     public bool locked;
     /// <summary>Successful God Orbs used on this card (+1% to every stat each, God cards only).</summary>
     public int godBonus;
+    /// <summary>Made with a Clone Orb: a frozen copy that can only battle and be sold (no rerolls, fusion, materials or edits).</summary>
+    public bool clone;
 
     public int Tier => GameRules.Tier(rarity);
 }
 
-/// <summary>A saved build slot (doc section 10): which card, plus its own Roll/element/talent.</summary>
+/// <summary>A build slot: which card it holds. Each card can be in one slot only; <see cref="build"/> is the card's own
+/// build (the same object after loading), kept for older code.</summary>
 [Serializable]
 public class BuildSlot
 {

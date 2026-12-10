@@ -6,7 +6,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// MINIGAMES: quick games with one shared cooldown (5 minutes by default, set in Test Mode): play one game, then wait
-/// before the next. The score of a game pays its best prize line (Test Mode > MINIGAME PRIZES). Built at runtime.
+/// before the next. The game is drawn at random among the games that are on (Dec 2026: no more picking). The score of
+/// a game pays its best prize line (Test Mode > MINIGAME PRIZES). Built at runtime.
 /// </summary>
 public class MinigamesScreen : MonoBehaviour
 {
@@ -23,7 +24,11 @@ public class MinigamesScreen : MonoBehaviour
 
     RectTransform root;
     Text banner;
-    readonly Dictionary<string, Button> playButtons = new Dictionary<string, Button>();
+    readonly Dictionary<string, Text> statusTexts = new Dictionary<string, Text>();
+    readonly Dictionary<string, Outline> cardOutlines = new Dictionary<string, Outline>();
+    readonly Dictionary<string, Color> cardColors = new Dictionary<string, Color>();
+    Button playRandom;
+    bool drawing;
     GameObject overlay, resultPanel;
     RectTransform gameArea;
     Text overlayTitle, overlayHelp, resultTitle, resultBody;
@@ -50,10 +55,11 @@ public class MinigamesScreen : MonoBehaviour
         {
             var e = Entries[i];
             var def = cfg.Find(e.id);
-            float x = 60 + (i % 3) * 610, y = 180 + (i / 3) * 440;
+            float x = 60 + (i % 3) * 610, y = 170 + (i / 3) * 396;
             var card = UIFactory.CreatePanel(root, "Game_" + e.id, new Color(0.05f, 0.06f, 0.12f, 0.92f), true);
-            UIFactory.TopLeft(card.rectTransform, x, y, 590, 420);
-            UIFactory.AddOutline(card, UIFactory.WithAlpha(e.color, 0.9f), 3f);
+            UIFactory.TopLeft(card.rectTransform, x, y, 590, 380);
+            cardOutlines[e.id] = UIFactory.AddOutline(card, UIFactory.WithAlpha(e.color, 0.9f), 3f);
+            cardColors[e.id] = e.color;
             var stripe = UIFactory.CreatePanel(card.transform, "Stripe", e.color, false);
             UIFactory.TopStrip(stripe.rectTransform, 0, 70);
             var title = UIFactory.CreateText(card.transform, "Title", def != null ? def.title.ToUpperInvariant() : e.id, 34, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -65,12 +71,15 @@ public class MinigamesScreen : MonoBehaviour
             var prizes = UIFactory.CreateText(card.transform, "Prizes", PrizeSummary(def), 19, new Color(1f, 0.85f, 0.4f), TextAnchor.UpperCenter);
             UIFactory.TopStrip(prizes.rectTransform, 178, 140, 24, 24);
             prizes.horizontalOverflow = HorizontalWrapMode.Wrap;
-            var play = UIFactory.CreateButton(card.transform, "Play", "PLAY", e.color, 30);
-            UIFactory.Place((RectTransform)play.transform, new Vector2(0.5f, 0f), new Vector2(0, 22), new Vector2(300, 72));
-            string id = e.id;
-            play.onClick.AddListener(() => Play(id));
-            playButtons[id] = play;
+            var status = UIFactory.CreateText(card.transform, "Status", "", 22, UIFactory.TextDim, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIFactory.Place(status.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 14), new Vector2(540, 40));
+            statusTexts[e.id] = status;
         }
+        playRandom = UIFactory.CreateButton(root, "PlayRandom", "PLAY A RANDOM GAME", UIFactory.Accent2, 34);
+        UIFactory.Place((RectTransform)playRandom.transform, new Vector2(0.5f, 0f), new Vector2(0, 22), new Vector2(620, 86));
+        UIFactory.AddOutline(playRandom.image, Color.white, 2f);
+        playRandom.onClick.AddListener(PlayRandom);
+        TooltipTrigger.Add(playRandom.image, "<b>Random game</b>\nOne of the games below is drawn at random (every game that is on has the same chance). The cooldown starts when you press.");
         BuildOverlay();
         StartCoroutine(Tick());
     }
@@ -97,27 +106,72 @@ public class MinigamesScreen : MonoBehaviour
     {
         int left = PlayerProfile.MinigameCooldownLeft;
         int minutes = MinigameConfig.Current.cooldownMinutes;
-        banner.text = left <= 0 ? $"READY! Pick a game. After it you wait {minutes} minute{(minutes == 1 ? "" : "s")} for the next one."
-                                : $"Next game in <color=#FFFFFF>{PlayerProfile.CooldownText(left)}</color>";
-        bool busy = overlay != null && overlay.activeSelf;
+        banner.text = drawing ? "Drawing a game..."
+                    : left <= 0 ? $"READY! A random game is drawn for you. After it you wait {minutes} minute{(minutes == 1 ? "" : "s")} for the next one."
+                    : $"Next game in <color=#FFFFFF>{PlayerProfile.CooldownText(left)}</color>";
+        bool busy = drawing || (overlay != null && overlay.activeSelf);
         var cfg = MinigameConfig.Current;
-        foreach (var kv in playButtons)
+        foreach (var kv in statusTexts)
         {
             var def = cfg.Find(kv.Key);
             bool on = def == null || def.enabled;
-            kv.Value.interactable = left <= 0 && on && !busy;
-            UIFactory.ButtonLabel(kv.Value).text = !on ? "OFF" : left <= 0 ? "PLAY" : PlayerProfile.CooldownText(left);
+            kv.Value.text = on ? "<color=#7CFC6A>IN THE DRAW</color>" : "<color=#FF9E9E>OFF</color>";
         }
+        bool any = EnabledGames().Count > 0;
+        playRandom.interactable = left <= 0 && !busy && any;
+        UIFactory.ButtonLabel(playRandom).text = !any ? "NO GAME IS ON" : left <= 0 ? "PLAY A RANDOM GAME" : $"NEXT GAME IN {PlayerProfile.CooldownText(left)}";
     }
 
-    void Play(string id)
+    List<string> EnabledGames()
     {
-        if (!PlayerProfile.MinigameReady || (overlay != null && overlay.activeSelf)) { SfxSynth.Play("fail", 0.5f); return; }
-        var def = MinigameConfig.Current.Find(id);
-        if (def != null && !def.enabled) return;
-        PlayerProfile.StartMinigameCooldown();
+        var cfg = MinigameConfig.Current;
+        return Entries.Select(e => e.id).Where(id => { var d = cfg.Find(id); return d == null || d.enabled; }).ToList();
+    }
+
+    void PlayRandom()
+    {
+        if (drawing || !PlayerProfile.MinigameReady || (overlay != null && overlay.activeSelf)) { SfxSynth.Play("fail", 0.5f); return; }
+        var games = EnabledGames();
+        if (games.Count == 0) return;
+        string id = games[Random.Range(0, games.Count)];
+        PlayerProfile.StartMinigameCooldown(); // paid on press: closing the game early doesn't give a new draw
         SfxSynth.Play("click");
-        OpenGame(id, def);
+        StartCoroutine(DrawThenOpen(games, id));
+    }
+
+    /// <summary>A short roulette over the cards that are on, landing on the drawn game.</summary>
+    IEnumerator DrawThenOpen(List<string> games, string pick)
+    {
+        drawing = true;
+        RefreshCooldown();
+        int start = Random.Range(0, games.Count);
+        int steps = games.Count * 2 + ((games.IndexOf(pick) - start + games.Count) % games.Count);
+        for (int s = 0; s <= steps; s++)
+        {
+            string id = games[(start + s) % games.Count];
+            Highlight(id);
+            SfxSynth.Play("click", 0.35f, 0.9f + 0.4f * s / Mathf.Max(1, steps));
+            yield return new WaitForSecondsRealtime(Mathf.Lerp(0.06f, 0.22f, s / (float)Mathf.Max(1, steps)));
+        }
+        Highlight(pick);
+        if (cardOutlines.TryGetValue(pick, out var ol) && ol != null) UIFx.PopScale((RectTransform)ol.transform, 1.08f, 0.3f);
+        SfxSynth.Play("buff", 0.7f);
+        yield return new WaitForSecondsRealtime(0.55f);
+        Highlight(null);
+        drawing = false;
+        OpenGame(pick, MinigameConfig.Current.Find(pick));
+    }
+
+    void Highlight(string id)
+    {
+        foreach (var kv in cardOutlines)
+        {
+            if (kv.Value == null) continue;
+            bool on = kv.Key == id;
+            var c = cardColors[kv.Key];
+            kv.Value.effectColor = on ? Color.white : UIFactory.WithAlpha(c, 0.9f);
+            kv.Value.effectDistance = on ? new Vector2(7f, -7f) : new Vector2(3f, -3f);
+        }
     }
 
     // ---------------------------------------------------------------- game overlay

@@ -117,6 +117,33 @@
                 "materialTier": 8,
                 "packId": "common"
             }
+        },
+        {
+            "id": "town",
+            "prize": {
+                "type": 0,
+                "amount": 500,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "tower",
+            "prize": {
+                "type": 0,
+                "amount": 500,
+                "materialTier": 8,
+                "packId": "common"
+            }
+        },
+        {
+            "id": "farm",
+            "prize": {
+                "type": 1,
+                "amount": 10,
+                "materialTier": 8,
+                "packId": "common"
+            }
         }
     ]
 }

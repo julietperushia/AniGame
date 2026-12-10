@@ -1,86 +1,87 @@
 # Roadmap and status
 
-Status as of **2026-11-24** (commit `53e815d` + working tree). Update this file when a feature changes state.
+Status as of **2026-12-10** (working tree). Update this file when a feature changes state.
 
 ## Feature status
 
 | Area | Feature | Status | Notes |
 |---|---|---|---|
-| Core | Character creation and editing | ✅ Done | Name + imported or gallery portrait |
-| Core | Battle engine + animated playback | ✅ Done | Seedable; 1×/2×/4× speed |
-| Core | 38 talents, 9 elements, 5 status effects | ✅ Done | |
-| Core | Campaign: 100 LOCs, 2,358 floors | ✅ Done (data) | Generated from `campaign.csv` |
-| Upgrades | Fusion, auto merge | ✅ Done | |
-| Upgrades | Stat / element / talent rerolls with preview | ✅ Done | |
-| Upgrades | God Orb, dismantling, locking | ✅ Done | |
-| Upgrades | 3 build slots | ✅ Done | Only the active slot fights; relay not wired (see known issues) |
-| Economy | Gacha (6 packs), orb shop, 22 buffs, stamina | ✅ Done | |
-| Meta | In-game Library (live rules) | ✅ Done | |
-| Meta | Signed saves, backups, `.anisave` export/import | ✅ Done | |
-| Polish | `UI/Fx` animation module, scene transitions, new SFX | 🟡 In progress | **Not committed yet** (2026-11-24) |
-| Polish | Hover tooltips | ✅ Done | `TooltipTrigger` split into its own file in the working tree (not committed yet) |
-| Art | Final UI art, frames, icons, logo | 🔴 Placeholder | Procedural placeholders; replace via `Assets/Art/UserArt/` |
-| Audio | Music (menu, battle, gacha) | 🔴 Missing | Slots exist, no files |
-| Quality | Automated tests | 🔴 Missing | Test Framework installed, no tests |
-| Quality | Late-campaign balance pass | 🔴 Not started | See open questions |
-| Tech | Keeping saves across campaign sheet changes | 🔴 Not started | Sheet edits currently reset saves |
-| Release | Build / release pipeline, platforms | 🔴 Not started | TBD |
+| Core | Character creation and editing (+ own name / picture per card) | ✅ Done | |
+| Core | 1v1 battle engine + animated playback | ✅ Done | Seedable; x1 / x1.5; PAUSE with log, RETRY, EXIT |
+| Core | 74 talents, 9 elements, status effects | ✅ Done | Descriptions generated from the numbers |
+| Core | Campaign: 100 LOCs, 2,358 floors, the Spire | ✅ Done | LOC 80+ enemies +10% |
+| Upgrades | Fusion, auto merge, card materials / exchange | ✅ Done | |
+| Upgrades | Rerolls with preview, KEEP; one card = one build | ✅ Done | Dec 2026 |
+| Upgrades | Clone Orb (frozen copies, sell for half) | ✅ Done | Dec 2026; old extra slots became free clones |
+| Upgrades | God Orb, dismantling, locking, 3 build slots | ✅ Done | Only the active slot fights in 1v1 |
+| Economy | Gacha (6 packs), orb shop (4 orbs), 27 buffs, stamina | ✅ Done | |
+| Town | Pixel-art town, every module a building, button screen | ✅ Done | Third-party packs (credits needed) |
+| World | Endless seeded world, travellers (1v1 / 3v3), Old Mine, Hidden Portal | ✅ Done | |
+| End game | Hidden Location 3v3 (20 × 3) | ✅ Done | LOC 17–20 near walls even for max teams |
+| End game | 20 boss gates | ✅ Done | Difficulty spikes from talents ([open questions](#open-design-questions)) |
+| Side modes | Farm, 6 minigames (random draw), 16 tutorials | ✅ Done | |
+| Meta | In-game Library (live rules), Test Mode (editor / dev builds only) | ✅ Done | |
+| Meta | Signed saves, backups, `.anisave` export / import, saves kept across updates | ✅ Done | |
+| Tools | Simulators, Talent Balancer, Dev Bridge | ✅ Done | Balancer result not applied |
+| Audio | 5 music tracks, recorded + synthesised SFX | ✅ Done | Prompt.fm credit required |
+| Art | Game icon (pixel-art Spire) | ✅ Done | Dec 2026 |
+| Art | UI art, frames, card art | 🟡 Mixed | Procedural placeholders unless `Assets/Art/UserArt` has a file |
+| Release | Release Builder, Setup.exe updates | 🟡 Ready | 1.0.0 built; Inno Setup found (`D:\App\Inno Setup 6`), no Setup.exe made yet; company name still `DefaultCompany` |
+| Quality | Automated tests | 🔴 Missing | Test Framework installed, no tests (bridge `uniquetest` is a start) |
 
 ## Suggested next steps
 
-In priority order. These are suggestions, not commitments.
+In priority order. Suggestions, not commitments.
 
-1. **Commit the in-progress UI work** (the `UI/Fx/` module, the `TooltipTrigger` split, screen edits) so the docs and the
-   code describe the same commit.
-2. **Decide how saves survive sheet changes** before anyone has a save worth keeping. For example, key the
-   campaign version to the LOC/floor structure instead of the MD5 of the whole file, and keep cards and buffs
-   when it changes (the import path already does this).
-3. **Late-campaign balance check** (LOC 60–100) with Simulate Balance or a dedicated scenario.
-4. **Edit-mode tests** for `GameRules`, `ElementSystem`, `DamageCalculator` and seeded `BattleEngine` fights.
-   These are pure C#, so they are easy to test.
-5. **Decide on relay battles:** wire the 3 slots into `BattleScreen`, or remove the misleading comment.
-6. **Balance-table generator** (deferred from the docs plan): a `Tools › AniGame › Export Balance Tables` menu
-   item that regenerates the tables in `Docs/design/` from code, so they can't go stale.
-7. **Cleanup** ([below](#cleanup)).
-8. **Content and IP decision** before any public build ([GDD §11](../GDD.md#11-content-and-ip-notes)).
+1. **Before the first public release:** set Player Settings › Company Name (part of the save path, can't change after),
+   make a new build and the first `Setup.exe` (Inno Setup is installed), and settle the content / IP questions
+   ([GDD §11](../GDD.md#11-content-and-ip-notes)).
+2. **Re-balance after the December stat rolls:** rerun the Talent Balancer (the 9 Dec result predates the new rolls),
+   the floor sim for LOC 60–100 and the boss sim; smooth the boss ladder.
+3. **Edit-mode tests** for `GameRules`, `ElementSystem`, `DamageCalculator`, seeded `BattleEngine` fights and the save
+   migrations (start from `PlayerProfile.DevTests.cs`).
+4. **Decide on relay battles** for the 1v1 campaign: wire the 3 slots into `BattleScreen`, or remove the comment.
+5. **Balance-table generator**: a menu item that writes the tables in `Docs/design/` from code so they can't go stale.
+6. **Cleanup** ([below](#cleanup)).
 
 ## Known issues
 
-Differences found while writing these docs. Each one is checked against the code.
-
 | # | Issue | Where | Severity |
 |---|---|---|---|
-| 1 | The battle screen's header says team cards fight as a relay, but only the active slot fights | `Assets/Scripts/UI/BattleScreen.cs:9` vs `:113-114` | Low (misleading comment, or a missing feature) |
-| 2 | **Any byte change to `campaign.csv` resets every save** (MD5 data version) | `Assets/Editor/CampaignGenerator.cs:126`, `PlayerProfile.cs:160-166` | High once players exist |
-| 3 | `Packages/manifest.json` needs a local package at `D:/exe/Antigravity-IDE-main/...` | `Packages/manifest.json` | Medium: the project won't open cleanly on another machine |
-| 4 | `SampleScene` is still in the build settings but nothing uses it | `ProjectSettings/EditorBuildSettings.asset` | Low |
-| 5 | Talent descriptions show base (Common) numbers on every rarity. Paralysis's failure message shows the base chance, not the scaled one | `Talent.DefaultDescription` overrides, `Talents/Active/Paralysis.cs` | Low |
-| 6 | Overload DEF never appears on a campaign enemy | `Assets/Data/campaign.csv` | Low (content) |
-| 7 | The save integrity key is a constant in source, so it only deters casual editing | `PlayerProfile.cs:193` | Low for single-player |
+| 1 | The battle screen's header says team cards fight as a relay, but only the active slot fights in 1v1 | `UI/BattleScreen.cs:10` | Low (misleading comment, or a missing feature) |
+| 2 | `Packages/manifest.json` needs a local package at `D:/exe/Antigravity-IDE-main/...` | `Packages/manifest.json` | Medium: the project won't open cleanly on another machine |
+| 3 | `SampleScene` is still in the build settings but nothing uses it | `ProjectSettings/EditorBuildSettings.asset` | Low |
+| 4 | Only 37 of the 74 talents appear on campaign enemies (the sheet predates the second talent pack) | `Assets/Data/campaign.csv` | Low (content) |
+| 5 | The save integrity key is a constant in source: it only deters casual editing | `Data/PlayerProfile.cs` | Low for single-player |
+| 6 | Company name is still `DefaultCompany` (part of the save path) | Player Settings | High before a public release |
+| 7 | The Visual Scripting package logs "couldn't find visual scripting package" errors on domain reload | Package | Noise only |
+| 8 | Collection: a God card's talent box is small for long descriptions (Mimic) | `UI/CollectionScreen.cs` | Low |
+| 9 | Some roulette prize labels ("200 Gold", "500 Gold") don't match their prizes (card packs) | `Config/minigames.json` | Low (config) |
+
+Fixed since the 24 Nov docs: campaign sheet edits no longer reset saves; talent texts show "base (Max God)" values
+and card views show the card's own numbers.
 
 ## Open design questions
 
 | Question | Context |
 |---|---|
-| Who is the audience, which platforms, and is there monetisation? | GDD §9–10 are TBD |
-| Is the late campaign winnable as intended? | Past ~LOC 72, enemy stat totals beat the best possible player card ([campaign.md](../design/campaign.md#difficulty-curve)) |
-| Is the diamond grind intended? | Diamonds come only from gold packs: ~42,000 gold per 100 diamonds at best, so New Generation (3,000 diamonds) costs about **1.25 million gold** of Super Rare packs ([economy](../design/economy-and-stamina.md#diamond-income)) |
-| Relay battles with the 3 slots? | Known issue 1 |
-| Should "both fighters fall" count as a win, and a timeout as a loss? | Current behaviour (`BattleScreen.cs:209`) |
-| Poison: should the miss chance stop the **poison tick** (current behaviour) or make the **target miss attacks** (closer to the Anigame wording)? | `StatusEffects.cs:82-97` |
-| Should talent text show the numbers scaled for the card's rarity? | Known issue 5 |
-| How should saves survive campaign sheet edits? | Known issue 2 |
+| Audience, platforms, monetisation? | GDD §9–10 are TBD |
+| Is the late campaign winnable as intended? | A perfect God card (power 1,008) matches the enemy stat totals up to about LOC 82 ([campaign.md](../design/campaign.md#difficulty-curve)); past that, element and talents decide |
+| Boss ladder | Max God teams win 93% at gate 1 down to 0–14% from gate 15 (9 Dec sim, before the new rolls); single talents cause spikes |
+| Is the diamond grind intended? | Gold packs, 3v3 first clears, travellers, farm and minigames now give diamonds ([economy](../design/economy-and-stamina.md#diamond-income)) |
+| Relay battles with the 3 slots in 1v1? | Known issue 1 |
+| Should "both fighters fall" count as a win, and a timeout as a loss? | Current behaviour |
 | Replace the anime characters, portraits and name before any public release? | GDD §11 |
-| Is the original design doc ("Thiet ke Game The Bai - He thong 1 The Nang Cap") available to add to `Docs/reference/`? | Referenced by `GameRules.cs` section numbers |
+| Is the original design doc ("Thiet ke Game The Bai - He thong 1 The Nang Cap") available for `Docs/reference/`? | Referenced by `GameRules.cs` section numbers |
 
 ## Cleanup
 
 Candidates. Confirm before deleting anything.
 
-| Item | Why it can go | Size |
-|---|---|---|
-| `_Backup_before_*` folders (4) | Snapshots from before git history existed; they are now committed | 618 tracked files |
-| Legacy pipeline: `Assets/Data/cards.csv`, `Assets/Cards/`, `Assets/CardData_Example.csv`, `CardImporter` | Replaced by `campaign.csv` + `CampaignGenerator`; used only if `campaign.csv` is missing | — |
-| `SampleScene` | Unused (known issue 4) | — |
-| `BattleSystem` + `BattleSystemTest` | Legacy wrapper; `BattleScreen` and the simulator use `BattleEngine` directly | 2 files |
-| `anigame-simulation/` | Empty nested git repo, untracked | — |
+| Item | Why it can go |
+|---|---|
+| `_Backup_before_*` folders (4, outside `Assets`) | Snapshots from before git history; now ignored and untracked |
+| Legacy pipeline: `Assets/Data/cards.csv`, `Assets/Cards/`, `Assets/CardData_Example.csv`, `CardImporter` | Replaced by `campaign.csv` + `CampaignGenerator` (deleting `Assets/Cards` is waiting for approval) |
+| `SampleScene` | Unused (known issue 3) |
+| `BattleSystem` + `BattleSystemTest` | Legacy wrapper; screens and simulators use `BattleEngine` directly |
+| `anigame-simulation/` | Empty nested git repo (now git-ignored) |

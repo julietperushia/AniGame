@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// </summary>
 public class TeamBattleScreen : MonoBehaviour
 {
-    static readonly int[] Speeds = { 1, 2, 4 };
+    static readonly float[] Speeds = { 1f, 1.5f };   // Dec 2026: max x1.5 (was x1 / x2 / x4)
 
     RectTransform root, arena, fxLayer;
     StatBar playerHp, playerMana, enemyHp, enemyMana;
@@ -29,6 +29,7 @@ public class TeamBattleScreen : MonoBehaviour
     bool bossMode, testFight;
     int bossGate;
     NpcInfo npc;              // a wandering NPC of the open world: free 3v3, no Hidden Location progress
+    BattlePauseMenu pauseMenu;
     string BackScene => npc != null ? GameSession.Hub : bossMode ? SceneNames.Boss : SceneNames.HiddenLocation;
 
     float Speed => Speeds[Mathf.Clamp(speedIndex, 0, Speeds.Length - 1)] * 0.6f;
@@ -77,7 +78,7 @@ public class TeamBattleScreen : MonoBehaviour
         UIFactory.Stretch(arena);
         BuildHud(loc);
 
-        speedIndex = Mathf.Max(0, System.Array.IndexOf(Speeds, PlayerProfile.Data.battleSpeed));
+        speedIndex = PlayerProfile.Data.battleSpeed > 1 ? 1 : 0;
         UpdateSpeed();
         SfxSynth.Volume = PlayerProfile.Data.sfxVolume;
 
@@ -101,7 +102,7 @@ public class TeamBattleScreen : MonoBehaviour
         arena = UIFactory.CreateRect("Arena", root);
         UIFactory.Stretch(arena);
         BuildHud(null);
-        speedIndex = Mathf.Max(0, System.Array.IndexOf(Speeds, PlayerProfile.Data.battleSpeed));
+        speedIndex = PlayerProfile.Data.battleSpeed > 1 ? 1 : 0;
         UpdateSpeed();
         SfxSynth.Volume = PlayerProfile.Data.sfxVolume;
 
@@ -123,7 +124,7 @@ public class TeamBattleScreen : MonoBehaviour
     {
         var bar = UIFactory.CreateTopBar(root, "", out Button back, out title, out Text info);
         info.gameObject.SetActive(false);
-        back.onClick.AddListener(() => GameSession.LoadScene(BackScene));
+        back.onClick.AddListener(() => { if (!finished && pauseMenu != null) OpenPause(); else GameSession.LoadScene(BackScene); });
         if (bossMode)
         {
             var gate = BossConfig.Current.Gate(bossGate);
@@ -138,10 +139,11 @@ public class TeamBattleScreen : MonoBehaviour
 
         speedButton = UIFactory.CreateButton(bar, "Speed", "SPEED x1", UIFactory.PanelLight, 22);
         UIFactory.Place((RectTransform)speedButton.transform, new Vector2(1f, 0.5f), new Vector2(-330, 0), new Vector2(180, 60));
-        speedButton.onClick.AddListener(() => { speedIndex = (speedIndex + 1) % Speeds.Length; PlayerProfile.Data.battleSpeed = Speeds[speedIndex]; PlayerProfile.Save(); UpdateSpeed(); });
-        skipButton = UIFactory.CreateButton(bar, "Skip", "SKIP", new Color(0.6f, 0.25f, 0.35f), 22);
+        speedButton.onClick.AddListener(() => { speedIndex = (speedIndex + 1) % Speeds.Length; PlayerProfile.Data.battleSpeed = speedIndex == 0 ? 1 : 2; PlayerProfile.Save(); UpdateSpeed(); });
+        skipButton = UIFactory.CreateButton(bar, "PauseButton", "PAUSE ||", new Color(0.6f, 0.25f, 0.35f), 22);   // SKIP was removed (Dec 2026)
         UIFactory.Place((RectTransform)skipButton.transform, new Vector2(1f, 0.5f), new Vector2(-130, 0), new Vector2(180, 60));
-        skipButton.onClick.AddListener(() => skipping = true);
+        skipButton.onClick.AddListener(OpenPause);
+        TooltipTrigger.Add(skipButton.image, "<b>Pause</b>\nStops the fight: read the whole log, then RESUME, RETRY or EXIT. Escape or BACK also pause.");
 
         roundText = UIFactory.CreateText(root, "Round", "ROUND 1", 34, UIFactory.Gold, TextAnchor.MiddleCenter, FontStyle.Bold);
         UIFactory.Place(roundText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -130), new Vector2(400, 50));
@@ -209,7 +211,7 @@ public class TeamBattleScreen : MonoBehaviour
     void UpdateSpeed()
     {
         var label = UIFactory.ButtonLabel(speedButton);
-        if (label != null) label.text = $"SPEED x{Speeds[speedIndex]}";
+        if (label != null) label.text = $"SPEED x{Speeds[speedIndex]:0.#}";
         DamagePopup.SpeedMultiplier = Speed;
         UIFx.Speed = Speed;
     }
@@ -218,12 +220,47 @@ public class TeamBattleScreen : MonoBehaviour
     {
         UIFx.Speed = 1f;
         DamagePopup.SpeedMultiplier = 1f;
+        BattlePause.Paused = false;
+    }
+
+    // ---------------------------------------------------------------- pause (replaces SKIP, Dec 2026)
+
+    bool FreeFight => npc != null || (bossMode && (testFight || PlayerProfile.HiddenTestMode)) || (!bossMode && PlayerProfile.HiddenTestMode);
+
+    void SetupPause()
+    {
+        BattlePause.Paused = false;
+        pauseMenu = BattlePauseMenu.Create(root);
+        pauseMenu.getLog = () => string.Join("\n", logLines);
+        pauseMenu.freeFight = FreeFight;
+        pauseMenu.staminaCost = bossMode ? BossConfig.Current.staminaCost : PlayerProfile.StaminaCost;
+        pauseMenu.exitLabel = npc != null ? "EXIT TO TOWN" : bossMode ? "EXIT TO BOSSES" : "EXIT TO MAP";
+        pauseMenu.onExit = () => GameSession.LoadScene(BackScene);
+        pauseMenu.onRetry = RetryFromPause;
+    }
+
+    void OpenPause()
+    {
+        if (finished || pauseMenu == null || pauseMenu.IsOpen) return;
+        pauseMenu.Open();
+    }
+
+    string RetryFromPause()
+    {
+        if (npc != null)
+        {
+            if (PlayerProfile.NpcTeamProblem() is string p) return p;
+            GameSession.StartNpcBattle(npc);
+            return null;
+        }
+        return bossMode ? StartBossFight(bossGate) : StartHiddenFight(location, floor);
     }
 
     // ---------------------------------------------------------------- battle
 
     IEnumerator RunBattle()
     {
+        SetupPause();
         var engine = new BattleEngine(player, enemy, System.Environment.TickCount);
         engine.Begin();
         ApplySnapshot(engine.Events.Count > 0 ? engine.Events[0] : null);
@@ -232,7 +269,7 @@ public class TeamBattleScreen : MonoBehaviour
         {
             while (processed < engine.Events.Count)
             {
-                while (TutorialRunner.HoldBattle && !skipping) yield return null; // a tour is on screen
+                while ((TutorialRunner.HoldBattle || BattlePause.Paused) && !skipping) yield return null; // a tour or PAUSE is on screen
                 var e = engine.Events[processed++];
                 if (skipping) PlayInstant(e);
                 else yield return PlayEvent(e, engine);
@@ -358,25 +395,25 @@ public class TeamBattleScreen : MonoBehaviour
                 roundText.text = $"ROUND {e.round}";
                 orderText.text = "ORDER: " + string.Join("  >  ", engine.TeamTurnOrder().Select(m => $"{(player.members.Contains(m) ? "<color=#8FD3FF>" : "<color=#FF9E9E>")}{m.name} {m.Speed(player.members.Contains(m) ? player : enemy)}</color>"));
                 RefreshTeams();
-                yield return new WaitForSeconds(Wait(0.35f));
+                yield return new PausableWait(Wait(0.35f));
                 break;
             case BattleEventType.TurnStart:
                 if (actorView != null) { actorView.Pulse(Wait(0.3f), 0.08f); actorView.Flash(new Color(1f, 1f, 1f, 0.35f), Wait(0.25f)); }
-                yield return new WaitForSeconds(Wait(0.18f));
+                yield return new PausableWait(Wait(0.18f));
                 break;
             case BattleEventType.SkillActivated:
                 Log(e.text);
                 if (actorView != null) actorView.Flash(new Color(0.45f, 0.85f, 1f, 0.7f), Wait(0.5f));
                 DamagePopup.Spawn(fxLayer, PopupPos(e.actor, actorView), e.skill != null ? e.skill.DisplayName.ToUpperInvariant() : "SKILL", new Color(0.55f, 0.9f, 1f), 34, 1.2f);
                 SfxSynth.Play("skill", 0.6f);
-                yield return new WaitForSeconds(Wait(0.55f));
+                yield return new PausableWait(Wait(0.55f));
                 RefreshTeams();
                 break;
             case BattleEventType.NormalAttack:
                 Log(e.text);
                 if (actorView != null) actorView.Lunge(dir, Wait(0.3f));
                 SfxSynth.Play("sword_swing", e.crit ? 0.8f : 0.55f);
-                yield return new WaitForSeconds(Wait(0.22f));
+                yield return new PausableWait(Wait(0.22f));
                 break;
             case BattleEventType.Damage:
             {
@@ -389,35 +426,35 @@ public class TeamBattleScreen : MonoBehaviour
                 DamagePopup.Spawn(fxLayer, PopupPos(e.target, null) + new Vector2(Random.Range(-60f, 60f), 0), (crit ? "CRIT " : "") + e.amount.ToString("N0"),
                                   crit ? new Color(1f, 0.75f, 0.2f) : e.kind == DamageKind.True ? new Color(0.8f, 0.6f, 1f) : e.kind == DamageKind.Burn ? new Color(1f, 0.55f, 0.2f) : e.kind == DamageKind.Poison ? new Color(0.5f, 1f, 0.4f) : Color.white,
                                   crit ? 46 : 36);
-                yield return new WaitForSeconds(Wait(0.2f));
+                yield return new PausableWait(Wait(0.2f));
                 break;
             }
             case BattleEventType.Heal:
                 Log(e.text);
                 DamagePopup.Spawn(fxLayer, PopupPos(e.target, null) + new Vector2(0, 40), "+" + e.amount.ToString("N0"), new Color(0.4f, 1f, 0.6f), 32);
-                yield return new WaitForSeconds(Wait(0.14f));
+                yield return new PausableWait(Wait(0.14f));
                 break;
             case BattleEventType.Evaded:
                 Log(e.text);
                 DamagePopup.Spawn(fxLayer, PopupPos(e.target, null), e.miss ? "MISS" : "EVADE", new Color(0.7f, 0.85f, 1f), 34);
                 SfxSynth.Play("sword_miss", 0.7f);
-                yield return new WaitForSeconds(Wait(0.25f));
+                yield return new PausableWait(Wait(0.25f));
                 break;
             case BattleEventType.TurnSkipped:
                 Log(e.text);
                 if (actorView != null) actorView.Shake(Wait(0.3f), 8f);
                 DamagePopup.Spawn(fxLayer, PopupPos(e.actor, actorView), "SKIP", new Color(1f, 0.9f, 0.3f), 32);
-                yield return new WaitForSeconds(Wait(0.35f));
+                yield return new PausableWait(Wait(0.35f));
                 break;
             case BattleEventType.BattleEnd:
                 Log(e.text);
                 RefreshTeams();
-                yield return new WaitForSeconds(Wait(0.4f));
+                yield return new PausableWait(Wait(0.4f));
                 break;
             default:
                 Log(e.text);
                 if (e.type == BattleEventType.Status || e.type == BattleEventType.PassiveTriggered) RefreshTeams();
-                yield return new WaitForSeconds(Wait(e.type == BattleEventType.BattleStart ? 0.4f : 0.08f));
+                yield return new PausableWait(Wait(e.type == BattleEventType.BattleStart ? 0.4f : 0.08f));
                 break;
         }
     }
@@ -502,36 +539,43 @@ public class TeamBattleScreen : MonoBehaviour
 
     void TryStartBoss(int gate)
     {
+        string err = StartBossFight(gate);
+        if (err != null) { resultBody.text = err; SfxSynth.Play("fail", 0.6f); }
+    }
+
+    /// <summary>Pays and starts a boss fight; returns why it can't, or null.</summary>
+    string StartBossFight(int gate)
+    {
         bool test = testFight || PlayerProfile.HiddenTestMode;
         string problem = test ? null : PlayerProfile.BossTeamProblem();
-        if (problem != null) { resultBody.text = problem; return; }
+        if (problem != null) return problem;
         int cost = BossConfig.Current.staminaCost;
         if (!test && !PlayerProfile.TrySpendStamina(cost))
-        {
-            resultBody.text = $"Not enough stamina: each boss fight costs {cost} (you have {PlayerProfile.Data.stamina}).";
-            SfxSynth.Play("fail", 0.6f);
-            return;
-        }
+            return $"Not enough stamina: each boss fight costs {cost} (you have {PlayerProfile.Data.stamina}).";
         GameSession.StartBossBattle(gate, testFight);
+        return null;
     }
 
     void TryStart(int loc, int fl)
     {
+        string err = StartHiddenFight(loc, fl);
+        if (err != null) { resultBody.text = err; SfxSynth.Play("fail", 0.6f); }
+    }
+
+    /// <summary>Pays and starts a Hidden Location fight; returns why it can't, or null.</summary>
+    string StartHiddenFight(int loc, int fl)
+    {
         string problem = PlayerProfile.HiddenTeamProblem();
-        if (problem != null) { resultBody.text = problem; return; }
+        if (problem != null) return problem;
         if (!PlayerProfile.HiddenTestMode && !PlayerProfile.TrySpendStamina(PlayerProfile.StaminaCost))
-        {
-            resultBody.text = $"Not enough stamina: each fight costs {PlayerProfile.StaminaCost} (you have {PlayerProfile.Data.stamina}).";
-            SfxSynth.Play("fail", 0.6f);
-            return;
-        }
+            return $"Not enough stamina: each fight costs {PlayerProfile.StaminaCost} (you have {PlayerProfile.Data.stamina}).";
         GameSession.StartHiddenBattle(loc, fl);
+        return null;
     }
 
     void Update()
     {
-        var kb = UnityEngine.InputSystem.Keyboard.current;
-        if (kb == null || finished) return;
-        if (kb.spaceKey.wasPressedThisFrame) skipping = true;
+        // SKIP (button and Space) was removed in Dec 2026: the button is PAUSE now and hides once the fight is over
+        if (finished && skipButton != null && skipButton.gameObject.activeSelf) skipButton.gameObject.SetActive(false);
     }
 }

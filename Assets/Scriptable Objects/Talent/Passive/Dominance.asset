@@ -15,6 +15,8 @@ MonoBehaviour:
   talentName: Dominance
   autoDescription: 1
   description: While your HP% is greater than or equal to the enemy's, your ATK is
-    raised by 50% (Max 60%) of your base ATK (checked at the start of each of your
-    turns).
+    raised by 50% (Max 60%) of your base ATK. While your HP% is lower, your DEF is
+    raised by 12% (Max 14%) of your base DEF instead. Checked at the start of each
+    of your turns.
   atkBonus: 50
+  defBonus: 12

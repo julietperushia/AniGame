@@ -10,6 +10,7 @@
 | Locations (LOC) | **100**, each themed on one anime (82 different anime in total) |
 | Floors | **2,358** in total, 12–36 per location (average 23.6) |
 | Enemy per floor | One anime character, as a `Card` asset in `Assets/Campaign/LOC n/Floor k.asset` |
+| Where | **The Spire** in town: one tower floor per LOC; a floor opens the location map ([town](town-and-open-world.md#the-spire)) |
 
 ### Floor codes
 
@@ -57,8 +58,10 @@ God Orb (God enemies only). It does **not** set its stats.
 ### Enemy power
 
 The sheet's `POWER` column (HP + ATK + DEF + SPD) is **90 + 10 × LOC**: 100 at LOC 1, 590 at LOC 50, 1,090 at
-LOC 100. Each tier inside a location adds about +1 to +3 per stat. Enemy stats are used unchanged in battle
-(`GameRules.EnemyStatScale = 1`, user decision).
+LOC 100. Each tier inside a location adds about +1 to +3 per stat. Enemy stats are used unchanged up to LOC 79
+(`GameRules.EnemyStatScale = 1`, user decision); from **LOC 80** they get **+10%** HP, ATK, DEF and SPD
+(`GameRules.LateLocBuff`, December 2026, because the new stat rolls made player cards much stronger). With it,
+LOC 80 is 979 and LOC 100 is 1,199. The POWER shown on the map includes the buff.
 
 ### Player power against enemy power
 
@@ -70,12 +73,14 @@ Comparing stat totals only ([cards-and-rarity.md](cards-and-rarity.md#rarity-tab
 | Ultra Rare, roll 0 | 480 | LOC 39 |
 | Legendary, roll 0 | 520 | LOC 43 |
 | God, roll 0 | 560 | LOC 47 |
-| God, perfect rolls | 676 | LOC 58–59 |
-| God, perfect rolls, +20% God Orbs | 812 | LOC 72 |
+| God, perfect rolls (+50 on all four) | 840 | LOC 75 |
+| God, perfect rolls, +20% God Orbs | 1,008 | LOC 82 (after the LOC 80 buff) |
 
-**Balance observation (not checked by simulation):** a fresh Common card has four times LOC 1's enemy power,
-so the opening is very easy. Past about **LOC 72**, every enemy has a higher stat total than the best possible
-player card. Winning there depends on element advantage, talents, and the damage formula's flat term. This
+Perfect rolls are rare: rolls follow a bell curve, and at God only about 0.4% of stat rolls are +40 or better
+([cards-and-rarity.md](cards-and-rarity.md#stat-formula-gamerulescs28)).
+
+**Balance observation:** a fresh Common card has four times LOC 1's enemy power, so the opening is very easy. Past
+about **LOC 82** (LOC 75 without God Orbs), every enemy has a higher stat total than the best possible player card. Winning there depends on element advantage, talents, and the damage formula's flat term. This
 needs a check with **Simulate Balance**, or a late-LOC simulation pass. It is listed in the
 [roadmap](../project/roadmap.md#open-design-questions).
 
@@ -85,6 +90,6 @@ Columns, generator behaviour and validation: [tech/data-pipeline.md](../tech/dat
 
 - The sheet has **no ELEMENT column**, so enemy elements come from a hash of the character's name
   ([elements.md](elements.md#campaign-enemies)).
-- 37 of the 38 talents appear on enemies. **Overload DEF** is missing.
-- Changing the sheet changes the database's data version, and that **resets player saves** (with a backup)
-  ([save-format.md](../tech/save-format.md#versioning-and-resets)).
+- 37 of the 74 talents appear on enemies: the sheet predates the second talent pack.
+- Changing the sheet changes the database's data version; saves are **kept and updated** (with a backup), and
+  cleared floors carry over by LOC and floor number ([save-format.md](../tech/save-format.md#versioning-and-resets)).

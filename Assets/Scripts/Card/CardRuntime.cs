@@ -100,7 +100,7 @@ public class CardRuntime
     public int sleepTurns;           // Sleep: skips turns until hit
     public int blindTurns;           // Blind: chance to miss each normal attack
     public int blindMissChance = 50;
-    public int hexTurns;             // Hex: ATK and DEF swapped
+    public int hexTurns;             // Hex: 1 while ATK and DEF are swapped (permanent until hexed again)
     public int hypnoStacks;          // Hypnotize: chance per stack to hit itself
     public int hypnoImmuneTurns;
     public int hypnoChancePerStack = 20;
@@ -121,6 +121,7 @@ public class CardRuntime
     public Talent rotTalent;
     public float rotAtkShare;              // Rot: ATK the Rot card gains per point of healing it stopped (0.05 = 5%)
     public int manaBlockTurns;             // Silence (passive): no Mana Regeneration while > 0 (counts down at the end of this card's turns)
+    public float silenceGuard;             // Silence (passive): less damage taken while the opponent has no Mana Regeneration (0.25 = 25%)
     public float greedyPercent;      // Greedy: share of the opponent's healing that heals this card instead
     public float doppelgangerPercent;// Doppelganger: share of the opponent's stat gains and heals copied
     public bool gutsReady;           // Guts: survive one lethal hit
@@ -196,7 +197,7 @@ public class CardRuntime
 
     CardRuntime() { }
 
-    /// <summary>Floor enemy: the sheet's stats as-is (already scaled by POWER), its own element and talent.</summary>
+    /// <summary>Floor enemy: the sheet's stats (already scaled by POWER; +10% from LOC 80), its own element and talent.</summary>
     public CardRuntime(Card card)
     {
         baseCard = card;
@@ -206,7 +207,7 @@ public class CardRuntime
         rarity = card.rarity;
         element = card.element;
         talentPower = GameRules.TalentPower(Tier);
-        float s = GameRules.EnemyStatScale;
+        float s = GameRules.EnemyStatScaleFor(card);
         // card.health is stored x10 (sheet HP x 10): rescale it to the current HP multiplier
         SetBaseStats(Mathf.RoundToInt(card.health / 10f * GameRules.HpMultiplier * s), Mathf.RoundToInt(card.attack * s),
                      Mathf.RoundToInt(card.defense * s), Mathf.RoundToInt(card.speed * s));
@@ -403,6 +404,7 @@ public class CardRuntime
         // Counter Stance: skill damage can be evaded too (and countered)
         if (kind == DamageKind.Skill && counterStance && BattleLog.Current != null && BattleLog.Current.TryEvadeSkill(this)) return 0;
         float scaled = amount * (1f - Mathf.Clamp01(damageTakenReduction * reductionScale));
+        if (silenceGuard > 0f && opponent != null && opponent.manaBlockTurns > 0) scaled *= 1f - Mathf.Clamp01(silenceGuard); // Silence
         int actualDamage = Mathf.Max(1, Mathf.RoundToInt(scaled) - Mathf.RoundToInt(damageReduction * reductionScale));
         return ApplyDamage(actualDamage, kind);
     }
@@ -659,7 +661,7 @@ public class CardRuntime
         if (frozen) parts.Add("<color=#81D4FA>FROZEN</color>");
         if (sleepTurns > 0) parts.Add($"<color=#9FA8DA>SLEEP {sleepTurns}</color>");
         if (blindTurns > 0) parts.Add($"<color=#B0BEC5>BLIND {blindTurns}</color>");
-        if (hexTurns > 0) parts.Add($"<color=#CE93D8>HEX {hexTurns}</color>");
+        if (hexTurns > 0) parts.Add("<color=#CE93D8>HEX</color>");
         if (hypnoStacks > 0) parts.Add($"<color=#BA68C8>HYPNO x{hypnoStacks}</color>");
         if (momentumStacks > 0) parts.Add($"<color=#FF8A65>MOMENTUM x{momentumStacks}</color>");
         if (chargeStored > 0) parts.Add($"<color=#FFB300>CHARGE {chargeStored}</color>");

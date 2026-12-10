@@ -101,28 +101,22 @@ public static class StatusEffects
         BattleLog.Status(target, $"<color=#B0BEC5>{target.DisplayName} is blinded for {turns} turns!</color>");
     }
 
-    /// <summary>Hex: swaps the target's ATK and DEF (swapped back when it ends).</summary>
-    public static void ApplyHex(CardRuntime target, int turns = 2)
+    /// <summary>Hex (Dec 2026): swaps the target's ATK and DEF for good, base stats included, so nothing resets it;
+    /// only another Hex swaps them back. hexTurns is 1 while they are swapped. Returns false when resisted.</summary>
+    public static bool ApplyHex(CardRuntime target)
     {
-        if (target.ResistsDebuff()) return;
-        if (target.hexTurns <= 0)
-        {
-            int a = target.attack;
-            target.attack = target.defense;
-            target.defense = a;
-        }
-        target.hexTurns = Mathf.Max(target.hexTurns, turns);
-        BattleLog.Status(target, $"<color=#CE93D8>{target.DisplayName} is hexed: ATK and DEF swapped!</color>");
-    }
-
-    public static void EndHex(CardRuntime target)
-    {
-        if (target.hexTurns <= 0) return;
-        target.hexTurns = 0;
+        if (target.ResistsDebuff()) return false;
         int a = target.attack;
         target.attack = target.defense;
         target.defense = a;
-        BattleLog.Status(target, $"{target.DisplayName}'s hex wears off");
+        int b = target.baseAttack;
+        target.baseAttack = target.baseDefense;
+        target.baseDefense = b;
+        target.hexTurns = target.hexTurns > 0 ? 0 : 1;
+        BattleLog.Status(target, target.hexTurns > 0
+            ? $"<color=#CE93D8>{target.DisplayName} is hexed: ATK and DEF swapped for good!</color>"
+            : $"<color=#CE93D8>{target.DisplayName} is hexed again: ATK and DEF swap back!</color>");
+        return true;
     }
 
     /// <summary>Hypnotize: +1 stack (+20% chance to hit itself). Not while immune after a trigger.</summary>
@@ -164,7 +158,7 @@ public static class StatusEffects
         if (card.frozen) { card.frozen = false; n++; }
         if (card.sleepTurns > 0) { card.sleepTurns = 0; n++; }
         if (card.blindTurns > 0) { card.blindTurns = 0; n++; }
-        if (card.hexTurns > 0) { EndHex(card); n++; }
+        // Hex is a permanent swap (Dec 2026): Purify doesn't undo it
         if (card.hypnoStacks > 0) { card.hypnoStacks = 0; n++; }
         if (card.manaBlockTurns > 0) { card.manaBlockTurns = 0; n++; }
         if (card.attack < card.baseAttack) { card.attack = card.baseAttack; n++; }
@@ -175,13 +169,12 @@ public static class StatusEffects
         return n;
     }
 
-    /// <summary>End of this card's own turn: Blind / Hex / hypnosis immunity count down.</summary>
+    /// <summary>End of this card's own turn: Blind / hypnosis immunity / Mana block count down (Hex is permanent).</summary>
     public static void EndOfTurn(CardRuntime card)
     {
         if (card.blindTurns > 0) card.blindTurns--;
         if (card.hypnoImmuneTurns > 0) card.hypnoImmuneTurns--;
         if (card.manaBlockTurns > 0 && --card.manaBlockTurns == 0) BattleLog.Status(card, $"{card.DisplayName}'s Mana Regeneration is back");
-        if (card.hexTurns > 0 && --card.hexTurns == 0) { card.hexTurns = 1; EndHex(card); }
     }
 
     /// <summary>

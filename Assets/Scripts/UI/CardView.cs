@@ -387,7 +387,7 @@ public class CardView : MonoBehaviour
             $"<b><color=#7CFC6A>Poisoned x{rt.poisonStacks}</color></b>\nTakes {rt.poisonFlat} + {rt.poisonPercent * rt.poisonStacks * 100f:0.#}% max HP true damage each turn. {StatusEffects.PoisonMissChance(rt)}% chance the next tick misses and removes every stack.", true);
         AddT(rt.blindTurns > 0, "Blind", "BLD", rt.blindTurns.ToString(),
             $"<b><color=#B0BEC5>Blinded</color></b>\n{rt.blindMissChance}% chance to miss each normal attack ({rt.blindTurns} turn{(rt.blindTurns == 1 ? "" : "s")} left).", true);
-        AddT(rt.hexTurns > 0, "Hex", "HEX", rt.hexTurns.ToString(), $"<b><color=#CE93D8>Hexed</color></b>\nATK and DEF are swapped ({rt.hexTurns} turns left).", true);
+        AddT(rt.hexTurns > 0, "Hex", "HEX", "", "<b><color=#CE93D8>Hexed</color></b>\nATK and DEF are swapped for good (only another Hex swaps them back).", true);
         AddT(rt.hypnoStacks > 0, "Hypnotize", "HYP", $"x{rt.hypnoStacks}",
             $"<b><color=#BA68C8>Hypnotized x{rt.hypnoStacks}</color></b>\n{rt.hypnoChancePerStack * rt.hypnoStacks}% chance to attack itself.", true);
         AddT(rt.TotalAttack < rt.baseAttack, "Breaker ATK", "ATK", "", $"<b><color=#FF6B6B>ATK lowered</color></b>\n{rt.TotalAttack} (base {rt.baseAttack}).", true);

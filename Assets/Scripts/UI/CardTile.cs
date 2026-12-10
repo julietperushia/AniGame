@@ -47,7 +47,7 @@ public class CardTile : MonoBehaviour
         var db = CardDatabase.Instance;
         var t2 = card.Tier >= GameRules.MaxTier && db != null ? db.FindTalent(b.talent2) : null;
         SetTalent(db != null ? db.FindTalent(b.talent) : null, t2);
-        SetLockIcon(PlayerProfile.IsProtected(card));
+        SetLockIcon(card.locked || PlayerProfile.IsInSlot(card.uid)); // clones are protected too, but show their CLONE badge instead
     }
 
     public void Set(Card card, CardRarity rarity, CardElement element, string leftLabel, string rightLabel)

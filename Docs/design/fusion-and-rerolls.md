@@ -1,7 +1,7 @@
 # Fusion, rerolls, God Orbs and dismantling
 
 **Source of truth:** `Assets/Scripts/Rules/GameRules.cs`, `Assets/Scripts/Data/PlayerProfile.cs`
-(design doc sections 3, 4 and 10). All of this happens on the **My Cards** screen.
+(design doc sections 3, 4 and 10). All of this happens on the **Collection** screen (the Card Chest in town).
 
 ## Fusion
 
@@ -27,8 +27,9 @@ From `GameRules.cs:36-44` and `PlayerProfile.Fuse`:
 - **Mythic → God** needs the **New Generation** buff (3,000 diamonds).
 - Taking one main card from Common to God with no failures costs 1+1+2+3+5+8+12+20 = **52 Fusion Orbs**, not
   counting the fodder cards, which have to be found or fused at each rarity too.
-- Locked cards and cards in a build slot are never used as fodder. The fodder list is sorted weakest first
-  (lowest total roll).
+- **Card materials** of the main card's rarity fill the fodder slots that picked cards don't ([below](#card-materials)).
+- Locked cards, cards in a build slot and clones are never used as fodder, and a clone can't be the main card. The
+  fodder list is sorted weakest first (lowest total roll).
 
 ### Fusion buffs
 
@@ -46,21 +47,48 @@ From `GameRules.cs:36-44` and `PlayerProfile.Fuse`:
 
 - The main card for each rarity is chosen in this order: cards in a build slot, then locked cards, then the
   best total roll. So your real card goes up first.
-- Locked and slotted cards are only ever the main card, never fodder.
+- Locked and slotted cards are only ever the main card, never fodder. Clones are never touched. Materials are used
+  before cards.
 - Before running it, the screen shows a best-case estimate (assuming every fusion succeeds)
   (`AutoMergeEstimate`).
+
+## Card materials
+
+Collection › **MATERIALS / EXCHANGE** (`PlayerProfile.ExchangeCard`, `SaveData.materials`):
+
+- **1 card = 1 material of its rarity** (Common Material, SR Material…). Materials take no space in the collection
+  and count as fodder cards of their rarity; fusion and auto merge use them first.
+- Exchange the selected card, every unlocked card up to a rarity, or switch on **AUTO EXCHANGE** so new cards from
+  packs, drops and travellers up to a rarity become materials right away (also on the Gacha screen).
+- Locked, slotted and cloned cards can't be exchanged.
+- Materials also come from the [farm](farm.md) (rarity rolled by farm level) and from [boss gates](hidden-location-and-boss.md#boss)
+  (God materials).
 
 ## Rerolls
 
 Rerolls never change a card directly. They produce a **preview build** that you can keep rerolling, and it
-becomes real only when you press **SAVE TO SLOT** (`CollectionScreen.cs` header). Every reroll is paid when you
-press it, even if you never save the result.
+becomes real only when you press **KEEP** (or **KEEP > S#**, which also puts the card in that slot)
+(`CollectionScreen.cs` header). Every reroll is paid when you press it, even if you never keep the result.
+
+### Unique cards and clones (Dec 2026)
+
+- **One card = one build**, and a card sits in **one slot at most**. `BuildSlot.build` is the card's own build
+  object (re-linked by `PlayerProfile.SyncSlots` on every load). PUT IN S# moves the card; if it was the MAIN
+  card, MAIN moves with it.
+- **Clone Orb** (shop, 50,000 gold): `PlayerProfile.CloneCard` copies a card into a new card with `clone = true`
+  (same rarity, build and God Orb bonus). Clones are **frozen**: no rerolls, God Orbs, fusion (main or fodder),
+  renaming, materials or dismantling. They can battle from a slot and be **sold** for 25,000 gold (half the price,
+  no Golden Touch) when not locked and not in a slot (`SellClone`).
+- Use: clone a build you like, put the clone in a slot, keep rerolling the original.
+- **Old saves** (`uniqueCardsMigrated = false`): for each slot in order, the first slot holding a card gives the card
+  that slot's build; every later slot holding the same card gets a **free clone** with its own build, and the
+  player is told once on the main menu (`MigrateUniqueCards`).
 
 | Reroll | What changes | Cost |
 |---|---|---|
 | **Stats** | All 4 rolls, re-rolled inside the card's ± range | Gold, by rarity (table below) |
 | **Element** | Element, using the [Element Orb odds](elements.md#element-orb-odds) | 1 Element Orb, or its shop price in gold (3,500) |
-| **Talent** | Talent, chosen uniformly from all 38 | 1 Talent Orb, or its shop price in gold (1,000) |
+| **Talent** | Talent, chosen uniformly from all 74 (a God card rerolls both: one active, one passive) | 1 Talent Orb, or its shop price in gold (1,000) |
 
 An orb you own is always used first. **Efficient Upgrader** takes 10% off every gold reroll cost.
 
@@ -87,17 +115,19 @@ From `GameRules.cs:80-86` and `PlayerProfile.UseGodOrb`. This was the user's own
 - Works **only on God cards**.
 - Each use: **50%** chance of +1% to every stat (`godBonus +1`), up to **+20%** total. A failed use still spends
   the orb.
-- **Never sold.** Sources: God-rarity floor enemies (10% per win), and diamond packs as a bonus item (Ultra
-  Rare 1%, Epic 3%, Legendary 6% per pack).
+- **Never sold.** Sources: God-rarity floor enemies (10% per win), diamond packs as a bonus item (Ultra Rare 1%,
+  Epic 3%, Legendary 6% per pack), boss gates (1–4 per first clear, 25% on replays), God travellers (10%) and the
+  minigame roulette.
 - Expected orbs to max one card: 20 ÷ 0.5 = **40**.
 
 ## Dismantling
 
 - Unlocked by the **Salvage Expert** buff (5,000 gold).
 - Destroys a card for **half its rarity's stat reroll cost** in gold (table above). Golden Touch adds its +10%.
-- Locked and slotted cards can't be dismantled.
+- Locked and slotted cards can't be dismantled. Clones can't be dismantled either: they are **sold** for 25,000 gold
+  (no buff needed).
 
 ## Locking
 
-Any card can be locked from My Cards. Locked cards can't be fodder or dismantled. Cards in a build slot are
+Any card can be locked from the Collection. Locked cards can't be fodder or dismantled. Cards in a build slot are
 protected automatically.

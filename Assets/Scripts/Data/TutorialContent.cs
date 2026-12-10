@@ -69,7 +69,7 @@ public static class TutorialContent
             S("CurrencyBar", "Your resources", "Gold, Diamonds, Fusion / Element / Talent / God Orbs and Stamina. They are at the top of every screen. Hover one to see what it is for."),
             S("CurrencyBar/Stamina", "Stamina", $"Every fight costs {GameRules.StaminaCost} stamina (max {PlayerProfile.MaxStamina}). It comes back by itself: +{PlayerProfile.StaminaPerTick} every 5 minutes, even while the game is closed, +{GameRules.StaminaNewFloor} for each new floor you beat and a full refill when a new LOC opens."),
             S("PlayButton", "PLAY", "Teleports you to the Spire in town: pick a LOC, then a floor, choose which build fights and FIGHT. Every win gives gold, sometimes a card or a Fusion Orb.\n\nThis is the button screen in YOUR HOUSE: every module button teleports you to its building in town (SETTINGS opens here). BACK or Escape returns to town."),
-            S("CardsButton", "COLLECTION", "All your cards. This is where you make them stronger: reroll stats, element and talent, fuse 3 cards into a higher rarity, and save your best builds into slots."),
+            S("CardsButton", "COLLECTION", "All your cards. This is where you make them stronger: reroll stats, element and talent, fuse 3 cards into a higher rarity, put your best cards into slots and clone builds you want to keep."),
             S("FarmButton", "FARM", "Makes fragments, gold, card materials, orbs and diamonds every hour, even while the game is closed. Collect before the storage is full, and upgrade it with fragments."),
             S("GachaButton", "GACHA", "Card packs. Gold packs are the only source of Diamonds; Diamond packs give high rarity cards and sometimes a God Orb."),
             S("ShopButton", "SHOP", "Buy Fusion, Element and Talent Orbs with gold."),
@@ -80,16 +80,16 @@ public static class TutorialContent
             S("HiddenButton", "HIDDEN LOCATION", $"A 3v3 mode: your 3 build slots against teams of 3 legendary anime characters. Opens when you own {GameRules.HiddenUnlockCards} Mythic or God cards."),
             S("BossButton", "BOSS", $"Your 3 build slots against one huge boss. Bosses give God Orbs and materials. Opens with {PlayerProfile.BossUnlockGodCards} God card."),
             S("MinigamesButton", "MINIGAMES", "Quick games (Flappy Hero, Quiz, Lucky 777, Roulette...) with prizes. Play one, then wait for the cooldown."),
-            S("SlotShowcase", "Your builds", "Your 3 build slots. Each slot keeps one card with its own stats, element and talent. You choose which slot fights before every battle."),
+            S("SlotShowcase", "Your builds", "Your 3 build slots. Each slot holds one card (a card can be in one slot only). You choose which slot fights before every battle."),
             S("TutorialButton", "Tutorials", "Every module has its own tour like this one, plus the TUTORIAL book to read everything again. Each tour gives a small reward the first time.\n\nGood next step: open COLLECTION, then PLAY your first floor."),
         },
         book =
         {
             B("The idea", "AniGame is an anime card battler. You create one character (your hero) and every card you ever get is that hero at some rarity: Common, Uncommon, Rare, Super Rare, Ultra Rare, Epic, Legendary, Mythic and God. Cards only differ by rarity and by their build: the Roll on each stat, the element and the talent."),
-            B("The loop", "1. Fight floors on the map with your best build to earn gold, cards and orbs.\n2. Use gold on packs, orbs and rerolls; fuse cards to raise their rarity.\n3. Save the best builds into your 3 slots and push further LOCs.\n4. Late game: Hidden Location (3v3), Boss gates, God Orbs on your God card."),
-            B("Currencies", $"Gold: from every win, packs and dismantling. Diamonds: only from gold packs (and some buffs/prizes); spent on diamond packs, buffs and build slots. Fusion Orb ({GameRules.FusionOrbPrice:N0} gold): fusion. Element Orb ({GameRules.ElementOrbPrice:N0}): reroll the element. Talent Orb ({GameRules.TalentOrbPrice:N0}): reroll the talent. God Orb: never sold; +1% to every stat of a God card ({Pct(GameRules.GodOrbSuccess)} chance per orb, max +{GameRules.GodOrbMaxStacks}%)."),
+            B("The loop", "1. Fight floors on the map with your best build to earn gold, cards and orbs.\n2. Use gold on packs, orbs and rerolls; fuse cards to raise their rarity.\n3. Put your best cards into your 3 slots (clone a build to keep it while you reroll) and push further LOCs.\n4. Late game: Hidden Location (3v3), Boss gates, God Orbs on your God card."),
+            B("Currencies", $"Gold: from every win, packs and dismantling. Diamonds: only from gold packs (and some buffs/prizes); spent on diamond packs, buffs and build slots. Fusion Orb ({GameRules.FusionOrbPrice:N0} gold): fusion. Element Orb ({GameRules.ElementOrbPrice:N0}): reroll the element. Talent Orb ({GameRules.TalentOrbPrice:N0}): reroll the talent. Clone Orb ({GameRules.CloneOrbPrice:N0}): copy a card into a frozen clone. God Orb: never sold; +1% to every stat of a God card ({Pct(GameRules.GodOrbSuccess)} chance per orb, max +{GameRules.GodOrbMaxStacks}%)."),
             B("Stamina", $"A fight costs {GameRules.StaminaCost} stamina, max {PlayerProfile.MaxStamina}. +{PlayerProfile.StaminaPerTick} every 5 minutes (also while the game is closed), +{GameRules.StaminaNewFloor} for a new floor, full refill when you open a new LOC. Buffs can raise the max and the regeneration."),
-            B("Where to start", "1. Take the COLLECTION tour and look at your first card.\n2. PLAY: fight LOC 1 floor 1 and keep going.\n3. Spend your first gold on a Common or Rare pack and some Fusion Orbs.\n4. Fuse duplicates into higher rarities and save your best card in slot 1."),
+            B("Where to start", "1. Take the COLLECTION tour and look at your first card.\n2. PLAY: fight LOC 1 floor 1 and keep going.\n3. Spend your first gold on a Common or Rare pack and some Fusion Orbs.\n4. Fuse duplicates into higher rarities and put your best card in slot 1."),
         }
     };
 
@@ -104,7 +104,7 @@ public static class TutorialContent
             S(null, "Welcome to town!", "This is your hub and you are the knight. Walk with WASD or the arrow keys (hold Shift to run), or click the ground and your hero walks there.\n\nEvery building is one part of the game. Let's visit them!"),
             S("world:tower", "The Spire", "The tall clock tower holds the 100 LOCs, one per floor (LOC 1 at the bottom). Go in, pick a LOC, read its enemies and FIGHT with one of your builds.\n\nBeat the last stage of a LOC to open the next floor (and refill your stamina)."),
             S("world:house", "Your house", "The button screen: every building of the town as a button. Click one and you teleport straight to that building, which opens by itself. It also has SETTINGS, RESET SAVE and QUIT.\n\nMENU (top left) or Escape opens it from anywhere in town."),
-            S("world:chest", "The card chest", "Your card collection. Every card is your hero at some rarity: reroll its stats, element and talent, fuse 3 cards into a higher rarity, and save your best builds into your 3 slots. The chest opens by itself when you walk up to it."),
+            S("world:chest", "The card chest", "Your card collection. Every card is your hero at some rarity: reroll its stats, element and talent, fuse 3 cards into a higher rarity, clone builds you like and put your best cards into your 3 slots. The chest opens by itself when you walk up to it."),
             S("world:storage", "The Storage", "The settings: music and sound volume, graphics, full screen, and EXPORT / IMPORT SAVE to move your progress to another PC."),
             S("world:guild", "Adventurers' Guild", "Your hero's name and picture. Every card you own follows them, except cards you gave their own name or picture."),
             S("world:stall", "The Merchant", $"Buys you orbs with gold: Fusion Orbs ({GameRules.FusionOrbPrice:N0}) for fusion, Element Orbs ({GameRules.ElementOrbPrice:N0}) and Talent Orbs ({GameRules.TalentOrbPrice:N0}) to reroll a card's element or talent."),
@@ -209,8 +209,8 @@ public static class TutorialContent
             S("EnemyCard", "The enemy", "Same rules for the enemy. Hover a talent icon to read what it does."),
             S("Matchup", "Element matchup", "Shows who has the element advantage. Advantage = +25% damage; the battle log says SUPER EFFECTIVE, slightly effective, not very effective or barely effective."),
             S("BattleLog", "Battle log", "Every attack, talent, heal and effect, round by round. Read it to understand why you won or lost."),
-            S("SpeedButton", "Speed", "Plays the battle at x1, x2 or x4."),
-            S("SkipButton", "Skip", "Jumps straight to the result."),
+            S("SpeedButton", "Speed", "Plays the battle at x1 or x1.5."),
+            S("PauseButton", "Pause", "Stops the fight so you can read the whole battle log, then RESUME, RETRY or EXIT. Retrying or leaving a paid fight loses its stamina (a retry pays again)."),
             S(null, "Rounds and the end", $"Each round the faster card (higher SPD) acts first. From round {GameRules.EnrageStartRound} both cards enrage (+{GameRules.EnragePercent}% ATK per round)" + (GameRules.HealingFatigueOn ? $", and after round {GameRules.HealingFatigueAfterRound} healing gets weaker every round" : "") + $". After {GameRules.MaxRounds} rounds it's a draw (counts as a loss).\n\nAfter the battle: NEXT floor, RETRY ({GameRules.StaminaCost} stamina) or back to the map."),
         },
         book =
@@ -229,34 +229,36 @@ public static class TutorialContent
     static TutorialDef Collection() => new TutorialDef
     {
         id = "collection", title = "Collection and upgrades", scene = SceneNames.Collection, color = UIFactory.Accent,
-        summary = "Your cards, stats and Rolls, rerolls, build slots, fusion, auto merge, God Orbs, materials and editing a card.",
+        summary = "Your cards, stats and Rolls, rerolls, build slots, clones, fusion, auto merge, God Orbs, materials and editing a card.",
         steps =
         {
             S("Showcase", "The selected card", "The card you picked in the grid (or a build slot). Rarity, element, POWER, stats and talent. The Roll line shows how lucky its stats are: each stat has a Roll of + or -."),
-            S("ShowcaseCard/Name", "Name and picture", "Click the card's name to give this copy its own name and picture (from the anime gallery or your PC)."),
+            S("ShowcaseCard/Name", "Name and picture", "Click the card's name to give this card its own name and picture (from the anime gallery or your PC). Clones are frozen and keep theirs."),
             S("RerollStats", "Reroll stats", "Rerolls all 4 Rolls (HP, ATK, DEF, SPD) for gold. The new roll shows as a preview: keep rolling until you like it."),
             S("RerollElement", "Reroll element", $"Rolls a new element. Uses an Element Orb if you have one, otherwise {GameRules.ElementOrbPrice:N0} gold."),
             S("RerollTalent", "Reroll talent", $"Rolls a new talent. Uses a Talent Orb if you have one, otherwise {GameRules.TalentOrbPrice:N0} gold. On a God card it rerolls both talents."),
-            S("SaveSlot1", "Save to a slot", "A reroll is only a preview until you SAVE it to a build slot (or DISCARD it). Each slot keeps its own copy of the build, so one card can have 3 different builds."),
+            S("SaveSlot1", "Put in a slot", "One card = one build, in one slot. PUT IN S1/S2/S3 moves the card there. A reroll is only a preview until you KEEP it (the card's slot follows) or DISCARD it; KEEP > S# keeps it and puts the card in that slot."),
             S("Showcase/Lock", "Lock", "Locked cards can't be used as fodder or dismantled. Cards in a build slot are locked automatically."),
             S("Fusion", "Fusion", "Main card + 2 cards of the same rarity + Fusion Orbs = one rarity higher. The main card keeps its Rolls, element and talent. A failed fusion loses the 2 fodder cards and the orbs, never the main card."),
-            S("AutoMerge", "Auto merge", "Fuses everything for you, lowest rarity first, up to the rarity and orb budget you choose. Your slotted and locked cards are upgraded first and never used as fodder."),
+            S("AutoMerge", "Auto merge", "Fuses everything for you, lowest rarity first, up to the rarity and orb budget you choose. Your slotted and locked cards are upgraded first and never used as fodder. Clones are never touched."),
+            S("Clone", "Clone", $"Uses 1 Clone Orb ({GameRules.CloneOrbPrice:N0} gold in the shop) to copy this card into a CLONE with the exact same build. Clones can battle from a slot and be sold for {GameRules.CloneSellValue:N0} gold, nothing else: no rerolls, God Orbs, fusion, renaming or materials. Clone a build you like, then keep rerolling the original."),
             S("GodOrb", "God Orb", $"God cards only: {Pct(GameRules.GodOrbSuccess)} chance to add +1% to every stat, up to +{GameRules.GodOrbMaxStacks}%."),
-            S("Dismantle", "Dismantle", "Turns a card into gold (unlocked with the Salvage Expert buff)."),
+            S("Dismantle", "Dismantle / sell", $"Turns a card into gold (unlocked with the Salvage Expert buff). On a clone this is SELL CLONE: {GameRules.CloneSellValue:N0} gold."),
             S("RarityFilter", "Filters and sort", "Show only one rarity or element, and sort by power, rarity, newest or best Roll."),
             S("GridScroll", "Your cards", "Click any card to see it above. With many cards, use the < > page buttons next to the card count."),
             S("Materials", "Materials", "Turn cards you don't need into materials: 1 card = 1 material of its rarity. Materials count as fodder for fusion and take no space. AUTO EXCHANGE can do it for every new card up to a rarity."),
-            S("SlotBar", "Build slots", $"Your 3 slots (slot 2: {GameRules.SlotUnlockCost(1)} diamonds, slot 3: {GameRules.SlotUnlockCost(2)}). Click one to view and upgrade that build. You choose the fighting slot on the map."),
+            S("SlotBar", "Build slots", $"Your 3 slots (slot 2: {GameRules.SlotUnlockCost(1)} diamonds, slot 3: {GameRules.SlotUnlockCost(2)}). Click one to view and upgrade the card in it. You choose the fighting slot on the map."),
         },
         book =
         {
-            B("Card stats", $"Each stat = (100 + Roll) x rarity multiplier (+5% per rarity, up to x1.40 at God). HP = HP stat x {GameRules.HpMultiplier}. Rolls go from -5/+5 at Common to -21/+21 at God. POWER = HP stat + ATK + DEF + SPD."),
+            B("Card stats", $"Each stat = (100 + Roll) x rarity multiplier (+5% per rarity, up to x1.40 at God). HP = HP stat x {GameRules.HpMultiplier}. Rolls go from -{GameRules.MaxDeviation(0)}/+{GameRules.MaxDeviation(0)} at Common to -{GameRules.MaxDeviation(GameRules.MaxTier)}/+{GameRules.MaxDeviation(GameRules.MaxTier)} at God, on a bell curve: most rolls land near 0, the edges are rare. POWER = HP stat + ATK + DEF + SPD."),
             B("Rarities", "Common > Uncommon > Rare > Super Rare > Ultra Rare > Epic > Legendary > Mythic > God. God is locked until you buy the New Generation buff. Talents get +2.5% stronger per rarity."),
             B("Fusion costs", string.Join("\n", Enumerable.Range(0, GameRules.MaxTier).Select(t => $"{CardStats.RarityName((CardRarity)t)} > {CardStats.RarityName((CardRarity)(t + 1))}: {Pct(GameRules.FusionBaseRate(t))} success, {GameRules.FusionOrbCost(t)} Fusion Orb{(GameRules.FusionOrbCost(t) == 1 ? "" : "s")}"))),
-            B("Rerolls", "Rerolls never change a card directly. They make a preview you can keep rerolling; it becomes real when you SAVE TO SLOT. Every reroll is paid when you press it. Stat rerolls cost gold by rarity (Library > Rerolls)."),
-            B("Build slots", "A slot holds one card with its own build. Upgrading the card (fusion, God Orb) upgrades every slot that uses it. Mark one slot as MAIN: it shows first on the main menu."),
+            B("Rerolls", "Rerolls never change a card directly. They make a preview you can keep rerolling; it becomes real when you KEEP it (or KEEP > S#). Every reroll is paid when you press it. Stat rerolls cost gold by rarity (Library > Rerolls)."),
+            B("Build slots", "One card = one build, in one slot at most: putting it in another slot moves it. Upgrading the card (reroll, fusion, God Orb) upgrades its slot too. Mark one slot as MAIN: it shows first on the main menu."),
+            B("Clones", $"A Clone Orb ({GameRules.CloneOrbPrice:N0} gold) copies a card into a CLONE with the same rarity, stats, element and talent. Clones are frozen: they can only battle (from a slot) and be sold for {GameRules.CloneSellValue:N0} gold. No rerolls, God Orbs, fusion, renaming, fodder or materials. Use one to keep a build you like while you reroll the original."),
             B("Materials and exchange", "MATERIALS / EXCHANGE turns cards into materials (1 card = 1 material of its rarity). Fusion and auto merge use materials before cards. Exchange one card, every unlocked card up to a rarity, or switch on AUTO EXCHANGE so new cards become materials right away."),
-            B("Editing a card", "Click the name on the big card: give this copy its own name and picture. DEFAULT NAME and CHARACTER PICTURE put back your hero's."),
+            B("Editing a card", "Click the name on the big card: give this card its own name and picture. DEFAULT NAME and CHARACTER PICTURE put back your hero's. Clones can't be edited."),
         }
     };
 
@@ -291,17 +293,18 @@ public static class TutorialContent
     static TutorialDef Shop() => new TutorialDef
     {
         id = "shop", title = "Orb shop", scene = SceneNames.Shop, color = new Color(0.2f, 0.65f, 0.55f),
-        summary = "Buying Fusion, Element and Talent Orbs with gold.",
+        summary = "Buying Fusion, Element, Talent and Clone Orbs with gold.",
         steps =
         {
             S("Item Fusion", "Fusion Orbs", $"Needed for every fusion: 1 at Common up to 20 at Mythic. {PlayerProfile.OrbPrice(OrbType.Fusion):N0} gold each."),
             S("Item Element", "Element Orbs", $"Reroll a card's element without paying gold. {PlayerProfile.OrbPrice(OrbType.Element):N0} gold each."),
             S("Item Talent", "Talent Orbs", $"Reroll a card's talent without paying gold. {PlayerProfile.OrbPrice(OrbType.Talent):N0} gold each."),
+            S("Item Clone", "Clone Orbs", $"Copy a card into a frozen CLONE (Collection > CLONE). Clones battle and sell for {GameRules.CloneSellValue:N0} gold, nothing else. {PlayerProfile.OrbPrice(OrbType.Clone):N0} gold each."),
             S("Item Fusion/Buy x1", "Buy", "Buy 1, 5 or 10 at once. The price is the same per orb (Merchant's Favor buff: -5%)."),
         },
         book =
         {
-            B("Prices", $"Fusion Orb {GameRules.FusionOrbPrice:N0} gold, Element Orb {GameRules.ElementOrbPrice:N0}, Talent Orb {GameRules.TalentOrbPrice:N0}. God Orbs are never sold."),
+            B("Prices", $"Fusion Orb {GameRules.FusionOrbPrice:N0} gold, Element Orb {GameRules.ElementOrbPrice:N0}, Talent Orb {GameRules.TalentOrbPrice:N0}, Clone Orb {GameRules.CloneOrbPrice:N0}. God Orbs are never sold."),
             B("Do I need orbs for rerolls?", "No: an element or talent reroll without an orb costs the orb's price in gold. Buying orbs is useful to plan ahead, or with Merchant's Favor (cheaper orbs)."),
         }
     };
@@ -425,14 +428,14 @@ public static class TutorialContent
         summary = "Quick games with prizes and a shared cooldown.",
         steps =
         {
-            S("Banner", "Cooldown", $"Play any one game, then all games wait for the cooldown ({MinigameConfig.Current.cooldownMinutes} min) before the next one."),
-            S("Game_flappy", "A game", "Each card is one game: Flappy Hero, Anime Quiz, Lucky 777, Roulette, Higher or Lower, Memory Match."),
+            S("Banner", "Cooldown", $"Play one game, then wait for the cooldown ({MinigameConfig.Current.cooldownMinutes} min) before the next one."),
+            S("Game_flappy", "The games", "Each card is one game in the draw: Flappy Hero, Anime Quiz, Lucky 777, Roulette, Higher or Lower, Memory Match. You don't pick: the game is drawn at random."),
             S("Game_flappy/Prizes", "Prizes", "What you can win: the better your score, the better the prize (gold, diamonds, orbs, materials or card packs)."),
-            S("Game_flappy/Play", "Play", "Starts the game. Your best prize line reached is paid at the end."),
+            S("PlayRandom", "Play", "Draws one of the games at random (same chance for each) and starts it. Your best prize line reached is paid at the end."),
         },
         book =
         {
-            B("Games", "Flappy Hero (fly through pipes), Anime Quiz (guess characters), Lucky 777 (slots), Roulette (spin for a prize), Higher or Lower (guess power), Memory Match (find pairs)."),
+            B("Games", "Flappy Hero (fly through pipes), Anime Quiz (guess characters), Lucky 777 (slots), Roulette (spin for a prize), Higher or Lower (guess power), Memory Match (find pairs). PLAY A RANDOM GAME draws one of them for you."),
             B("Prizes", "Each game lists its prize lines. Card pack prizes are opened for you at once and the result screen shows what was inside."),
         }
     };

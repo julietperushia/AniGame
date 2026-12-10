@@ -24,7 +24,7 @@ public static class CardStats
     public static int Power(CardInstance c, BuildData b) => c == null ? 0 : Power(c.rarity, b ?? c.build, c.godBonus);
 
     /// <summary>Power of a floor enemy (sheet stats).</summary>
-    public static int EnemyPower(Card card) => card == null ? 0 : Mathf.RoundToInt(card.StatTotal * GameRules.EnemyStatScale);
+    public static int EnemyPower(Card card) => card == null ? 0 : Mathf.RoundToInt(card.StatTotal * GameRules.EnemyStatScaleFor(card));
 
     public static string RarityName(CardRarity rarity)
     {

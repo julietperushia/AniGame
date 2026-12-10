@@ -14,7 +14,6 @@ Show Save File**, or **Main Menu › SAVE DATA › OPEN SAVE FOLDER**.
 | `anigame_save.json.bak` | A copy written on every save; used if the main file fails its integrity check |
 | `anigame_save_backup_<tag>_<timestamp>.json` | Created before a reset, a tamper recovery, or an import |
 | `character_portrait.png` | The imported player picture |
-| (in `SaveData`) `tutorialsDone`, `tutorialsOffered` | Tours finished (reward given) and tours already offered on a first visit |
 | `pictures/*.png` | Pictures imported for single cards (EDIT CARD); a build points at one with `picture = "pic:ID"` |
 | `Exports/*.anisave` | Save exports for moving to another PC |
 | `image_cache/` | Portraits downloaded at runtime |
@@ -23,24 +22,27 @@ A `PlayerPrefs` key (`AniGame.SignedSave`) records that a signed save exists.
 
 ## `SaveData` fields
 
-From `PlayerProfile.cs:11-55`:
+From `PlayerProfile.cs` (`SaveData`):
 
 | Group | Fields |
 |---|---|
-| Version | `version` (save schema, currently **2**), `dataVersion` (campaign sheet hash) |
+| Version | `version` (save schema, currently **2**), `dataVersion` (campaign sheet hash), `lastGameVersion` (game version that last opened it) |
 | Character | `hasCharacter`, `characterName`, `characterSource` (`""`, `"file"`, or `"gallery:<card key>"`) |
-| Currencies | `gold`, `diamonds`, `fusionOrbs`, `elementOrbs`, `talentOrbs`, `godOrbs` |
+| Currencies | `gold`, `diamonds`, `fusionOrbs`, `elementOrbs`, `talentOrbs`, `godOrbs`, `cloneOrbs` (Dec 2026) |
 | Stamina | `stamina`, `staminaTimestamp` (Unix seconds of the last regen tick) |
-| Cards | `nextUid`, `cards` (list of `CardInstance`), `slots` (3 × `BuildSlot`), `activeSlot` |
+| Cards | `nextUid`, `cards` (list of `CardInstance`; `clone` = frozen copy made with a Clone Orb), `slots` (3 × `BuildSlot`; a card is in one slot at most and `slot.build` is saved but re-linked to `card.build` on load), `activeSlot`, `uniqueCardsMigrated` (old slot builds turned into clones once) |
 | Account | `buffs` (list of buff ids), `clearedFloors` (one count per LOC: how many floors are cleared) |
+| Materials | `materials` (9 counts, one per rarity), `autoExchange`, `autoExchangeMaxTier` |
+| 3v3 | `hiddenCleared` (Hidden Location floors cleared, 1–60), `hiddenWins`, `bossCleared` (gates cleared), `bossWins` |
+| Side modes | `minigameReadyAt` (Unix time of the next game), `minigamesPlayed`, `fragments`, `farmLevel`, `farmLastCollect`, `farmCarry` (5 unpaid fractions), `farmCollects`, `tutorialsDone`, `tutorialsOffered` |
 | Stats | `battlesWon`, `battlesLost`, `packsOpened`, `fusionsSucceeded`, `fusionsFailed`, `goldSpent`, `cashbackEarned` |
-| Settings | `battleSpeed` (1/2/4), `sfxVolume` |
+| Settings | `battleSpeed` (1 = x1, 2 or more = x1.5), `sfxVolume`, `musicVolume` |
 | Open world | `worldSeed` (the whole map comes from it; 0 = not made yet, made on the first town visit), `npcDefeated` (ids `"chunkX,chunkY,index"` of beaten travellers: the only change a player makes to the world), `hasTownPos` / `townX` / `townY` (where the hero last stood, in tiles; the game reopens there) |
 | Protection | `integrity` (HMAC of everything else) |
 
 `CardInstance`: `uid`, `key` (always `"player"`), `rarity` (int), `build` {`hp`, `atk`, `def`, `spd`, `element`
 (int), `talent` (name), `talent2`, `name` (own name, empty = the character's), `picture` (own picture: `gallery:KEY` or
-`pic:ID`, empty = the character's)}, `locked`, `godBonus`. Save exports also carry the `pic:` files (`cardPictures`).
+`pic:ID`, empty = the character's)}, `locked`, `godBonus`, `clone` (frozen copy made with a Clone Orb). Save exports also carry the `pic:` files (`cardPictures`).
 
 ## Integrity (anti-cheat)
 
@@ -96,4 +98,7 @@ today.
 
 `PlayerProfile.Validate` repairs common problems: null lists, cards without a build (re-rolled), `nextUid`
 behind the highest uid, slots pointing at missing cards, no card in any slot (it slots the first card), no cards
-at all (it gives a new starter), an invalid active slot, and stamina above max.
+at all (it gives a new starter), an invalid active slot, and stamina above max. It also runs one-time migrations:
+the **unique-cards migration** (`uniqueCardsMigrated`: the first slot holding a card gives that card its build, every
+later slot holding the same card gets a free clone with its own build, and the main menu says so once) and, on every
+load, re-links each slot's build to its card's build (`SyncSlots`).

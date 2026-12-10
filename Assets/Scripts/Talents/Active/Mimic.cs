@@ -4,7 +4,8 @@ using UnityEngine;
 
 /// <summary>
 /// Copies a talent from the enemy side. Priority:
-///  1. Nothingness, if any enemy card has it (a trap: copying it costs HP, set on the Nothingness asset);
+///  1. Nothingness, if any enemy card has it (a trap: every copy costs HP, set on the Nothingness asset; Mimic never
+///     keeps it, so the next cast copies it again and pays again - Dec 2026);
 ///  2. an active talent of the strongest enemy card (Mimic casts it itself);
 ///  3. a passive talent of the strongest enemy card (kept for the rest of the battle).
 /// Once Mimic has learned a passive, every later cast heals instead.
@@ -19,7 +20,7 @@ public class Mimic : ActiveTalent
 
     public override string DefaultName => "Mimic";
     public override string DefaultDescription =>
-        "Copy one enemy talent per cast. First choice: Nothingness, if any enemy has it (a trap that costs you HP). " +
+        "Copy one enemy talent per cast. First choice: Nothingness, if any enemy has it: a trap that costs you HP and teaches you nothing, so the next cast copies it again and pays again. " +
         "Next: an active talent of the strongest enemy card, which you cast yourself at once. " +
         "Otherwise: a passive talent of the strongest enemy card, which you keep for the rest of the battle. " +
         $"Once Mimic has learned a passive, every later cast heals you {PctF(healPercent)} of your max HP instead.";
@@ -37,7 +38,7 @@ public class Mimic : ActiveTalent
 
         // 1. Nothingness first (from any enemy card)
         var nothing = enemies.SelectMany(e => e.Passives()).FirstOrDefault(p => p is Nothingness);
-        if (nothing != null) { Learn(self, enemy, nothing); return; }
+        if (nothing != null) { CopyNothingness(self, enemy, nothing); return; }
 
         // 2. An active talent of the strongest enemy that has one
         foreach (var e in enemies)
@@ -61,6 +62,13 @@ public class Mimic : ActiveTalent
             if (p != null) { Learn(self, enemy, p); return; }
         }
         Heal(self);
+    }
+
+    /// <summary>Nothingness is never learned: Mimic pays its price and stays free to copy (it again) next time.</summary>
+    static void CopyNothingness(CardRuntime self, CardRuntime enemy, Talent nothing)
+    {
+        BattleLog.Info($"<color=#CE93D8>[Mimic] {self.DisplayName} copies Nothingness... and learns nothing!</color>");
+        nothing.OnLearnedInBattle(self, enemy); // the HP price, every time
     }
 
     void Learn(CardRuntime self, CardRuntime enemy, Talent passive)

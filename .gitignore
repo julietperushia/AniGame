@@ -98,3 +98,14 @@ crashlytics-build.properties
 [Ll]ogs/
 *.log.meta
 *-prev.log
+
+# ---- AI assistant (Claude) files: they stay on this PC but are not part of the game
+# CLAUDE.md = notes for the assistant, "Claude outputs" = its previews and screenshots, .claude = its settings
+/CLAUDE.md
+CLAUDE.local.md
+/[Cc]laude [Oo]utputs/
+.claude/
+
+# ---- Local tool output (Visual Studio / Rider builds, a stray empty repo)
+/[Bb]in/
+/anigame-simulation/

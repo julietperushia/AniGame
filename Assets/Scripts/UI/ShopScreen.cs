@@ -1,18 +1,19 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Shop (design doc section 9): Fusion Orb 1,000 gold, Element Orb 3,500 gold, Talent Orb 1,000 gold (27 Nov).</summary>
+/// <summary>Shop (design doc section 9): Fusion Orb 1,000 gold, Element Orb 3,500 gold, Talent Orb 1,000 gold (27 Nov),
+/// Clone Orb 50,000 gold (Dec 2026).</summary>
 public class ShopScreen : MonoBehaviour
 {
-    static readonly OrbType[] Items = { OrbType.Fusion, OrbType.Element, OrbType.Talent };
+    static readonly OrbType[] Items = { OrbType.Fusion, OrbType.Element, OrbType.Talent, OrbType.Clone };
     static readonly int[] Quantities = { 1, 5, 10 };
 
     public Button backButton;
     public Text titleText;
     public Button gachaButton;
     public Button myCardsButton;
-    public Text[] ownedTexts = new Text[3];
-    public Button[] buyButtons = new Button[9]; // item * 3 + quantity index
+    public Text[] ownedTexts = new Text[4];
+    public Button[] buyButtons = new Button[12]; // item * 3 + quantity index
     public Text messageText;
 
     void Start()
@@ -48,7 +49,7 @@ public class ShopScreen : MonoBehaviour
         var ov = UIFx.Overlay;
         var pp = UIFx.PointerPos(ov);
         var theme = UITheme.Instance;
-        UIFx.Sparks(ov, pp, new Color(0.75f, 0.6f, 1f), 14, 520f, 34f, 0.6f, 600f, theme != null ? theme.OrbIcon(type) : null);
+        UIFx.Sparks(ov, pp, ItemColor(type), 14, 520f, 34f, 0.6f, 600f, theme != null ? theme.OrbIcon(type) : null);
         UIFx.FloatText(ov, pp + new Vector2(0f, 40f), $"+{qty} {PlayerProfile.OrbName(type)}", new Color(0.75f, 0.9f, 1f), 30);
         SfxSynth.Play("coin", 0.5f);
         messageText.text = $"<color=#7CFC6A>Bought {qty}x {PlayerProfile.OrbName(type)} for {PlayerProfile.OrbShopPrice(type) * qty:N0} gold.</color>";
@@ -75,13 +76,14 @@ public class ShopScreen : MonoBehaviour
         switch (type)
         {
             case OrbType.Fusion: return "Used for <b>Fusion</b>: main card + 2 fodder of the same rarity.\nCommon/Uncommon need 1 orb, Mythic needs 20.\nAlso a 5% drop from every floor win.";
+            case OrbType.Clone: return $"Copies a card into a new <b>CLONE</b> (same stats, element, talent).\nClones battle and sell for {GameRules.CloneSellValue:N0} gold, nothing else: no rerolls, God Orbs, fusion or materials.\nKeep a build you like, then reroll the original.";
             case OrbType.Element: return $"Rerolls a card's <b>element</b> (9 elements).\nUsed before gold: with no orb a reroll costs {GameRules.ElementOrbPrice:N0} gold.\nOdds: cycle elements 13%, Dark/Light 11%, Neutral 8%, Non-Neutral 5%.";
             default: return $"Rerolls a card's <b>talent</b>.\nUsed before gold: with no orb a reroll costs {GameRules.TalentOrbPrice:N0} gold.\nAny talent on any rarity; rarity makes it up to 20% stronger.";
         }
     }
 
     static Color ItemColor(OrbType type) =>
-        type == OrbType.Fusion ? UIFactory.Hex("C78BFF") : type == OrbType.Element ? UIFactory.Hex("7CFC6A") : UIFactory.Hex("FFB23D");
+        type == OrbType.Fusion ? UIFactory.Hex("C78BFF") : type == OrbType.Element ? UIFactory.Hex("7CFC6A") : type == OrbType.Clone ? UIFactory.Hex("4FE3E3") : UIFactory.Hex("FFB23D");
 
     public static ShopScreen BuildLayout(RectTransform canvas)
     {
@@ -94,7 +96,7 @@ public class ShopScreen : MonoBehaviour
         UIFactory.TopStrip(subtitle.rectTransform, 122, 56, 40, 40);
         UIFactory.AddShadow(subtitle, UIFactory.ShadowColor, 3f);
 
-        const float w = 520f, h = 700f, gap = 40f;
+        const float w = 430f, h = 700f, gap = 30f;
         float total = Items.Length * w + (Items.Length - 1) * gap;
         for (int i = 0; i < Items.Length; i++)
         {
@@ -106,7 +108,7 @@ public class ShopScreen : MonoBehaviour
             var header = UIFactory.CreatePanel(panel.transform, "Header", Color.Lerp(new Color(0.1f, 0.06f, 0.2f), color, 0.3f), false);
             UIFactory.TopStrip(header.rectTransform, 14, 290, 14, 14);
             var glow = UIFactory.CreateImage(header.transform, "Glow", UIFactory.WithAlpha(color, 0.6f), theme != null ? theme.glow : null);
-            UIFactory.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(380, 380));
+            UIFactory.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360, 360));
             if (theme != null && theme.halftone != null)
             {
                 var ht = UIFactory.CreateImage(header.transform, "Halftone", new Color(1, 1, 1, 0.07f), theme.halftone);

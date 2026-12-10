@@ -8,6 +8,62 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Changed (docs, git, release tools: 10 Dec 2026)
+- **Docs brought up to date** with the game: new `design/town-and-open-world.md`, `design/hidden-location-and-boss.md`,
+  `design/farm.md`, `design/minigames.md`; rewritten `GDD.md`, `README.md` (root and Docs), `ux/screens-and-flow.md`
+  (16 scenes, tutorials, Test Mode), `tech/architecture.md`, `tech/editor-tools.md` (every menu item and bridge
+  command), `project/roadmap.md`; updated cards, combat (status table with the current asset numbers), fusion
+  (materials, clones), economy (all income sources), buffs, campaign (LOC 80 buff, new power table), data pipeline
+  (Hidden Location data, JSON configs), save format (every field, migrations), art guide (packs, sound bank, icon);
+  `Docs/talents.csv` regenerated from the 74 talent assets.
+- **`.gitignore`**: AI assistant files stay local (`/CLAUDE.md`, `CLAUDE.local.md`, `/Claude outputs/`, `.claude/`),
+  plus `/bin/` and the empty `/anigame-simulation/` repo. `CLAUDE.md` and `Claude outputs/` (7 files) were already
+  tracked: untrack them once with `git rm --cached CLAUDE.md` and `git rm -r --cached "Claude outputs"`.
+- **Release Builder finds Inno Setup anywhere**: registry install location, PATH, common folders on every drive
+  (`D:\App\Inno Setup 6` …); the ISCC.exe field accepts the folder too; a found path is remembered. Bridge `findiscc`.
+
+### Added (game icon)
+- **Game icon**: pixel-art Spire (the clock tower) rising out of clouds under a night sky, crescent moon and a pink
+  crystal on top. Hand-made 64 px (big sizes) and 32 px (taskbar) masters, scaled with nearest neighbour:
+  `Assets/Art/Icon/AniGame_Icon.png` (1024, Default Icon), `Assets/Art/Icon/Sizes/` (16-512), `AniGame.ico`
+  (16-256, the Setup.exe icon: Release Builder writes `SetupIconFile`). **Tools > AniGame > Apply Game Icon**
+  (`Editor/GameIconSetup.cs`, bridge `seticon`) sets the Default Icon + every Standalone size. Source:
+  `Docs/art/icon/spire_icon.py` (+ the two masters).
+
+### Changed (stronger stat rolls, Dec 2026)
+- **Roll range ±(10 + 5 × tier)**: Common ±10, Uncommon ±15 … God ±50 (was ±(5 + 2 × tier), God ±21), on a
+  **bell curve** (`GameRules.BellRoll`: average of 3 uniform rolls): at God 7.7% of rolls are +25 or better, 0.4%
+  are +40 or better. `MaxStat` at God is now 252 (was 203), so bosses and the Hidden Location (which scale with it)
+  grew about 24%; no extra boss buff on top (user choice).
+- **Campaign LOC 80+**: floor enemies +10% HP/ATK/DEF/SPD (`GameRules.EnemyStatScaleFor`, included in POWER).
+
+### Added (unique cards + Clone Orb)
+- **One card = one build, in one slot at most** (`slot.build` is the card's build object, `SyncSlots`). PUT IN S#
+  moves a card (MAIN follows); rerolls are kept with **KEEP** / **KEEP > S#**.
+- **Clone Orb** (shop 50,000 gold, `OrbType.Clone`, `SaveData.cloneOrbs`, new icon `icon_clone_orb`): Collection >
+  CLONE makes a frozen copy (`CardInstance.clone`). Clones only battle and **SELL** for 25,000; no rerolls, God
+  Orbs, fusion, renaming, fodder, materials or dismantling.
+- **Old saves**: extra slots that shared a card became free clones with their slot's build (once,
+  `uniqueCardsMigrated`, message on the main menu).
+- Shop: 4th item; Library: Clone Orb, Clones, Build slots; tutorials: Collection (CLONE step), Shop (Clone Orb step),
+  book pages. Bridge `uniquetest` (28 checks on a fake save) and `articon` (Clone Orb icon only).
+
+### Changed (minigames, battles)
+- **Minigames**: no more picking. PLAY A RANDOM GAME draws one of the games that are on (short roulette on the
+  cards); the cooldown starts on the press.
+- **Battles (1v1 and 3v3)**: SKIP removed (button and Space); speed **x1 / x1.5** (was x1/x2/x4); new **PAUSE**
+  (`BattlePauseMenu`, also BACK and Escape during a fight): scrollable log, RESUME / RETRY / EXIT, paid fights ask
+  twice and warn that the stamina is lost. 3v3 waits now use `PausableWait` (they stop for tours and PAUSE).
+
+### Changed (talents)
+- **Mimic vs Nothingness**: Mimic pays Nothingness's 30% HP on every copy but never learns it, so it can copy it
+  again (before, Mimic learned it and every later cast healed instead).
+- **Hex**: the ATK/DEF swap is permanent (base stats too); only another Hex swaps back; Purify no longer undoes it.
+- **Silence**: while the enemy has no Mana Regeneration from Silence, you take 25% less damage (not true damage).
+- **Dominance**: while your HP% is lower than the enemy's, +12% of base DEF.
+- **Momentum**: at max stacks, normal attacks heal 20% of the damage dealt.
+- New talent numbers scale with rarity like every other talent number (God: 30% / 14% / 24%).
+
 ### Added (releases and updates)
 - **Tools > AniGame > Release Builder** (`Editor/ReleaseBuilder.cs`, bridge `release` / `makesetup`): version bump
   (patch / minor / major), Windows x64 build to `Builds/Windows/<version>`, Inno Setup script and (with Inno Setup 6

@@ -61,6 +61,7 @@ public static partial class AnimeArtGenerator
         theme.fusionOrbIcon = Pick("Icons/fusion_orb", () => Save("icon_fusion_orb", Orb(Hex("B07CFF"), 0), 0));
         theme.elementOrbIcon = Pick("Icons/element_orb", () => Save("icon_element_orb", Orb(Hex("5BE36A"), 1), 0));
         theme.talentOrbIcon = Pick("Icons/talent_orb", () => Save("icon_talent_orb", Orb(Hex("FFA62B"), 2), 0));
+        GenerateCloneOrbIcon(theme);
         theme.staminaIcon = Pick("Icons/stamina", () => Save("icon_stamina", StaminaBolt(), 0));
         theme.lockIcon = Pick("Icons/lock", () => Save("icon_lock", Lock(), 0));
 
@@ -665,6 +666,10 @@ public static partial class AnimeArtGenerator
     }
 
     /// <summary>Glossy orb. glyph: 0 = up arrow (fusion), 1 = diamond star (element), 2 = star (talent).</summary>
+    /// <summary>Clone Orb icon only (Assets/Art/UserArt/Icons/clone_orb.png overrides it). Bridge: articon.</summary>
+    public static void GenerateCloneOrbIcon(UITheme theme) =>
+        theme.cloneOrbIcon = Pick("Icons/clone_orb", () => Save("icon_clone_orb", Orb(Hex("3FD8D8"), 3), 0));
+
     static Texture2D Orb(Color col, int glyph)
     {
         var p = new Paint(128, 128);
@@ -682,6 +687,17 @@ public static partial class AnimeArtGenerator
             c.a = 1f;
             return c;
         });
+        if (glyph == 3)
+        {
+            // "copy" glyph: a solid card in front of an outlined card
+            Func<Vector2, float> front = q => SdRoundBox(q, new Vector2(73f, 55f), new Vector2(15f, 19f), 4f);
+            Func<Vector2, float> back = q => Mathf.Max(Mathf.Abs(SdRoundBox(q, new Vector2(55f, 73f), new Vector2(15f, 19f), 4f)) - 3.5f, 5f - front(q));
+            Func<Vector2, float> copy = q => Mathf.Min(back(q), front(q));
+            p.Draw(q => copy(q) - 2f, A(Color.Lerp(col, Color.black, 0.6f), 0.55f));
+            p.Draw(copy, A(Color.white, 0.92f));
+            p.Draw(q => SdCircle(q, new Vector2(40f, 94f), 7f), A(Color.white, 0.5f));
+            return p.ToTexture();
+        }
         Vector2[] shape;
         if (glyph == 0) shape = new[] { new Vector2(64f, 94f), new Vector2(88f, 66f), new Vector2(74f, 66f), new Vector2(74f, 38f), new Vector2(54f, 38f), new Vector2(54f, 66f), new Vector2(40f, 66f) };
         else if (glyph == 1) shape = Star(C128, 4, 28f, 9f);

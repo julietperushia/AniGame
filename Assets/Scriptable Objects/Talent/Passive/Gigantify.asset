@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gigantify
   talentName: Gigantify
   autoDescription: 1
-  description: +18% (Max 22%) max HP, and a 15% (Max 18%) chance to shrug off each
+  description: +18% (Max 22%) max HP, and a 60% (Max 72%) chance to shrug off each
     debuff (statuses and stat drops from the enemy).
   hpBonus: 18
-  resist: 0.15
+  resist: 0.6
   maxResist: 0.9

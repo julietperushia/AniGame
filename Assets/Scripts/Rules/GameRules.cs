@@ -17,8 +17,17 @@ public static class GameRules
     /// <summary>Stat multiplier: additive, 1 + 0.05 x tier (God = +40%, hard cap).</summary>
     public static float RarityMultiplier(int tier) => 1f + 0.05f * Mathf.Clamp(tier, 0, MaxTier);
 
-    /// <summary>Max Roll per stat: Common +-5, +2 per tier, God +-21.</summary>
-    public static int MaxDeviation(int tier) => 5 + 2 * Mathf.Clamp(tier, 0, MaxTier);
+    /// <summary>Max Roll per stat: Common +-10, +5 per tier, God +-50 (user change, Dec 2026; was 5 + 2 per tier).</summary>
+    public static int MaxDeviation(int tier) => 10 + 5 * Mathf.Clamp(tier, 0, MaxTier);
+
+    /// <summary>A Roll on a bell curve: the average of 3 even rolls in +-MaxDeviation, so rolls cluster around 0 and the
+    /// edges are rare (God: about 1 roll in 5 beyond +-21, about 1 in 100 beyond +-40).</summary>
+    public static int BellRoll(int tier, System.Func<int, int, int> range)
+    {
+        int dev = MaxDeviation(tier);
+        int sum = range(-dev, dev + 1) + range(-dev, dev + 1) + range(-dev, dev + 1);
+        return Mathf.Clamp(Mathf.RoundToInt(sum / 3f), -dev, dev);
+    }
 
     static readonly int[] statRerollCost = { 500, 800, 1200, 2000, 3500, 6000, 10000, 16000, 25000 };
     /// <summary>Gold per stat reroll (all 4 stats at once).</summary>
@@ -61,6 +70,9 @@ public static class GameRules
     public const int FusionOrbPrice = 1000;
     public const int ElementOrbPrice = 3500;
     public const int TalentOrbPrice = 1000;   // user change 27 Nov (was 7,000)
+    /// <summary>Clone Orb: copies a card into a frozen clone (battle and sell only). A clone sells for half.</summary>
+    public const int CloneOrbPrice = 50000;
+    public const int CloneSellValue = CloneOrbPrice / 2;
 
     // ---------------------------------------------------------------- 10. build slots
     public const int SlotCount = 3;
@@ -91,6 +103,13 @@ public static class GameRules
     public const int StartFusionOrbs = 2;
     /// <summary>Floor enemies use the sheet's stats as-is: the POWER column already scales them (user decision).</summary>
     public const float EnemyStatScale = 1f;
+    /// <summary>Campaign LOC 80 and later: floor enemies +10% HP/ATK/DEF/SPD (Dec 2026: the new stat rolls made player
+    /// cards much stronger). Bosses and the Hidden Location already scale with <see cref="MaxStat"/>.</summary>
+    public const int LateLocBuffFrom = 80;
+    public const float LateLocBuff = 1.10f;
+    public static float EnemyStatScaleAt(int location) => EnemyStatScale * (location >= LateLocBuffFrom ? LateLocBuff : 1f);
+    /// <summary>Stat scale of a sheet enemy: the late-LOC buff for campaign floors, none for Hidden Location cards.</summary>
+    public static float EnemyStatScaleFor(Card card) => card == null || card.hidden ? EnemyStatScale : EnemyStatScaleAt(card.location);
 
     // ---- HP multiplier and battle length (Assets/Resources/GameBalance.asset; Test Mode can override it)
     public const string HpOverrideKey = "AniGame.HpMultiplierOverride";

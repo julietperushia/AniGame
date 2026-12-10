@@ -4,9 +4,10 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// "Collection": a big showcase of the selected card or slot build, an upgrade panel (stats, element, talent, rerolls,
-/// fusion, auto merge, God Orb, dismantle) and the collection grid with dropdown filters and the 3 build slots.
-/// Rerolls never pop up: the new roll is shown on the card and stays unsaved until SAVE TO SLOT, so you can keep rolling.
+/// "Collection": a big showcase of the selected card, an upgrade panel (stats, element, talent, rerolls, fusion, auto
+/// merge, clone, God Orb, dismantle / sell) and the collection grid with dropdown filters and the 3 build slots.
+/// One card = one build, in one slot at most (Dec 2026). A reroll shows on the card and stays unsaved until KEEP (the
+/// card's slot follows) or DISCARD. To keep a build and still try others, CLONE it first: clones are frozen copies.
 /// </summary>
 public class CollectionScreen : MonoBehaviour
 {
@@ -25,6 +26,7 @@ public class CollectionScreen : MonoBehaviour
     public Button makeMainButton;
     public Text pendingText;
     public Button discardButton;
+    public Button keepButton;
 
     [Header("Upgrade panel")]
     public Text rarityLine;
@@ -43,9 +45,9 @@ public class CollectionScreen : MonoBehaviour
     public Image talentIcon2;   // God cards: passive talent
     public Text talentName2;
     public Text talentDesc2;
-    public Button rerollStatsButton, rerollElementButton, rerollTalentButton, fusionButton, autoMergeButton, godOrbButton, dismantleButton;
-    public Image rerollStatsIcon, rerollElementIcon, rerollTalentIcon, fusionIcon, godOrbIcon, dismantleIcon;
-    public Text rerollStatsCost, rerollElementCost, rerollTalentCost, fusionCost, godOrbCost, dismantleCost;
+    public Button rerollStatsButton, rerollElementButton, rerollTalentButton, fusionButton, autoMergeButton, godOrbButton, dismantleButton, cloneButton;
+    public Image rerollStatsIcon, rerollElementIcon, rerollTalentIcon, fusionIcon, godOrbIcon, dismantleIcon, cloneIcon;
+    public Text rerollStatsCost, rerollElementCost, rerollTalentCost, fusionCost, godOrbCost, dismantleCost, cloneCost;
     public Text messageText;
 
     [Header("Collection")]
@@ -76,6 +78,7 @@ public class CollectionScreen : MonoBehaviour
     public Text rrStatsCost, rrElementCost, rrTalentCost, rrGodOrbCost;
     public Button[] rrSaveButtons = new Button[3];
     public Button rrDiscardButton;
+    public Button rrKeepButton;
     public Button rrCloseButton;
     public Text rrMessage;
 
@@ -84,6 +87,7 @@ public class CollectionScreen : MonoBehaviour
     public Text unsavedBody;
     public Button[] unsavedSaveButtons = new Button[3];
     public Button unsavedDiscardButton;
+    public Button unsavedKeepButton;
     public Button unsavedCancelButton;
 
     [Header("Materials")]
@@ -122,9 +126,9 @@ public class CollectionScreen : MonoBehaviour
     SortMode sortMode = SortMode.Power;
 
     CardInstance selected;
-    BuildData viewBuild;     // saved build being viewed (card's own build or a slot build)
+    BuildData viewBuild => selected != null ? selected.build : null;   // the card's one build (its slot uses the same)
     BuildData pendingBuild;  // unsaved reroll result
-    int viewSlot = -1;
+    int SelectedSlot => selected != null ? PlayerProfile.SlotOf(selected.uid) : -1;
     int unlockConfirmSlot = -1;
     float unlockConfirmUntil;
     int dismantleConfirmUid;
@@ -157,6 +161,8 @@ public class CollectionScreen : MonoBehaviour
         makeMainButton.onClick.AddListener(MakeMain);
         SetupRename();
         discardButton.onClick.AddListener(() => { if (pendingBuild != null) { pendingBuild = null; Message("New roll discarded."); RefreshDetail(); } });
+        if (keepButton != null) keepButton.onClick.AddListener(KeepPending);
+        if (cloneButton != null) cloneButton.onClick.AddListener(CloneSelected);
         rerollStatsButton.onClick.AddListener(() => OpenReroll(0));
         rerollElementButton.onClick.AddListener(() => OpenReroll(1));
         rerollTalentButton.onClick.AddListener(() => OpenReroll(2));
@@ -200,6 +206,7 @@ public class CollectionScreen : MonoBehaviour
                 rrSaveButtons[i].onClick.AddListener(() => { SaveShownToSlot(s); RefreshReroll(); });
             }
             rrDiscardButton.onClick.AddListener(() => { pendingBuild = null; rrMessage.text = "New roll discarded."; RefreshDetail(); RefreshReroll(); });
+            if (rrKeepButton != null) rrKeepButton.onClick.AddListener(KeepPending);
             rrCloseButton.onClick.AddListener(RequestCloseReroll);
         }
         if (unsavedPanel != null)
@@ -215,6 +222,7 @@ public class CollectionScreen : MonoBehaviour
                 });
             }
             unsavedDiscardButton.onClick.AddListener(RefuseUnsaved);
+            if (unsavedKeepButton != null) unsavedKeepButton.onClick.AddListener(() => { KeepPending(); if (pendingBuild == null) ResolveUnsaved(); });
             unsavedCancelButton.onClick.AddListener(() => { afterUnsaved = null; unsavedPanel.SetActive(false); });
         }
 
@@ -256,14 +264,14 @@ public class CollectionScreen : MonoBehaviour
         c.selectedColor = Color.white;
         btn.colors = c;
         btn.onClick.AddListener(OpenRename);
-        TooltipTrigger.Add(nt, "<b>Edit card</b>\nClick to give this card its own name and picture. Each saved copy (the card and every slot) keeps its own.");
+        TooltipTrigger.Add(nt, "<b>Edit card</b>\nClick to give this card its own name and picture (clones are frozen and keep theirs).");
     }
 
     void OpenRename()
     {
         if (selected == null || viewBuild == null) return;
-        string copy = viewSlot >= 0 ? $"the copy in slot {viewSlot + 1}" : $"card #{selected.uid}";
-        CardEditPanel.Show(transform, selected, viewBuild, $"Only {copy} changes. Other saved copies keep their own name and picture.", ApplyEdit);
+        if (selected.clone) { Message("<color=#FF6B6B>Clones are frozen: their name and picture can't change.</color>"); return; }
+        CardEditPanel.Show(transform, selected, viewBuild, $"Only card #{selected.uid} changes. Its clones keep their own name and picture.", ApplyEdit);
     }
 
     void ApplyEdit(string name, string picture)
@@ -359,10 +367,11 @@ public class CollectionScreen : MonoBehaviour
             var card = c;
             var tile = CardTile.Build(grid, $"Card {card.uid}", 150, 210, card.Tier >= 6);
             tile.SetInstance(card);
-            var slots = Enumerable.Range(0, GameRules.SlotCount).Where(i => PlayerProfile.GetSlot(i).unlocked && PlayerProfile.GetSlot(i).cardUid == card.uid).Select(i => (i + 1).ToString()).ToList();
-            if (slots.Count > 0) tile.SetBadge("SLOT " + string.Join(",", slots), UIFactory.Accent);
+            int inSlot = PlayerProfile.SlotOf(card.uid);
+            if (inSlot >= 0) tile.SetBadge((card.clone ? "CLONE S" : "SLOT ") + (inSlot + 1), card.clone ? CloneColor : UIFactory.Accent);
+            else if (card.clone) tile.SetBadge("CLONE", CloneColor);
             tile.button.onClick.AddListener(() => GuardUnsaved(() => ViewCard(card)));
-            tile.SetSelected(card == selected && viewSlot < 0);
+            tile.SetSelected(card == selected);
         }
         var counts = PlayerProfile.Data.cards.GroupBy(c => c.rarity).OrderByDescending(g => g.Key)
             .Select(g => $"<color=#{ColorUtility.ToHtmlStringRGB(CardStats.RarityColor(g.Key))}>{g.Count()} {CardStats.RarityShort(g.Key)}</color>");
@@ -396,9 +405,10 @@ public class CollectionScreen : MonoBehaviour
             {
                 tile.SetInstance(PlayerProfile.FindCard(slot.cardUid), slot.build);
                 tile.SetLockIcon(false);
-                tile.SetBadge(i == active ? "MAIN" : $"SLOT {i + 1}", i == active ? UIFactory.Accent2 : UIFactory.Accent);
+                bool isClone = PlayerProfile.FindCard(slot.cardUid)?.clone == true;
+                tile.SetBadge((i == active ? "MAIN" : $"SLOT {i + 1}") + (isClone ? " CLONE" : ""), i == active ? UIFactory.Accent2 : isClone ? CloneColor : UIFactory.Accent);
             }
-            tile.SetSelected(viewSlot == i);
+            tile.SetSelected(selected != null && slot.HasCard && slot.cardUid == selected.uid);
             tile.button.onClick.AddListener(() => GuardUnsaved(() => OnSlotClicked(index)));
         }
     }
@@ -424,7 +434,7 @@ public class CollectionScreen : MonoBehaviour
             return;
         }
         if (slot.HasCard) ViewSlot(index);
-        else Message($"Slot {index + 1} is empty: pick a card and press SAVE TO S{index + 1}.");
+        else Message($"Slot {index + 1} is empty: pick a card and press PUT IN S{index + 1}.");
     }
 
     // ---------------------------------------------------------------- selection
@@ -439,8 +449,6 @@ public class CollectionScreen : MonoBehaviour
     {
         DropPending();
         selected = card;
-        viewBuild = card != null ? card.build : null;
-        viewSlot = -1;
         RefreshAll();
     }
 
@@ -451,8 +459,6 @@ public class CollectionScreen : MonoBehaviour
         if (card == null) return;
         DropPending();
         selected = card;
-        viewBuild = slot.build;
-        viewSlot = index;
         RefreshAll();
     }
 
@@ -475,6 +481,8 @@ public class CollectionScreen : MonoBehaviour
         showcaseView.gameObject.SetActive(has);
         newRollRibbon.SetActive(has && pendingBuild != null);
         discardButton.gameObject.SetActive(has && pendingBuild != null);
+        if (keepButton != null) keepButton.gameObject.SetActive(has && pendingBuild != null);
+        if (cloneButton != null) cloneButton.interactable = has;
         if (!has)
         {
             showcaseHeader.text = "Pick a card";
@@ -484,9 +492,12 @@ public class CollectionScreen : MonoBehaviour
         }
 
         var shown = ShownBuild;
-        showcaseHeader.text = viewSlot >= 0
-            ? $"SLOT {viewSlot + 1} BUILD{(viewSlot == PlayerProfile.ActiveSlot ? "  <color=#FF6FA8>MAIN</color>" : "")}"
-            : $"CARD #{selected.uid}";
+        int inSlot = SelectedSlot;
+        bool clone = selected.clone;
+        string cloneTag = clone ? "  <color=#4FE3E3>CLONE</color>" : "";
+        showcaseHeader.text = inSlot >= 0
+            ? $"CARD #{selected.uid}  -  SLOT {inSlot + 1}{(inSlot == PlayerProfile.ActiveSlot ? "  <color=#FF6FA8>MAIN</color>" : "")}{cloneTag}"
+            : $"CARD #{selected.uid}{cloneTag}";
         showcaseView.ShowInstance(selected, shown);
 
         int tier = selected.Tier;
@@ -552,18 +563,21 @@ public class CollectionScreen : MonoBehaviour
 
         // Showcase buttons
         UIFactory.ButtonLabel(lockButton).text = selected.locked ? "UNLOCK" : "LOCK";
-        makeMainButton.interactable = viewSlot >= 0 && viewSlot != PlayerProfile.ActiveSlot && pendingBuild == null;
+        makeMainButton.interactable = inSlot >= 0 && inSlot != PlayerProfile.ActiveSlot && pendingBuild == null;
         for (int i = 0; i < saveSlotButtons.Length; i++)
         {
             var slot = PlayerProfile.GetSlot(i);
-            saveSlotButtons[i].interactable = slot.unlocked;
-            UIFactory.ButtonLabel(saveSlotButtons[i]).text = !slot.unlocked ? $"S{i + 1} LOCKED" : pendingBuild != null ? $"SAVE NEW > S{i + 1}" : $"SAVE TO S{i + 1}";
+            bool here = inSlot == i;
+            saveSlotButtons[i].interactable = slot.unlocked && (pendingBuild != null || !here);
+            UIFactory.ButtonLabel(saveSlotButtons[i]).text = !slot.unlocked ? $"S{i + 1} LOCKED" : pendingBuild != null ? $"KEEP > S{i + 1}" : here ? $"IN S{i + 1}" : $"PUT IN S{i + 1}";
             saveSlotButtons[i].image.color = pendingBuild != null && slot.unlocked ? UIFactory.Accent2 : UIFactory.Accent;
         }
         pendingText.text = pendingBuild != null
-            ? $"<b><color=#FF6FA8>NEW ROLL (not saved)</color></b>   Power {CardStats.Power(selected, viewBuild)} > <b>{CardStats.Power(selected, pendingBuild)}</b>\n" +
-              "<color=#C9C3D8>Keep rerolling as long as you like. Press SAVE NEW > S1/S2/S3 to keep this roll, or DISCARD.</color>"
-            : "<color=#9AA4B5>Reroll as many times as you want: the new roll shows on the card and nothing changes until you press SAVE TO SLOT.</color>";
+            ? $"<b><color=#FF6FA8>NEW ROLL (not kept)</color></b>   Power {CardStats.Power(selected, viewBuild)} > <b>{CardStats.Power(selected, pendingBuild)}</b>\n" +
+              "<color=#C9C3D8>Keep rerolling as long as you like. KEEP makes it this card's build (its slot follows), or DISCARD it.</color>"
+            : clone
+            ? $"<b><color=#4FE3E3>CLONE</color></b> <color=#C9C3D8>- a frozen copy. It can battle from a slot and be sold for {GameRules.CloneSellValue:N0} gold. No rerolls, God Orbs, fusion, renaming or materials.</color>"
+            : "<color=#9AA4B5>One card = one build, in one slot. Reroll as often as you like: nothing changes until you KEEP. To save this build and still try others, CLONE it first (Clone Orb).</color>";
 
         // Upgrade buttons with their cost
         var d = PlayerProfile.Data;
@@ -574,26 +588,38 @@ public class CollectionScreen : MonoBehaviour
         else SetCost(rerollTalentIcon, rerollTalentCost, ItemKind.Gold, $"{PlayerProfile.OrbRerollGoldPrice(OrbType.Talent):N0}");
 
         bool godLocked = selected.rarity == CardRarity.Mythic && !PlayerProfile.GodUnlocked;
-        UIFactory.ButtonLabel(fusionButton).text = !GameRules.CanFuseFrom(tier) ? "FUSION  <size=16>max rarity</size>"
+        UIFactory.ButtonLabel(fusionButton).text = clone ? "FUSION  <size=16>clones can't</size>" : !GameRules.CanFuseFrom(tier) ? "FUSION  <size=16>max rarity</size>"
             : godLocked ? "FUSION  <size=16>GOD locked</size>"
             : $"FUSION  <size=16>{PlayerProfile.FusionRate(tier) * 100f:0}% > {CardStats.RarityName((CardRarity)(tier + 1))}</size>";
         SetCost(fusionIcon, fusionCost, ItemKind.FusionOrb, GameRules.CanFuseFrom(tier) ? $"{GameRules.FusionOrbCost(tier)} / {d.fusionOrbs}" : "-");
 
+        foreach (var b in new[] { rerollStatsButton, rerollElementButton, rerollTalentButton, fusionButton }) b.interactable = !clone;
+        if (cloneButton != null) SetCost(cloneIcon, cloneCost, ItemKind.CloneOrb, $"1 / {d.cloneOrbs}");
         godOrbButton.interactable = PlayerProfile.CanUseGodOrb(selected) == null;
         SetCost(godOrbIcon, godOrbCost, ItemKind.GodOrb, $"1 / {d.godOrbs}");
         UIFactory.ButtonLabel(godOrbButton).text = selected.rarity == CardRarity.God ? "GOD ORB" : "GOD ORB  <size=14>God only</size>";
 
+        bool confirming = dismantleConfirmUid == selected.uid && Time.unscaledTime < dismantleConfirmUntil;
+        if (clone)
+        {
+            dismantleButton.interactable = PlayerProfile.CanSellClone(selected) == null;
+            SetCost(dismantleIcon, dismantleCost, ItemKind.Gold, $"+{GameRules.CloneSellValue:N0}");
+            UIFactory.ButtonLabel(dismantleButton).text = confirming ? "CONFIRM?" : "SELL";
+            return;
+        }
         bool salvage = PlayerProfile.Has(Buffs.SalvageExpert);
         dismantleButton.interactable = salvage && !PlayerProfile.IsProtected(selected);
         SetCost(dismantleIcon, dismantleCost, ItemKind.Gold, $"+{PlayerProfile.DismantleValue(selected):N0}");
-        UIFactory.ButtonLabel(dismantleButton).text = !salvage ? "DISMANTLE  <size=14>buff</size>"
-            : dismantleConfirmUid == selected.uid && Time.unscaledTime < dismantleConfirmUntil ? "CONFIRM?" : "DISMANTLE";
+        UIFactory.ButtonLabel(dismantleButton).text = !salvage ? "DISMANTLE  <size=14>buff</size>" : confirming ? "CONFIRM?" : "DISMANTLE";
     }
 
+    /// <summary>Puts the selected card in a slot (it leaves its old slot); an unsaved roll is kept first.</summary>
     void SaveShownToSlot(int index)
     {
         if (selected == null || ShownBuild == null) return;
         bool wasPending = pendingBuild != null;
+        int from = SelectedSlot;
+        if (!wasPending && from == index) { Message($"Card #{selected.uid} is already in slot {index + 1}."); return; }
         string err = PlayerProfile.SaveToSlot(index, selected, ShownBuild);
         if (err != null) { Message($"<color=#FF6B6B>{err}.</color>"); return; }
         pendingBuild = null;
@@ -602,22 +628,62 @@ public class CollectionScreen : MonoBehaviour
         {
             var brt = (RectTransform)saveSlotButtons[index].transform;
             UIFx.BurstAt(brt, UIFactory.Good, 0.55f, false);
-            UIFx.FloatText(UIFx.Overlay, UIFx.LocalPos(UIFx.Overlay, brt, new Vector2(0f, 40f)), "SAVED!", new Color(0.55f, 1f, 0.6f), 30);
+            UIFx.FloatText(UIFx.Overlay, UIFx.LocalPos(UIFx.Overlay, brt, new Vector2(0f, 40f)), wasPending ? "KEPT!" : "IN SLOT!", new Color(0.55f, 1f, 0.6f), 30);
         }
-        ViewSlot(index);
-        Message($"<color=#7CFC6A>{(wasPending ? "New roll" : "Build")} saved to slot {index + 1}.</color>");
+        RefreshAll();
+        string what = wasPending ? (from == index ? $"New roll kept (slot {index + 1} uses it)." : $"New roll kept, card #{selected.uid} is now in slot {index + 1}.")
+                    : from >= 0 ? $"Card #{selected.uid} moved from slot {from + 1} to slot {index + 1}." : $"Card #{selected.uid} is now in slot {index + 1}.";
+        Message($"<color=#7CFC6A>{what}</color>");
         if (rrMessage != null && rerollPanel != null && rerollPanel.activeSelf)
         {
-            rrMessage.text = $"<color=#7CFC6A>Saved to slot {index + 1}! Keep rolling or close.</color>";
+            rrMessage.text = $"<color=#7CFC6A>{what} Keep rolling or close.</color>";
             UIFx.BurstAt((RectTransform)rrSaveButtons[index].transform, UIFactory.Good, 0.6f, false);
         }
     }
 
+    /// <summary>The unsaved roll becomes the card's build (its slot follows).</summary>
+    void KeepPending()
+    {
+        if (selected == null || pendingBuild == null) return;
+        string err = PlayerProfile.KeepBuild(selected, pendingBuild);
+        if (err != null) { Message($"<color=#FF6B6B>{err}.</color>"); return; }
+        pendingBuild = null;
+        SfxSynth.Play("buff", 0.7f);
+        int s = SelectedSlot;
+        string what = $"New roll kept{(s >= 0 ? $" (slot {s + 1} uses it)" : "")}.";
+        Message($"<color=#7CFC6A>{what}</color>");
+        UIFx.FloatText(UIFx.Overlay, UIFx.LocalPos(UIFx.Overlay, (RectTransform)showcaseView.transform, new Vector2(0f, 200f)), "KEPT!", new Color(0.55f, 1f, 0.6f), 34);
+        RefreshAll();
+        RefreshReroll();
+        if (rrMessage != null && rerollPanel != null && rerollPanel.activeSelf) rrMessage.text = $"<color=#7CFC6A>{what} Keep rolling or close.</color>";
+    }
+
+    static Color CloneColor => UIFactory.Hex("2AA8B0");
+
+    /// <summary>Clone Orb: a frozen copy of the selected card (the original stays selected, free to reroll).</summary>
+    void CloneSelected()
+    {
+        if (selected == null) return;
+        if (pendingBuild != null) { GuardUnsaved(CloneSelected); return; }
+        string err = PlayerProfile.CloneCard(selected, out var copy);
+        if (err != null) { Message($"<color=#FF6B6B>{err}.</color>"); SfxSynth.Play("miss", 0.6f); return; }
+        SfxSynth.Play("sparkle", 0.8f);
+        var o = UIFx.Overlay;
+        var at = UIFx.LocalPos(o, (RectTransform)showcaseView.transform);
+        UIFx.Ring(o, at, UIFactory.WithAlpha(UIFactory.Hex("4FE3E3"), 0.85f), 80f, 620f, 0.5f);
+        UIFx.Sparks(o, at, UIFactory.Hex("4FE3E3"), 18, 700f, 30f, 0.55f, 500f, UIFactory.Theme != null ? UIFactory.Theme.OrbIcon(OrbType.Clone) : null);
+        UIFx.TextSlam(o, at + new Vector2(0f, 300f), "CLONED!", UIFactory.Hex("4FE3E3"), 80);
+        showcaseView.Flash(new Color(0.6f, 1f, 1f, 0.6f), 0.4f);
+        RefreshAll();
+        Message($"<color=#4FE3E3>Clone #{copy.uid} made with this exact build. Put it in a slot to battle, or sell it for {GameRules.CloneSellValue:N0} gold.</color>");
+    }
+
     void MakeMain()
     {
-        if (viewSlot < 0) return;
-        PlayerProfile.ActiveSlot = viewSlot;
-        Message($"<color=#7CFC6A>Slot {viewSlot + 1} is now your main build.</color>");
+        int s = SelectedSlot;
+        if (s < 0) return;
+        PlayerProfile.ActiveSlot = s;
+        Message($"<color=#7CFC6A>Slot {s + 1} is now your main build.</color>");
         RefreshAll();
     }
 
@@ -675,6 +741,7 @@ public class CollectionScreen : MonoBehaviour
     void OpenFusion()
     {
         if (selected == null) return;
+        if (selected.clone) { Message("<color=#FF6B6B>Clones can't be fused.</color>"); return; }
         if (pendingBuild != null) { GuardUnsaved(OpenFusion); return; }
         if (!GameRules.CanFuseFrom(selected.Tier)) { Message("God is the maximum rarity."); return; }
         DropPending();
@@ -800,6 +867,7 @@ public class CollectionScreen : MonoBehaviour
 
     void OpenReroll(int kind)
     {
+        if (selected != null && selected.clone) { Message("<color=#FF6B6B>Clones are frozen: they can't be rerolled.</color>"); return; }
         if (selected == null || rerollPanel == null) { Reroll(kind); return; }
         rrMessage.text = "";
         rerollPanel.SetActive(true);
@@ -853,9 +921,10 @@ public class CollectionScreen : MonoBehaviour
         {
             var slot = PlayerProfile.GetSlot(i);
             rrSaveButtons[i].interactable = has && slot.unlocked;
-            UIFactory.ButtonLabel(rrSaveButtons[i]).text = !slot.unlocked ? $"S{i + 1} LOCKED" : $"SAVE TO S{i + 1}" + (i == PlayerProfile.ActiveSlot ? " <size=14>MAIN</size>" : "");
+            UIFactory.ButtonLabel(rrSaveButtons[i]).text = !slot.unlocked ? $"S{i + 1} LOCKED" : $"KEEP > S{i + 1}" + (i == PlayerProfile.ActiveSlot ? " <size=14>MAIN</size>" : "");
         }
         rrDiscardButton.interactable = has;
+        if (rrKeepButton != null) rrKeepButton.interactable = has;
     }
 
     string CompareText(BuildData from, BuildData to)
@@ -906,12 +975,12 @@ public class CollectionScreen : MonoBehaviour
         unsavedBody.text = $"Your new roll for this {CardStats.RarityName(selected.rarity)} card is not saved.\n" +
                            $"Power {CardStats.Power(selected, viewBuild)} > <b>{CardStats.Power(selected, pendingBuild)}</b>   " +
                            $"Element {ElementSystem.DisplayName(pendingBuild.element)}   Talent {pendingBuild.talent}{(string.IsNullOrEmpty(pendingBuild.talent2) ? "" : " + " + pendingBuild.talent2)}\n" +
-                           "<color=#C9C3D8>Save it to a slot, or refuse it (the roll is lost).</color>";
+                           "<color=#C9C3D8>KEEP it (it becomes this card's build, its slot follows), or don't (the roll is lost).</color>";
         for (int i = 0; i < unsavedSaveButtons.Length; i++)
         {
             var slot = PlayerProfile.GetSlot(i);
             unsavedSaveButtons[i].interactable = slot.unlocked;
-            UIFactory.ButtonLabel(unsavedSaveButtons[i]).text = slot.unlocked ? $"SAVE TO S{i + 1}" + (i == PlayerProfile.ActiveSlot ? " <size=14>MAIN</size>" : "") : $"S{i + 1} LOCKED";
+            UIFactory.ButtonLabel(unsavedSaveButtons[i]).text = slot.unlocked ? $"KEEP > S{i + 1}" + (i == PlayerProfile.ActiveSlot ? " <size=14>MAIN</size>" : "") : $"S{i + 1} LOCKED";
         }
     }
 
@@ -1035,7 +1104,7 @@ public class CollectionScreen : MonoBehaviour
         materialsResult.text = $"<color=#7CFC6A>+1 {PlayerProfile.MaterialName(card.Tier)}</color>";
         SfxSynth.Play("coin", 0.7f);
         UIFx.BurstAt((RectTransform)exchangeSelectedButton.transform, CardStats.RarityColor(card.rarity), 0.7f, false);
-        selected = null; viewBuild = null; pendingBuild = null;
+        selected = null; pendingBuild = null;
         var slot = PlayerProfile.GetSlot(PlayerProfile.ActiveSlot);
         if (slot != null && slot.HasCard) ViewSlot(PlayerProfile.ActiveSlot); else RefreshAll();
         RefreshMaterials();
@@ -1061,7 +1130,7 @@ public class CollectionScreen : MonoBehaviour
             SfxSynth.Play("sparkle", 0.7f);
             UIFx.BurstAt(materialsRow, UIFactory.Gold, 1.1f, false);
         }
-        if (selected != null && PlayerProfile.FindCard(selected.uid) == null) { selected = null; viewBuild = null; pendingBuild = null; }
+        if (selected != null && PlayerProfile.FindCard(selected.uid) == null) { selected = null; pendingBuild = null; }
         var slot = PlayerProfile.GetSlot(PlayerProfile.ActiveSlot);
         if (selected == null && slot != null && slot.HasCard) ViewSlot(PlayerProfile.ActiveSlot); else RefreshAll();
         RefreshMaterials();
@@ -1158,7 +1227,7 @@ public class CollectionScreen : MonoBehaviour
             SfxSynth.Play("sparkle", 0.7f);
         }
         else if (r.attempts > 0) UIFx.Shake(mergeResultGrid, 0.3f, 10f);
-        if (selected != null && PlayerProfile.FindCard(selected.uid) == null) { selected = null; viewBuild = null; }
+        if (selected != null && PlayerProfile.FindCard(selected.uid) == null) { selected = null; pendingBuild = null; }
         RefreshMergeInfo();
     }
 
@@ -1195,6 +1264,7 @@ public class CollectionScreen : MonoBehaviour
     void DismantleSelected()
     {
         if (selected == null) return;
+        if (selected.clone) { SellSelectedClone(); return; }
         string err = PlayerProfile.CanDismantle(selected);
         if (err != null) { Message($"<color=#FF6B6B>{err}.</color>"); return; }
         if (dismantleConfirmUid != selected.uid || Time.unscaledTime > dismantleConfirmUntil)
@@ -1210,12 +1280,40 @@ public class CollectionScreen : MonoBehaviour
         if (err != null) { Message($"<color=#FF6B6B>{err}.</color>"); return; }
         SfxSynth.Play("buff", 0.8f);
         selected = null;
-        viewBuild = null;
         pendingBuild = null;
         var slot = PlayerProfile.GetSlot(PlayerProfile.ActiveSlot);
         if (slot != null && slot.HasCard) ViewSlot(PlayerProfile.ActiveSlot);
         else RefreshAll();
         Message($"<color=#7CFC6A>Dismantled for +{gold:N0} gold.</color>");
+        var ov = UIFx.Overlay;
+        var pp = UIFx.PointerPos(ov);
+        UIFx.Sparks(ov, pp, UIFactory.Gold, 16, 520f, 30f, 0.6f, 900f, UIFactory.Theme != null ? UIFactory.Theme.goldIcon : null);
+        UIFx.FloatText(ov, pp + new Vector2(0f, 30f), $"+{gold:N0} gold", UIFactory.Gold, 34);
+        SfxSynth.Play("coin", 0.7f);
+    }
+
+    void SellSelectedClone()
+    {
+        string err = PlayerProfile.CanSellClone(selected);
+        if (err != null) { Message($"<color=#FF6B6B>{err}.</color>"); return; }
+        if (dismantleConfirmUid != selected.uid || Time.unscaledTime > dismantleConfirmUntil)
+        {
+            dismantleConfirmUid = selected.uid;
+            dismantleConfirmUntil = Time.unscaledTime + 3f;
+            Message($"Click SELL CLONE again to sell clone #{selected.uid} for {GameRules.CloneSellValue:N0} gold (half a Clone Orb).");
+            RefreshDetail();
+            return;
+        }
+        dismantleConfirmUid = 0;
+        err = PlayerProfile.SellClone(selected, out int gold);
+        if (err != null) { Message($"<color=#FF6B6B>{err}.</color>"); return; }
+        SfxSynth.Play("buff", 0.8f);
+        selected = null;
+        pendingBuild = null;
+        var slot = PlayerProfile.GetSlot(PlayerProfile.ActiveSlot);
+        if (slot != null && slot.HasCard) ViewSlot(PlayerProfile.ActiveSlot);
+        else RefreshAll();
+        Message($"<color=#7CFC6A>Clone sold for +{gold:N0} gold.</color>");
         var ov = UIFx.Overlay;
         var pp = UIFx.PointerPos(ov);
         UIFx.Sparks(ov, pp, UIFactory.Gold, 16, 520f, 30f, 0.6f, 900f, UIFactory.Theme != null ? UIFactory.Theme.goldIcon : null);
@@ -1298,7 +1396,7 @@ public class CollectionScreen : MonoBehaviour
         float third = (560 - 40 - 16) / 3f;
         for (int i = 0; i < 3; i++)
         {
-            var b = UIFactory.CreateButton(show.transform, $"SaveSlot{i + 1}", $"SAVE TO S{i + 1}", UIFactory.Accent, 18);
+            var b = UIFactory.CreateButton(show.transform, $"SaveSlot{i + 1}", $"PUT IN S{i + 1}", UIFactory.Accent, 18);
             UIFactory.TopLeft((RectTransform)b.transform, 20 + i * (third + 8), 606, third, 58);
             screen.saveSlotButtons[i] = b;
         }
@@ -1311,8 +1409,10 @@ public class CollectionScreen : MonoBehaviour
         screen.pendingText = UIFactory.CreateText(pending.transform, "Text", "", 20, UIFactory.TextMain, TextAnchor.UpperLeft);
         UIFactory.Stretch(screen.pendingText.rectTransform, 16, 12, 16, 70);
         UIFactory.BestFit(screen.pendingText, 12);
-        screen.discardButton = UIFactory.CreateButton(pending.transform, "Discard", "DISCARD NEW ROLL", UIFactory.PanelLight, 20);
-        UIFactory.Place((RectTransform)screen.discardButton.transform, new Vector2(0.5f, 0f), new Vector2(0, 12), new Vector2(300, 50));
+        screen.keepButton = UIFactory.CreateButton(pending.transform, "Keep", "KEEP NEW ROLL", UIFactory.Accent2, 20);
+        UIFactory.Place((RectTransform)screen.keepButton.transform, new Vector2(0.5f, 0f), new Vector2(-126, 12), new Vector2(240, 50));
+        screen.discardButton = UIFactory.CreateButton(pending.transform, "Discard", "DISCARD", UIFactory.PanelLight, 20);
+        UIFactory.Place((RectTransform)screen.discardButton.transform, new Vector2(0.5f, 0f), new Vector2(126, 12), new Vector2(240, 50));
 
         // ---------- upgrade panel (middle)
         const float uw = 520f;
@@ -1375,14 +1475,17 @@ public class CollectionScreen : MonoBehaviour
         screen.talentDesc2.gameObject.SetActive(false);
         screen.talentNew = NewBadge(up.transform, new Vector2(436, 440));
 
-        Section(up.transform, "UPGRADE  (keep rolling, save when you like it)", 474, uw);
+        Section(up.transform, "UPGRADE  (keep rolling, KEEP when you like it)", 474, uw);
         screen.rerollStatsButton = ActionButton(up.transform, "RerollStats", "REROLL STATS", new Color(0.85f, 0.55f, 0.15f), 20, 510, uw - 40, 50, out screen.rerollStatsIcon, out screen.rerollStatsCost);
         screen.rerollElementButton = ActionButton(up.transform, "RerollElement", "REROLL ELEMENT", new Color(0.2f, 0.6f, 0.45f), 20, 564, uw - 40, 50, out screen.rerollElementIcon, out screen.rerollElementCost);
         screen.rerollTalentButton = ActionButton(up.transform, "RerollTalent", "REROLL TALENT", new Color(0.75f, 0.55f, 0.15f), 20, 618, uw - 40, 50, out screen.rerollTalentIcon, out screen.rerollTalentCost);
         Section(up.transform, "RANK UP", 674, uw);
         screen.fusionButton = ActionButton(up.transform, "Fusion", "FUSION", new Color(0.55f, 0.3f, 0.95f), 20, 710, uw - 40, 50, out screen.fusionIcon, out screen.fusionCost);
-        screen.autoMergeButton = UIFactory.CreateButton(up.transform, "AutoMerge", "AUTO MERGE  <size=16>fuse everything up to a rarity</size>", new Color(0.35f, 0.25f, 0.75f), 20);
-        UIFactory.TopLeft((RectTransform)screen.autoMergeButton.transform, 20, 766, uw - 40, 46);
+        screen.autoMergeButton = UIFactory.CreateButton(up.transform, "AutoMerge", "AUTO MERGE", new Color(0.35f, 0.25f, 0.75f), 20);
+        UIFactory.TopLeft((RectTransform)screen.autoMergeButton.transform, 20, 766, 234, 46);
+        TooltipTrigger.Add(screen.autoMergeButton.image, "<b>Auto merge</b>\nFuse everything up to a rarity (clones are never used).");
+        screen.cloneButton = ActionButton(up.transform, "Clone", "CLONE", new Color(0.12f, 0.55f, 0.6f), 266, 766, 234, 46, out screen.cloneIcon, out screen.cloneCost);
+        TooltipTrigger.Add(screen.cloneButton.image, ItemInfo.Describe(ItemKind.CloneOrb));
         screen.godOrbButton = ActionButton(up.transform, "GodOrb", "GOD ORB", new Color(0.75f, 0.62f, 0.25f), 20, 818, 234, 50, out screen.godOrbIcon, out screen.godOrbCost);
         screen.dismantleButton = ActionButton(up.transform, "Dismantle", "DISMANTLE", new Color(0.5f, 0.32f, 0.24f), 266, 818, 234, 50, out screen.dismantleIcon, out screen.dismantleCost);
         screen.messageText = UIFactory.CreateText(up.transform, "Message", "", 20, UIFactory.TextMain, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -1483,13 +1586,15 @@ public class CollectionScreen : MonoBehaviour
         float sw = (900 - 2 * 14) / 3f;
         for (int i = 0; i < 3; i++)
         {
-            screen.rrSaveButtons[i] = UIFactory.CreateButton(panel.transform, $"RR Save {i + 1}", $"SAVE TO S{i + 1}", UIFactory.Accent2, 22);
+            screen.rrSaveButtons[i] = UIFactory.CreateButton(panel.transform, $"RR Save {i + 1}", $"KEEP > S{i + 1}", UIFactory.Accent, 22);
             UIFactory.TopLeft((RectTransform)screen.rrSaveButtons[i].transform, 840 + i * (sw + 14), 712, sw, 64);
         }
-        screen.rrDiscardButton = UIFactory.CreateButton(panel.transform, "RR Discard", "DISCARD NEW ROLL", new Color(0.45f, 0.2f, 0.25f), 20);
-        UIFactory.TopLeft((RectTransform)screen.rrDiscardButton.transform, 840, 790, 440, 58);
+        screen.rrKeepButton = UIFactory.CreateButton(panel.transform, "RR Keep", "KEEP NEW ROLL", UIFactory.Accent2, 20);
+        UIFactory.TopLeft((RectTransform)screen.rrKeepButton.transform, 840, 790, sw, 58);
+        screen.rrDiscardButton = UIFactory.CreateButton(panel.transform, "RR Discard", "DISCARD", new Color(0.45f, 0.2f, 0.25f), 20);
+        UIFactory.TopLeft((RectTransform)screen.rrDiscardButton.transform, 840 + sw + 14, 790, sw, 58);
         screen.rrCloseButton = UIFactory.CreateButton(panel.transform, "RR Close", "CLOSE", UIFactory.PanelLight, 22);
-        UIFactory.TopLeft((RectTransform)screen.rrCloseButton.transform, 1300, 790, 440, 58);
+        UIFactory.TopLeft((RectTransform)screen.rrCloseButton.transform, 840 + 2 * (sw + 14), 790, sw, 58);
         screen.rrMessage = UIFactory.CreateText(panel.transform, "Message", "", 22, UIFactory.TextMain, TextAnchor.MiddleCenter, FontStyle.Bold);
         UIFactory.TopLeft(screen.rrMessage.rectTransform, 40, 870, 1700, 50);
         UIFactory.BestFit(screen.rrMessage, 12);
@@ -1513,13 +1618,15 @@ public class CollectionScreen : MonoBehaviour
         float sw = (900 - 2 * 14) / 3f;
         for (int i = 0; i < 3; i++)
         {
-            screen.unsavedSaveButtons[i] = UIFactory.CreateButton(panel.transform, $"Save {i + 1}", $"SAVE TO S{i + 1}", UIFactory.Accent, 22);
+            screen.unsavedSaveButtons[i] = UIFactory.CreateButton(panel.transform, $"Save {i + 1}", $"KEEP > S{i + 1}", UIFactory.Accent, 22);
             UIFactory.TopLeft((RectTransform)screen.unsavedSaveButtons[i].transform, 40 + i * (sw + 14), 246, sw, 70);
         }
-        screen.unsavedDiscardButton = UIFactory.CreateButton(panel.transform, "Refuse", "DON'T SAVE", new Color(0.55f, 0.18f, 0.22f), 22);
-        UIFactory.TopLeft((RectTransform)screen.unsavedDiscardButton.transform, 40, 344, 443, 70);
+        screen.unsavedKeepButton = UIFactory.CreateButton(panel.transform, "Keep", "KEEP IT", UIFactory.Accent2, 22);
+        UIFactory.TopLeft((RectTransform)screen.unsavedKeepButton.transform, 40, 344, sw, 70);
+        screen.unsavedDiscardButton = UIFactory.CreateButton(panel.transform, "Refuse", "DON'T KEEP", new Color(0.55f, 0.18f, 0.22f), 22);
+        UIFactory.TopLeft((RectTransform)screen.unsavedDiscardButton.transform, 40 + sw + 14, 344, sw, 70);
         screen.unsavedCancelButton = UIFactory.CreateButton(panel.transform, "Cancel", "KEEP ROLLING", UIFactory.PanelLight, 22);
-        UIFactory.TopLeft((RectTransform)screen.unsavedCancelButton.transform, 497, 344, 443, 70);
+        UIFactory.TopLeft((RectTransform)screen.unsavedCancelButton.transform, 40 + 2 * (sw + 14), 344, sw, 70);
         dim.gameObject.SetActive(false);
     }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -134,16 +135,98 @@ public static class ReleaseBuilder
             .FirstOrDefault();
     }
 
+    static string cachedIscc;
+    static string cachedFor;
+    static double cachedAt = -100;
+
+    /// <summary>ISCC.exe of Inno Setup 6 (null = not found). Looks at: the ISCC.exe path set in the window (a file or
+    /// its folder), the Program Files folders, Inno Setup's install location in the Windows registry (any drive or
+    /// folder), PATH, and common folders on every drive (X:\Inno Setup 6, X:\App\..., X:\Apps\..., X:\Programs\...).
+    /// A path found automatically is remembered. Cached for a few seconds (the window asks on every repaint).</summary>
     public static string FindIscc()
     {
-        var candidates = new[]
+        string custom = CustomIscc ?? "";
+        if (cachedFor == custom && EditorApplication.timeSinceStartup - cachedAt < 5 && (cachedIscc == null || File.Exists(cachedIscc)))
+            return cachedIscc;
+        cachedFor = custom;
+        cachedAt = EditorApplication.timeSinceStartup;
+        cachedIscc = SearchIscc(custom);
+        if (cachedIscc != null && string.IsNullOrEmpty(custom)) { CustomIscc = cachedIscc; cachedFor = cachedIscc; }
+        return cachedIscc;
+    }
+
+    static string SearchIscc(string custom)
+    {
+        string AsExe(string p)
         {
-            CustomIscc,
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Inno Setup 6", "ISCC.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Inno Setup 6", "ISCC.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Inno Setup 6", "ISCC.exe"),
+            if (string.IsNullOrWhiteSpace(p)) return null;
+            p = p.Trim().Trim('"');
+            try
+            {
+                if (Directory.Exists(p)) p = Path.Combine(p, "ISCC.exe");
+                return File.Exists(p) ? Path.GetFullPath(p) : null;
+            }
+            catch { return null; }
+        }
+        var tried = new List<string>
+        {
+            custom,
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Inno Setup 6"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Inno Setup 6"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Inno Setup 6"),
         };
-        return candidates.FirstOrDefault(p => !string.IsNullOrEmpty(p) && File.Exists(p));
+        foreach (var p in tried) { var e = AsExe(p); if (e != null) return e; }
+        foreach (var p in RegistryInnoFolders()) { var e = AsExe(p); if (e != null) return e; }
+        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)) { var e = AsExe(dir); if (e != null) return e; }
+        try
+        {
+            foreach (var drive in DriveInfo.GetDrives())
+            {
+                if (drive.DriveType != DriveType.Fixed) continue;
+                string root = drive.RootDirectory.FullName;
+                foreach (var sub in new[] { "Inno Setup 6", "App\\Inno Setup 6", "Apps\\Inno Setup 6", "Programs\\Inno Setup 6", "Program Files\\Inno Setup 6", "Program Files (x86)\\Inno Setup 6", "Tools\\Inno Setup 6" })
+                {
+                    var e = AsExe(Path.Combine(root, sub));
+                    if (e != null) return e;
+                }
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    /// <summary>Inno Setup's install folders from its uninstall entries (machine and per-user installs), read with reg.exe.</summary>
+    static IEnumerable<string> RegistryInnoFolders()
+    {
+        if (Application.platform != RuntimePlatform.WindowsEditor) yield break;
+        string[] keys =
+        {
+            @"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1",
+            @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1",
+            @"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1",
+        };
+        foreach (var key in keys)
+        {
+            string output = "";
+            try
+            {
+                var psi = new ProcessStartInfo("reg", $"query \"{key}\" /v InstallLocation")
+                {
+                    UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true,
+                };
+                using (var p = Process.Start(psi))
+                {
+                    output = p.StandardOutput.ReadToEnd();
+                    p.WaitForExit(3000);
+                }
+            }
+            catch { }
+            foreach (var line in output.Split('\n'))
+            {
+                int at = line.IndexOf("REG_SZ", StringComparison.Ordinal);
+                if (at >= 0) yield return line.Substring(at + 6).Trim();
+            }
+        }
     }
 
     /// <summary>Writes the Inno Setup script for a build and compiles it when Inno Setup 6 is installed.</summary>
@@ -205,6 +288,8 @@ public static class ReleaseBuilder
         sb.AppendLine("Compression=lzma2/max");
         sb.AppendLine("SolidCompression=yes");
         sb.AppendLine("WizardStyle=modern");
+        string icon = Path.GetFullPath(GameIconSetup.IcoFile);   // the Spire icon (Tools > AniGame > Apply Game Icon)
+        if (File.Exists(icon)) sb.AppendLine($"SetupIconFile={icon}");
         sb.AppendLine("ArchitecturesAllowed=x64compatible");
         sb.AppendLine("ArchitecturesInstallIn64BitMode=x64compatible");
         sb.AppendLine($"UninstallDisplayIcon={{app}}\\{ExeName}");
@@ -299,7 +384,7 @@ public class ReleaseBuilderWindow : EditorWindow
         EditorGUILayout.LabelField(iscc != null ? $"Inno Setup: <color=#7CFC6A>found</color> ({iscc})" : "Inno Setup: <color=#FF8A80>not installed</color> - get Inno Setup 6 (free) from jrsoftware.org/isdl.php to make the Setup.exe", rich);
         using (new EditorGUILayout.HorizontalScope())
         {
-            ReleaseBuilder.CustomIscc = EditorGUILayout.TextField(new GUIContent("ISCC.exe path (optional)", "Only if Inno Setup is installed somewhere unusual"), ReleaseBuilder.CustomIscc);
+            ReleaseBuilder.CustomIscc = EditorGUILayout.TextField(new GUIContent("ISCC.exe path (optional)", "Found automatically in most places (registry, PATH, Program Files, X:\\App\\Inno Setup 6...). Otherwise paste ISCC.exe or the Inno Setup folder here."), ReleaseBuilder.CustomIscc);
             if (GUILayout.Button("...", GUILayout.Width(30)))
             {
                 string p = EditorUtility.OpenFilePanel("Find ISCC.exe", "C:\\Program Files (x86)", "exe");

@@ -3,7 +3,8 @@
 **Source of truth:** `Assets/Scripts/Battle/BattleEngine.cs`, `Assets/Scripts/Battle/StatusEffects.cs`,
 `Assets/Scripts/Card/CardRuntime.cs`, `Assets/Scripts/UI/BattleScreen.cs`
 
-Combat is a fully automatic **1v1** fight between your active build slot and the floor's enemy. The engine is
+Combat is a fully automatic **1v1** fight between your active build slot and the floor's enemy (3v3 team battles
+use the same engine: [hidden-location-and-boss.md](hidden-location-and-boss.md#how-a-3v3-battle-works)). The engine is
 pure C#: it computes each turn instantly and records events, and `BattleScreen` plays those events back with
 animations. See [architecture](../tech/architecture.md#battle-engine).
 
@@ -67,9 +68,9 @@ Things that change the turn mana (the "× Mana Regen %" rows):
 
 | Effect | Mana Regen |
 |---|---|
-| **Silence** (passive) on the enemy, after you cast | 0 for the rest of that turn and your next 2 turns |
-| Your **Burst Barrier** is up | −50% |
-| The enemy is asleep from your **Sleep** | −50% |
+| **Silence** (passive) on the enemy, after you cast | 0 for the rest of that turn and your next 3 turns (the Silence card takes 25% (Max 30%) less damage meanwhile) |
+| Your **Burst Barrier** is up | −80% |
+| The enemy is asleep from your **Sleep** | cut to 80% |
 
 Mana from being hit or evading (+5) is never changed.
 
@@ -78,11 +79,12 @@ Mana from being hit or evading (+5) is never changed.
 `BattleEngine.NormalAttack`:
 
 1. Attacker's `OnBeforeAttack` talent hook.
-2. **Evasion:** the defender dodges with a chance equal to its evasion %. A dodge deals no damage and gives the
+2. **Evasion:** the defender dodges with a chance from its evasion **rating**: 75% × (1 − e^(−rating / 75))
+   (5 → 4.8%, 50 → 36.5%, never above 75%; `GameRules.EvadeChance`). A dodge deals no damage and gives the
    defender +5 mana. Skill damage (Elemental Strike, Dexterity Drive, Life Sap…) can only be dodged by a card with
    **Counter Stance**, which also strikes back after every dodge.
 3. **Damage** from the formula below, including the element multiplier and crit.
-4. **Sleep:** attacks don't wake a sleeping defender, but normal attacks on it deal −30%.
+4. **Sleep:** attacks don't wake a sleeping defender, but normal attacks on it deal −60%.
 5. **Endurance:** if the defender has it, the damage is cut (45% with the current asset), and 35% of the blocked
    amount is reflected to the attacker as true damage. The 35% scales with talent power.
 6. Defender's `OnTakeDamage` talent hook.
@@ -122,18 +124,22 @@ damage = (100 × baseATK × currentATK + 638,000) / (87 × DEF)
 
 From `Assets/Scripts/Battle/StatusEffects.cs`:
 
-| Effect | Applied by | Effect each turn | Lasts |
+| Effect | Applied by | Effect | Lasts |
 |---|---|---|---|
-| **Burn** | Blaze | 5% max HP true damage per stack (max 5 stacks); healing received −85%. Each tick can miss: 10% with one stack, +5% per extra stack; **a miss removes every stack** | Until it misses or is removed |
-| **Poison** | Poison | 5 + 5% max HP true damage per stack. Each tick can miss: 15% with one stack, +5% per extra stack; **a miss removes every stack** | Until it misses or is removed |
-| **Stun** | Paralysis | Skip the next turn. **DEF −10% permanently** (base DEF too) | 1 turn |
-| **Sleep** | Sleep | Skip turns, can't evade; attacks don't wake it, normal attacks on it −30%; the caster's Mana Regen −50% | 2 turns |
-| **Silence** | Restricted Instinct | Can't use the active talent; max mana capped at 100 | 2 turns (scales) |
-| **No Mana Regen** | Silence (passive) | No Mana Regeneration after casting an active | That turn + 2 turns |
-| **Barrier** | Burst Barrier | Absorbs damage first (excess goes through), explodes when broken; owner's Mana Regen −50% | 3 turns |
-| **Regeneration** | Regeneration | Heal 5% max HP per stack (max 3 stacks). Each tick can fail: 10% with one stack, +10% per extra stack; a failed tick heals nothing and removes one stack | Until the stacks run out |
-| **Endurance** | Endurance | Normal attacks −45%, reflect 35% of the blocked damage | 3 turns |
-| **Timed buff** | Divine Blessing | +ATK% / +DEF% of base | 5 turns |
+| **Burn** | Blaze | 5% (Max 6%) max HP true damage per stack at the start of its turns (max 5 stacks); healing received −80%. Each tick can miss: 10% with one stack, +7% per extra stack (max 38%); **a miss removes every stack** | Until it misses or is removed |
+| **Poison** | Poison | 5 + 4% (Max 4.8%) max HP true damage per stack. Each tick can miss: 15% with one stack, +7% per extra stack; **a miss removes every stack** | Until it misses or is removed |
+| **Stun** | Paralysis (40% (Max 48%) chance) | Skip the next turn. **DEF −10% permanently** (base DEF too) | 1 turn |
+| **Freeze** | Frostbite | Skip the next turn and can't evade until then (the chance grows as the target's SPD drops) | 1 turn |
+| **Sleep** | Sleep | Skip turns, can't evade; attacks don't wake it, normal attacks on it −60%; the caster's Mana Regen is cut to 80% | 2 turns |
+| **Blind** | Blind | Each normal attack has a 50% chance to miss | 2 turns |
+| **Hypnotize** | Hypnotize | Each stack: 20% chance to attack itself (50% damage); then the stacks reset and it is immune for 2 turns | Until it triggers |
+| **Hex** | Hex | ATK and DEF swapped (base stats too) | **Permanent** until hexed again; Purify doesn't undo it |
+| **Silence** | Restricted Instinct | Can't use the active talent; max mana capped at 100 | 2 turns |
+| **No Mana Regen** | Silence (passive) | No Mana Regeneration after casting an active; meanwhile the Silence card takes 25% (Max 30%) less damage | That turn + 3 turns |
+| **Barrier** | Burst Barrier | Absorbs damage first (excess goes through), explodes when broken; owner's Mana Regen −80% | 3 turns |
+| **Regeneration** | Regeneration | Heal 5% (Max 6%) max HP per stack (max 3 stacks). Each tick can fail: 10% with one stack, +10% per extra stack; a failed tick heals nothing and removes one stack | Until the stacks run out |
+| **Endurance** | Endurance | Normal attacks −45%, 35% (Max 42%) of the blocked damage reflected as true damage | 3 turns |
+| **Timed buff** | Divine Blessing | +30% (Max 36%) ATK and DEF of base | First 5 turns |
 
 The numbers in this table are the current values on the talent assets; [talents.md](talents.md) and
 `Docs/talents.csv` list them all.
@@ -147,10 +153,11 @@ Percentages marked as scaling grow with the caster's [talent power](talents.md#r
 | Enemy at 0 HP | PlayerWon | VICTORY / FLOOR CLEARED | Full victory rewards |
 | Player at 0 HP | EnemyWon | DEFEAT | Returning Heroes stamina only |
 | Both at 0 HP in the same action | Draw | **Counted as a victory** (`BattleScreen.cs:209`) | Full victory rewards |
-| Round 50 reached | Draw | TIME UP (a defeat) | Returning Heroes stamina only |
+| Round limit reached (50 at HP ×10) | Draw | TIME UP (a defeat) | Returning Heroes stamina only |
 
 - **Enrage:** from round **20**, at the start of every round, both living fighters gain +10% of base ATK. It
-  stacks, so long fights end quickly (`BattleEngine.cs:31-32`).
+  stacks, so long fights end quickly. The round limit and the enrage start scale with the HP multiplier
+  (×20 → round 100 and 40; `GameBalance.asset`).
 - **Healing fatigue:** after round **10**, all healing received drops by 5% more every round (−50% in round 20,
   none from round 30), so healing talents can't stall forever (`GameRules.HealingMultiplier`,
   `GameBalance.asset`).
@@ -159,7 +166,14 @@ Percentages marked as scaling grow with the caster's [talent power](talents.md#r
 
 ## Speed and randomness
 
-- Playback speed is **1×, 2× or 4×**, saved in the save file (`battleSpeed`). Auto-battles keep running when
-  the window loses focus (Run In Background is enabled by the setup tool).
+- Playback speed is **1× or 1.5×** (Dec 2026; was 1×/2×/4×), saved as `battleSpeed` 1 or 2 (old 2/4 saves play
+  at 1.5×). **SKIP was removed** (button and Space key). Auto-battles keep running when the window loses focus
+  (Run In Background is enabled by the setup tool).
+- **PAUSE** (the old SKIP button; also BACK and Escape during a fight) opens `BattlePauseMenu`: the fight stops
+  (`BattlePause.Paused` stops `PausableWait` and the event loop), the battle log can be scrolled, and RESUME /
+  RETRY / EXIT. A paid fight asks twice and warns that its stamina is lost (a retry pays again); NPC and test
+  fights are free. Leaving counts as neither a win nor a loss.
+- **LOC 80 and later**: campaign floor enemies get **+10%** HP, ATK, DEF and SPD (`GameRules.EnemyStatScaleFor`,
+  shown in POWER). Hidden Location cards and bosses don't (they scale with `MaxStat`).
 - Battle randomness goes through `BattleRandom` and can be seeded (`new BattleEngine(player, enemy, seed)`),
   which makes balance simulations repeatable.

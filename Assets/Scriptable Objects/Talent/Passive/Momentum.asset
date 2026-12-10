@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Momentum
   talentName: Momentum
   autoDescription: 1
-  description: Every normal attack that deals damage gives a stack of +6% (Max 7.2%)
-    attack damage, up to 5 stacks (+30% (Max 36%)). Missing or getting evaded resets
-    all stacks.
-  atkPerStack: 0.06
+  description: Every normal attack that deals damage gives a stack of +12% (Max 14.4%)
+    attack damage, up to 5 stacks (+60% (Max 72%)). Missing or getting evaded resets
+    all stacks. While at max stacks, your normal attacks also heal you 20% (Max 24%)
+    of the damage they deal.
+  atkPerStack: 0.12
   maxStacks: 5
+  healAtMax: 0.2

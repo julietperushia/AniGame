@@ -1,9 +1,10 @@
 # AniGame
 
-A single-player anime card battler made in Unity. You create your own character, then take it through a
-campaign of 100 locations filled with anime characters. You don't build a deck: you upgrade **one card**.
-Fuse copies of your character to raise its rarity from Common to God, reroll its stats, element and talent,
-and buy permanent buffs to push further.
+A single-player anime card battler made in Unity, set in a walkable pixel-art town. You create your own character,
+then climb **the Spire**: 100 locations full of anime characters. You don't build a deck: you upgrade **one card**.
+Fuse copies of your character to raise its rarity from Common to God, reroll its stats, element and talent, clone the
+builds you like, and buy permanent buffs. Later your three best cards fight as a team in the Hidden Location and
+against 20 bosses, and travellers in the endless world around the town offer free duels.
 
 > Full design documentation lives in [`Docs/`](Docs/README.md). Start with the [Game Design Document](Docs/GDD.md).
 
@@ -12,57 +13,57 @@ and buy permanent buffs to push further.
 | What | Version |
 |---|---|
 | Unity | **6000.2.15f1** (Unity 6.2) |
-| Render pipeline | URP 17.2 |
+| Render pipeline | URP 17.2 (2D renderer) |
 | UI | uGUI (`com.unity.ugui` 2.0) built from code by `UIFactory` |
-| Input | Input System 1.16 |
-| Platform | Windows (the development platform) |
+| Input | Input System 1.16 (new Input System only) |
+| Platform | Windows x64 |
+| Installer (optional) | Inno Setup 6, to make `Setup.exe` with the Release Builder |
 
 **Local package warning:** `Packages/manifest.json` references `com.antigravity.ide` at a local path
-(`file:D:/exe/Antigravity-IDE-main/...`). On any other machine, remove that line or point it at your own copy,
-or Unity will fail to resolve packages.
+(`file:D:/exe/Antigravity-IDE-main/...`). On any other machine, remove that line or point it at your own copy, or Unity
+will fail to resolve packages.
 
 ## Getting started
 
 1. Open the project folder in Unity Hub with 6000.2.15f1.
-2. Run **Tools › AniGame › Build Everything**. It is safe to run again and it:
-   1. repairs the talent assets,
-   2. generates the campaign from `Assets/Data/campaign.csv` (and downloads portraits),
-   3. builds `Assets/Resources/CardDatabase.asset`,
-   4. generates the UI art and `Assets/Resources/UITheme.asset`,
-   5. builds every scene and the build settings.
-3. Open the main menu (**Tools › AniGame › Open Main Menu Scene**) and press **Play**.
-
-On first launch the game opens the Character screen so you can name your hero and pick a picture.
+2. Run **Tools › AniGame › Build Everything** (safe to run again): it repairs the talent assets, generates the campaign
+   from `Assets/Data/campaign.csv`, builds `Resources/CardDatabase.asset`, generates the UI art and `UITheme.asset`,
+   and builds the scenes and build settings. The Town and Tower scenes are built automatically when missing
+   (**Tools › AniGame › Steps › Build Town Scenes**).
+3. Open `Assets/Scenes/Town.unity` and press **Play**. On first launch the game asks for your character's name and
+   picture.
 
 ## Folder map
 
 | Path | Contents |
 |---|---|
-| `Assets/Scripts/Rules/` | **All balance numbers** (`GameRules`, `Packs`, `Buffs`) |
-| `Assets/Scripts/Battle/` | Pure C# battle engine, damage formula, elements, status effects, battle log |
-| `Assets/Scripts/Card/` | Card asset, rarity/element enums, runtime fighter, talent base classes |
-| `Assets/Scripts/Talents/` | 25 active and 13 passive talents (one ScriptableObject class each) |
-| `Assets/Scripts/Data/` | Save data and player profile, card database, save import/export, character portrait |
-| `Assets/Scripts/UI/` | One screen script per scene, shared widgets, `Fx/` animation module |
-| `Assets/Scripts/Audio/` | Music player, procedural sound effects |
-| `Assets/Editor/` | Setup pipeline, campaign generator, card importer, art generator, Dev Bridge |
-| `Assets/Data/` | `campaign.csv` (current campaign sheet), `cards.csv` (legacy sheet) |
+| `Assets/Scripts/Rules/` | Core balance numbers (`GameRules`, `Packs`, `Buffs`, `GameBalance`) |
+| `Assets/Scripts/Battle/` | Pure C# battle engine (1v1 and 3v3), damage, elements, status effects, simulators |
+| `Assets/Scripts/Card/` | Card asset, rarity / element enums, runtime fighter and team, talent base classes |
+| `Assets/Scripts/Talents/` | 40 active and 34 passive talents (one ScriptableObject class each) |
+| `Assets/Scripts/Data/` | Save data and `PlayerProfile` (economy and every mode), card database, configs, game session |
+| `Assets/Scripts/Town/` | The pixel-art town, the open world (chunks, travellers), the Spire |
+| `Assets/Scripts/UI/` | One screen script per scene, widgets, panels, tutorials, `Fx/`, `Minigames/` |
+| `Assets/Scripts/Audio/` | Music player, sound bank, synthesised fallback effects |
+| `Assets/Editor/` | Setup pipeline, generators, Release Builder, Talent Balancer, simulators, Dev Bridge |
+| `Assets/Data/` | `campaign.csv`, `hidden_locations.csv` (and the legacy `cards.csv`) |
 | `Assets/Campaign/` | Generated floor cards (`LOC n/Floor k.asset`) and downloaded portraits |
-| `Assets/Art/UserArt/` | Drop-in replacement art and audio (see its `README.txt`) |
-| `Assets/Resources/` | `CardDatabase.asset`, `UITheme.asset` (loaded at runtime) |
-| `Assets/Scenes/` | 9 game scenes (+ the unused `SampleScene`) |
+| `Assets/Resources/` | `CardDatabase`, `UITheme`, `GameBalance`, `SoundBank`, `Config/*.json` (bosses, minigames, farm, tutorials), `Pixel/` (town art) |
+| `Assets/Art/` | `UserArt/` (drop-in replacement art), `Assests/` (third-party pixel-art packs, boss pictures), `SoundSFX/`, `Icon/` (game icon) |
+| `Assets/Scenes/` | 16 game scenes (+ the unused `SampleScene`) |
 | `Docs/` | Design and technical documentation |
-| `_Backup_*` | Snapshots of the scripts made before big changes (13–15 Nov 2026) |
 
 ## Everyday tasks
 
 | Task | How |
 |---|---|
-| Change a balance number | Edit `Assets/Scripts/Rules/GameRules.cs` (or `Packs.cs` / `Buffs.cs`). See [balance docs](Docs/design/) |
-| Change the campaign | Edit `Assets/Data/campaign.csv`, then **Tools › AniGame › Campaign › Generate From Sheet**. See [data pipeline](Docs/tech/data-pipeline.md) |
-| Check balance | **Tools › AniGame › Simulate Balance** (there is no automated test suite) |
+| Change a balance number | `Assets/Scripts/Rules/` (or `GameBalance.asset`, or Test Mode for bosses / minigames / farm / tutorials). See [balance docs](Docs/design/) |
+| Change a talent's numbers | Edit the talent asset in `Assets/Scriptable Objects/Talent/`; the description follows |
+| Change the campaign | Edit `Assets/Data/campaign.csv`, then **Tools › AniGame › Campaign › Generate From Sheet** ([data pipeline](Docs/tech/data-pipeline.md)) |
+| Check balance | **Simulate Balance**, the talent matrix / 3v3 / floor / boss simulators, the **Talent Balancer** ([editor tools](Docs/tech/editor-tools.md)) |
+| Test in game | Button screen › **TEST MODE** (editor and development builds only) |
+| Make a release | **Tools › AniGame › Release Builder** → `Builds/Windows/<version>` and `Releases/AniGame_Setup_<version>.exe` |
 | Find / reset the save | **Tools › AniGame › Save Data › Show Save File / Delete Save** |
-| Give yourself gold | **Tools › AniGame › Save Data › Refill Stamina + 10,000 Gold (cheat)** |
 
-Changing `campaign.csv` changes the data version, which **resets existing saves** (the old save is backed up).
-See [save format](Docs/tech/save-format.md).
+Saves are kept across game updates and campaign sheet changes (with a backup) ([save format](Docs/tech/save-format.md)).
+Files for AI assistants (`CLAUDE.md`, `Claude outputs/`) stay local and are git-ignored.

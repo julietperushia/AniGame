@@ -545,6 +545,31 @@ public static class AniGameDevBridge
                 Append(lv == null ? "setup: no build yet" : ReleaseBuilder.MakeSetup(lv));
                 break;
             }
+            case "findiscc":
+                // findiscc - where the Release Builder finds Inno Setup's ISCC.exe (read-only)
+                Append("findiscc: " + (ReleaseBuilder.FindIscc() ?? "not found") + "  (custom path setting: '" + ReleaseBuilder.CustomIscc + "')");
+                break;
+            case "seticon":
+                // seticon - applies Assets/Art/Icon (the Spire) as the game's Default Icon and Standalone icons
+                Append(GameIconSetup.Apply());
+                break;
+            case "uniquetest":
+                // uniquetest - checks the unique-cards save model, the old-save migration, the Clone Orb and the new
+                // stat rolls on a FAKE save (the real save is swapped out and nothing is written)
+                Append(PlayerProfile.DevTestUniqueCards());
+                break;
+            case "articon":
+            {
+                // articon - (re)generates the Clone Orb icon and puts it in the UITheme (no other art is touched)
+                if (playing) { Append("Stop play mode first."); break; }
+                var th = AssetDatabase.LoadAssetAtPath<UITheme>("Assets/Resources/UITheme.asset");
+                if (th == null) { Append("articon: no Assets/Resources/UITheme.asset"); break; }
+                AnimeArtGenerator.GenerateCloneOrbIcon(th);
+                EditorUtility.SetDirty(th);
+                AssetDatabase.SaveAssets();
+                Append("articon: clone orb icon " + (th.cloneOrbIcon != null ? AssetDatabase.GetAssetPath(th.cloneOrbIcon) : "missing"));
+                break;
+            }
             case "configreload":
                 // configreload - forget the cached configs so the next use reads Assets/Resources/Config/*.json again (after editing a file by hand)
                 BossConfig.Reload(); MinigameConfig.Reload(); FarmConfig.Reload();

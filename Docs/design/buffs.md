@@ -3,8 +3,9 @@
 **Source of truth:** `Assets/Scripts/Rules/Buffs.cs` (user list, 15 Nov 2026). Effects are applied in
 `PlayerProfile.cs` and `BattleEngine.cs`.
 
-Each buff is **bought once and kept forever**, on the **Buffs** screen. Prices are mixed: economy and stamina
-buffs cost gold, while fusion, collection and combat buffs cost diamonds. A "+X%" chance adds percentage points.
+**27 buffs** in 5 groups. Each is **bought once and kept forever**, on the **Buffs** screen (the Wizard's Hut in
+town). Prices are mixed: economy and stamina buffs cost gold, fusion, collection and combat buffs cost diamonds, and
+farm buffs cost gold and fragments. A "+X%" chance adds percentage points.
 
 ## Fusion & RNG (diamonds)
 
@@ -42,9 +43,9 @@ buffs cost gold, while fusion, collection and combat buffs cost diamonds. A "+X%
 | Head Hunter | 300 diamonds | +2% crit chance |
 | Strongest Hero | 100 diamonds | 1% chance the enemy loses 50% HP when the battle starts |
 | Second Wind | 100 diamonds | 1% chance to revive with 1 HP instead of dying (once per battle) |
-| Stamina Master | 40,000 | Stamina regen 2 per 5 minutes instead of 1 |
+| Stamina Master | 40,000 | Doubles stamina regen: 4 every 5 minutes instead of 2 |
 | Elixir | 15,000 | +2 stamina after any win |
-| Potion of Stamina | 15,000 | Max stamina 80 → 100 (also adds 20 stamina immediately) |
+| Potion of Stamina | 15,000 | +50 max stamina, 150 → 200 (also adds 50 stamina right away) |
 | Returning Heroes | 5,000 | +1 stamina when you are defeated |
 | **New Generation** | **3,000 diamonds** | **Unlocks the God rarity: Mythic cards can be fused into God** |
 

@@ -109,7 +109,7 @@ public static class IconInfo
     }
 }
 
-public enum ItemKind { Gold, Diamonds, FusionOrb, ElementOrb, TalentOrb, GodOrb, Stamina }
+public enum ItemKind { Gold, Diamonds, FusionOrb, ElementOrb, TalentOrb, GodOrb, Stamina, CloneOrb }
 
 /// <summary>Names, icons, colours and hover descriptions for every currency / item.</summary>
 public static class ItemInfo
@@ -124,6 +124,7 @@ public static class ItemInfo
             case ItemKind.ElementOrb: return "Element Orb";
             case ItemKind.TalentOrb: return "Talent Orb";
             case ItemKind.GodOrb: return "God Orb";
+            case ItemKind.CloneOrb: return "Clone Orb";
             default: return "Stamina";
         }
     }
@@ -140,6 +141,7 @@ public static class ItemInfo
             case ItemKind.ElementOrb: return t.elementOrbIcon;
             case ItemKind.TalentOrb: return t.talentOrbIcon;
             case ItemKind.GodOrb: return t.godOrbIcon;
+            case ItemKind.CloneOrb: return t.OrbIcon(OrbType.Clone);
             default: return t.staminaIcon;
         }
     }
@@ -154,6 +156,7 @@ public static class ItemInfo
             case ItemKind.ElementOrb: return UIFactory.Hex("7CFC6A");
             case ItemKind.TalentOrb: return UIFactory.Hex("FFB23D");
             case ItemKind.GodOrb: return UIFactory.Hex("FFE9A3");
+            case ItemKind.CloneOrb: return UIFactory.Hex("4FE3E3");
             default: return UIFactory.Hex("8CFF6A");
         }
     }
@@ -168,6 +171,7 @@ public static class ItemInfo
             case ItemKind.FusionOrb: return head + $"Needed to fuse cards (1 orb at Common up to 20 at Mythic).\n{GameRules.FusionOrbPrice:N0} gold in the shop, 5% drop from floor wins, also in packs.";
             case ItemKind.ElementOrb: return head + $"Rerolls a card's element. Used before gold; without one a reroll costs {GameRules.ElementOrbPrice:N0} gold.";
             case ItemKind.TalentOrb: return head + $"Rerolls a card's talent. Used before gold; without one a reroll costs {GameRules.TalentOrbPrice:N0} gold.";
+            case ItemKind.CloneOrb: return head + $"Copies a card into a new CLONE (same rarity, stats, element, talent).\nClones can battle and be sold for {GameRules.CloneSellValue:N0} gold, nothing else: no rerolls, God Orbs, fusion or materials.\n{GameRules.CloneOrbPrice:N0} gold in the shop.";
             case ItemKind.GodOrb: return head + $"God cards only: {GameRules.GodOrbSuccess * 100f:0}% chance to add +1% to every stat (max +{GameRules.GodOrbMaxStacks}%).\nNever sold: God floor enemies and diamond packs only.";
             default:
                 if (!Application.isPlaying) return head + $"Each fight costs {GameRules.StaminaCost}. +{GameRules.BaseStaminaRegen} every 5 minutes, +{GameRules.StaminaNewFloor} for a new floor, full refill when a new LOC unlocks.";
@@ -192,7 +196,8 @@ public static class ItemInfo
     }
 
     public static ItemKind FromOrb(OrbType t) =>
-        t == OrbType.Fusion ? ItemKind.FusionOrb : t == OrbType.Element ? ItemKind.ElementOrb : t == OrbType.Talent ? ItemKind.TalentOrb : ItemKind.GodOrb;
+        t == OrbType.Fusion ? ItemKind.FusionOrb : t == OrbType.Element ? ItemKind.ElementOrb : t == OrbType.Talent ? ItemKind.TalentOrb
+        : t == OrbType.Clone ? ItemKind.CloneOrb : ItemKind.GodOrb;
 
     /// <summary>A reward picture: icon, "+amount" and the item name, with its hover description.</summary>
     public static RectTransform Chip(Transform parent, ItemKind kind, string amount, float size = 150f)

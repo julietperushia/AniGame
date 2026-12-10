@@ -23,7 +23,7 @@ public class BattleScreen : MonoBehaviour
     public Text roundText;
     public Button backButton;
     public Button speedButton;
-    public Button skipButton;
+    public Button skipButton;   // the PAUSE button since Dec 2026 (SKIP was removed; the field name stays for old scenes)
 
     [Header("Center")]
     public Text matchupText;
@@ -64,8 +64,11 @@ public class BattleScreen : MonoBehaviour
     Card enemyCard;
     NpcInfo npc;              // a wandering NPC of the open world (free fight, no campaign progress)
     readonly List<string> logLines = new List<string>();
-    readonly int[] speeds = { 1, 2, 4 };
+    readonly float[] speeds = { 1f, 1.5f };   // Dec 2026: max x1.5 (was x1 / x2 / x4)
     int speedIndex;
+    BattlePauseMenu pauseMenu;
+    string backScene = SceneNames.LocationMap;
+    bool paidFight;            // a campaign floor paid with stamina (NPC fights and editor test fights are free)
     bool skipping;
     bool battleFinished;
     Coroutine bannerRoutine;
@@ -76,9 +79,9 @@ public class BattleScreen : MonoBehaviour
     Color dropColor = Color.white;
     int dropTier = -1;
 
-    /// <summary>x1 plays at 60% of the old pace (it felt too fast); x2 / x4 scale from there.</summary>
+    /// <summary>x1 plays at 60% of the old pace (it felt too fast); x1.5 scales from there.</summary>
     public const float PaceScale = 0.6f;
-    int SpeedLabel => speeds[Mathf.Clamp(speedIndex, 0, speeds.Length - 1)];
+    float SpeedLabel => speeds[Mathf.Clamp(speedIndex, 0, speeds.Length - 1)];
     float Speed => SpeedLabel * PaceScale;
     readonly List<string> fullLog = new List<string>();
     BattleState finalState;
@@ -91,9 +94,13 @@ public class BattleScreen : MonoBehaviour
         logText.text = "";
         SetupArena();
 
-        backButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.LocationMap));
+        backButton.onClick.AddListener(BackOrPause);
         speedButton.onClick.AddListener(CycleSpeed);
-        skipButton.onClick.AddListener(() => skipping = true);
+        BattlePause.Paused = false;
+        skipButton.gameObject.name = "PauseButton";
+        UIFactory.ButtonLabel(skipButton).text = "PAUSE ||";
+        skipButton.onClick.AddListener(OpenPause);
+        TooltipTrigger.Add(skipButton.image, "<b>Pause</b>\nStops the fight: read the whole log, then RESUME, RETRY or EXIT. Escape or < MAP also pause.");
         mapButton.onClick.AddListener(() => GameSession.LoadScene(SceneNames.LocationMap));
 
         var db = CardDatabase.Instance;
@@ -105,7 +112,7 @@ public class BattleScreen : MonoBehaviour
 
         var data = PlayerProfile.Data;
         SfxSynth.Volume = data.sfxVolume;
-        speedIndex = Mathf.Max(0, System.Array.IndexOf(speeds, data.battleSpeed));
+        speedIndex = data.battleSpeed > 1 ? 1 : 0;   // saved 1 = x1, 2 = x1.5 (old x2 / x4 saves play at x1.5)
         if (saveLogButton != null) saveLogButton.onClick.AddListener(SaveBattleLog);
         UpdateSpeedLabel();
 
@@ -116,9 +123,8 @@ public class BattleScreen : MonoBehaviour
             GameSession.HasPendingBattle = false;
             location = npc.loc;
             floor = npc.floor;
-            backButton.onClick.RemoveAllListeners();
+            backScene = GameSession.Hub;
             mapButton.onClick.RemoveAllListeners();
-            backButton.onClick.AddListener(() => GameSession.LoadScene(GameSession.Hub));
             mapButton.onClick.AddListener(() => GameSession.LoadScene(GameSession.Hub));
             var mapLabel = UIFactory.ButtonLabel(mapButton);
             if (mapLabel != null) mapLabel.text = "TOWN";
@@ -128,6 +134,7 @@ public class BattleScreen : MonoBehaviour
             location = GameSession.PendingLocation;
             floor = GameSession.PendingFloor;
             GameSession.HasPendingBattle = false;
+            paidFight = true;
         }
         else
         {
@@ -158,7 +165,37 @@ public class BattleScreen : MonoBehaviour
         if (backgroundGradient != null)
             backgroundGradient.color = UIFactory.WithAlpha(Color.Lerp(ElementSystem.GetColor(enemyCard.element), Color.black, 0.35f), 0.75f);
 
+        pauseMenu = BattlePauseMenu.Create((RectTransform)transform);
+        pauseMenu.getLog = () => string.Join("\n", logLines);
+        pauseMenu.freeFight = !paidFight;
+        pauseMenu.staminaCost = PlayerProfile.StaminaCost;
+        pauseMenu.exitLabel = npc != null ? "EXIT TO TOWN" : "EXIT TO MAP";
+        pauseMenu.onExit = () => GameSession.LoadScene(backScene);
+        pauseMenu.onRetry = RetryFromPause;
         StartCoroutine(RunBattle(fighter));
+    }
+
+    // ---------------------------------------------------------------- pause (replaces SKIP, Dec 2026)
+
+    void BackOrPause()
+    {
+        if (!battleFinished && pauseMenu != null) OpenPause();
+        else GameSession.LoadScene(backScene);
+    }
+
+    void OpenPause()
+    {
+        if (battleFinished || pauseMenu == null || pauseMenu.IsOpen) return;
+        pauseMenu.Open();
+    }
+
+    string RetryFromPause()
+    {
+        if (npc != null) { GameSession.StartNpcBattle(npc); return null; }
+        if (paidFight && !PlayerProfile.TrySpendStamina(PlayerProfile.StaminaCost))
+            return $"Not enough stamina ({PlayerProfile.Data.stamina}/{PlayerProfile.StaminaCost}). +{PlayerProfile.StaminaPerTick} every {PlayerProfile.StaminaRegenSeconds / 60} min.";
+        GameSession.StartBattle(location, floor);
+        return null;
     }
 
     void ShowFatal(string message)
@@ -178,7 +215,7 @@ public class BattleScreen : MonoBehaviour
     void CycleSpeed()
     {
         speedIndex = (speedIndex + 1) % speeds.Length;
-        PlayerProfile.Data.battleSpeed = speeds[speedIndex];
+        PlayerProfile.Data.battleSpeed = speedIndex == 0 ? 1 : 2;
         PlayerProfile.Save();
         UpdateSpeedLabel();
     }
@@ -186,7 +223,7 @@ public class BattleScreen : MonoBehaviour
     void UpdateSpeedLabel()
     {
         var label = UIFactory.ButtonLabel(speedButton);
-        if (label != null) label.text = $"SPEED x{SpeedLabel}";
+        if (label != null) label.text = $"SPEED x{SpeedLabel:0.#}";
         DamagePopup.SpeedMultiplier = Speed;
         UIFx.Speed = Speed;
     }
@@ -195,6 +232,7 @@ public class BattleScreen : MonoBehaviour
     {
         UIFx.Speed = 1f;
         DamagePopup.SpeedMultiplier = 1f;
+        BattlePause.Paused = false;
     }
 
     // ---------------------------------------------------------------- battle flow
@@ -221,7 +259,7 @@ public class BattleScreen : MonoBehaviour
         {
             while (processed < engine.Events.Count)
             {
-                while (TutorialRunner.HoldBattle && !skipping) yield return null; // tutorial / its offer on screen
+                while ((TutorialRunner.HoldBattle || BattlePause.Paused) && !skipping) yield return null; // tutorial / its offer / PAUSE on screen
                 var e = engine.Events[processed++];
                 if (skipping) PlayInstant(e);
                 else yield return PlayEvent(e);
@@ -1202,7 +1240,7 @@ public class BattleScreen : MonoBehaviour
 
     void Update()
     {
-        // Keyboard-free shortcuts are handled by buttons; keep the skip button hidden once finished.
+        // Keyboard-free shortcuts are handled by buttons; keep the PAUSE button hidden once finished.
         if (battleFinished && skipButton.gameObject.activeSelf) skipButton.gameObject.SetActive(false);
     }
 
@@ -1254,7 +1292,7 @@ public class BattleScreen : MonoBehaviour
 
         screen.speedButton = UIFactory.CreateButton(bar, "SpeedButton", "SPEED x1", UIFactory.PanelLight, 24);
         UIFactory.Place((RectTransform)screen.speedButton.transform, new Vector2(1, 0.5f), new Vector2(-230, 0), new Vector2(190, 62));
-        screen.skipButton = UIFactory.CreateButton(bar, "SkipButton", "SKIP >>", UIFactory.Accent, 24);
+        screen.skipButton = UIFactory.CreateButton(bar, "PauseButton", "PAUSE ||", UIFactory.Accent, 24);
         UIFactory.Place((RectTransform)screen.skipButton.transform, new Vector2(1, 0.5f), new Vector2(-24, 0), new Vector2(190, 62));
 
         // Cards

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LifeSap
   talentName: Life Sap
   autoDescription: 1
-  description: At the start of each of your turns, deal damage equal to 2% (Max 2.4%)
-    of the enemy's max HP and heal 175% of the damage dealt.
-  damagePercent: 2
-  healMultiplier: 175
+  description: At the start of each of your turns, deal damage equal to 1% (Max 1.2%)
+    of the enemy's max HP and heal 150% of the damage dealt.
+  damagePercent: 1
+  healMultiplier: 150

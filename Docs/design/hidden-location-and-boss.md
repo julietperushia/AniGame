@@ -1,0 +1,112 @@
+# Hidden Location and bosses (3v3)
+
+**Source of truth:** `Assets/Scripts/Data/PlayerProfile.Hidden.cs`, `PlayerProfile.Boss.cs`, `Data/BossConfig.cs`,
+`Assets/Resources/Config/bosses.json`, `Assets/Data/hidden_locations.csv`, `Rules/GameRules.cs` (Hidden),
+`Rules/GameBalance.cs` + `Assets/Resources/GameBalance.asset`, `Card/CardRuntime.cs` (`ForTeam`),
+`UI/HiddenLocationScreen.cs`, `UI/BossScreen.cs`, `UI/TeamBattleScreen.cs`
+
+Two late-game modes use your **3 build slots as one team**. Both play in the `TeamBattle` scene. The Hidden Portal
+(north of town) leads to the Hidden Location, the Old Mine (east) to the bosses
+([town-and-open-world.md](town-and-open-world.md#landmarks)).
+
+## How a 3v3 battle works
+
+- Each side is **one team**: the three cards' HP, ATK and DEF are **added together**, SPD and evasion are averaged,
+  and the team has one shared **mana pool** (at least 100) and one set of statuses (`CardRuntime.ForTeam`).
+- Each card still **acts on its own SPD** and casts its own talents; a talent works for (or against) the whole team.
+  Actives cost exactly their `manaCost` from the shared pool.
+- Because team ATK and DEF are 3-card totals, normal attack damage is multiplied by **`teamAttackScale` = 0.33**
+  (`GameBalance.asset`), which keeps 3v3 about as long as 1v1. A solo boss hits at ×1 (`0.33 × 3 / members`).
+- A boss can act several times per round (`actionsPerRound`; the k-th action comes at a lower SPD).
+- Battle playback, speed (x1 / x1.5), PAUSE and the scrollable log work as in 1v1 ([combat.md](combat.md#speed-and-randomness)).
+
+## Hidden Location
+
+| Rule | Value |
+|---|---|
+| Unlock | Own **3 cards of Mythic or higher** (`GameBalance.hiddenUnlockCards`) |
+| Team | All 3 build slots unlocked and filled |
+| Size | **20 LOCs × 3 floors**, 3 enemies per floor (180 characters) |
+| Order | Floors unlock one at a time (`SaveData.hiddenCleared` = floors cleared, LOC 1 floor 1 = 1 … LOC 20 floor 3 = 60) |
+| Cost | 5 stamina per fight |
+| Enemy stats | Every stat = the best possible stat of the enemy's rarity × (100 + LOC)%: `GameRules.HiddenEnemyStat` |
+| Enemy talents / elements | Random but fixed per character name |
+
+Each LOC is one anime with its 9 most popular characters on AniList (floor 3 = the top 3). Names and pictures were
+fetched once by **Tools › AniGame › Hidden Location › Generate** and are kept in `Assets/Data/hidden_locations.csv`.
+
+| LOC | Anime | Rarity |
+|---|---|---|
+| 1–2 | Attack on Titan; Fullmetal Alchemist: Brotherhood | Common |
+| 3–4 | Frieren: Beyond Journey's End; Steins;Gate | Uncommon |
+| 5–6 | One Piece; Hunter x Hunter | Rare |
+| 7–8 | Death Note; Cowboy Bebop | Super Rare |
+| 9–10 | Vinland Saga; Naruto: Shippuden | Ultra Rare |
+| 11–12 | Demon Slayer; Jujutsu Kaisen | Epic |
+| 13–14 | Code Geass; Monster | Legendary |
+| 15–16 | Gintama; Mob Psycho 100 | Mythic |
+| 17–20 | Cyberpunk: Edgerunners; Chainsaw Man; Dragon Ball Z; Haikyuu!! | God |
+
+Because enemy stats follow `GameRules.MaxStat`, they grew about 24% with the December 2026 stat rolls
+(God max stat 203 → 252).
+
+### Rewards
+
+From `ApplyHiddenVictory` and `GameBalance.asset`:
+
+| | First clear of a floor | Replay |
+|---|---|---|
+| Gold | 1,500 × LOC + 500 × floor (Golden Touch applies) | 25% of that |
+| Diamonds | 20 × LOC + 10 × floor | none |
+| Stamina | +2; clearing a LOC's floor 3 refills stamina | none |
+
+## Boss
+
+| Rule | Value |
+|---|---|
+| Unlock | Own **1 God card** (`PlayerProfile.BossUnlockGodCards`) |
+| Team | All 3 build slots unlocked and filled |
+| Gates | **20**, beaten in order (`SaveData.bossCleared`) |
+| Cost | `staminaCost` in `bosses.json`: **5** per fight (code default 10) |
+| Boss stats | Each stat = `MaxStat(rarity)` × the gate's percentage (HP also × the HP multiplier); crit damage 150% |
+| Replay | `replayRewardPercent` = **25%** of every reward (a leftover fraction is a chance for one more) |
+
+Gates are edited in Test Mode › **BOSS EDITOR** (`UI/BossEditorPanel.cs`): character and picture, rarity, element,
+talents, stat percentages, actions per round, crit, evasion and rewards; TEST FIGHT gives nothing. Gate pictures are
+`Assets/Resources/Config/Pictures/boss_<name>.png`.
+
+### The 20 gates (current `bosses.json`)
+
+Stats are % of the max stat of the boss's rarity. Rewards: God Orbs, God-rarity card materials, gold.
+
+| Gate | Boss | Rarity | Element | Talents | HP / ATK / DEF / SPD % | Rewards |
+|---|---|---|---|---|---|---|
+| 1 | Gintoki Sakata | Mythic | Fire | Silence | 200 / 500 / 800 / 1200 | 1 orb, 1 mat, 5,000 |
+| 2 | Mai Sakurajima | Mythic | Light | Blind | 206 / 515 / 775 / 1310 | 1, 1, 7,500 |
+| 3 | Maomao | Mythic | Tree | Poison | 233 / 488 / 849 / 1260 | 1, 1, 10,000 |
+| 4 | Violet Evergarden | Mythic | Lightning | Precision | 201 / 579 / 874 / 1364 | 1, 2, 12,500 |
+| 5 | Megumin | Mythic | Fire | Final Gambit | 207 / 647 / 828 / 1351 | 1, 2, 15,000 |
+| 6 | Rem | Mythic | Water | Berserker | 250 / 609 / 881 / 1322 | 2, 2, 17,500 |
+| 7 | Kaguya Shinomiya | Mythic | Dark | Hypnotize | 239 / 549 / 1013 / 1490 | 2, 3, 20,000 |
+| 8 | L | Mythic | Rock | True Sight | 246 / 566 / 1082 / 1476 | 2, 3, 22,500 |
+| 9 | Light Yagami | Mythic | Dark | Assassinate | 253 / 671 / 973 / 1520 | 2, 3, 25,000 |
+| 10 | Asuna Yuuki | Mythic | Light | Flurry | 235 / 678 / 1023 / 1691 | 2, 4, 27,500 |
+| 11 | Edward Elric | Mythic | Rock | Amplifier DEF + Counter Stance | 282 / 632 / 1204 / 1484 | 3, 4, 30,000 |
+| 12 | Zero Two | Mythic | Fire | Berserk Strike + Blood Surge | 291 / 761 / 997 / 1611 | 3, 4, 32,500 |
+| 13 | Ken Kaneki | Mythic | Dark | Vengeance ATK + Bloodthirster | 328 / 699 / 1049 / 1677 | 3, 5, 35,000 |
+| 14 | Saber | Mythic | Light | Elemental Strike + Divine Blessing | 279 / 778 / 1245 / 1657 | 3, 5, 37,500 |
+| 15 | Frieren the Slayer | Mythic | Water | Dispel + Lethal Clarity | 278 / 817 / 1234 / 1815 | 3, 5, 40,000 |
+| 16 | Levi | God | Lightning | Dexterity Drive + Haste | 217 / 655 / 929 / 1661 | 4, 6, 42,500 |
+| 17 | Eren Yeager | God | Rock | Breaker ATK + Gigantify | 293 / 687 / 957 / 1344 | 4, 6, 45,000 |
+| 18 | Naruto Uzumaki | God | Tree | Charge Strike + Guts | 288 / 669 / 1007 / 1479 | 4, 6, 47,500 |
+| 19 | Monkey D. Luffy | God | Light | Amplifier ATK + Momentum | 292 / 716 / 994 / 1555 | 4, 7, 50,000 |
+| 20 | Satoru Gojou | God | Lightning | Burst Barrier + Piercing Edge | 239 / 695 / 1224 / 1769 | 4, 7, 52,500 |
+
+Gates 16–20 are God with lower percentages, so their real stats keep climbing smoothly. The bridge command
+`bosssim[:battles]` measures every gate against your build slots and against max God teams
+([editor-tools.md](../tech/editor-tools.md#dev-bridge)).
+
+## Test Mode switch
+
+Test Mode (editor and development builds only) has **3v3 TEST (HIDDEN + BOSS)**: both modes open without their
+unlock rule, empty slots are filled with test cards, and fights give no rewards or progress.

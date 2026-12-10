@@ -19,7 +19,7 @@ public class PausableWait : CustomYieldInstruction
         get
         {
             float now = Time.realtimeSinceStartup;
-            if (!TutorialRunner.HoldBattle) left -= now - last;
+            if (!TutorialRunner.HoldBattle && !BattlePause.Paused) left -= now - last; // a tour or the PAUSE menu stops it
             last = now;
             return left > 0f;
         }
