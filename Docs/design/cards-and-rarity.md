@@ -13,7 +13,7 @@ Every card you own is **your character** (see [GDD §3](../GDD.md#3-player-chara
 | `rarity` | Common … God (tier 0–8) |
 | `build.hp / atk / def / spd` | The **roll** on each stat: a small plus or minus around the base |
 | `build.element` | One of the 9 [elements](elements.md) |
-| `build.talent` / `talent2` | One of the 74 [talents](talents.md), stored by name; God cards have two (an active and a passive) |
+| `build.talent` / `talent2` | One of the 88 [talents](talents.md), stored by name; God cards have two (an active and a passive) |
 | `build.name` / `picture` | The card's own name and picture (empty = your character's) |
 | `godBonus` | Successful God Orbs used on it (0–20, God cards only) |
 | `locked` | The player locked it, so it can't be used as fodder, dismantled or sold |

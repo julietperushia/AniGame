@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c9baa4ccd0eb274c8b7dd4e3b2ea615, type: 3}
+  m_Name: Shatter Shield
+  m_EditorClassIdentifier: Assembly-CSharp::ShatterShield
+  talentName: Shatter Shield
+  autoDescription: 1
+  description: 'Your normal attacks and skills deal +100% (Max 120%) damage to barriers,
+    and the enemy''s Endurance reflect and Thorns can''t hurt you. You heal 100%
+    of every damage that gets blocked: what the enemy''s barrier, Endurance or Mirror
+    Coat stops of your hits, and the reflect and Thorns you ignore.'
+  barrierBonus: 1
+  blockedHeal: 1

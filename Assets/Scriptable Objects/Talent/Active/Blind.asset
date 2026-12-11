@@ -15,7 +15,14 @@ MonoBehaviour:
   talentName: Blind
   autoDescription: 1
   description: 'Blind the enemy for 2 turns: each of its normal attacks has a 50%
-    chance to miss. Mana cost: 100.'
+    chance to miss, and each of its skill hits a 25% chance to deal 50% less damage.
+    Every time it misses or is evaded while blinded, it loses 15 Mana, you gain 10,
+    and it takes true damage equal to 4% of your ATK. Mana cost: 100.'
   manaCost: 100
   turns: 2
   missChance: 50
+  missManaLoss: 15
+  missManaGain: 10
+  missAtkDamage: 0.04
+  skillCutChance: 25
+  skillCut: 0.5

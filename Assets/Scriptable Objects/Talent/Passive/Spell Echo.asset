@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07591ab006e3d484586cb6b62e4395d6, type: 3}
+  m_Name: Spell Echo
+  m_EditorClassIdentifier: Assembly-CSharp::SpellEcho
+  talentName: Spell Echo
+  autoDescription: 1
+  description: 'When you cast an active talent (3v3: any card of your team), 25%
+    (Max 30%) chance to cast it again at once at 40% power for no Mana; every 3rd
+    cast always echoes. Once per turn.'
+  chance: 25
+  guaranteedEvery: 3
+  echoPower: 0.4

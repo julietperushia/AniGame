@@ -14,8 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FinalGambit
   talentName: Final Gambit
   autoDescription: 1
-  description: 'Sacrifice 25% of your current HP (it never drops you below 1 HP),
-    then deal true damage equal to 1.6x (Max 1.92x) the HP you lost. Mana cost: 100.'
+  description: 'Sacrifice 25% of your current HP (it never drops you below 1 HP and
+    goes past your barrier), then deal true damage equal to 1.6x (Max 1.92x) the
+    HP you lost. 3v3 against a team: the price is cut like every team talent, and
+    the damage is 2.4x (Max 2.88x) the HP lost. Mana cost: 100.'
   manaCost: 100
   hpPercent: 0.25
   multiplier: 1.6
+  teamMultiplier: 2.4

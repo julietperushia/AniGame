@@ -23,6 +23,14 @@ public class TeamMember
     public Sprite portrait;            // optional picture when there is no Card (bosses)
     internal int nextActive;
 
+    // 3v3 (Dec 2026): what an active talent gives that only works while attacking stays on the card that cast it
+    // (Precision's crit, Blood Pact's lifesteal). Global stats (HP, ATK, DEF, evasion, mana) and passives stay team-wide.
+    public int bonusCrit;
+    public int bonusCritDamage;
+    public bool critIgnoresEvasion;
+    public int lifestealTimed;
+    public int lifestealTurns;
+
     public int Tier => GameRules.Tier(rarity);
 
     /// <summary>Current SPD: this card's base SPD scaled by the team's SPD changes (Frostbite, Haste...).</summary>

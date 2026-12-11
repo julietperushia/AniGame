@@ -14,7 +14,8 @@ public static partial class PlayerProfile
     public static int BossGateCount => BossConfig.Current.gates.Count;
     public static bool IsBossCleared(int gate) => Data.bossCleared >= gate;
     public static bool IsBossOpen(int gate) => HiddenTestMode || gate <= Data.bossCleared + 1;
-    public static int NextBossGate => Mathf.Clamp(Data.bossCleared + 1, 1, Mathf.Max(1, BossGateCount));
+    /// <summary>The next gate to beat: past the designed gates it is the next endless gate.</summary>
+    public static int NextBossGate => BossGateCount > 0 && Data.bossCleared >= BossGateCount ? Data.bossCleared + 1 : Mathf.Clamp(Data.bossCleared + 1, 1, Mathf.Max(1, BossGateCount));
 
     public static string BossTeamProblem()
     {
@@ -111,8 +112,10 @@ public static partial class PlayerProfile
         r.firstClear = !IsBossCleared(gate);
         if (r.firstClear) Data.bossCleared = Mathf.Max(Data.bossCleared, gate);
         float share = r.firstClear ? 1f : Mathf.Clamp01(cfg.replayRewardPercent / 100f);
+        float mul = Endless.GateMultiplier(gate); // endless gates pay 2% more each
         void Give(Prize p)
         {
+            if (mul > 1f) p = new Prize(p.type, Endless.ScaledReward(p.amount, mul), p.materialTier);
             var given = GivePrize(p, share, false);
             if (given.amount > 0) r.lines.Add("+" + given.Label);
             if (p.type == PrizeType.GodOrbs) r.godOrbs += given.amount;
@@ -124,7 +127,8 @@ public static partial class PlayerProfile
         if (r.lines.Count == 0) r.lines.Add("No reward this time");
         if (!r.firstClear) r.notes.Add($"Replay: {cfg.replayRewardPercent}% of the rewards (a leftover part is a chance for one more)");
         else if (gate < cfg.gates.Count) r.notes.Add($"GATE {gate + 1} is open!");
-        else r.notes.Add("EVERY BOSS IS DEFEATED!");
+        else if (gate == cfg.gates.Count) r.notes.Add("EVERY BOSS IS DEFEATED! The ENDLESS gates are open: each one is 2% stronger and pays 2% more.");
+        else r.notes.Add($"ENDLESS GATE {Endless.GateIndex(gate) + 1} is open!");
         Data.battlesWon++;
         Data.bossWins++;
         Save();

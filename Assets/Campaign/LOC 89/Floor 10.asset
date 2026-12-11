@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 835d7d140f4080841b5ca367af726c56, type: 3}
   element: 4
   rarity: 8
-  talent: {fileID: 11400000, guid: d3872f5988c7194449d06417a6b014b3, type: 2}
-  talent2: {fileID: 11400000, guid: a60854487f0d3d0469a2d0e3c073226b, type: 2}
+  talent: {fileID: 11400000, guid: 10990fcd6a40498448940fa47c0b667d, type: 2}
+  talent2: {fileID: 11400000, guid: 9405281ed41986d4fa8ce22fc2e63949, type: 2}
   health: 4240
   defense: 334
   attack: 53
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Love Through A Prism
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b380692-O7qB9Hsgcu5D.png
   characterId: b380692-O7qB9Hsgcu5D
+  hidden: 0
+  teamSlot: 0

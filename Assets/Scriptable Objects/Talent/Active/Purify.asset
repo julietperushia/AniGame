@@ -14,10 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Purify
   talentName: Purify
   autoDescription: 1
-  description: 'Remove every Burn, Poison, Stun, Freeze, Sleep, Blind, Hypnotize,
-    Silence, Mana Regeneration stop and stat drop on you. You can''t get new debuffs
-    for 2 turns, and you heal 10% (Max 12%) of your max HP for each effect removed.
-    Mana cost: 100.'
+  description: 'Remove every Burn, Poison, Bleed, mark, Stun, Freeze, Sleep, Blind,
+    Hypnotize, Silence, Mana Regeneration stop and stat drop on you, and heal 7.41%
+    (Max 8.89%) of your max HP plus 4% (Max 4.8%) for each effect removed. For 2
+    turns you can''t get new debuffs, and every debuff the enemy tries to give you
+    turns into +5% of your base ATK for good, +15 Mana and a heal of 3% of your max
+    HP. Mana cost: 100.'
   manaCost: 100
   immuneTurns: 2
-  healPerEffect: 0.1
+  baseHeal: 0.0741
+  healPerEffect: 0.04
+  blockAtkPercent: 0.05
+  blockMana: 15
+  blockHeal: 0.03

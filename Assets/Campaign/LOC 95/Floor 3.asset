@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 40260883d80db514f90a86012c3ff74e, type: 3}
   element: 1
   rarity: 8
-  talent: {fileID: 11400000, guid: 85d5959e531496b4ba8fe04e969e45fd, type: 2}
-  talent2: {fileID: 11400000, guid: 2aeb22294aa6e1546a08f7328a127752, type: 2}
+  talent: {fileID: 11400000, guid: 0d2844ad920495245b0875653c174abc, type: 2}
+  talent2: {fileID: 11400000, guid: 77f60627da86f824aa039852b0964487, type: 2}
   health: 1290
   defense: 81
   attack: 256
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Orb: On the Movements of the Earth'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b280005-7OvMzRzuFVPx.png
   characterId: b280005-7OvMzRzuFVPx
+  hidden: 0
+  teamSlot: 0

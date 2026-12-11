@@ -3,7 +3,8 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Copies a talent from the enemy side. Priority:
+/// Copies a talent. Priority:
+///  0. Nothingness on its OWN side (Dec 2026): copied instead of an enemy talent, and the enemy pays a share of the price;
 ///  1. Nothingness, if any enemy card has it (a trap: every copy costs HP, set on the Nothingness asset; Mimic never
 ///     keeps it, so the next cast copies it again and pays again - Dec 2026);
 ///  2. an active talent of the strongest enemy card (Mimic casts it itself);
@@ -20,7 +21,8 @@ public class Mimic : ActiveTalent
 
     public override string DefaultName => "Mimic";
     public override string DefaultDescription =>
-        "Copy one enemy talent per cast. First choice: Nothingness, if any enemy has it: a trap that costs you HP and teaches you nothing, so the next cast copies it again and pays again. " +
+        "Copy one talent per cast. First choice: Nothingness on your own side: Mimic copies it instead of an enemy talent, and the enemy takes part of its price as true damage (see Nothingness). " +
+        "Next: Nothingness, if any enemy has it: a trap that costs you HP and teaches you nothing, so the next cast copies it again and pays again. " +
         "Next: an active talent of the strongest enemy card, which you cast yourself at once. " +
         "Otherwise: a passive talent of the strongest enemy card, which you keep for the rest of the battle. " +
         $"Once Mimic has learned a passive, every later cast heals you {PctF(healPercent)} of your max HP instead.";
@@ -30,6 +32,10 @@ public class Mimic : ActiveTalent
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
+        // 0. Nothingness on your own side: copied instead, and the enemy pays (Dec 2026)
+        var own = self.Passives().FirstOrDefault(p => p is Nothingness) as Nothingness;
+        if (own != null && enemy != null && enemy.IsAlive) { own.AllyCopy(self, enemy, Power(self)); return; }
+
         if (self.GetTalentState(Key, false)) { Heal(self); return; }
 
         var engine = BattleLog.Current;

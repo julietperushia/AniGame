@@ -17,7 +17,7 @@ MonoBehaviour:
   element: 5
   rarity: 8
   talent: {fileID: 11400000, guid: 21ee3b026cfd9854ba1dd561a9f0acc3, type: 2}
-  talent2: {fileID: 11400000, guid: 793e3da2fd254d34785af23899b5b47a, type: 2}
+  talent2: {fileID: 11400000, guid: 4472e1d6c6634e544ace40807c95fe8e, type: 2}
   health: 1820
   defense: 102
   attack: 164
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: THE FIRST SLAM DUNK
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b311-uxwHnw9lXk4e.png
   characterId: b311-uxwHnw9lXk4e
+  hidden: 0
+  teamSlot: 0

@@ -17,7 +17,7 @@ MonoBehaviour:
   element: 1
   rarity: 8
   talent: {fileID: 11400000, guid: 20f0d8a99e2a02041a579e5ab4f66759, type: 2}
-  talent2: {fileID: 11400000, guid: 9405281ed41986d4fa8ce22fc2e63949, type: 2}
+  talent2: {fileID: 11400000, guid: a86b1480b2bc53449b3346863a20c392, type: 2}
   health: 210
   defense: 63
   attack: 526
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Fate/stay night [Heaven's Feel] II. lost butterfly
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b500-NQrLbnBr1sDv.png
   characterId: b500-NQrLbnBr1sDv
+  hidden: 0
+  teamSlot: 0

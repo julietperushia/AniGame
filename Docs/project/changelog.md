@@ -8,6 +8,36 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Added / Changed (talent pack 3, 3v3 balance, endless floors: 11 Dec 2026)
+- **14 new talents:** Hemorrhage, Prism Shift, Mirror Coat, Overcharge, Soul Link, Blood Pact (active); Vanguard,
+  Spell Echo, Harmony, Shatter Shield, Catalyst, Opportunist, Mana Conduit, Glass Cannon (passive). 88 talents now.
+  New statuses: Mark, Bleed, Mirror Coat, Soul Link, timed lifesteal (`DamageKind.Bleed`, battle icons).
+- **15 reworked:** True Sight (mark), Guts (cleanse or barrier, lifesteal), Purify (base heal, blocked debuffs feed
+  you), Hypnotize (Mana drain, stacks drop by one, 3v3 self-hit at full strength), Paralysis (a miss still breaks
+  DEF and boosts the next try), Blind (miss penalty, skill fumble), Nothingness (your own Mimic makes the enemy pay),
+  Restricted Instinct (heal vs passive-only enemies), Celestial Influence (Mana gained → damage), Chaotic (heals the
+  reversed amount), Assassinate (missing-HP finisher), Flurry (Break / Armor Rend / Healing Sprout, Mana per hit),
+  Lucky / Unlucky Coin (% of base stats, jackpot, refund), Charge Strike (−20% damage taken while charged).
+- **3v3 rules:** team-vs-team talent damage and own-active healing ×0.33 (`GameBalance.teamSkillScale`, new field;
+  boss fights unchanged); attack-only buffs from actives stay on the casting card (Precision, Blood Pact, Charge
+  Strike, True Sight's crit). Before: three combos won 96–97% against random teams in 2–3 rounds.
+- **Talent Balancer** run on the new / reworked talents (numbers in `talents.md` › Balance notes); `[BalancerFixed]`
+  marks numbers it must never change.
+- **Endless floors:** after gate 20 and after Hidden LOC 20 floor 3, generated God enemies (random character,
+  element, talents), each +2% power and +2% rewards (`Data/Endless.cs`).
+- **Campaign:** LOC 41–100 enemies re-assigned from all 88 talents (every talent appears); LOC 1–40 and the Hidden
+  floors keep theirs.
+- Fixed: a Chaotic + Rot heal loop could overflow the stack.
+- Later the same day: `teamSkillScale` 0.33 → 0.40 with ~17% cuts to Elemental Strike, Berserk Strike, Vengeance
+  ATK / DEF and Double Edged Strike; Final Gambit pays its HP past your own barrier and hits ×2.4 in team vs team;
+  Spell Echo copies of Overcharge are free (40% of the last bonus, no Mana drained) and Overcharge's max bonus is 45%;
+  **Protector** now gives a barrier (20% of max HP, until it breaks) instead of a heal; **Shatter Shield** heals 100%
+  of the damage that gets blocked (the enemy's barrier, Endurance, Mirror Coat, and the reflect / Thorns it ignores).
+- **Catalyst** reworked: after each hit, four separate 30% (Max 36%) chances: move 1 turn of your debuff to the enemy,
+  extend the enemy's debuff, extend your buff, steal 1 turn of the enemy's buff. **Glass Cannon** gives +20% (Max 24%)
+  crit chance instead of crit damage.
+- **Windowed mode:** FULL SCREEN OFF makes the window half the screen's width and height, and the window is resizable.
+
 ### Changed (docs, git, release tools: 10 Dec 2026)
 - **Docs brought up to date** with the game: new `design/town-and-open-world.md`, `design/hidden-location-and-boss.md`,
   `design/farm.md`, `design/minigames.md`; rewritten `GDD.md`, `README.md` (root and Docs), `ux/screens-and-flow.md`

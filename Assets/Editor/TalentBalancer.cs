@@ -585,6 +585,7 @@ public static class TalentBalancer
             if (f.FieldType != typeof(int) && f.FieldType != typeof(float)) continue;
             if (f.Name == "manaCost") continue; // a cliff: above the mana bar (100) a 1v1 card can never cast it
             if (f.IsDefined(typeof(NonSerializedAttribute), true) || f.IsDefined(typeof(HideInInspector), true)) continue;
+            if (f.IsDefined(typeof(BalancerFixedAttribute), true)) continue; // a number that defines the talent (Flurry's hits...)
             if (Math.Abs(Convert.ToDouble(f.GetValue(t))) < 1e-9) continue;
             list.Add(f);
         }

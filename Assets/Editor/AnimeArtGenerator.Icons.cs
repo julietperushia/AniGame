@@ -22,6 +22,34 @@ public static partial class AnimeArtGenerator
         return list.OrderBy(t => t.DisplayName).ToList();
     }
 
+    /// <summary>Talent icons only: keeps every icon the theme already has and generates the missing ones (new talents).
+    /// Returns how many were made.</summary>
+    public static int GenerateMissingTalentIcons(UITheme theme)
+    {
+        var talents = TalentAssets();
+        var names = new List<string>();
+        var icons = new List<Sprite>();
+        int made = 0;
+        foreach (var t in talents)
+        {
+            string slug = Slug(t.DisplayName);
+            Sprite s = null;
+            for (int i = 0; theme.talentIconNames != null && theme.talentIcons != null && i < theme.talentIconNames.Length && i < theme.talentIcons.Length; i++)
+                if (theme.talentIconNames[i] == slug) { s = theme.talentIcons[i]; break; }
+            if (s == null)
+            {
+                bool active = t.IsActive;
+                s = Pick("Talents/talent_" + slug, () => Save("talent_" + slug, TalentIcon(slug, active), 0));
+                made++;
+            }
+            names.Add(slug);
+            icons.Add(s);
+        }
+        theme.talentIconNames = names.ToArray();
+        theme.talentIcons = icons.ToArray();
+        return made;
+    }
+
     static void GenerateIcons(UITheme theme)
     {
         theme.godOrbIcon = Pick("Icons/god_orb", () => Save("icon_god_orb", GodOrb(), 0));
@@ -337,6 +365,21 @@ public static partial class AnimeArtGenerator
             case "hex": glyph = "potion"; color = "6A1B9A"; break;
             case "truesight": glyph = "eye"; color = "00BFA5"; break;
             case "soulswap": glyph = "cycle"; color = "C2185B"; break;
+            // talent pack 3 (Dec 2026)
+            case "hemorrhage": glyph = "drop"; color = "D32F2F"; break;
+            case "prismshift": glyph = "gem"; color = "E040FB"; break;
+            case "mirrorcoat": glyph = "shield"; color = "80DEEA"; break;
+            case "overcharge": glyph = "bolt"; color = "FFD740"; break;
+            case "soullink": glyph = "heart"; color = "F06292"; break;
+            case "bloodpact": glyph = "heartdrop"; color = "7F0000"; break;
+            case "vanguard": glyph = "hammer"; color = "455A64"; break;
+            case "spellecho": glyph = "sparkle"; color = "B388FF"; break;
+            case "harmony": glyph = "scales"; color = "AED581"; break;
+            case "shattershield": glyph = "brokenshield"; color = "FFB74D"; break;
+            case "catalyst": glyph = "potion"; color = "26A69A"; break;
+            case "opportunist": glyph = "key"; color = "FFD54F"; break;
+            case "manaconduit": glyph = "halo"; color = "4DD0E1"; break;
+            case "glasscannon": glyph = "star"; color = "FF5252"; break;
             default: glyph = "star"; color = "7C5CFF"; break;
         }
     }

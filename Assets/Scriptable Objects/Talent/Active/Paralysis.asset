@@ -14,8 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Paralysis
   talentName: Paralysis
   autoDescription: 1
-  description: '40% (Max 48%) chance to Stun the enemy: it skips its next turn and
-    permanently loses 10% of its base DEF. Mana cost: 100.'
+  description: '33% (Max 40%) chance to Stun the enemy: it skips its next turn and
+    permanently loses 10% of its base DEF. If the stun fails, the enemy still loses
+    5% of its base DEF and your next cast has a 73% chance to stun. Mana cost: 100.'
   manaCost: 100
-  stunChance: 40
+  stunChance: 33
   defLossPercent: 10
+  boostedChance: 73
+  missDefLoss: 5

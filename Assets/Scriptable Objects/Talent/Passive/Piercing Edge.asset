@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PiercingEdge
   talentName: Piercing Edge
   autoDescription: 1
-  description: Your normal attacks ignore 30% (Max 36%) of the enemy's DEF, and the
-    enemy's damage reduction (Endurance, Protector) loses 50% of its effect against
-    you.
-  ignoreDef: 0.3
-  maxIgnore: 0.9
+  description: Your normal attacks ignore 20% of the enemy's DEF, and the enemy's
+    damage reduction (Endurance, Protector) loses 50% of its effect against you.
+  ignoreDef: 0.2
+  maxIgnore: 0.2
   reductionPierce: 0.5

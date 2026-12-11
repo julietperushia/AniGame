@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 976e05179fe6e434f8f9dc864cb4350b, type: 3}
   element: 7
   rarity: 8
-  talent: {fileID: 11400000, guid: 0d4ff2ccd36c58b4382e4c97f1737790, type: 2}
-  talent2: {fileID: 11400000, guid: 748d8edb46efeea4ea753ee7b1005be7, type: 2}
+  talent: {fileID: 11400000, guid: 8eeb5124909b5004ebd188cbc47691d3, type: 2}
+  talent2: {fileID: 11400000, guid: 4472e1d6c6634e544ace40807c95fe8e, type: 2}
   health: 1040
   defense: 225
   attack: 324
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Mob Psycho 100
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/n133202-u21avBxVl3OR.png
   characterId: n133202-u21avBxVl3OR
+  hidden: 0
+  teamSlot: 0

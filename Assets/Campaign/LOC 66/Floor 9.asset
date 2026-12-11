@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: ca6219a45fb20594ca2654695839b097, type: 3}
   element: 5
   rarity: 8
-  talent: {fileID: 11400000, guid: 21ee3b026cfd9854ba1dd561a9f0acc3, type: 2}
-  talent2: {fileID: 11400000, guid: f75c369d7b2715d438d06542c95fee5c, type: 2}
+  talent: {fileID: 11400000, guid: 85d5959e531496b4ba8fe04e969e45fd, type: 2}
+  talent2: {fileID: 11400000, guid: d3165f8b81def8a4489276652f6f826c, type: 2}
   health: 1150
   defense: 145
   attack: 304
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: STEEL BALL RUN JoJo's Bizarre Adventure 2nd - 3rd STAGE
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b172172-HVoI9GyvCvNS.jpg
   characterId: b172172-HVoI9GyvCvNS
+  hidden: 0
+  teamSlot: 0

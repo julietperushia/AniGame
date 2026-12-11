@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 2e75606725dd85849ad72a31a0b596fb, type: 3}
   element: 7
   rarity: 5
-  talent: {fileID: 11400000, guid: a86b1480b2bc53449b3346863a20c392, type: 2}
+  talent: {fileID: 11400000, guid: 10990fcd6a40498448940fa47c0b667d, type: 2}
   talent2: {fileID: 0}
   health: 800
   defense: 13
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Attack on Titan Final Season THE FINAL CHAPTERS Special 1
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b199712-YOV8LXBcQT1R.png
   characterId: b199712-YOV8LXBcQT1R
+  hidden: 0
+  teamSlot: 0

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -568,6 +569,74 @@ public static class AniGameDevBridge
                 EditorUtility.SetDirty(th);
                 AssetDatabase.SaveAssets();
                 Append("articon: clone orb icon " + (th.cloneOrbIcon != null ? AssetDatabase.GetAssetPath(th.cloneOrbIcon) : "missing"));
+                break;
+            }
+            case "campaigntalents":
+                // campaigntalents[:apply] - LOC 41-100 enemies get talents from the full pool so every talent appears (LOC 1-40 untouched)
+                if (playing) { Append("Stop play mode first."); break; }
+                Append(CampaignGenerator.ReassignHighLocTalents(arg == "apply"));
+                break;
+            case "endlesstest":
+            {
+                // endlesstest[:battles] - the first endless Boss gates and Hidden floors, and how random max God teams do against them
+                int nb = 100;
+                if (!string.IsNullOrEmpty(arg)) int.TryParse(arg, out nb);
+                var cfg = BossConfig.Current;
+                var all = TeamSimulator.AllTalents();
+                var act = all.Where(t => t.IsActive).ToList();
+                var pas = all.Where(t => !t.IsActive).ToList();
+                float Rate(Func<CardRuntime> enemyMaker)
+                {
+                    int won = 0;
+                    var rng = new System.Random(5);
+                    for (int i = 0; i < nb; i++)
+                    {
+                        var mine = new List<TeamMember>();
+                        for (int k = 0; k < 3; k++) mine.Add(HiddenSimulator.MaxGod(rng, act, pas, k));
+                        var e = new BattleEngine(CardRuntime.ForTeam("You", mine), enemyMaker(), 100 + i);
+                        if (e.RunToEnd() == BattleState.PlayerWon) won++;
+                    }
+                    return won / (float)nb;
+                }
+                for (int n = Math.Max(1, cfg.gates.Count - 1); n <= cfg.gates.Count + 3; n++)
+                {
+                    var g = cfg.Gate(n);
+                    if (g == null) continue;
+                    var m = PlayerProfile.BossMember(g);
+                    int gn = n;
+                    Append($"gate {n}{(Endless.IsEndlessGate(n) ? $" (endless {Endless.GateIndex(n)}, x{Endless.GateMultiplier(n):0.###})" : "")}: {g.name} {g.element} {g.talent}/{g.talent2} HP {m.hp} ATK {m.atk} DEF {m.def} SPD {m.baseSpeed}  max God teams win {Rate(() => PlayerProfile.BossRuntime(gn)) * 100f:0}%");
+                }
+                for (int l = GameRules.HiddenLocationCount; l <= GameRules.HiddenLocationCount + 1; l++)
+                    for (int f = 1; f <= GameRules.HiddenFloorsPerLocation; f++)
+                    {
+                        int ll = l, ff = f;
+                        var team = PlayerProfile.HiddenEnemyRuntime(l, f);
+                        if (team == null) { Append($"hidden {l}-{f}: missing"); continue; }
+                        Append($"hidden {l}-{f}{(Endless.IsEndlessHidden(l) ? $" (endless x{Endless.HiddenMultiplier(l, f):0.###})" : "")}: " +
+                               string.Join(", ", team.members.Select(x => $"{x.name} {x.element} {x.TalentNames} {x.hp}/{x.atk}/{x.def}/{x.baseSpeed}")) +
+                               $"  max God teams win {Rate(() => PlayerProfile.HiddenEnemyRuntime(ll, ff)) * 100f:0}%");
+                    }
+                break;
+            }
+            case "skillscale":
+            {
+                // skillscale[:x] - simulator override of GameBalance.teamSkillScale (0 / empty = use the asset); not saved
+                float v = 0f;
+                if (!string.IsNullOrEmpty(arg)) float.TryParse(arg, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v);
+                GameRules.TeamSkillScaleOverride = v > 0f ? v : -1f;
+                Append($"skillscale: {GameRules.TeamSkillScale:0.###} ({(v > 0f ? "override" : "GameBalance.asset")})");
+                break;
+            }
+            case "talenticons":
+            {
+                // talenticons - generates the icons of talents that have none yet (other art is not touched)
+                if (playing) { Append("Stop play mode first."); break; }
+                var th = AssetDatabase.LoadAssetAtPath<UITheme>("Assets/Resources/UITheme.asset");
+                if (th == null) { Append("talenticons: no Assets/Resources/UITheme.asset"); break; }
+                int made = AnimeArtGenerator.GenerateMissingTalentIcons(th);
+                EditorUtility.SetDirty(th);
+                AssetDatabase.SaveAssets();
+                Append($"talenticons: {made} new icon(s), {th.talentIconNames.Length} talents in the theme");
                 break;
             }
             case "configreload":

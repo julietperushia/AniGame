@@ -119,6 +119,7 @@ public static class BattleLog
             case DamageKind.Poison: return "poison ";
             case DamageKind.Reflect: return "reflected ";
             case DamageKind.Recoil: return "recoil ";
+            case DamageKind.Bleed: return "bleed ";
             case DamageKind.Skill: return "skill ";
             default: return "";
         }

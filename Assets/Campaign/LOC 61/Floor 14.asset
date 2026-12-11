@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: d5c230a45eaea3941b623e296c88b385, type: 3}
   element: 0
   rarity: 7
-  talent: {fileID: 11400000, guid: 68b44e19342f01d4aac8d5d3547317d0, type: 2}
+  talent: {fileID: 11400000, guid: c7e1f10c9f9cf6343a758cf7a88df84f, type: 2}
   talent2: {fileID: 0}
   health: 420
   defense: 533
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Laid-Back Camp The Movie
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b169005-wk7MTHsfb0hU.png
   characterId: b169005-wk7MTHsfb0hU
+  hidden: 0
+  teamSlot: 0

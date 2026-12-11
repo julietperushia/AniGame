@@ -867,6 +867,9 @@ public class BattleScreen : MonoBehaviour
             case DamageKind.Recoil:
                 UIFx.Sparks(popupLayer, at, new Color(1f, 0.5f, 0.5f), 10, 500f, 26f, 0.45f);
                 break;
+            case DamageKind.Bleed:
+                UIFx.Rise(popupLayer, at, new Color(0.9f, 0.15f, 0.2f, 0.95f), 12, -220f, 26f, 0.6f, UIFx.DotSprite);
+                break;
             default:
                 UIFx.Sparks(popupLayer, at, Color.white, 10, 600f, 26f, 0.4f);
                 break;
@@ -916,6 +919,7 @@ public class BattleScreen : MonoBehaviour
             case DamageKind.Poison: return $"POISON {e.amount}";
             case DamageKind.Reflect: return $"REFLECT {e.amount}";
             case DamageKind.Recoil: return $"RECOIL {e.amount}";
+            case DamageKind.Bleed: return $"BLEED {e.amount}";
             default: return e.amount.ToString();
         }
     }
@@ -931,6 +935,7 @@ public class BattleScreen : MonoBehaviour
             case DamageKind.Poison: return new Color(0.5f, 1f, 0.4f);
             case DamageKind.Reflect: return new Color(0.45f, 0.85f, 1f);
             case DamageKind.Recoil: return new Color(1f, 0.55f, 0.55f);
+            case DamageKind.Bleed: return new Color(0.95f, 0.25f, 0.3f);
             default: return Color.white;
         }
     }
@@ -942,6 +947,7 @@ public class BattleScreen : MonoBehaviour
             case DamageKind.Burn: return new Color(1f, 0.45f, 0.1f, 0.5f);
             case DamageKind.Poison: return new Color(0.4f, 1f, 0.3f, 0.45f);
             case DamageKind.True: return new Color(0.75f, 0.45f, 1f, 0.5f);
+            case DamageKind.Bleed: return new Color(0.85f, 0.05f, 0.1f, 0.5f);
             default: return new Color(1f, 0.2f, 0.2f, 0.5f);
         }
     }

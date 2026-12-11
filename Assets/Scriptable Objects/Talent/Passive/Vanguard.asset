@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 602d74d313cff5a4e982aa172e431b93, type: 3}
+  m_Name: Vanguard
+  m_EditorClassIdentifier: Assembly-CSharp::Vanguard
+  talentName: Vanguard
+  autoDescription: 1
+  description: 'For every 5 SPD the enemy has above you (checked live; 3v3: the teams''
+    average SPD), deal +1.5% (Max 1.8%) damage and take 1% less damage (up to +45%
+    damage and -30% damage taken).'
+  damagePer5: 0.015
+  reductionPer5: 0.01
+  maxDamage: 0.45
+  maxReduction: 0.3

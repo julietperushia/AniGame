@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Kimi ni Todoke: From Me to You Season 3'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b28461-APAt93ZQ5Pcm.jpg
   characterId: b28461-APAt93ZQ5Pcm
+  hidden: 0
+  teamSlot: 0

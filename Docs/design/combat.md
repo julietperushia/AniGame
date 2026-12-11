@@ -118,7 +118,11 @@ damage = (100 × baseATK × currentATK + 638,000) / (87 × DEF)
 |---|---|---|---|
 | Normal / Critical | yes (formula) | yes | Normal attacks |
 | Skill | no (already computed) | yes | Elemental Strike, Berserk Strike, Life Sap |
-| True | no | no | Balancing Strike, Vengeance, Mana Reaver, Burn, Poison, Endurance reflect, recoil |
+| True | no | no | Balancing Strike, Vengeance, Mana Reaver, Burn, Poison, Bleed, Endurance reflect, recoil |
+
+Burn, Poison, Bleed, reflected damage and recoil are *indirect*: attacker bonuses (Vanguard, Blind's skill fumble),
+Mirror Coat and Soul Link ignore them. In team-vs-team 3v3, skill and true damage from a team is ×0.40
+(`teamSkillScale`, see [hidden-location-and-boss.md](hidden-location-and-boss.md#how-a-3v3-battle-works)).
 
 ## Status effects
 
@@ -128,17 +132,23 @@ From `Assets/Scripts/Battle/StatusEffects.cs`:
 |---|---|---|---|
 | **Burn** | Blaze | 5% (Max 6%) max HP true damage per stack at the start of its turns (max 5 stacks); healing received −80%. Each tick can miss: 10% with one stack, +7% per extra stack (max 38%); **a miss removes every stack** | Until it misses or is removed |
 | **Poison** | Poison | 5 + 4% (Max 4.8%) max HP true damage per stack. Each tick can miss: 15% with one stack, +7% per extra stack; **a miss removes every stack** | Until it misses or is removed |
-| **Stun** | Paralysis (40% (Max 48%) chance) | Skip the next turn. **DEF −10% permanently** (base DEF too) | 1 turn |
+| **Stun** | Paralysis (33% (Max 40%) chance) | Skip the next turn. **DEF −10% permanently** (base DEF too). A failed try still costs the enemy 5% of its base DEF, and the next try has 73% | 1 turn |
 | **Freeze** | Frostbite | Skip the next turn and can't evade until then (the chance grows as the target's SPD drops) | 1 turn |
 | **Sleep** | Sleep | Skip turns, can't evade; attacks don't wake it, normal attacks on it −60%; the caster's Mana Regen is cut to 80% | 2 turns |
-| **Blind** | Blind | Each normal attack has a 50% chance to miss | 2 turns |
-| **Hypnotize** | Hypnotize | Each stack: 20% chance to attack itself (50% damage); then the stacks reset and it is immune for 2 turns | Until it triggers |
+| **Blind** | Blind | Each normal attack has a 50% chance to miss; each skill hit a 25% chance to deal −50%. Every miss or evaded attack while blinded: −15 Mana, the caster +10, and true damage = 4% of the caster's ATK | 2 turns |
+| **Hypnotize** | Hypnotize | Each stack: 25% (Max 30%) chance to attack itself (65% damage; in 3v3 at the card's full strength); a self-hit removes one stack (no immunity with the current asset). Each cast also drains 15 Mana | Until the stacks run out |
+| **Mark** | True Sight | Can't evade the marker's attacks or skills; the marker's normal attacks get +30% (Max 36%) crit rate against it (3v3: the marking card's) | 2 turns (its own) |
+| **Bleed** | Hemorrhage | Each normal attack the bleeding card makes opens one stack: 3.13% (Max 3.76%) of its max HP as true damage (4 stacks per cast, max 8) | Until the stacks run out |
 | **Hex** | Hex | ATK and DEF swapped (base stats too) | **Permanent** until hexed again; Purify doesn't undo it |
-| **Silence** | Restricted Instinct | Can't use the active talent; max mana capped at 100 | 2 turns |
-| **No Mana Regen** | Silence (passive) | No Mana Regeneration after casting an active; meanwhile the Silence card takes 25% (Max 30%) less damage | That turn + 3 turns |
-| **Barrier** | Burst Barrier | Absorbs damage first (excess goes through), explodes when broken; owner's Mana Regen −80% | 3 turns |
+| **Silence** | Restricted Instinct | Can't use the active talent; max mana capped at 100. If the enemy has no active talent, the caster heals 5% max HP per enemy passive when it ends | 2 turns |
+| **No Mana Regen** | Silence (passive) | No Mana Regeneration after casting an active; meanwhile the Silence card takes 22.1% (Max 26.5%) less damage | That turn + 4 turns |
+| **Barrier** | Burst Barrier (4.5% (Max 5.4%) max HP), Guts, Mana Conduit, Protector (20% (Max 24%) max HP, until broken) | Absorbs damage first (excess goes through); a broken Burst Barrier explodes; Burst Barrier's owner has Mana Regen −80% while it's up | Burst Barrier 2 turns |
 | **Regeneration** | Regeneration | Heal 5% (Max 6%) max HP per stack (max 3 stacks). Each tick can fail: 10% with one stack, +10% per extra stack; a failed tick heals nothing and removes one stack | Until the stacks run out |
-| **Endurance** | Endurance | Normal attacks −45%, 35% (Max 42%) of the blocked damage reflected as true damage | 3 turns |
+| **Endurance** | Endurance | Normal attacks −40%, 35% (Max 42%) of the blocked damage reflected as true damage (not against Shatter Shield) | 3 turns |
+| **Mirror Coat** | Mirror Coat | Skill and true damage taken (not Burn / Poison / Bleed) −35% (Max 42%), 65% (Max 78%) of the blocked part reflected as true damage | 3 turns |
+| **Soul Link** | Soul Link | 50% (Max 60%) of the healing it receives also hits the enemy as true damage; 30% of the damage it takes from the enemy is passed on to it. Breaks when the enemy heals | 3 turns |
+| **Charged** | Charge Strike | Next normal attack ×2.5, can't be evaded; until it lands, damage taken −20% (3v3: the charging card's own next attack) | Until it attacks |
+| **Timed lifesteal** | Guts, Blood Pact | +39% (Guts) / +30% (Max 36%) (Blood Pact) lifesteal; Blood Pact's is the casting card's own in 3v3 | 3 turns |
 | **Timed buff** | Divine Blessing | +30% (Max 36%) ATK and DEF of base | First 5 turns |
 
 The numbers in this table are the current values on the talent assets; [talents.md](talents.md) and

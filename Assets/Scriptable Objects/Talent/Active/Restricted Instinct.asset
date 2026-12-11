@@ -15,7 +15,10 @@ MonoBehaviour:
   talentName: Restricted Instinct
   autoDescription: 1
   description: 'Silence the enemy for 2 turns: it can''t use its active talent, and
-    its max Mana is cut to 100 (any Mana above that is lost). Mana cost: 100.'
+    its max Mana is cut to 100 (any Mana above that is lost). If the enemy has no
+    active talent, you heal 6% (Max 7.2%) of your max HP for each passive talent
+    it has when the Silence ends. Mana cost: 100.'
   manaCost: 100
   silenceDuration: 2
   manaCap: 100
+  healPerPassive: 0.06

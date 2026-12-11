@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: effdc353323504b4595b607ecdec5293, type: 3}
   element: 0
   rarity: 8
-  talent: {fileID: 11400000, guid: d3165f8b81def8a4489276652f6f826c, type: 2}
-  talent2: {fileID: 11400000, guid: a60854487f0d3d0469a2d0e3c073226b, type: 2}
+  talent: {fileID: 11400000, guid: 4c40a765e5f629b49b84839e08c0bf12, type: 2}
+  talent2: {fileID: 11400000, guid: c66abb71bf0004349b734f10cb34b146, type: 2}
   health: 2580
   defense: 375
   attack: 126
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Gintama Season 3
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b672-cP5VPriN67xJ.png
   characterId: b672-cP5VPriN67xJ
+  hidden: 0
+  teamSlot: 0

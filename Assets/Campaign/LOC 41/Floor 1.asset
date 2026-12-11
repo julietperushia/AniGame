@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: ec5f65f56cedfc14989b4f7de663eb39, type: 3}
   element: 4
   rarity: 4
-  talent: {fileID: 11400000, guid: c7e1f10c9f9cf6343a758cf7a88df84f, type: 2}
+  talent: {fileID: 11400000, guid: 43ec2653b46deca42bed8f2c58fa4db5, type: 2}
   talent2: {fileID: 0}
   health: 870
   defense: 147
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Attack on Titan Season 2
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b46490-tan274Ifc1Jf.jpg
   characterId: b46490-tan274Ifc1Jf
+  hidden: 0
+  teamSlot: 0

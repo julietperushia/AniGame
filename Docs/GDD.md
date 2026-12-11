@@ -98,7 +98,7 @@ stronger. Enemy power rises from 100 at LOC 1 to 1,090 at LOC 100 (+10% from LOC
 | **Combat** | 1v1, turn-based, automatic. The faster card acts first each round. Each turn: status effects → turn-start talents → active talent (if mana is full) → normal attack → mana gain. Enrage from round 20 (+10% ATK per round), healing fatigue after round 10, draw at round 50 (at the default HP ×10). | [combat.md](design/combat.md) |
 | **3v3** | The 3 build slots become one team (added HP / ATK / DEF, shared mana and statuses); each card acts on its own SPD. Used by the Hidden Location, bosses and team travellers. | [hidden-location-and-boss.md](design/hidden-location-and-boss.md) |
 | **Elements** | 9 elements: a five-element cycle, Dark ⇄ Light, Neutral and Non-Neutral. Advantage ±25%, same element −12.5%. | [elements.md](design/elements.md) |
-| **Talents** | 74 talents (40 active, 34 passive); every card has one, God cards two. Numbers scale with rarity. | [talents.md](design/talents.md) |
+| **Talents** | 88 talents (46 active, 42 passive); every card has one, God cards two. Numbers scale with rarity. | [talents.md](design/talents.md) |
 | **Fusion** | Main card + 2 fodder of the same rarity (cards or materials) + Fusion Orbs → +1 rarity. 100% (Common) down to 15% (Mythic → God). | [fusion-and-rerolls.md](design/fusion-and-rerolls.md) |
 | **Rerolls & clones** | Gold rerolls all 4 stats; Element / Talent Orbs (or gold) reroll element or talent. A reroll is a preview until you KEEP it. One card = one build; a Clone Orb copies a card into a frozen clone. | [fusion-and-rerolls.md](design/fusion-and-rerolls.md#rerolls) |
 | **Economy** | Gold (fights), diamonds (gold packs, first clears in 3v3, travellers, farm…), fragments (wins, farm), five orb types. | [economy-and-stamina.md](design/economy-and-stamina.md) |
@@ -122,7 +122,7 @@ Library · Battle · Hidden Location · Team Battle · Boss · Minigames · Farm
 | Campaign locations / floors | 100 / 2,358 (82 anime) | `Assets/Data/campaign.csv` |
 | Hidden Location | 20 LOCs × 3 floors × 3 characters (20 anime) | `Assets/Data/hidden_locations.csv` |
 | Boss gates | 20 | `Assets/Resources/Config/bosses.json` |
-| Talents | 74 (40 active, 34 passive) | `Assets/Scriptable Objects/Talent/` |
+| Talents | 88 (46 active, 42 passive) | `Assets/Scriptable Objects/Talent/` |
 | Permanent buffs | 27 | `Assets/Scripts/Rules/Buffs.cs` |
 | Gacha packs | 6 | `Assets/Scripts/Rules/Packs.cs` |
 | Minigames | 6 | `Assets/Scripts/UI/Minigames/` |

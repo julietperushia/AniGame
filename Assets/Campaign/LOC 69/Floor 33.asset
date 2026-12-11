@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 8493e448efa9f9444b064c1683d37732, type: 3}
   element: 1
   rarity: 8
-  talent: {fileID: 11400000, guid: ce8f3742887cc44438d1698e2ba9f07d, type: 2}
-  talent2: {fileID: 11400000, guid: a60854487f0d3d0469a2d0e3c073226b, type: 2}
+  talent: {fileID: 11400000, guid: e918351d988cc4140b7ea29e3ede88e8, type: 2}
+  talent2: {fileID: 11400000, guid: 68b944ab7f8be9942b127e0d7711a146, type: 2}
   health: 680
   defense: 469
   attack: 116
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Umamusume: Pretty Derby Season 2'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b205735-SmbhSGTIgmv8.png
   characterId: b205735-SmbhSGTIgmv8
+  hidden: 0
+  teamSlot: 0

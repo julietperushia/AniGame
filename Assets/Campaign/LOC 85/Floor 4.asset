@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: cc7fe2849348fbf4ebae1dc37c9e7a29, type: 3}
   element: 4
   rarity: 8
-  talent: {fileID: 11400000, guid: 0d4ff2ccd36c58b4382e4c97f1737790, type: 2}
-  talent2: {fileID: 11400000, guid: 793e3da2fd254d34785af23899b5b47a, type: 2}
+  talent: {fileID: 11400000, guid: add3380d0448380439b92120ae052364, type: 2}
+  talent2: {fileID: 11400000, guid: 77f60627da86f824aa039852b0964487, type: 2}
   health: 3320
   defense: 161
   attack: 141
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Violet Evergarden
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/124807-cTrQjEhuQC5e.jpg
   characterId: 124807-cTrQjEhuQC5e
+  hidden: 0
+  teamSlot: 0

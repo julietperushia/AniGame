@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Infernus
   talentName: Infernus
   autoDescription: 1
-  description: 15% (Max 18%) of your normal attack damage is dealt as true damage
-    (it ignores DEF and damage reduction), and you heal 50% of that true damage.
-  truePart: 0.15
+  description: 25% (Max 30%) of your normal attack damage is dealt as true damage
+    (it ignores DEF and damage reduction), and you heal 75% of that true damage.
+  truePart: 0.25
   maxTruePart: 0.9
-  heal: 0.5
+  heal: 0.75

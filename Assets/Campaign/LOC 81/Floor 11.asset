@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 20a3b30f20e1c71499fc468576e3cece, type: 3}
   element: 0
   rarity: 8
-  talent: {fileID: 11400000, guid: e918351d988cc4140b7ea29e3ede88e8, type: 2}
-  talent2: {fileID: 11400000, guid: 748d8edb46efeea4ea753ee7b1005be7, type: 2}
+  talent: {fileID: 11400000, guid: e3656e06e93e5684ba3bc50c2bb8190e, type: 2}
+  talent2: {fileID: 11400000, guid: 1babccfa641b4ea4eb0da3f8c05a38b8, type: 2}
   health: 1090
   defense: 370
   attack: 200
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'K-ON!: The Movie'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b158621-X6wnr6KqhXxq.jpg
   characterId: b158621-X6wnr6KqhXxq
+  hidden: 0
+  teamSlot: 0

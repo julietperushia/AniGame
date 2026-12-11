@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 75aa486cc4ac2af47a0d35773568df5d, type: 3}
   element: 1
   rarity: 8
-  talent: {fileID: 11400000, guid: 3cc0e599e9bbcb74f831b91bd92de210, type: 2}
-  talent2: {fileID: 11400000, guid: 508904521b49d904ea758ea9f254334f, type: 2}
+  talent: {fileID: 11400000, guid: e3656e06e93e5684ba3bc50c2bb8190e, type: 2}
+  talent2: {fileID: 11400000, guid: c6faec6b03a59314aa4ee9435cbda18f, type: 2}
   health: 1970
   defense: 68
   attack: 286
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: MUSHI-SHI The Next Passage 2
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b185476-xqvwrKPs8EvC.png
   characterId: b185476-xqvwrKPs8EvC
+  hidden: 0
+  teamSlot: 0

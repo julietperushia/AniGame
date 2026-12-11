@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: bdb9b9152e5268e43b8dbebae2a7e444, type: 3}
   element: 5
   rarity: 6
-  talent: {fileID: 11400000, guid: add3380d0448380439b92120ae052364, type: 2}
+  talent: {fileID: 11400000, guid: 9405281ed41986d4fa8ce22fc2e63949, type: 2}
   talent2: {fileID: 0}
   health: 1490
   defense: 210
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Assassination Classroom Second Season
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/85803-bsBxjH7Z9wqc.jpg
   characterId: 85803-bsBxjH7Z9wqc
+  hidden: 0
+  teamSlot: 0

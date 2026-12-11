@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1087d3b0e0e34524fbb064791239bcd0, type: 3}
+  m_Name: Harmony
+  m_EditorClassIdentifier: Assembly-CSharp::Harmony
+  talentName: Harmony
+  autoDescription: 1
+  description: '3v3: if every card on your team has a different element, the team
+    gains +10% (Max 12%) ATK, DEF and SPD. 1v1: your lowest base stat gains +25.8%
+    (Max 30.96%), and when your element is effective it deals +15% more damage.'
+  teamBonus: 0.1
+  soloBonus: 0.258
+  elementBonus: 0.15

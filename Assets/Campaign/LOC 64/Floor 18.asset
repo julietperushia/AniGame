@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: a4f2eab4d845c9a46b0d425449b44ef6, type: 3}
   element: 2
   rarity: 8
-  talent: {fileID: 11400000, guid: 79b2609231f563c47adbf168ead1b903, type: 2}
-  talent2: {fileID: 11400000, guid: 508904521b49d904ea758ea9f254334f, type: 2}
+  talent: {fileID: 11400000, guid: eab17026203253b4a8045f2a325aee14, type: 2}
+  talent2: {fileID: 11400000, guid: 2aeb22294aa6e1546a08f7328a127752, type: 2}
   health: 900
   defense: 187
   attack: 256
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'BLEACH: Thousand-Year Blood War - The Calamity'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b910-cAC9g4i208Ou.png
   characterId: b910-cAC9g4i208Ou
+  hidden: 0
+  teamSlot: 0

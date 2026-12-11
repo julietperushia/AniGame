@@ -90,6 +90,9 @@ Columns, generator behaviour and validation: [tech/data-pipeline.md](../tech/dat
 
 - The sheet has **no ELEMENT column**, so enemy elements come from a hash of the character's name
   ([elements.md](elements.md#campaign-enemies)).
-- 37 of the 74 talents appear on enemies: the sheet predates the second talent pack.
+- **Talents don't come from the sheet** (its TALENT column is ignored): every enemy's talent is picked from a hash
+  of the character's name, God enemies get an active + a passive (`CampaignGenerator.AssignTalents`). LOC 1–40 use
+  the 74 older talents; **LOC 41–100 use all 88** and the generator makes sure every talent appears there
+  (`EnsureEveryTalent`, Dec 2026; bridge `campaigntalents[:apply]` re-assigns only LOC 41–100).
 - Changing the sheet changes the database's data version; saves are **kept and updated** (with a backup), and
   cleared floors carry over by LOC and floor number ([save-format.md](../tech/save-format.md#versioning-and-resets)).

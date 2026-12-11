@@ -15,7 +15,11 @@ MonoBehaviour:
   talentName: Guts
   autoDescription: 1
   description: Once per battle, survive a hit that would knock you out with 1 HP
-    left, then gain +30% ATK for 5 turns.
+    left. Then remove your Burn and Poison (with neither on you, gain a barrier of
+    6% of your max HP for 1 turn instead), and gain +40% (Max 48%) ATK and +39% Lifesteal
+    for 3 turns.
   surviveHp: 1
-  atkBonus: 30
-  turns: 5
+  atkBonus: 40
+  lifestealBonus: 39
+  turns: 3
+  barrierPercent: 0.06

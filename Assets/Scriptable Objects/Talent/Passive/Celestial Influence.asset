@@ -15,6 +15,8 @@ MonoBehaviour:
   talentName: Celestial Influence
   autoDescription: 1
   description: Start the battle with +40% (Max 48%) Mana Regeneration, while the
-    enemy's Mana Regeneration is reduced by 40% (Max 48%).
+    enemy's Mana Regeneration is reduced by 40% (Max 48%). Every time you or the
+    enemy gain Mana, the enemy takes true damage equal to 100% of the Mana gained.
   regenBonusPercent: 40
   penaltyPercent: 40
+  manaDamage: 1

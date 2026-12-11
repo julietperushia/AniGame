@@ -17,7 +17,7 @@ MonoBehaviour:
   element: 8
   rarity: 8
   talent: {fileID: 11400000, guid: 43dbd674abfda9b4ea6d1f1e745f83db, type: 2}
-  talent2: {fileID: 11400000, guid: 9c0904e44ac2ac941af804e6f22309e2, type: 2}
+  talent2: {fileID: 11400000, guid: c6faec6b03a59314aa4ee9435cbda18f, type: 2}
   health: 3770
   defense: 121
   attack: 117
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'JoJo''s Bizarre Adventure: Diamond is Unbreakable'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b4003-gWDSEGbeOAll.png
   characterId: b4003-gWDSEGbeOAll
+  hidden: 0
+  teamSlot: 0

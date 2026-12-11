@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VengeanceATK
   talentName: Vengeance ATK
   autoDescription: 1
-  description: 'Deal true damage equal to 18% (Max 21.6%) of the enemy''s ATK: the
+  description: 'Deal true damage equal to 15% (Max 18%) of the enemy''s ATK: the
     stronger its ATK, the harder this hits. Mana cost: 100.'
   manaCost: 100
-  percent: 0.18
+  percent: 0.15

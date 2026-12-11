@@ -36,6 +36,21 @@ public class BattleEngine
     /// <summary>Card whose turn is being executed (used to attribute damage events).</summary>
     public CardRuntime CurrentActor { get; private set; }
 
+    /// <summary>The fighter whose active talent is running right now (Mirror Coat, Blind's skill fumble...), or null.</summary>
+    public CardRuntime ActiveCaster { get; private set; }
+
+    /// <summary>True while the stat rules (Purify, Chaotic, Blackhole...) rewrite the stats of a talent call.</summary>
+    public bool InStatRules { get; private set; }
+
+    /// <summary>True while a Chaotic card heals from reversed stats (no new Chaotic heal from what that heal causes).</summary>
+    public bool ChaoticHealing { get; private set; }
+
+    /// <summary>True while Spell Echo re-casts an active (it costs nothing: Overcharge spends no Mana then).</summary>
+    public bool Echoing { get; private set; }
+
+    /// <summary>Counts every card turn of the battle (Spell Echo: once per turn).</summary>
+    public int TurnIndex { get; private set; }
+
     CardRuntime first;
     CardRuntime second;
     int turnInRound; // 0 = first card acts next, 1 = second card acts next
@@ -161,6 +176,7 @@ public class BattleEngine
     {
         if (!attacker.IsAlive || !defender.IsAlive) return;
         CurrentActor = attacker;
+        TurnIndex++;
 
         var ts = Emit(BattleEventType.TurnStart, attacker, defender);
         ts.text = $"{attacker.DisplayName}'s turn";
@@ -172,6 +188,7 @@ public class BattleEngine
         {
             var skip = Emit(BattleEventType.TurnSkipped, attacker, defender);
             skip.text = $"<color=#FFE14D>{attacker.DisplayName} is {attacker.skipReason ?? "stunned"} and skips the turn!</color>";
+            if (defender.IsAlive) RunTalents(defender, attacker, t => t.OnEnemyWhiff(defender, attacker)); // Opportunist
             attacker.TickBuffs();
             StatusEffects.EndOfTurn(attacker);
             return;
@@ -194,7 +211,7 @@ public class BattleEngine
                 var sk = Emit(BattleEventType.SkillActivated, attacker, defender);
                 sk.text = $"<color=#6FD3FF>{attacker.DisplayName} uses <b>{active.DisplayName}</b>!</color>";
                 sk.skill = active;
-                Guarded(attacker, active, () => active.Activate(attacker, defender));
+                CastActive(attacker, defender, active);
                 usedSkill = true;
                 if (defender.IsAlive && attacker.IsAlive)
                     RunTalents(defender, attacker, t => t.OnEnemySkill(defender, attacker));
@@ -332,6 +349,7 @@ public class BattleEngine
         if (!team.IsAlive || !foe.IsAlive) return;
         team.currentMember = m;
         CurrentActor = team;
+        TurnIndex++;
 
         var ts = Emit(BattleEventType.TurnStart, team, foe);
         ts.text = $"{m.name} ({team.DisplayName}) - SPD {m.Speed(team)}";
@@ -348,6 +366,8 @@ public class BattleEngine
         {
             var skip = Emit(BattleEventType.TurnSkipped, team, foe);
             skip.text = $"<color=#FFE14D>{m.name} is {team.skipReason ?? "stunned"} and skips the turn!</color>";
+            if (foe.IsAlive) RunTalents(foe, team, t => t.OnEnemyWhiff(foe, team)); // Opportunist
+            team.currentMember = m;
             if (last) EndTeamRound(team);
             return;
         }
@@ -369,7 +389,7 @@ public class BattleEngine
                 var sk = Emit(BattleEventType.SkillActivated, team, foe);
                 sk.text = $"<color=#6FD3FF>{m.name} uses <b>{active.DisplayName}</b>! ({cost} mana)</color>";
                 sk.skill = active;
-                Guarded(team, active, () => active.Activate(team, foe));
+                CastActive(team, foe, active);
                 team.currentMember = m; // a talent may have switched the acting card (Counter Stance...)
                 usedSkill = true;
                 if (foe.IsAlive && team.IsAlive)
@@ -418,6 +438,7 @@ public class BattleEngine
         public bool skillHit;    // hit from an active talent (Flurry, Assassinate): no blind/hypnotize/charge checks
         public bool forceCrit;
         public bool unevadable;
+        public bool bonus;       // Opportunist's free strike: can't be countered and doesn't trigger Opportunist again
         public static AttackOptions Normal => new AttackOptions();
     }
 
@@ -443,6 +464,7 @@ public class BattleEngine
     public bool TryEvadeSkill(CardRuntime defender)
     {
         if (defender == null || !defender.IsAlive || !defender.counterStance || defender.sleepTurns > 0 || defender.frozen) return false;
+        if (defender.markedTurns > 0) return false; // True Sight's mark: nothing can be evaded
         if (!BattleRandom.Chance(GameRules.EvadeChance(defender.evasion))) return false;
         var attacker = defender.opponent;
         var ev = Emit(BattleEventType.Evaded, attacker, defender);
@@ -462,6 +484,40 @@ public class BattleEngine
     {
         if (attacker == null || defender == null || !attacker.IsAlive || !defender.IsAlive) return;
         NormalAttack(attacker, defender, options ?? new AttackOptions { skillHit = true });
+    }
+
+    /// <summary>Casts an active talent (the mana is already paid), then runs the caster's after-cast talents (Spell Echo, Mana Conduit).</summary>
+    void CastActive(CardRuntime caster, CardRuntime foe, ActiveTalent active)
+    {
+        var prev = ActiveCaster;
+        ActiveCaster = caster;
+        var member = caster.currentMember;
+        try { Guarded(caster, active, () => active.Activate(caster, foe)); }
+        finally { ActiveCaster = prev; }
+        caster.currentMember = member;
+        if (caster.IsAlive && foe.IsAlive) RunTalents(caster, foe, t => t.OnOwnSkill(caster, foe, active));
+        caster.currentMember = member;
+    }
+
+    /// <summary>Spell Echo: casts an active talent again at once, at a share of its power, for free.</summary>
+    public void EchoSkill(CardRuntime caster, CardRuntime foe, ActiveTalent active, float power)
+    {
+        if (caster == null || foe == null || active == null || !caster.IsAlive || !foe.IsAlive) return;
+        bool can = false;
+        try { can = active.CanActivate(caster, foe); } catch (Exception ex) { Debug.LogException(ex); }
+        if (!can) return;
+        var e = Emit(BattleEventType.SkillActivated, caster, foe);
+        e.text = $"<color=#B388FF>[Spell Echo] {active.DisplayName} echoes at {power * 100f:0}% power!</color>";
+        e.skill = active;
+        float prevMul = caster.powerMultiplier;
+        caster.powerMultiplier = prevMul * Mathf.Max(0.05f, power);
+        var prev = ActiveCaster;
+        ActiveCaster = caster;
+        var member = caster.currentMember;
+        bool wasEcho = Echoing;
+        Echoing = true;
+        try { Guarded(caster, active, () => active.Activate(caster, foe)); }
+        finally { ActiveCaster = prev; caster.powerMultiplier = prevMul; caster.currentMember = member; Echoing = wasEcho; }
     }
 
     /// <summary>Runs a talent that was just added in battle (Mimic, Gamble) as if the battle had started.</summary>
@@ -493,22 +549,35 @@ public class BattleEngine
     void NormalAttack(CardRuntime attacker, CardRuntime defender, AttackOptions opt)
     {
         opt = opt ?? AttackOptions.Normal;
+        attacker.lastAttackLanded = false;
         RunTalents(attacker, defender, t => t.OnBeforeAttack(attacker, defender), true);
         if (!attacker.IsAlive || !defender.IsAlive) return;
 
-        float elementMul = DamageCalculator.ElementMul(attacker, defender);
-        bool plain = !opt.skillHit && !opt.counter;
+        // Bleed (Hemorrhage): every normal attack the bleeding card makes opens one stack
+        if (!opt.skillHit && attacker.bleedStacks > 0)
+        {
+            attacker.bleedStacks--;
+            int bleed = Mathf.Max(1, Mathf.RoundToInt(attacker.maxHealth * attacker.bleedPercent));
+            BattleLog.Status(attacker, $"<color=#E53935>[Bleed] {attacker.ActorName} bleeds as it attacks ({attacker.bleedStacks} stacks left)</color>");
+            attacker.TakeTrueDamage(bleed, DamageKind.Bleed);
+            if (!attacker.IsAlive) return;
+        }
 
-        // Hypnotize: chance to hit itself instead
+        float elementMul = DamageCalculator.ElementMul(attacker, defender);
+        bool plain = !opt.skillHit && !opt.counter && !opt.bonus;
+
+        // Hypnotize: chance to hit itself instead (stacks drop by one)
         if (plain && attacker.hypnoStacks > 0 && BattleRandom.Chance(attacker.hypnoChancePerStack * attacker.hypnoStacks))
         {
-            int self = Mathf.Max(1, Mathf.RoundToInt(DamageCalculator.NormalAttack(attacker, attacker, false) * attacker.hypnoSelfDamage));
-            attacker.hypnoStacks = 0;
-            attacker.hypnoImmuneTurns = attacker.hypnoImmuneAfter;
+            // 3v3: the confused card hits with its full strength (no team scale), so it really hurts a 3-card pool
+            float raw = DamageCalculator.NormalAttack(attacker, attacker, false) / Mathf.Max(0.01f, DamageCalculator.TeamScale(attacker));
+            int self = Mathf.Max(1, Mathf.RoundToInt(raw * attacker.hypnoSelfDamage));
+            attacker.hypnoStacks = Mathf.Max(0, attacker.hypnoStacks - 1);
+            attacker.hypnoImmuneTurns = attacker.hypnoImmuneAfter + 1; // the end of this turn already counts one
             var hy = Emit(BattleEventType.Info, attacker, attacker);
             hy.tag = "hypno";
-            hy.text = $"<color=#BA68C8>[Hypnotize] {attacker.DisplayName} attacks itself!</color>";
-            attacker.TakeDamage(self, DamageKind.Normal);
+            hy.text = $"<color=#BA68C8>[Hypnotize] {attacker.ActorName} attacks itself!</color>";
+            attacker.TakeSelfDamage(self, DamageKind.Normal, false);
             return;
         }
 
@@ -541,14 +610,14 @@ public class BattleEngine
         // Blind: chance to miss
         if (plain && attacker.blindTurns > 0 && BattleRandom.Chance(attacker.blindMissChance))
         {
-            Missed(attacker, defender, elementMul, $"<color=#B0BEC5>{attacker.DisplayName} is blinded and misses!</color>", true);
+            Missed(attacker, defender, elementMul, $"<color=#B0BEC5>{attacker.DisplayName} is blinded and misses!</color>", true, opt);
             return;
         }
 
         // Charge Strike: xN and (by default) can't be evaded
         float mult = opt.multiplier;
         bool unevadable = opt.unevadable;
-        if (!opt.skillHit && !opt.counter && attacker.chargeStrikeReady)
+        if (plain && attacker.chargeStrikeReady && (attacker.chargeOwner == null || attacker.chargeOwner == attacker.currentMember)) // 3v3: the charging card's attack
         {
             attacker.chargeStrikeReady = false;
             mult *= attacker.chargeStrikeMultiplier;
@@ -556,18 +625,22 @@ public class BattleEngine
         }
 
         // Crit is rolled first so a Precision card's critical hits can skip the evasion check.
-        bool isCrit = opt.forceCrit || BattleRandom.Chance(attacker.ActingCritRate);
-        bool canEvade = !unevadable && !(isCrit && attacker.critIgnoresEvasion) && defender.sleepTurns <= 0 && !defender.frozen;
+        // True Sight's mark: the marker's normal attacks crit more often, and nothing can be evaded
+        int critRate = attacker.ActingCritRate;
+        if (!opt.skillHit && defender.markedTurns > 0 && (defender.markOwner == null || defender.markOwner == attacker.currentMember)) critRate = Mathf.Min(100, critRate + defender.markCritBonus);
+        bool isCrit = opt.forceCrit || BattleRandom.Chance(critRate);
+        bool canEvade = !unevadable && defender.markedTurns <= 0 && !(isCrit && attacker.ActingCritIgnoresEvasion) && defender.sleepTurns <= 0 && !defender.frozen;
 
         // Evasion: the defender's rating goes through the diminishing-returns curve (max 75%)
         if (canEvade && BattleRandom.Chance(GameRules.EvadeChance(defender.evasion)))
         {
-            Missed(attacker, defender, elementMul, $"<color=#C9D1DC>{defender.DisplayName} evaded the attack!</color>", false);
+            Missed(attacker, defender, elementMul, $"<color=#C9D1DC>{defender.DisplayName} evaded the attack!</color>", false, opt);
             defender.GainMana(5);
             RunTalents(defender, attacker, t => t.OnEvade(defender, attacker));
-            if (!opt.counter) CounterStrike(defender, attacker);
+            if (!opt.counter && !opt.bonus) CounterStrike(defender, attacker);
             return;
         }
+        attacker.lastAttackLanded = true;
 
         int damage = Mathf.RoundToInt(DamageCalculator.NormalAttack(attacker, defender, isCrit) * mult) + chargeBonus;
         if (attacker.slayerPercent > 0f) // part of the attack, so 3v3 scales it like the rest of the hit
@@ -579,13 +652,14 @@ public class BattleEngine
 
         // Endurance: less damage from normal attacks, part of the blocked damage is reflected as true damage
         // (Piercing Edge weakens the reduction)
-        int reflect = 0;
+        int reflect = 0, enduranceBlocked = 0;
         if (defender.hasEndurance)
         {
             int original = damage;
             float keep = 1f - Mathf.Clamp01(defender.enduranceReduction) * (1f - Mathf.Clamp01(attacker.reductionPierce));
             damage = Mathf.Max(1, Mathf.RoundToInt(original * keep));
-            reflect = Mathf.RoundToInt((original - damage) * defender.enduranceReflect);
+            enduranceBlocked = original - damage;
+            reflect = Mathf.RoundToInt(enduranceBlocked * defender.enduranceReflect);
         }
 
         foreach (var dt in defender.talents.ToArray())
@@ -604,6 +678,8 @@ public class BattleEngine
         // Infernus: part of the damage is dealt as true damage, and half of it heals the attacker
         int trueDamage = attacker.infernusPercent > 0f ? Mathf.RoundToInt(damage * attacker.infernusPercent) : 0;
         float reductionScale = 1f - Mathf.Clamp01(attacker.reductionPierce);
+        bool wasFull = attacker.fullScale;
+        attacker.fullScale = true; // the hit is already team-scaled: its true part and its healing aren't cut again
         int dealt = defender.TakeDamage(Mathf.Max(1, damage - trueDamage), isCrit ? DamageKind.Critical : DamageKind.Normal, reductionScale);
         if (trueDamage > 0 && defender.IsAlive)
         {
@@ -611,19 +687,32 @@ public class BattleEngine
             dealt += td;
             if (attacker.infernusHeal > 0f) attacker.Heal(Mathf.RoundToInt(td * attacker.infernusHeal));
         }
+        attacker.fullScale = wasFull;
         attacker.lastDamageDealt = dealt;
         attacker.lastAttackWasCrit = isCrit;
+        if (enduranceBlocked > 0 && attacker.IsAlive) attacker.ShatterHeal(enduranceBlocked); // Shatter Shield: what Endurance stopped
 
         if (reflect > 0 && attacker.IsAlive)
         {
-            BattleLog.Status(attacker, $"<color=#6FD3FF>[Endurance] {defender.DisplayName} reflects {reflect} damage!</color>");
-            attacker.TakeTrueDamage(reflect, DamageKind.Reflect);
+            if (attacker.suppressReflect)
+            {
+                BattleLog.Status(attacker, $"<color=#FFCC80>[Shatter Shield] {attacker.DisplayName} ignores the Endurance reflect</color>");
+                attacker.ShatterHeal(reflect);
+            }
+            else
+            {
+                BattleLog.Status(attacker, $"<color=#6FD3FF>[Endurance] {defender.DisplayName} reflects {reflect} damage!</color>");
+                attacker.TakeTrueDamage(reflect, DamageKind.Reflect);
+            }
         }
 
-        // Lifesteal (Blood Surge / Bloodthirster)
-        if (attacker.lifesteal > 0 && dealt > 0 && attacker.IsAlive)
+        // Lifesteal (Blood Surge / Bloodthirster / Guts / Blood Pact)
+        int lifesteal = attacker.ActingLifesteal;
+        if (lifesteal > 0 && dealt > 0 && attacker.IsAlive)
         {
-            attacker.Heal(dealt * attacker.lifesteal / 100);
+            attacker.fullScale = true;
+            attacker.Heal(dealt * lifesteal / 100);
+            attacker.fullScale = wasFull;
         }
 
         // Defender gains mana when hit
@@ -636,7 +725,7 @@ public class BattleEngine
         AfterAnyAttack(attacker, defender);
     }
 
-    void Missed(CardRuntime attacker, CardRuntime defender, float elementMul, string text, bool miss)
+    void Missed(CardRuntime attacker, CardRuntime defender, float elementMul, string text, bool miss, AttackOptions opt = null)
     {
         attacker.lastDamageDealt = 0;
         attacker.lastAttackWasCrit = false;
@@ -645,7 +734,24 @@ public class BattleEngine
         ev.miss = miss;
         ev.text = text;
         RunTalents(attacker, defender, t => t.OnAttackMissed(attacker, defender), true);
+        BlindPenalty(attacker, defender);
+        // Opportunist: the defender strikes back for free (not after its own free strike or a counter, so it can't loop)
+        if (defender.IsAlive && attacker.IsAlive && (opt == null || (!opt.bonus && !opt.counter)))
+            RunTalents(defender, attacker, t => t.OnEnemyWhiff(defender, attacker));
         AfterAnyAttack(attacker, defender);
+    }
+
+    /// <summary>Blind: a blinded card that misses (blind miss or evaded) loses Mana, feeds its opponent and takes true damage.</summary>
+    void BlindPenalty(CardRuntime attacker, CardRuntime defender)
+    {
+        if (attacker.blindTurns <= 0 || !attacker.IsAlive) return;
+        if (attacker.blindManaLoss <= 0 && attacker.blindManaGain <= 0 && attacker.blindMissDamage <= 0) return;
+        int lost = Mathf.Min(attacker.mana, Mathf.Max(0, attacker.blindManaLoss));
+        attacker.mana -= lost;
+        var b = Emit(BattleEventType.Info, defender, attacker);
+        b.text = $"<color=#B0BEC5>[Blind] {attacker.ActorName} stumbles: -{lost} Mana" + (attacker.blindManaGain > 0 ? $", {defender.DisplayName} +{attacker.blindManaGain} Mana" : "") + "</color>";
+        if (attacker.blindManaGain > 0 && defender.IsAlive) defender.GainMana(attacker.blindManaGain);
+        if (attacker.blindMissDamage > 0 && attacker.IsAlive) attacker.TakeTrueDamage(attacker.blindMissDamage, DamageKind.True);
     }
 
     void AfterAnyAttack(CardRuntime attacker, CardRuntime defender)
@@ -661,7 +767,13 @@ public class BattleEngine
     void GainTurnMana(CardRuntime attacker, bool usedSkill)
     {
         // Mana per action: 10 after a skill, otherwise ceil(80 / round) + 20 (fills fast early, slower later).
-        int manaGain = usedSkill ? 10 : Mathf.CeilToInt(80f / Mathf.Max(1, Round)) + 20;
+        int full = Mathf.CeilToInt(80f / Mathf.Max(1, Round)) + 20;
+        int manaGain = usedSkill ? 10 : full;
+        if (attacker.turnManaShare > 0f) // Flurry: every hit counts as an attack (a share of a no-skill turn's Mana each)
+        {
+            manaGain = Mathf.RoundToInt(full * attacker.turnManaShare);
+            attacker.turnManaShare = 0f;
+        }
         attacker.GainManaWithRegen(manaGain);
     }
 
@@ -748,8 +860,28 @@ public class BattleEngine
         CurrentActor = previous;
         owner.talentPower = prevPower;
         var swallowed = new List<Swallowed>();
-        ApplyStatRules(Player, a, owner, swallowed);
-        ApplyStatRules(Enemy, b, owner, swallowed);
+        bool wasInRules = InStatRules;
+        InStatRules = true;
+        try
+        {
+            ApplyStatRules(Player, a, owner, swallowed);
+            ApplyStatRules(Enemy, b, owner, swallowed);
+        }
+        finally { InStatRules = wasInRules; }
+        foreach (var c in new[] { Player, Enemy })
+        {
+            if (c.pendingAttack != 0) { c.attack += c.pendingAttack; c.pendingAttack = 0; } // Purify's reward
+            if (c.pendingChaoticHeal > 0 && c.IsAlive)
+            {
+                int h = c.pendingChaoticHeal;
+                c.pendingChaoticHeal = 0;
+                BattleLog.Status(c, $"<color=#FF4081>[Chaotic] {c.DisplayName} feeds on the reversed stats</color>");
+                bool was = ChaoticHealing;
+                ChaoticHealing = true; // a stat change caused by this heal (Rot) doesn't feed Chaotic again
+                try { c.Heal(h); }
+                finally { ChaoticHealing = was; }
+            }
+        }
         foreach (var s in swallowed)
         {
             if (s.to == null || !s.to.IsAlive || s.atk + s.def + s.spd + s.hp <= 0) continue;
@@ -783,6 +915,7 @@ public class BattleEngine
         }
 
         bool chaotic = Player.HasTalent<Chaotic>() || Enemy.HasTalent<Chaotic>();
+        if (chaotic) Chaotic.QueueHeal(Player, Enemy, dAtk, dBonusAtk, dDef, dBonusDef, dSpd, dHp);
         if (chaotic) { dAtk = -dAtk; dBonusAtk = -dBonusAtk; dDef = -dDef; dBonusDef = -dBonusDef; dSpd = -dSpd; dHp = -dHp; }
         // Blackhole: the enemy's gains are swallowed (part of them goes to the Blackhole card), the owner keeps half of its own
         float kept = Blackhole.GainKept(card);
@@ -887,6 +1020,19 @@ public static class DamageCalculator
         return Mathf.Min(1f, GameRules.TeamAttackScale * 3f / Mathf.Max(1, attacker.members.Count));
     }
 
+    /// <summary>
+    /// 3v3 talent scale (Dec 2026): skill / true damage a team deals and the healing of its own actives, x0.33 for 3 cards.
+    /// Only team against team (Hidden Location, NPCs, simulator): Boss fights keep their own tuning (the boss acts alone,
+    /// and the gates were balanced around the team's full talents).
+    /// </summary>
+    public static float SkillScale(CardRuntime c)
+    {
+        if (c == null || !c.IsTeam) return 1f;
+        var foe = c.opponent;
+        if (foe == null || !foe.IsTeam || foe.members.Count < 2 || c.members.Count < 2) return 1f;
+        return Mathf.Min(1f, GameRules.TeamSkillScale * 3f / Mathf.Max(1, c.members.Count));
+    }
+
     /// <summary>Normal attack damage that rolls its own crit.</summary>
     public static int NormalAttack(CardRuntime attacker, CardRuntime defender, out bool isCrit)
     {
@@ -939,6 +1085,8 @@ public static class DamageCalculator
             foreach (var m in defender.members) sum += ElementSystem.GetElementMultiplier(atk, m.element);
             return sum / defender.members.Count;
         }
-        return ElementSystem.GetElementMultiplier(atk, defender.element);
+        float mul = ElementSystem.GetElementMultiplier(atk, defender.element);
+        if (mul > 1.01f && attacker.harmonyElementBonus > 0f) mul += attacker.harmonyElementBonus; // Harmony (1v1)
+        return mul;
     }
 }

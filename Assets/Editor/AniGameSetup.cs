@@ -169,10 +169,11 @@ public static class AniGameSetup
     public static string ApplyProjectSettings()
     {
         PlayerSettings.runInBackground = true;
+        PlayerSettings.resizableWindow = true; // windowed mode: half the screen, drag the edges to resize (Dec 2026)
         if (string.IsNullOrEmpty(PlayerSettings.productName) || PlayerSettings.productName == "New Unity Project")
             PlayerSettings.productName = "AniGame";
         AssetDatabase.SaveAssets();
-        return "Project settings: Run In Background enabled.";
+        return "Project settings: Run In Background and Resizable Window enabled.";
     }
 
     // ------------------------------------------------------------------ 1. talents

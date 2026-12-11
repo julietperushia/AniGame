@@ -246,7 +246,7 @@ public static class HiddenLocationGenerator
     public static int BuildAssets(List<Row> rows = null, StringBuilder log = null)
     {
         rows = rows ?? (File.Exists(SheetPath) ? ReadSheet() : new List<Row>());
-        var pool = CampaignGenerator.TalentPool();
+        var pool = CampaignGenerator.TalentPoolFor(1, CampaignGenerator.TalentPool()); // without talent pack 3 (Dec 2026): the Hidden floors keep their talents; the endless floors use every talent
         CardImporter.CreateFolderRecursive(Folder);
         var db = AssetDatabase.LoadAssetAtPath<CardDatabase>(DatabasePath);
         if (db == null) { log?.Append("[no CardDatabase] "); return 0; }

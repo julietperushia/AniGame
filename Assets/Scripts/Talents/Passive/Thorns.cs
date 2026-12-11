@@ -15,6 +15,12 @@ public class Thorns : PassiveTalent
     public override void OnHitTaken(CardRuntime self, CardRuntime attacker, int damage, bool crit)
     {
         if (damage <= 0 || attacker == null || !attacker.IsAlive) return;
+        if (attacker.suppressReflect) // Shatter Shield
+        {
+            BattleLog.Passive(self, $"<color=#FFCC80>[Shatter Shield] {attacker.DisplayName} ignores the Thorns</color>");
+            attacker.ShatterHeal(Mathf.Max(1, Mathf.RoundToInt(damage * Scaled(crit ? critReflect : reflect, self)))); // the blocked prick heals
+            return;
+        }
         int back = Mathf.Max(1, Mathf.RoundToInt(damage * Scaled(crit ? critReflect : reflect, self)));
         BattleLog.Passive(self, $"<color=#9CCC65>[Thorns] {back} damage pricks {attacker.DisplayName}</color>");
         attacker.TakeTrueDamage(back, DamageKind.Reflect);

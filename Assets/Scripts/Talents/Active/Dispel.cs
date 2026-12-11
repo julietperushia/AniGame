@@ -32,7 +32,14 @@ public class Dispel : ActiveTalent
         if (enemy.regenerationStacks > 0) { n += enemy.regenerationStacks; enemy.regenerationStacks = 0; }
         if (enemy.hasEndurance) { enemy.hasEndurance = false; enemy.enduranceTurns = 0; n++; }
         if (enemy.shield > 0) { enemy.shield = 0; enemy.shieldTurns = 0; enemy.shieldBurst = 0; n++; }
-        if (enemy.lifesteal > 0) { enemy.lifesteal = 0; n++; }
+        if (enemy.lifesteal > 0 || enemy.lifestealTimed > 0) { enemy.lifesteal = 0; enemy.lifestealTimed = 0; enemy.lifestealTurns = 0; n++; }
+        if (enemy.IsTeam) // 3v3: buffs an active gave one card (Precision, Blood Pact)
+            foreach (var m in enemy.members)
+            {
+                if (m.bonusCrit > 0 || m.bonusCritDamage > 0) { m.bonusCrit = 0; m.bonusCritDamage = 0; n++; }
+                if (m.critIgnoresEvasion) { m.critIgnoresEvasion = false; n++; }
+                if (m.lifestealTimed > 0) { m.lifestealTimed = 0; m.lifestealTurns = 0; n++; }
+            }
         if (enemy.debuffImmuneTurns > 0) { enemy.debuffImmuneTurns = 0; n++; }
         if (enemy.momentumStacks > 0) { enemy.momentumStacks = 0; n++; }
         BattleLog.Info($"<color=#B39DDB>[Dispel] {n} buff(s) stripped from {enemy.DisplayName}</color>");

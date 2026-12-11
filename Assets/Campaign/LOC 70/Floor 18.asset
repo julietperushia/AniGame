@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 1799e0fe123aef1448da8463019b8145, type: 3}
   element: 8
   rarity: 8
-  talent: {fileID: 11400000, guid: 8eeb5124909b5004ebd188cbc47691d3, type: 2}
-  talent2: {fileID: 11400000, guid: c6faec6b03a59314aa4ee9435cbda18f, type: 2}
+  talent: {fileID: 11400000, guid: 34e40149a749c454fa8e9cd6eac968f5, type: 2}
+  talent2: {fileID: 11400000, guid: 87061fea3fa978b4fa1fe4efb28fcc84, type: 2}
   health: 1090
   defense: 117
   attack: 85
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Hajime no Ippo: The Fighting!'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/15978.jpg
   characterId: 15978
+  hidden: 0
+  teamSlot: 0

@@ -17,5 +17,8 @@ MonoBehaviour:
   description: 'Does nothing by itself... but any card that gets it from another
     talent (copied by Mimic, drawn by Gamble, or any other way) instantly takes true
     damage equal to 30% of its max HP. Mimic can''t keep it: every Mimic cast copies
-    it again and pays again.'
+    it again and pays again. A Mimic on your own side copies this talent instead
+    of an enemy''s, and the price is paid by the enemy: 15% (Max 18%) of its max
+    HP as true damage per copy.'
   copyPenalty: 0.3
+  allyCopyShare: 0.5

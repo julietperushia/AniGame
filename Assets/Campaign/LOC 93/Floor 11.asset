@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 2e30feb5874be13419b2dec08614908e, type: 3}
   element: 1
   rarity: 8
-  talent: {fileID: 11400000, guid: 9e5badc47ad033747a49fcf5d904d314, type: 2}
-  talent2: {fileID: 11400000, guid: c6faec6b03a59314aa4ee9435cbda18f, type: 2}
+  talent: {fileID: 11400000, guid: 50615731e2803ec4fadcf6fe583a2663, type: 2}
+  talent2: {fileID: 11400000, guid: 867c5627cf5762b49ad8a319f715b76a, type: 2}
   health: 6460
   defense: 98
   attack: 248
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: MILGRAM The Second Trial
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b205427-XMtZ2Ya9ahF5.jpg
   characterId: b205427-XMtZ2Ya9ahF5
+  hidden: 0
+  teamSlot: 0

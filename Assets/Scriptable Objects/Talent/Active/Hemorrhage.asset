@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02672a2e04343db47adb8fc21b9ccaca, type: 3}
+  m_Name: Hemorrhage
+  m_EditorClassIdentifier: Assembly-CSharp::Hemorrhage
+  talentName: Hemorrhage
+  autoDescription: 1
+  description: 'Give the enemy 4 Bleed stacks (max 8). Every time it makes a normal
+    attack, one stack opens: it takes true damage equal to 3.13% (Max 3.76%) of its
+    max HP. Mana cost: 100.'
+  manaCost: 100
+  stacks: 4
+  bleedPercent: 0.0313
+  maxStacks: 8

@@ -8,7 +8,7 @@ Status as of **2026-12-10** (working tree). Update this file when a feature chan
 |---|---|---|---|
 | Core | Character creation and editing (+ own name / picture per card) | ✅ Done | |
 | Core | 1v1 battle engine + animated playback | ✅ Done | Seedable; x1 / x1.5; PAUSE with log, RETRY, EXIT |
-| Core | 74 talents, 9 elements, status effects | ✅ Done | Descriptions generated from the numbers |
+| Core | 88 talents, 9 elements, status effects | ✅ Done | Descriptions generated from the numbers |
 | Core | Campaign: 100 LOCs, 2,358 floors, the Spire | ✅ Done | LOC 80+ enemies +10% |
 | Upgrades | Fusion, auto merge, card materials / exchange | ✅ Done | |
 | Upgrades | Rerolls with preview, KEEP; one card = one build | ✅ Done | Dec 2026 |
@@ -51,7 +51,7 @@ In priority order. Suggestions, not commitments.
 | 1 | The battle screen's header says team cards fight as a relay, but only the active slot fights in 1v1 | `UI/BattleScreen.cs:10` | Low (misleading comment, or a missing feature) |
 | 2 | `Packages/manifest.json` needs a local package at `D:/exe/Antigravity-IDE-main/...` | `Packages/manifest.json` | Medium: the project won't open cleanly on another machine |
 | 3 | `SampleScene` is still in the build settings but nothing uses it | `ProjectSettings/EditorBuildSettings.asset` | Low |
-| 4 | Only 37 of the 74 talents appear on campaign enemies (the sheet predates the second talent pack) | `Assets/Data/campaign.csv` | Low (content) |
+| 4 | ~~Only 37 of the 74 talents appear on campaign enemies~~ Done 11 Dec: talents come from a name hash over the pool; LOC 41–100 have all 88 | `Editor/CampaignGenerator.cs` | Done |
 | 5 | The save integrity key is a constant in source: it only deters casual editing | `Data/PlayerProfile.cs` | Low for single-player |
 | 6 | Company name is still `DefaultCompany` (part of the save path) | Player Settings | High before a public release |
 | 7 | The Visual Scripting package logs "couldn't find visual scripting package" errors on domain reload | Package | Noise only |

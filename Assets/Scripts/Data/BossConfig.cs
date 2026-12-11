@@ -78,7 +78,8 @@ public class BossConfig
     public static void Reload() => current = null;
     public static string SaveCurrent() => JsonConfig.Save(FileName, Current);
 
-    public BossGate Gate(int number) => number >= 1 && number <= gates.Count ? gates[number - 1] : null;
+    /// <summary>Gate 1..gates.Count as designed; above that the endless gates (Dec 2026), each 2% stronger.</summary>
+    public BossGate Gate(int number) => number >= 1 && number <= gates.Count ? gates[number - 1] : Endless.Gate(this, number);
 
     static string ActiveOf(Card c) => c == null ? "" : c.talent != null && c.talent.IsActive ? c.talent.DisplayName : c.talent2 != null && c.talent2.IsActive ? c.talent2.DisplayName : "";
     static string PassiveOf(Card c) => c == null ? "" : c.talent2 != null && !c.talent2.IsActive ? c.talent2.DisplayName : c.talent != null && !c.talent.IsActive ? c.talent.DisplayName : "";

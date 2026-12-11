@@ -117,6 +117,10 @@ assistant drive the open editor through files:
 | `talentsync`, `talentdesc[:Name]` | Sync / print talent descriptions (`talentsync` also saves unsaved Inspector edits) |
 | `release…`, `makesetup[:version]`, `findiscc`, `seticon`, `articon` | Release build / Setup.exe / where Inno Setup was found / apply the game icon / regenerate the Clone Orb icon |
 | `configreload`, `configsave[:reset]` | Re-read the JSON configs after editing them by hand / write them (or the defaults) |
+| `talenticons` | Generates icons only for talents that have none (new talents); other art untouched |
+| `skillscale[:x]` | Simulator override of `GameBalance.teamSkillScale` (empty = the asset's value); not saved |
+| `endlesstest[:battles]` | The first endless Boss gates and Hidden floors, and how random max God teams do against them |
+| `campaigntalents[:apply]` | Re-assigns the talents of campaign LOC 41–100 from the full pool so every talent appears (LOC 1–40 untouched); without `apply` only reports |
 | `uniquetest`, `savetest` | Unique cards + clones + rolls checks on a fake save / export-import round trip |
 | `open:Scene`, `play`, `stop`, `tick:on\|off` | Scenes and Play mode (`tick` keeps frames advancing in the background) |
 | `shot:name`, `render:name[@WxH]`, `worldshot:name` | Screenshot (works unfocused) / render the UI canvases / camera + canvases → `Logs/AniGameBridge/<name>.png` |

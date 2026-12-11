@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 4b1f773b9d0c43344a706138c9d03319, type: 3}
   element: 3
   rarity: 7
-  talent: {fileID: 11400000, guid: 5fd120b2dcae75140a501e447fec5b51, type: 2}
+  talent: {fileID: 11400000, guid: 10990fcd6a40498448940fa47c0b667d, type: 2}
   talent2: {fileID: 0}
   health: 3160
   defense: 303
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: The Apothecary Diaries Season 2
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b156766-3DxfskkEqNvc.jpg
   characterId: b156766-3DxfskkEqNvc
+  hidden: 0
+  teamSlot: 0

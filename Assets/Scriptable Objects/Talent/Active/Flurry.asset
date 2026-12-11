@@ -14,9 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Flurry
   talentName: Flurry
   autoDescription: 1
-  description: 'Strike 3 times for 45% (Max 54%) of a normal attack each (135% (Max
-    162%) in total). Every hit can crit and be evaded on its own, and counts as a
-    normal attack (lifesteal and on-hit effects apply). Mana cost: 100.'
+  description: 'Strike 3 times for 35% (Max 42%) of a normal attack each (105% (Max
+    126%) in total). Every hit can crit and be evaded on its own, and counts as a
+    normal attack (lifesteal and on-hit effects apply). Every hit that lands also
+    does one of these at random: Break (the enemy loses 3% of its base DEF for good),
+    Armor Rend (+1% of its max HP as true damage) or Healing Sprout (you heal 2%
+    of your max HP). Each hit counts as an attack for Mana: this turn gives 35% of
+    a normal turn''s Mana per hit instead of the usual 10 after a skill. Mana cost:
+    100.'
   manaCost: 100
   hits: 3
-  atkPercent: 0.45
+  atkPercent: 0.35
+  defBreak: 0.03
+  rendPercent: 0.01
+  sproutHeal: 0.02
+  manaPerHit: 0.35

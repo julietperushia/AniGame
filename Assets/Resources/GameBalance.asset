@@ -17,3 +17,4 @@ MonoBehaviour:
   maxRounds: 50
   enrageStartRound: 20
   enragePercent: 10
+  teamSkillScale: 0.4

@@ -173,6 +173,12 @@ public abstract class Talent : ScriptableObject
     /// <summary>A normal attack hit this card (after the damage was taken).</summary>
     public virtual void OnHitTaken(CardRuntime self, CardRuntime attacker, int damage, bool crit) { }
 
+    /// <summary>This card (3v3: any card of its team) just cast an active talent (not a Spell Echo copy).</summary>
+    public virtual void OnOwnSkill(CardRuntime self, CardRuntime enemy, ActiveTalent skill) { }
+
+    /// <summary>The enemy skipped a turn (Stun, Freeze, Sleep), missed, or had an attack evaded.</summary>
+    public virtual void OnEnemyWhiff(CardRuntime self, CardRuntime enemy) { }
+
     /// <summary>Category shown in the Library filter.</summary>
     public TalentCategory Category => TalentCatalog.CategoryOf(this);
 }

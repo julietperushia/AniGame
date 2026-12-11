@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: a6fbb5520c5930844a4b17f60baa2578, type: 3}
   element: 5
   rarity: 7
-  talent: {fileID: 11400000, guid: 79b2609231f563c47adbf168ead1b903, type: 2}
+  talent: {fileID: 11400000, guid: 0d4ff2ccd36c58b4382e4c97f1737790, type: 2}
   talent2: {fileID: 0}
   health: 190
   defense: 163
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: The Dangers in My Heart Season 2
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b306767-zpbM7Nb58ALS.png
   characterId: b306767-zpbM7Nb58ALS
+  hidden: 0
+  teamSlot: 0

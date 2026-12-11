@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: d9701893832ae684087560fb0b53d593, type: 3}
   element: 2
   rarity: 7
-  talent: {fileID: 11400000, guid: 87061fea3fa978b4fa1fe4efb28fcc84, type: 2}
+  talent: {fileID: 11400000, guid: 1e148cdecebd50e46a6a3dc9b9413bfd, type: 2}
   talent2: {fileID: 0}
   health: 5340
   defense: 31
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Umamusume: Pretty Derby - Beginning of a New Era'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b286909-ip7KICEP3RAa.png
   characterId: b286909-ip7KICEP3RAa
+  hidden: 0
+  teamSlot: 0

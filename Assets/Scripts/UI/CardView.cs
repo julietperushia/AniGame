@@ -394,6 +394,10 @@ public class CardView : MonoBehaviour
         AddT(rt.TotalDefense < rt.baseDefense, "Breaker DEF", "DEF", "", $"<b><color=#FF6B6B>DEF lowered</color></b>\n{rt.TotalDefense} (base {rt.baseDefense}).", true);
         AddT(rt.TotalSpeed < rt.baseSpeed, "Frostbite", "SPD", "", $"<b><color=#FF6B6B>SPD lowered</color></b>\n{rt.TotalSpeed} (base {rt.baseSpeed}).", true);
         AddT(rt.healTakenMultiplier < 0.999f, "Rot", "ROT", "", $"<b><color=#9CCC65>Rotting</color></b>\nHealing and lifesteal -{pct(1f - rt.healTakenMultiplier)}%.", true);
+        AddT(rt.markedTurns > 0, "True Sight", "MRK", rt.markedTurns.ToString(),
+            $"<b><color=#64FFDA>Marked</color></b>\nCan't evade the enemy's attacks and skills; its normal attacks get +{rt.markCritBonus}% crit ({rt.markedTurns} turn{(rt.markedTurns == 1 ? "" : "s")} left).", true);
+        AddT(rt.bleedStacks > 0, "Hemorrhage", "BLE", $"x{rt.bleedStacks}",
+            $"<b><color=#E53935>Bleeding x{rt.bleedStacks}</color></b>\nEach normal attack it makes opens a stack: {rt.bleedPercent * 100f:0.#}% of its max HP as true damage.", true);
 
         // ---- buffs (green)
         AddT(rt.shield > 0, "Burst Barrier", "SHD", rt.shieldTurns > 0 ? rt.shieldTurns.ToString() : "",
@@ -409,9 +413,15 @@ public class CardView : MonoBehaviour
         AddT(rt.TotalAttack > rt.baseAttack, "Amplifier ATK", "ATK", "", $"<b><color=#7CFC6A>ATK raised</color></b>\n{rt.TotalAttack} (base {rt.baseAttack}).", false);
         AddT(rt.TotalDefense > rt.baseDefense, "Amplifier DEF", "DEF", "", $"<b><color=#7CFC6A>DEF raised</color></b>\n{rt.TotalDefense} (base {rt.baseDefense}).", false);
         AddT(rt.TotalSpeed > rt.baseSpeed, "Haste", "SPD", "", $"<b><color=#7CFC6A>SPD raised</color></b>\n{rt.TotalSpeed} (base {rt.baseSpeed}).", false);
-        AddT(rt.lifesteal > 0, "Bloodthirster", "LS", $"{rt.lifesteal}%", $"<b><color=#FF6B8B>Lifesteal {rt.lifesteal}%</color></b>\nHeals that much of its normal attack damage.", false);
+        AddT(rt.TotalLifesteal > 0, "Bloodthirster", "LS", $"{rt.TotalLifesteal}%", $"<b><color=#FF6B8B>Lifesteal {rt.TotalLifesteal}%</color></b>\nHeals that much of its normal attack damage." +
+            (rt.lifestealTurns > 0 ? $" ({rt.lifestealTimed}% of it for {rt.lifestealTurns} more turn{(rt.lifestealTurns == 1 ? "" : "s")})" : ""), false);
+        AddT(rt.mirrorCoatTurns > 0, "Mirror Coat", "MIR", rt.mirrorCoatTurns.ToString(),
+            $"<b><color=#80DEEA>Mirror Coat</color></b>\nSkill and true damage taken -{pct(rt.mirrorCoatCut)}%, {pct(rt.mirrorCoatReflect)}% of the blocked damage reflected ({rt.mirrorCoatTurns} turns left).", false);
+        AddT(rt.soulLinkTurns > 0, "Soul Link", "LNK", rt.soulLinkTurns.ToString(),
+            $"<b><color=#F48FB1>Soul Link</color></b>\n{pct(rt.soulLinkHeal)}% of its healing hurts the enemy; {pct(rt.soulLinkShare)}% of the damage it takes is passed on. Breaks if the enemy heals ({rt.soulLinkTurns} turns left).", false);
         AddT(rt.critIgnoresEvasion, "Precision", "CRT", "", "<b><color=#FFB23D>Precision</color></b>\nIts critical hits can't be evaded.", false);
-        AddT(rt.chargeStrikeReady, "Charge Strike", "CHG", "", $"<b><color=#FFB300>Charged</color></b>\nIts next normal attack deals {rt.chargeStrikeMultiplier:0.#}x damage.", false);
+        AddT(rt.chargeStrikeReady, "Charge Strike", "CHG", "", $"<b><color=#FFB300>Charged</color></b>\nIts next normal attack deals {rt.chargeStrikeMultiplier:0.#}x damage." +
+            (rt.chargeGuard > 0f ? $" Takes {pct(rt.chargeGuard)}% less damage until then." : ""), false);
         AddT(rt.chargeStored > 0, "Charge Attack", "STO", rt.chargeCount.ToString(), $"<b><color=#FFB300>Stored attacks: {rt.chargeCount}</color></b>\n{rt.chargeStored} damage waiting to be released.", false);
         AddT(rt.momentumStacks > 0, "Momentum", "MOM", $"x{rt.momentumStacks}",
             $"<b><color=#FF8A65>Momentum x{rt.momentumStacks}</color></b>\n+{rt.momentumPerStack * rt.momentumStacks * 100f:0.#}% attack damage.", false);

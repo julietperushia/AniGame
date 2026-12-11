@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: af522c54f2000c141b4035541acd19d0, type: 3}
   element: 6
   rarity: 5
-  talent: {fileID: 11400000, guid: 2aeb22294aa6e1546a08f7328a127752, type: 2}
+  talent: {fileID: 11400000, guid: 3ae75462384e9624fa62b5ccc010311d, type: 2}
   talent2: {fileID: 0}
   health: 740
   defense: 150
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'JUJUTSU KAISEN Season 3: The Culling Game Part 1'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b196502-aBvtPFr9lGm2.png
   characterId: b196502-aBvtPFr9lGm2
+  hidden: 0
+  teamSlot: 0

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b87d77d0791fd7343b78bf4fbbe5d471, type: 3}
+  m_Name: Overcharge
+  m_EditorClassIdentifier: Assembly-CSharp::Overcharge
+  talentName: Overcharge
+  autoDescription: 1
+  description: 'Drain all of your remaining Mana as well. For every 5 Mana spent
+    (the cost included) gain +1% ATK and SPD for 3 turns (max +45%), then deal 5%
+    (Max 6%) of your ATK + 0.06% per extra Mana drained as skill damage. A Spell
+    Echo copy spends no Mana: it gives its share of the last cast''s bonus. Mana
+    cost: 100.'
+  manaCost: 100
+  atkPercent: 0.05
+  perExtraMana: 0.0006
+  manaPerStep: 5
+  bonusPerStep: 1
+  maxBonus: 45
+  turns: 3

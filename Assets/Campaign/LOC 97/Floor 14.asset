@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: b52bd745dc338e84d97c148b14514faf, type: 3}
   element: 1
   rarity: 8
-  talent: {fileID: 11400000, guid: 10990fcd6a40498448940fa47c0b667d, type: 2}
-  talent2: {fileID: 11400000, guid: 666ad848cdd119040a963a6c30fe6b9f, type: 2}
+  talent: {fileID: 11400000, guid: e3656e06e93e5684ba3bc50c2bb8190e, type: 2}
+  talent2: {fileID: 11400000, guid: 6e01d9925a4b85745a7bd9e57c7e45d3, type: 2}
   health: 1990
   defense: 378
   attack: 492
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Bungo Stray Dogs 5
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b138148-XY9f85n8qzYX.png
   characterId: b138148-XY9f85n8qzYX
+  hidden: 0
+  teamSlot: 0

@@ -14,8 +14,26 @@ public static class GameSettings
     {
         int q = PlayerPrefs.GetInt(QualityKey, -1);
         if (q >= 0 && q < QualitySettings.names.Length && q != QualitySettings.GetQualityLevel()) QualitySettings.SetQualityLevel(q, true);
-        if (!Application.isEditor && PlayerPrefs.HasKey(FullScreenKey)) Screen.fullScreen = PlayerPrefs.GetInt(FullScreenKey, 1) == 1;
+        if (Application.isEditor) return;
+        bool full = PlayerPrefs.HasKey(FullScreenKey) ? PlayerPrefs.GetInt(FullScreenKey, 1) == 1 : Screen.fullScreen;
+        if (full) { if (!Screen.fullScreen) ApplyFullScreen(); }
+        else if (Screen.fullScreen || Screen.width >= DisplayWidth - 2 || Screen.height >= DisplayHeight - 2)
+            ApplyWindowed(); // windowed but as big as the screen (or still full screen): start at half size; a size you resized to is kept
     }
+
+    static int DisplayWidth => Display.main != null && Display.main.systemWidth > 0 ? Display.main.systemWidth : Screen.currentResolution.width;
+    static int DisplayHeight => Display.main != null && Display.main.systemHeight > 0 ? Display.main.systemHeight : Screen.currentResolution.height;
+
+    /// <summary>Windowed (Dec 2026): half the screen's width and height, centred by Windows; the window can be resized by dragging its edges
+    /// (Player Settings > Resizable Window).</summary>
+    public static void ApplyWindowed()
+    {
+        int w = Mathf.Max(640, DisplayWidth / 2), h = Mathf.Max(360, DisplayHeight / 2);
+        Screen.SetResolution(w, h, FullScreenMode.Windowed);
+    }
+
+    /// <summary>Full screen at the screen's own resolution (borderless full screen window).</summary>
+    public static void ApplyFullScreen() => Screen.SetResolution(DisplayWidth, DisplayHeight, FullScreenMode.FullScreenWindow);
 
     public static float SfxVolume
     {
@@ -46,7 +64,7 @@ public static class GameSettings
         get => Screen.fullScreen;
         set
         {
-            Screen.fullScreen = value;
+            if (value) ApplyFullScreen(); else ApplyWindowed(); // off = half the screen, resizable
             PlayerPrefs.SetInt(FullScreenKey, value ? 1 : 0);
             PlayerPrefs.Save();
         }

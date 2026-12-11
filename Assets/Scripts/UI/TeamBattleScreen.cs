@@ -128,12 +128,13 @@ public class TeamBattleScreen : MonoBehaviour
         if (bossMode)
         {
             var gate = BossConfig.Current.Gate(bossGate);
-            title.text = $"BOSS  -  GATE {bossGate}/{BossConfig.Current.gates.Count}" + (gate != null ? $"   <size=24><color=#FFB0B0>{gate.name}</color></size>" : "") + (testFight ? "   <size=22><color=#FFB23D>TEST FIGHT</color></size>" : "");
+            title.text = (Endless.IsEndlessGate(bossGate) ? $"BOSS  -  ENDLESS GATE {Endless.GateIndex(bossGate)}" : $"BOSS  -  GATE {bossGate}/{BossConfig.Current.gates.Count}") + (gate != null ? $"   <size=24><color=#FFB0B0>{gate.name}</color></size>" : "") + (testFight ? "   <size=22><color=#FFB23D>TEST FIGHT</color></size>" : "");
         }
         else if (npc != null)
             title.text = $"<color=#FFD54F>{npc.name.ToUpperInvariant()}</color>  <size=24>{npc.title}  -  3v3" + (loc != null ? $"  <color=#C9CEDA>{loc.anime}</color>" : "") + "</size>";
         else
-        title.text = $"HIDDEN LOC {location}  -  FLOOR {floor}/{GameRules.HiddenFloorsPerLocation}" + (loc != null ? $"   <size=24><color=#C9CEDA>{loc.anime}</color></size>" : "");
+        title.text = (Endless.IsEndlessHidden(location) ? $"HIDDEN ENDLESS {Endless.HiddenNumber(location)}" : $"HIDDEN LOC {location}") +
+                     $"  -  FLOOR {floor}/{GameRules.HiddenFloorsPerLocation}" + (loc != null ? $"   <size=24><color=#C9CEDA>{loc.anime}</color></size>" : "");
         title.rectTransform.sizeDelta = new Vector2(1100, 80);
         UIFactory.BestFit(title, 20);
 
@@ -299,7 +300,7 @@ public class TeamBattleScreen : MonoBehaviour
         {
             foreach (var v in playerViews) v.Victory();
             var rewards = PlayerProfile.ApplyHiddenVictory(location, floor);
-            ShowResult(true, $"You beat Hidden LOC {location} floor {floor} in {engine.Round} rounds.", rewards, false);
+            ShowResult(true, $"You beat Hidden {(Endless.IsEndlessHidden(location) ? $"ENDLESS {Endless.HiddenNumber(location)}" : $"LOC {location}")} floor {floor} in {engine.Round} rounds.", rewards, false);
         }
         else if (bossMode)
         {
@@ -514,7 +515,7 @@ public class TeamBattleScreen : MonoBehaviour
         {
             UIFactory.ButtonLabel(nextButton).text = "NEXT GATE";
             UIFactory.ButtonLabel(mapButton).text = "BOSSES";
-            bool next = victory && !fatal && !testFight && bossGate < BossConfig.Current.gates.Count;
+            bool next = victory && !fatal && !testFight && BossConfig.Current.Gate(bossGate + 1) != null; // endless gates never run out
             nextButton.gameObject.SetActive(next);
             retryButton.gameObject.SetActive(!fatal);
             nextButton.onClick.RemoveAllListeners();
@@ -527,7 +528,7 @@ public class TeamBattleScreen : MonoBehaviour
 
         int nextLoc = floor < GameRules.HiddenFloorsPerLocation ? location : location + 1;
         int nextFloor = floor < GameRules.HiddenFloorsPerLocation ? floor + 1 : 1;
-        bool hasNext = victory && !fatal && nextLoc <= GameRules.HiddenLocationCount && CardDatabase.Instance != null && CardDatabase.Instance.GetHidden(nextLoc) != null;
+        bool hasNext = victory && !fatal && CardDatabase.Instance != null && (Endless.IsEndlessHidden(nextLoc) || CardDatabase.Instance.GetHidden(nextLoc) != null); // endless floors never run out
         nextButton.gameObject.SetActive(hasNext);
         retryButton.gameObject.SetActive(!fatal);
         nextButton.onClick.RemoveAllListeners();

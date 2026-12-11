@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91b139d724c9cac4286d03143443e1b7, type: 3}
+  m_Name: Mana Conduit
+  m_EditorClassIdentifier: Assembly-CSharp::ManaConduit
+  talentName: Mana Conduit
+  autoDescription: 1
+  description: Every 20 Mana you gain heals you 1% (Max 1.2%) of your max HP, and
+    whenever you cast an active talent you gain a barrier of 4% of your max HP for
+    1 turn.
+  healPer20: 0.01
+  barrierPercent: 0.04
+  barrierTurns: 1

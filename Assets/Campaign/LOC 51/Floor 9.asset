@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 5a15b58dbbc66e347bd99baa91392a7c, type: 3}
   element: 2
   rarity: 5
-  talent: {fileID: 11400000, guid: 85d5959e531496b4ba8fe04e969e45fd, type: 2}
+  talent: {fileID: 11400000, guid: 508904521b49d904ea758ea9f254334f, type: 2}
   talent2: {fileID: 0}
   health: 3960
   defense: 60
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Ghost in the Shell: Stand Alone Complex 2nd GIG'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b54891-8BpZLTGTZm5d.png
   characterId: b54891-8BpZLTGTZm5d
+  hidden: 0
+  teamSlot: 0

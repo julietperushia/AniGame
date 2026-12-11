@@ -14,12 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DexterityDrive
   talentName: Dexterity Drive
   autoDescription: 1
-  description: 'Raise your SPD by 10% (Max 12%) of your base SPD for the rest of
-    the battle, then deal damage of your element equal to 10% (Max 12%) of your SPD,
-    plus 3 (Max 4) damage for every point of SPD you have above the enemy. Element
-    advantage applies. Every cast makes you faster, so the hits keep growing. Mana
-    cost: 100.'
+  description: 'Raise your SPD by 8% (Max 10%) of your base SPD for the rest of the
+    battle, then deal damage of your element equal to 8% (Max 9.6%) of your SPD,
+    plus 2 damage for every point of SPD you have above the enemy. Element advantage
+    applies. Every cast makes you faster, so the hits keep growing. Mana cost: 100.'
   manaCost: 100
-  speedGainPercent: 10
-  spdPercent: 0.1
-  damagePerSpeedPoint: 3
+  speedGainPercent: 8
+  spdPercent: 0.08
+  damagePerSpeedPoint: 2

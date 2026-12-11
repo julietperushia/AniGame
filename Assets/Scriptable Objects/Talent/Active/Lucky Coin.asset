@@ -14,9 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LuckyCoin
   talentName: Lucky Coin
   autoDescription: 1
-  description: 'Roll a 20-sided dice and gain the roll x 3 (Max 3.6) in one random
-    stat: ATK, DEF, SPD or HP (1 to 60 (Max 72) points). HP points count like the
-    HP stat and are healed at once. Mana cost: 100.'
+  description: 'Roll a 20-sided dice: one random stat (ATK, DEF, SPD or max HP) rises
+    by the roll x 1.23% (Max 1.48%) of its base value (1.23% (Max 1.48%) to 24.6%
+    (Max 29.52%)); HP gained is healed at once. Jackpot on 18+: two different stats
+    rise. A roll of 3 or less refunds 50 Mana. Mana cost: 100.'
   manaCost: 100
   diceSides: 20
-  multiplier: 3
+  percentPerRoll: 0.0123
+  jackpotFrom: 18
+  refundUpTo: 3
+  refundMana: 50

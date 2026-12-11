@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: cfca537f24f296d4c92df75a957d8574, type: 3}
   element: 6
   rarity: 6
-  talent: {fileID: 11400000, guid: a22b9d5f83cbf404394f9c6994a29670, type: 2}
+  talent: {fileID: 11400000, guid: eb093061f1bebee4eb48ca4d08000fa8, type: 2}
   talent2: {fileID: 0}
   health: 180
   defense: 160
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'BLEACH: Thousand-Year Blood War - The Conflict'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b1168-y2jsGtlJVv4z.png
   characterId: b1168-y2jsGtlJVv4z
+  hidden: 0
+  teamSlot: 0

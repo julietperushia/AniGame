@@ -93,12 +93,13 @@ public static class StatusEffects
     }
 
     /// <summary>Blind: the target's normal attacks have a 50% chance to miss.</summary>
-    public static void ApplyBlind(CardRuntime target, int turns = 2, int missChance = 50)
+    public static bool ApplyBlind(CardRuntime target, int turns = 2, int missChance = 50)
     {
-        if (target.ResistsDebuff()) return;
+        if (target.ResistsDebuff()) return false;
         target.blindMissChance = missChance;
         target.blindTurns = Mathf.Max(target.blindTurns, turns);
         BattleLog.Status(target, $"<color=#B0BEC5>{target.DisplayName} is blinded for {turns} turns!</color>");
+        return true;
     }
 
     /// <summary>Hex (Dec 2026): swaps the target's ATK and DEF for good, base stats included, so nothing resets it;
@@ -116,6 +117,28 @@ public static class StatusEffects
         BattleLog.Status(target, target.hexTurns > 0
             ? $"<color=#CE93D8>{target.DisplayName} is hexed: ATK and DEF swapped for good!</color>"
             : $"<color=#CE93D8>{target.DisplayName} is hexed again: ATK and DEF swap back!</color>");
+        return true;
+    }
+
+    /// <summary>True Sight's mark: for <paramref name="turns"/> of the target's turns, nothing it does can evade the
+    /// opponent's attacks and skills, and the opponent's normal attacks (3v3: the marking card's) get +critBonus% crit.</summary>
+    public static bool ApplyMark(CardRuntime target, int turns, int critBonus, TeamMember owner = null)
+    {
+        if (target.ResistsDebuff()) return false;
+        target.markedTurns = Mathf.Max(target.markedTurns, turns);
+        target.markCritBonus = Mathf.Max(0, critBonus);
+        target.markOwner = owner;
+        BattleLog.Status(target, $"<color=#64FFDA>{target.DisplayName} is marked for {turns} turns: it can't evade, +{critBonus}% crit against it</color>");
+        return true;
+    }
+
+    /// <summary>Hemorrhage: Bleed stacks. Each normal attack the target makes opens one: <paramref name="percent"/> of its max HP as true damage.</summary>
+    public static bool ApplyBleed(CardRuntime target, int stacks, float percent, int maxStacks = 8)
+    {
+        if (target.ResistsDebuff()) return false;
+        target.bleedPercent = target.bleedStacks > 0 ? Mathf.Max(target.bleedPercent, percent) : percent;
+        target.bleedStacks = Mathf.Min(Mathf.Max(1, maxStacks), target.bleedStacks + Mathf.Max(1, stacks));
+        BattleLog.Status(target, $"<color=#E53935>{target.DisplayName} is bleeding! (x{target.bleedStacks}, {target.bleedPercent * 100f:0.#}% max HP per attack)</color>");
         return true;
     }
 
@@ -161,6 +184,8 @@ public static class StatusEffects
         // Hex is a permanent swap (Dec 2026): Purify doesn't undo it
         if (card.hypnoStacks > 0) { card.hypnoStacks = 0; n++; }
         if (card.manaBlockTurns > 0) { card.manaBlockTurns = 0; n++; }
+        if (card.bleedStacks > 0) { card.bleedStacks = 0; n++; }
+        if (card.markedTurns > 0) { card.markedTurns = 0; n++; }
         if (card.attack < card.baseAttack) { card.attack = card.baseAttack; n++; }
         if (card.defense < card.baseDefense) { card.defense = card.baseDefense; n++; }
         if (card.speed < card.baseSpeed) { card.speed = card.baseSpeed; n++; }
@@ -173,6 +198,7 @@ public static class StatusEffects
     public static void EndOfTurn(CardRuntime card)
     {
         if (card.blindTurns > 0) card.blindTurns--;
+        if (card.markedTurns > 0 && --card.markedTurns == 0) BattleLog.Status(card, $"{card.DisplayName} is no longer marked");
         if (card.hypnoImmuneTurns > 0) card.hypnoImmuneTurns--;
         if (card.manaBlockTurns > 0 && --card.manaBlockTurns == 0) BattleLog.Status(card, $"{card.DisplayName}'s Mana Regeneration is back");
     }
@@ -255,6 +281,8 @@ public static class StatusEffects
             BattleLog.Status(card, $"{card.DisplayName}'s barrier fades");
         }
         if (card.debuffImmuneTurns > 0) card.debuffImmuneTurns--;
+        if (card.mirrorCoatTurns > 0 && --card.mirrorCoatTurns == 0) BattleLog.Status(card, $"{card.DisplayName}'s Mirror Coat fades");
+        if (card.soulLinkTurns > 0 && --card.soulLinkTurns == 0) BattleLog.Status(card, $"{card.DisplayName}'s Soul Link fades");
 
         // Silence countdown
         if (card.silenceTurns > 0)

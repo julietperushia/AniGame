@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 88684d8ee112bf74f9574d83446ba627, type: 3}
   element: 3
   rarity: 8
-  talent: {fileID: 11400000, guid: e3991f5922b4ef04f9788487d8dad53c, type: 2}
-  talent2: {fileID: 11400000, guid: a22b9d5f83cbf404394f9c6994a29670, type: 2}
+  talent: {fileID: 11400000, guid: 9e5badc47ad033747a49fcf5d904d314, type: 2}
+  talent2: {fileID: 11400000, guid: fa8306228aee8464e9dfe0aa6fe170dd, type: 2}
   health: 730
   defense: 172
   attack: 126
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Puella Magi Madoka Magica the Movie -Rebellion-
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b38194-gnlnx4XN4HYP.jpg
   characterId: b38194-gnlnx4XN4HYP
+  hidden: 0
+  teamSlot: 0

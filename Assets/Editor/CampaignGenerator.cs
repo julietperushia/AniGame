@@ -442,6 +442,100 @@ public static class CampaignGenerator
         return h;
     }
 
+    /// <summary>Talent pack 3 (Dec 2026): campaign LOCs from this one get the new talents too; LOC 1-40 keep their old talents.</summary>
+    public const int Pack3FromLoc = 41;
+    public static readonly HashSet<string> Pack3 = new HashSet<string>
+    {
+        "Hemorrhage", "PrismShift", "MirrorCoat", "Overcharge", "SoulLink", "BloodPact", "Vanguard",
+        "SpellEcho", "Harmony", "ShatterShield", "Catalyst", "Opportunist", "ManaConduit", "GlassCannon",
+    };
+
+    /// <summary>The talent pool of a campaign LOC: without the pack 3 talents below <see cref="Pack3FromLoc"/>.</summary>
+    public static List<Talent> TalentPoolFor(int loc, List<Talent> full) =>
+        loc >= Pack3FromLoc ? full : full.Where(t => !Pack3.Contains(t.GetType().Name)).ToList();
+
+    /// <summary>
+    /// LOC 41-100 (Dec 2026): every talent must appear on some enemy there. After the by-name assignment, each talent
+    /// that no LOC 41+ card has replaces the main talent of a card whose talent is the most common (same kind,
+    /// active / passive, so God cards keep one of each). Deterministic: cards are visited in LOC / floor order.
+    /// Returns the number of cards changed.
+    /// </summary>
+    public static int EnsureEveryTalent(List<Card> cards, List<Talent> full)
+    {
+        var high = cards.Where(c => c != null && !c.hidden && c.location >= Pack3FromLoc).OrderBy(c => c.location).ThenBy(c => c.floor).ThenBy(c => c.name, StringComparer.Ordinal).ToList();
+        if (high.Count == 0) return 0;
+        int changed = 0;
+        Dictionary<Talent, int> Count()
+        {
+            var d = full.ToDictionary(t => t, t => 0);
+            foreach (var c in high)
+            {
+                if (c.talent != null && d.ContainsKey(c.talent)) d[c.talent]++;
+                if (c.talent2 != null && d.ContainsKey(c.talent2)) d[c.talent2]++;
+            }
+            return d;
+        }
+        foreach (var missing in full)
+        {
+            var counts = Count();
+            if (counts[missing] > 0) continue;
+            // the most common talent of the same kind, then the first card (in order) that has it in that kind's slot
+            var donor = counts.Where(kv => kv.Key.IsActive == missing.IsActive && kv.Key != missing).OrderByDescending(kv => kv.Value)
+                              .ThenBy(kv => kv.Key.GetType().Name, StringComparer.Ordinal).Select(kv => kv.Key).FirstOrDefault();
+            if (donor == null || counts[donor] <= 1) continue;
+            foreach (var c in high)
+            {
+                if (c.talent == donor && (c.talent2 == null || c.talent2.IsActive != missing.IsActive)) { c.talent = missing; changed++; break; }
+                if (c.talent2 == donor && (c.talent == null || c.talent.IsActive != missing.IsActive)) { c.talent2 = missing; changed++; break; }
+            }
+        }
+        return changed;
+    }
+
+    /// <summary>
+    /// campaigntalents (Dec 2026): re-assigns the talents of the campaign cards of LOC 41-100 from the full pool (pack 3 included)
+    /// so every talent appears, and leaves LOC 1-40 untouched. check = only report what would change.
+    /// </summary>
+    public static string ReassignHighLocTalents(bool apply)
+    {
+        var full = TalentPool();
+        var cards = new List<Card>();
+        foreach (string guid in AssetDatabase.FindAssets("t:Card", new[] { CampaignFolder }))
+        {
+            var c = AssetDatabase.LoadAssetAtPath<Card>(AssetDatabase.GUIDToAssetPath(guid));
+            if (c != null && !c.hidden && c.location > 0) cards.Add(c);
+        }
+        // LOC 1-40: does the old pool reproduce what the assets have? (then a full regeneration keeps them too)
+        int lowCards = 0, lowSame = 0;
+        foreach (var c in cards.Where(c => c.location < Pack3FromLoc))
+        {
+            var probe = ScriptableObject.CreateInstance<Card>();
+            probe.rarity = c.rarity;
+            AssignTalents(probe, c.cardName, TalentPoolFor(c.location, full));
+            lowCards++;
+            if (probe.talent == c.talent && probe.talent2 == c.talent2) lowSame++;
+            UnityEngine.Object.DestroyImmediate(probe);
+        }
+        var before = cards.Where(c => c.location >= Pack3FromLoc).ToDictionary(c => c, c => (c.talent, c.talent2));
+        foreach (var c in before.Keys) AssignTalents(c, c.cardName, full);
+        int fixes = EnsureEveryTalent(cards, full);
+        int changed = before.Count(kv => kv.Key.talent != kv.Value.Item1 || kv.Key.talent2 != kv.Value.Item2);
+        var present = new HashSet<Talent>();
+        foreach (var c in before.Keys) { if (c.talent != null) present.Add(c.talent); if (c.talent2 != null) present.Add(c.talent2); }
+        string report = $"campaigntalents: LOC 1-40 untouched ({lowSame}/{lowCards} match the old pool); LOC {Pack3FromLoc}-100: {before.Count} cards, " +
+                        $"{changed} get new talents ({fixes} swapped in so every talent appears), {present.Count}/{full.Count} talents present";
+        var absent = full.Where(t => !present.Contains(t)).Select(t => t.DisplayName).ToList();
+        if (absent.Count > 0) report += "; missing: " + string.Join(", ", absent);
+        if (!apply)
+        {
+            foreach (var kv in before) { kv.Key.talent = kv.Value.Item1; kv.Key.talent2 = kv.Value.Item2; } // undo (in memory only)
+            return report + " (check only)";
+        }
+        foreach (var c in before.Keys) EditorUtility.SetDirty(c);
+        AssetDatabase.SaveAssets();
+        return report + "\n" + RebuildDatabaseFromAssets();
+    }
+
     /// <summary>Same name = same talent. God: that talent plus one of the other kind (active + passive).</summary>
     public static void AssignTalents(Card card, string name, List<Talent> pool)
     {
@@ -515,7 +609,7 @@ public static class CampaignGenerator
 
                 // Talents: random from every talent (old + new), but the same character name always gets the same
                 // talent(s). God cards get an active + a passive talent. (The sheet's TALENT column is ignored.)
-                AssignTalents(card, row.card, talentPool);
+                AssignTalents(card, row.card, TalentPoolFor(loc, talentPool)); // LOC 1-40: without the pack 3 talents (Dec 2026)
                 if (card.talent == null) report.cardsWithoutTalent++;
 
                 card.imageUrl = row.image;
@@ -574,6 +668,10 @@ public static class CampaignGenerator
                 }
             }
         }
+
+        // LOC 41-100: every talent appears on some enemy (Dec 2026)
+        if (EnsureEveryTalent(result, talentPool) > 0)
+            foreach (var c in result) if (c != null && c.location >= Pack3FromLoc) EditorUtility.SetDirty(c);
 
         AssetDatabase.SaveAssets();
         return result;

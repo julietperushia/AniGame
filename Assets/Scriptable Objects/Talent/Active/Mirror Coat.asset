@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 875d795223ed412419a3c936119dda30, type: 3}
+  m_Name: Mirror Coat
+  m_EditorClassIdentifier: Assembly-CSharp::MirrorCoat
+  talentName: Mirror Coat
+  autoDescription: 1
+  description: 'For 3 turns, skill and true damage you take (not Burn, Poison or
+    Bleed) is cut by 35% (Max 42%), and 65% (Max 78%) of the blocked damage goes
+    back to the enemy as true damage. Mana cost: 100.'
+  manaCost: 100
+  turns: 3
+  damageCut: 0.35
+  reflectPercent: 0.65

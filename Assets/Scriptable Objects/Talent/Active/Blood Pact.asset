@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6d202e6a64b3ff46847525dbdfd4f18, type: 3}
+  m_Name: Blood Pact
+  m_EditorClassIdentifier: Assembly-CSharp::BloodPact
+  talentName: Blood Pact
+  autoDescription: 1
+  description: 'Sacrifice 13.71% of your current HP to gain +25% (Max 30%) ATK and
+    +30% (Max 36%) Lifesteal for 3 turns (3v3: the lifesteal is for the casting card''s
+    own attacks). Mana cost: 100.'
+  manaCost: 100
+  hpCost: 0.1371
+  atkBonus: 25
+  lifestealBonus: 30
+  turns: 3

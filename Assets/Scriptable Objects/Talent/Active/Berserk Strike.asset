@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BerserkerStrike
   talentName: Berserk Strike
   autoDescription: 1
-  description: 'Deal damage of your element equal to 12% (Max 14.4%) of your ATK.
-    It grows with the HP you are missing: +50% at half HP, up to +100% near 0 HP.
-    Element advantage applies. Mana cost: 100.'
+  description: 'Deal damage of your element equal to 10% (Max 12%) of your ATK. It
+    grows with the HP you are missing: +50% at half HP, up to +100% near 0 HP. Element
+    advantage applies. Mana cost: 100.'
   manaCost: 100
-  atkPercent: 0.12
+  atkPercent: 0.1
   maxRageBonus: 1

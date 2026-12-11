@@ -32,7 +32,7 @@ public static partial class PlayerProfile
     public static (int loc, int floor) NextHiddenFloor()
     {
         int max = GameRules.HiddenLocationCount * GameRules.HiddenFloorsPerLocation;
-        int next = Mathf.Clamp(Data.hiddenCleared + 1, 1, max) - 1;
+        int next = Data.hiddenCleared >= max ? Data.hiddenCleared : Mathf.Clamp(Data.hiddenCleared + 1, 1, max) - 1; // past the last floor: the next endless one
         return (next / GameRules.HiddenFloorsPerLocation + 1, next % GameRules.HiddenFloorsPerLocation + 1);
     }
 
@@ -132,6 +132,11 @@ public static partial class PlayerProfile
 
     public static CardRuntime HiddenEnemyRuntime(int location, int floor)
     {
+        if (Endless.IsEndlessHidden(location))
+        {
+            var endless = Endless.HiddenFloor(location, floor);
+            return endless == null || endless.Count == 0 ? null : CardRuntime.ForTeam("Enemy team", endless.Select(x => x.member).ToList());
+        }
         var db = CardDatabase.Instance;
         var cards = db != null ? db.GetHiddenFloor(location, floor) : null;
         if (cards == null || cards.Count == 0) return null;
@@ -146,11 +151,14 @@ public static partial class PlayerProfile
         r.firstClear = !IsHiddenCleared(location, floor);
         if (r.firstClear) Data.hiddenCleared = Mathf.Max(Data.hiddenCleared, HiddenIndex(location, floor));
         r.locationCleared = r.firstClear && floor >= GameRules.HiddenFloorsPerLocation;
-        r.gold = EarnGold(GameRules.HiddenGold(location, floor, r.firstClear));
+        bool endless = Endless.IsEndlessHidden(location);
+        float mul = Endless.HiddenMultiplier(location, floor); // endless floors pay 2% more each (based on LOC 20 floor 3)
+        int rl = endless ? GameRules.HiddenLocationCount : location, rf = endless ? GameRules.HiddenFloorsPerLocation : floor;
+        r.gold = EarnGold(Endless.ScaledReward(GameRules.HiddenGold(rl, rf, r.firstClear), mul));
         r.lines.Add($"+{r.gold:N0} Gold");
         if (r.firstClear)
         {
-            r.diamonds = GameRules.HiddenDiamonds(location, floor);
+            r.diamonds = Endless.ScaledReward(GameRules.HiddenDiamonds(rl, rf), mul);
             Data.diamonds += r.diamonds;
             r.lines.Add($"+{r.diamonds} Diamonds (first clear)");
             r.stamina += AddStamina(GameRules.StaminaNewFloor);
@@ -162,7 +170,9 @@ public static partial class PlayerProfile
             Data.stamina = Mathf.Max(Data.stamina, MaxStamina);
             Data.staminaTimestamp = Now;
             r.stamina += Data.stamina - before;
-            r.notes.Add(location < GameRules.HiddenLocationCount ? $"HIDDEN LOC {location} CLEARED! LOC {location + 1} is open and stamina refilled" : "THE WHOLE HIDDEN LOCATION IS CLEARED!");
+            r.notes.Add(endless ? $"ENDLESS {Endless.HiddenNumber(location)} CLEARED! ENDLESS {Endless.HiddenNumber(location) + 1} is open and stamina refilled"
+                      : location < GameRules.HiddenLocationCount ? $"HIDDEN LOC {location} CLEARED! LOC {location + 1} is open and stamina refilled"
+                      : "THE WHOLE HIDDEN LOCATION IS CLEARED! The ENDLESS floors are open: each one is 2% stronger and pays 2% more.");
         }
         if (r.stamina > 0) r.lines.Add($"+{r.stamina} Stamina");
         Data.battlesWon++;

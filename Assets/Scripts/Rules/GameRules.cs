@@ -180,6 +180,11 @@ public static class GameRules
     /// <summary>3v3: normal attack damage multiplier (team ATK/DEF are 3-card totals).</summary>
     public static float TeamAttackScale => TeamAttackScaleOverride > 0f ? TeamAttackScaleOverride : Mathf.Clamp(GameBalance.Current.teamAttackScale, 0.05f, 1f);
 
+    /// <summary>3v3 simulator override for <see cref="TeamSkillScale"/> (0 or less = use GameBalance.asset).</summary>
+    public static float TeamSkillScaleOverride = -1f;
+    /// <summary>3v3: talent damage / own-active healing multiplier (Dec 2026).</summary>
+    public static float TeamSkillScale => TeamSkillScaleOverride > 0f ? TeamSkillScaleOverride : Mathf.Clamp(GameBalance.Current.teamSkillScale, 0.05f, 1f);
+
     // ---- Evasion: diminishing returns
     // The card's evasion stat is a RATING with no upper limit. The real chance to evade a normal attack is
     // cap x (1 - e^(-rating / cap)): almost 1:1 at low ratings, then flattening toward the cap (never reached).

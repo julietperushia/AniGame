@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Mimic
   talentName: Mimic
   autoDescription: 1
-  description: 'Copy one enemy talent per cast. First choice: Nothingness, if any
-    enemy has it: a trap that costs you HP and teaches you nothing, so the next cast
-    copies it again and pays again. Next: an active talent of the strongest enemy
-    card, which you cast yourself at once. Otherwise: a passive talent of the strongest
-    enemy card, which you keep for the rest of the battle. Once Mimic has learned
-    a passive, every later cast heals you 10% (Max 12%) of your max HP instead. Mana
-    cost: 100.'
+  description: 'Copy one talent per cast. First choice: Nothingness on your own side:
+    Mimic copies it instead of an enemy talent, and the enemy takes part of its price
+    as true damage (see Nothingness). Next: Nothingness, if any enemy has it: a trap
+    that costs you HP and teaches you nothing, so the next cast copies it again and
+    pays again. Next: an active talent of the strongest enemy card, which you cast
+    yourself at once. Otherwise: a passive talent of the strongest enemy card, which
+    you keep for the rest of the battle. Once Mimic has learned a passive, every
+    later cast heals you 10% (Max 12%) of your max HP instead. Mana cost: 100.'
   manaCost: 100
   healPercent: 0.1

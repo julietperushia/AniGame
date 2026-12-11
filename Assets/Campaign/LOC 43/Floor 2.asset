@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 122a63f136461a445b9d0d5908c26a63, type: 3}
   element: 4
   rarity: 4
-  talent: {fileID: 11400000, guid: 3d3f55b334c2bfc46929c43c713271d9, type: 2}
+  talent: {fileID: 11400000, guid: 9c0904e44ac2ac941af804e6f22309e2, type: 2}
   talent2: {fileID: 0}
   health: 980
   defense: 306
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Mob Psycho 100 III
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/n133195-fF7tNKmv6Ejy.jpg
   characterId: n133195-fF7tNKmv6Ejy
+  hidden: 0
+  teamSlot: 0

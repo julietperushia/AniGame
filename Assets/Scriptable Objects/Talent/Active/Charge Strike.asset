@@ -15,7 +15,9 @@ MonoBehaviour:
   talentName: Charge Strike
   autoDescription: 1
   description: 'Skip your attack this turn to charge up. Your next normal attack
-    deals 3x damage and can''t be evaded. Mana cost: 100.'
+    deals 3x damage and can''t be evaded, and until it lands you take 20% less damage.
+    3v3: the charged attack is the casting card''s own next attack. Mana cost: 100.'
   manaCost: 100
   damageMultiplier: 3
   unevadable: 1
+  damageTakenCut: 0.2

@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 6d206a5e9c2699c4daf36e4fa5a6a2b2, type: 3}
   element: 2
   rarity: 6
-  talent: {fileID: 11400000, guid: 79b2609231f563c47adbf168ead1b903, type: 2}
+  talent: {fileID: 11400000, guid: 6e01d9925a4b85745a7bd9e57c7e45d3, type: 2}
   talent2: {fileID: 0}
   health: 3520
   defense: 146
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Yu Yu Hakusho: Ghostfiles'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/8595.jpg
   characterId: 8595
+  hidden: 0
+  teamSlot: 0

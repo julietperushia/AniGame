@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 831695cf582b10b4b9b243815e8b4789, type: 3}
   element: 1
   rarity: 6
-  talent: {fileID: 11400000, guid: 749a0abb25bd21e4abb4e4cd9dd69421, type: 2}
+  talent: {fileID: 11400000, guid: 867c5627cf5762b49ad8a319f715b76a, type: 2}
   talent2: {fileID: 0}
   health: 1880
   defense: 100
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Made in Abyss
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b158389-AIaFUHHGk2PQ.jpg
   characterId: b158389-AIaFUHHGk2PQ
+  hidden: 0
+  teamSlot: 0

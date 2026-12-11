@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: e82cae1ef48522245962e72561b8f0c1, type: 3}
   element: 3
   rarity: 8
-  talent: {fileID: 11400000, guid: eb093061f1bebee4eb48ca4d08000fa8, type: 2}
-  talent2: {fileID: 11400000, guid: 749a0abb25bd21e4abb4e4cd9dd69421, type: 2}
+  talent: {fileID: 11400000, guid: 4c40a765e5f629b49b84839e08c0bf12, type: 2}
+  talent2: {fileID: 11400000, guid: 9405281ed41986d4fa8ce22fc2e63949, type: 2}
   health: 3620
   defense: 88
   attack: 246
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Made in Abyss: Wandering Twilight'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b122443-Md7TtolADEJh.png
   characterId: b122443-Md7TtolADEJh
+  hidden: 0
+  teamSlot: 0

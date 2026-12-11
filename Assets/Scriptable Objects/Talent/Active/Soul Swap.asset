@@ -15,8 +15,8 @@ MonoBehaviour:
   talentName: Soul Swap
   autoDescription: 1
   description: 'If your HP% is lower than the enemy''s, swap HP% with it (you get
-    its HP%, it gets yours). Usable once per battle. Your Mana bar grows to 200 at
-    the start of the battle so you can pay for it. Mana cost: 200.'
-  manaCost: 200
+    its HP%, it gets yours). Usable once per battle. Your Mana bar grows to 225 at
+    the start of the battle so you can pay for it. Mana cost: 225.'
+  manaCost: 225
   usesPerBattle: 1
   dataVersion: 1

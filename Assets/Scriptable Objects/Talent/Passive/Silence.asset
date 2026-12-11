@@ -15,8 +15,8 @@ MonoBehaviour:
   talentName: Silence
   autoDescription: 1
   description: Whenever the enemy uses its active talent, it gets no Mana Regeneration
-    for the rest of that turn and its next 3 turns. Mana from being hit or evading
-    still counts. While it is silenced like that, you take 25% (Max 30%) less damage
-    (not true damage).
-  regenBlockTurns: 3
-  incomingCut: 0.25
+    for the rest of that turn and its next 4 turns. Mana from being hit or evading
+    still counts. While it is silenced like that, you take 22.1% (Max 26.52%) less
+    damage (not true damage).
+  regenBlockTurns: 4
+  incomingCut: 0.221

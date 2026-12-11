@@ -15,6 +15,6 @@ MonoBehaviour:
   talentName: Cursed
   autoDescription: 1
   description: Every time the enemy casts an active talent, it takes true damage
-    equal to 5% (Max 6%) of its max HP, and you heal 50% of it.
-  damagePercent: 0.05
+    equal to 8% (Max 9.6%) of its max HP, and you heal 50% of it.
+  damagePercent: 0.08
   healPercent: 0.5

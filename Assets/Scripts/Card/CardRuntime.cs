@@ -11,7 +11,8 @@ public enum DamageKind
     Burn,
     Poison,
     Reflect,
-    Recoil
+    Recoil,
+    Bleed
 }
 
 /// <summary>
@@ -156,6 +157,51 @@ public class CardRuntime
     public int chargeCount;
     public string skipReason;
 
+    // ---- Talent pack 3 (Dec 2026)
+    public int markedTurns;              // True Sight: the opponent's attacks and skills can't be evaded (counts down at the end of this card's turns)
+    public int markCritBonus;            // True Sight: crit rate (%) the opponent's normal attacks gain against this card
+    public int lifestealTimed;           // Guts / Blood Pact: extra lifesteal (%) for lifestealTurns of this card's turns
+    public int lifestealTurns;
+    public int bleedStacks;              // Hemorrhage: each normal attack this card makes opens one stack (bleedPercent of its max HP)
+    public float bleedPercent = 0.03f;
+    public int blindManaLoss;            // Blind: Mana the blinded card loses on every miss...
+    public int blindManaGain;            // ...Mana its opponent gains...
+    public int blindMissDamage;          // ...and the true damage it takes
+    public int blindSkillCutChance;      // Blind: chance (%) each skill hit of the blinded card deals less
+    public float blindSkillCut;
+    public float chargeGuard;            // Charge Strike: damage taken cut while charged
+    public int mirrorCoatTurns;          // Mirror Coat: skill / true damage cut, part of the blocked damage reflected
+    public float mirrorCoatCut;
+    public float mirrorCoatReflect;
+    public int soulLinkTurns;            // Soul Link: healing received also hurts the opponent; part of the damage taken is passed on
+    public float soulLinkHeal;
+    public float soulLinkShare;
+    public float vanguardPer5;           // Vanguard: bonus damage per 5 SPD the opponent has above this card
+    public float vanguardCutPer5;        // Vanguard: damage reduction per 5 SPD
+    public float vanguardMax;
+    public float vanguardCutMax;
+    public float shatterBonus;           // Shatter Shield: extra damage dealt to barriers (1 = +100%)
+    public bool suppressReflect;         // Shatter Shield: the opponent's Endurance reflect and Thorns don't hurt this card
+    public float shatterHeal;            // Shatter Shield: heal this part of every damage blocked (barrier, Endurance, Thorns, Mirror Coat)
+    public float purifyBlockAtk;         // Purify: permanent ATK (part of base ATK) for every debuff blocked while immune
+    public int purifyBlockMana;
+    public float purifyBlockHeal;
+    public int pendingAttack;            // ATK earned while the stat rules run (added right after them)
+    public float celestialManaDamage;    // Celestial Influence: damage to the opponent per Mana either side gains (x HP multiplier / 10)
+    public float manaConduitHeal;        // Mana Conduit: heal (part of max HP) per 20 Mana gained
+    public int manaConduitStore;
+    public int gutsLifesteal;            // Guts: lifesteal (%) gained with the ATK bonus
+    public float gutsBarrier;            // Guts: barrier (part of max HP) when there is no Burn / Poison to remove
+    public float harmonyElementBonus;    // Harmony (1v1): extra element advantage
+    public float powerMultiplier = 1f;   // Spell Echo: the echoed talent fires at a share of its power
+    public float turnManaShare;          // Flurry: this turn's Mana is this share of a no-skill turn's Mana (0 = normal rule)
+    public bool hittingSelf;             // the damage being taken now comes from this card itself (Hypnotize, Nothingness)
+    public bool lastAttackLanded;        // the last attack reached the damage step (not missed / evaded)
+    public bool fullScale;               // 3v3: what this card deals / heals now is already in proportion (no team talent scale)
+    public int pendingChaoticHeal;       // Chaotic: healing earned while the stat rules run (healed right after them)
+    public TeamMember chargeOwner;       // 3v3: Charge Strike's charged attack belongs to the card that charged
+    public TeamMember markOwner;         // 3v3: True Sight's crit bonus belongs to the card that marked
+
     // Player buffs (set by PlayerProfile.ApplyCombatBuffs)
     public float secondWindChance;   // revive with 1 HP once
     public bool secondWindUsed;
@@ -182,13 +228,21 @@ public class CardRuntime
     public int TotalAttack => Mathf.Max(1, attack + bonusAttack);
     public int TotalDefense => Mathf.Max(1, defense + bonusDefense);
     public int TotalSpeed => Mathf.Max(1, speed);
+    /// <summary>Lifesteal of normal attacks: permanent + timed (Guts, Blood Pact).</summary>
+    public int TotalLifesteal => lifesteal + lifestealTimed;
     public bool IsAlive => health > 0;
     public string DisplayName => !string.IsNullOrEmpty(nameOverride) ? nameOverride : baseCard != null ? baseCard.DisplayName : "???";
     /// <summary>Attacking element: the acting card's element in 3v3.</summary>
     public CardElement Element => currentMember != null ? currentMember.element : element;
     /// <summary>Crit of the attack being made: in 3v3 the acting card's own crit plus the team's crit buffs.</summary>
-    public int ActingCritRate => currentMember != null ? Mathf.Clamp(currentMember.critRate + (critRate - baseCrit), 0, 100) : critRate;
-    public int ActingCritDamage => currentMember != null ? currentMember.critDamage + (critDamage - baseCritDamage) : critDamage;
+    /// <remarks>3v3 (Dec 2026): crit from an active talent (Precision) stays on the card that cast it (<see cref="TeamMember.bonusCrit"/>);
+    /// passives and global buffs (team critRate / critDamage) count for every card.</remarks>
+    public int ActingCritRate => currentMember != null ? Mathf.Clamp(currentMember.critRate + currentMember.bonusCrit + (critRate - baseCrit), 0, 100) : critRate;
+    public int ActingCritDamage => currentMember != null ? currentMember.critDamage + currentMember.bonusCritDamage + (critDamage - baseCritDamage) : critDamage;
+    /// <summary>Precision's evasion pierce: the team's (passive / 1v1) or the acting card's own (3v3 active).</summary>
+    public bool ActingCritIgnoresEvasion => critIgnoresEvasion || (currentMember != null && currentMember.critIgnoresEvasion);
+    /// <summary>Lifesteal of the attack being made: the fighter's plus the acting card's own timed lifesteal (3v3 Blood Pact).</summary>
+    public int ActingLifesteal => TotalLifesteal + (currentMember != null ? currentMember.lifestealTimed : 0);
     /// <summary>SPD of the acting card (3v3) or of this fighter.</summary>
     public int ActingSpeed => currentMember != null ? currentMember.Speed(this) : TotalSpeed;
     /// <summary>Name for the log: "Card (Team)" in 3v3.</summary>
@@ -314,7 +368,7 @@ public class CardRuntime
     public float PowerOf(Talent t)
     {
         var owner = OwnerOf(t);
-        return GameRules.TalentPower(owner != null ? owner.Tier : Tier) * ScaleOf(t);
+        return GameRules.TalentPower(owner != null ? owner.Tier : Tier) * ScaleOf(t) * Mathf.Max(0.05f, powerMultiplier);
     }
 
     /// <summary>The next active talent of a card (3v3: only that card's actives; cards with several take turns).</summary>
@@ -351,6 +405,10 @@ public class CardRuntime
     public void Heal(int amount, bool redirected)
     {
         if (!IsAlive || amount <= 0) return;
+        // 3v3: a team's own actives heal x the team talent scale (a team casts ~3x as often per round)
+        var caster = BattleLog.Current;
+        if (!redirected && IsTeam && !fullScale && caster != null && caster.ActiveCaster == this)
+            amount = Mathf.Max(1, Mathf.RoundToInt(amount * DamageCalculator.SkillScale(this)));
         // Greedy: the opponent takes (part of) this healing instead
         if (!redirected && opponent != null && opponent.greedyPercent > 0f && opponent.IsAlive)
         {
@@ -371,6 +429,7 @@ public class CardRuntime
         int before = health;
         health = Mathf.Min(maxHealth, health + actualHeal);
         BattleLog.Healed(this, health - before);
+        SoulLinkOnHeal(health - before);
         // Rot: part of the healing it stopped becomes ATK for the Rot card (only healing that could have landed counts)
         if (rotSource != null && rotAtkShare > 0f && healTakenMultiplier < 1f && engine != null && rotSource.IsAlive)
         {
@@ -405,8 +464,131 @@ public class CardRuntime
         if (kind == DamageKind.Skill && counterStance && BattleLog.Current != null && BattleLog.Current.TryEvadeSkill(this)) return 0;
         float scaled = amount * (1f - Mathf.Clamp01(damageTakenReduction * reductionScale));
         if (silenceGuard > 0f && opponent != null && opponent.manaBlockTurns > 0) scaled *= 1f - Mathf.Clamp01(silenceGuard); // Silence
+        scaled *= DamageMultiplier(kind);
         int actualDamage = Mathf.Max(1, Mathf.RoundToInt(scaled) - Mathf.RoundToInt(damageReduction * reductionScale));
+        actualDamage = MirrorAndLink(actualDamage, kind);
         return ApplyDamage(actualDamage, kind);
+    }
+
+    /// <summary>Damage this card does to itself (Hypnotize, Nothingness): no attacker bonuses, no Mirror Coat or Soul Link.</summary>
+    public int TakeSelfDamage(int amount, DamageKind kind, bool trueDamage)
+    {
+        bool prev = hittingSelf;
+        hittingSelf = true;
+        try { return trueDamage ? TakeTrueDamage(amount, kind) : TakeDamage(amount, kind); }
+        finally { hittingSelf = prev; }
+    }
+
+    /// <summary>Pays HP for a talent (Blood Pact): no barrier, Guts or Death's Dance, never below 1 HP.</summary>
+    public int PayHealth(int amount)
+    {
+        int lost = Mathf.Clamp(amount, 0, Mathf.Max(0, health - 1));
+        if (lost <= 0) return 0;
+        health -= lost;
+        BattleLog.Damaged(this, lost, DamageKind.Recoil);
+        return lost;
+    }
+
+    /// <summary>Damage from a status or bounced back: no attacker bonuses, no Mirror Coat / Soul Link.</summary>
+    static bool IsIndirect(DamageKind k) =>
+        k == DamageKind.Burn || k == DamageKind.Poison || k == DamageKind.Bleed || k == DamageKind.Reflect || k == DamageKind.Recoil;
+
+    /// <summary>The fighter dealing the damage being taken now (null: this card itself, a status or a bounce).</summary>
+    CardRuntime DamageSource(DamageKind kind) => hittingSelf || IsIndirect(kind) ? null : opponent;
+
+    /// <summary>Vanguard: bonus damage (cut = false) or damage reduction (cut = true) from the opponent's SPD lead (live).</summary>
+    public float VanguardBonus(bool cut)
+    {
+        float per = cut ? vanguardCutPer5 : vanguardPer5;
+        if (per <= 0f || opponent == null) return 0f;
+        int lead = opponent.TotalSpeed - TotalSpeed;
+        if (lead < 5) return 0f;
+        return Mathf.Min(cut ? vanguardCutMax : vanguardMax, lead / 5 * per);
+    }
+
+    /// <summary>Talent pack 3 damage modifiers: Vanguard (both sides), Charge Strike's guard, Blind's skill fumble.</summary>
+    float DamageMultiplier(DamageKind kind)
+    {
+        float m = 1f;
+        if (chargeStrikeReady && chargeGuard > 0f && !hittingSelf && kind != DamageKind.Recoil) m *= 1f - Mathf.Clamp01(chargeGuard); // Charge Strike
+        var src = DamageSource(kind);
+        if (src == null) return m;
+        // 3v3 (Dec 2026): talent damage from a team is cut like its normal attacks
+        if (src.IsTeam && !src.fullScale && (kind == DamageKind.Skill || kind == DamageKind.True)) m *= DamageCalculator.SkillScale(src);
+        m *= 1f + src.VanguardBonus(false);
+        m *= 1f - VanguardBonus(true);
+        var engine = BattleLog.Current;
+        if (src.blindTurns > 0 && src.blindSkillCutChance > 0 && engine != null && engine.ActiveCaster == src && BattleRandom.Chance(src.blindSkillCutChance))
+        {
+            m *= 1f - Mathf.Clamp01(src.blindSkillCut);
+            BattleLog.Status(src, $"<color=#B0BEC5>[Blind] {src.ActorName}'s skill goes wide: -{src.blindSkillCut * 100f:0}% damage</color>");
+        }
+        return m;
+    }
+
+    /// <summary>Mirror Coat (skill / true damage cut and reflected) and Soul Link (part of the damage passed on), before the HP loss.</summary>
+    int MirrorAndLink(int amount, DamageKind kind)
+    {
+        var src = DamageSource(kind);
+        if (src == null || amount <= 0) return amount;
+        var engine = BattleLog.Current;
+        bool skill = kind == DamageKind.Skill || kind == DamageKind.True || (engine != null && engine.ActiveCaster == src);
+        if (mirrorCoatTurns > 0 && mirrorCoatCut > 0f && skill)
+        {
+            int blocked = Mathf.Min(amount - 1, Mathf.RoundToInt(amount * Mathf.Clamp01(mirrorCoatCut)));
+            if (blocked > 0)
+            {
+                amount -= blocked;
+                int back = Mathf.RoundToInt(blocked * Mathf.Max(0f, mirrorCoatReflect));
+                BattleLog.Status(this, $"<color=#80DEEA>[Mirror Coat] {DisplayName} blocks {blocked}{(back > 0 ? $" and reflects {back}" : "")}</color>");
+                if (back > 0 && src.IsAlive) src.TakeTrueDamage(back, DamageKind.Reflect);
+                src.ShatterHeal(blocked);
+            }
+        }
+        if (soulLinkTurns > 0 && soulLinkShare > 0f && src.IsAlive)
+        {
+            int shared = Mathf.Min(amount - 1, Mathf.RoundToInt(amount * Mathf.Clamp01(soulLinkShare)));
+            if (shared > 0)
+            {
+                amount -= shared;
+                BattleLog.Status(this, $"<color=#F48FB1>[Soul Link] {shared} damage is passed on to {src.DisplayName}</color>");
+                src.TakeTrueDamage(shared, DamageKind.Reflect);
+            }
+        }
+        return Mathf.Max(1, amount);
+    }
+
+    /// <summary>Shatter Shield (Dec 2026): heals a share of damage that was blocked (the enemy's barrier, Endurance, Thorns, Mirror Coat).
+    /// The blocked amount is already in proportion, so the 3v3 talent scale doesn't cut it again.</summary>
+    public void ShatterHeal(int blocked)
+    {
+        if (shatterHeal <= 0f || blocked <= 0 || !IsAlive) return;
+        int h = Mathf.Max(1, Mathf.RoundToInt(blocked * shatterHeal));
+        BattleLog.Status(this, $"<color=#FFCC80>[Shatter Shield] {ActorName} turns {blocked} blocked damage into healing</color>");
+        bool was = fullScale;
+        fullScale = true;
+        Heal(h);
+        fullScale = was;
+    }
+
+    /// <summary>Soul Link: the opponent's healing breaks the link; the linked card's healing also hurts the opponent.</summary>
+    void SoulLinkOnHeal(int healed)
+    {
+        if (healed <= 0 || opponent == null) return;
+        if (opponent.soulLinkTurns > 0)
+        {
+            opponent.soulLinkTurns = 0;
+            BattleLog.Status(opponent, $"<color=#F48FB1>[Soul Link] {DisplayName} heals: the link breaks!</color>");
+        }
+        if (soulLinkTurns > 0 && soulLinkHeal > 0f && opponent.IsAlive)
+        {
+            int hurt = Mathf.Max(1, Mathf.RoundToInt(healed * soulLinkHeal));
+            BattleLog.Status(this, $"<color=#F48FB1>[Soul Link] The healing also hurts {opponent.DisplayName}</color>");
+            bool was = fullScale;
+            fullScale = true; // in proportion to the healing (already scaled)
+            opponent.TakeTrueDamage(hurt, DamageKind.True);
+            fullScale = was;
+        }
     }
 
     /// <summary>Shield (penetration: what the barrier can't hold goes on to the HP), Death's Dance and Guts, then the HP loss.</summary>
@@ -415,9 +597,15 @@ public class CardRuntime
         int burst = 0;
         if (shield > 0 && amount > 0)
         {
-            int absorbed = Mathf.Min(shield, amount);
+            // Shatter Shield: the attacker's hits count double (or more) against the barrier
+            var src = DamageSource(kind);
+            float boost = src != null && src.shatterBonus > 0f ? 1f + src.shatterBonus : 1f;
+            int hit = Mathf.RoundToInt(amount * boost);
+            int absorbed = Mathf.Min(shield, hit);
             shield -= absorbed;
-            amount -= absorbed;
+            amount = boost > 1f ? Mathf.Max(0, Mathf.RoundToInt((hit - absorbed) / boost)) : amount - absorbed;
+            if (boost > 1f) BattleLog.Status(this, $"<color=#FFCC80>[Shatter Shield] The barrier takes {boost:0.##}x damage</color>");
+            if (src != null && src.shatterHeal > 0f) src.ShatterHeal(Mathf.RoundToInt(absorbed / boost)); // what the barrier stopped of the real hit
             if (shield > 0)
                 BattleLog.Status(this, $"<color=#6FD3FF>{DisplayName}'s barrier absorbs {absorbed} ({shield} left)</color>");
             else
@@ -458,7 +646,22 @@ public class CardRuntime
             gutsReady = false;
             actualDamage = Mathf.Max(0, health - Mathf.Max(1, gutsHp));
             AddTimedBuff(gutsAtkBonus, 0, gutsTurns);
-            BattleLog.Status(this, $"<color=#FF8A3D>[Guts] {DisplayName} refuses to fall! +{gutsAtkBonus}% ATK for {gutsTurns} turns</color>");
+            if (gutsLifesteal > 0) AddTimedLifesteal(gutsLifesteal, gutsTurns);
+            string extra = "";
+            if (burnStacks > 0 || poisonStacks > 0)
+            {
+                burnStacks = 0; healingReduction = 0f; poisonStacks = 0; poisonTurns = 0;
+                extra = ", Burn and Poison cleansed";
+            }
+            else if (gutsBarrier > 0f)
+            {
+                int b = Mathf.Max(1, Mathf.RoundToInt(maxHealth * gutsBarrier));
+                shield += b;
+                shieldTurns = Mathf.Max(shieldTurns, 2); // the owner's next turn start counts one: it lasts through the enemy's next turn
+                extra = $", {b} emergency barrier";
+            }
+            BattleLog.Status(this, $"<color=#FF8A3D>[Guts] {DisplayName} refuses to fall! +{gutsAtkBonus}% ATK" +
+                                   (gutsLifesteal > 0 ? $" and +{gutsLifesteal}% Lifesteal" : "") + $" for {gutsTurns} turns{extra}</color>");
         }
         health -= actualDamage;
         BattleLog.Damaged(this, actualDamage, kind);
@@ -481,6 +684,9 @@ public class CardRuntime
     public int TakeTrueDamage(int amount, DamageKind kind)
     {
         if (!IsAlive || amount <= 0) return 0;
+        float m = DamageMultiplier(kind);
+        if (!Mathf.Approximately(m, 1f)) amount = Mathf.Max(1, Mathf.RoundToInt(amount * m));
+        amount = MirrorAndLink(amount, kind);
         return ApplyDamage(amount, kind);
     }
 
@@ -507,9 +713,30 @@ public class CardRuntime
         buffTurnsLeft = Mathf.Max(buffTurnsLeft, turns);
     }
 
+    /// <summary>Adds timed lifesteal (Guts, Blood Pact); it ends with <see cref="TickBuffs"/>.</summary>
+    public void AddTimedLifesteal(int percent, int turns, TeamMember owner = null)
+    {
+        if (owner != null && IsTeam) // 3v3 active (Blood Pact): only that card's attacks heal
+        {
+            owner.lifestealTimed += percent;
+            owner.lifestealTurns = Mathf.Max(owner.lifestealTurns, turns);
+            return;
+        }
+        lifestealTimed += percent;
+        lifestealTurns = Mathf.Max(lifestealTurns, turns);
+    }
+
     /// <summary>Decrements buff duration and removes buffs when expired (called at the end of this card's turn).</summary>
     public void TickBuffs()
     {
+        if (lifestealTurns > 0 && --lifestealTurns == 0 && lifestealTimed != 0)
+        {
+            lifestealTimed = 0;
+            BattleLog.Status(this, $"{DisplayName}'s lifesteal boost expired");
+        }
+        if (IsTeam)
+            foreach (var m in members)
+                if (m.lifestealTurns > 0 && --m.lifestealTurns == 0) m.lifestealTimed = 0;
         if (buffTurnsLeft > 0)
         {
             buffTurnsLeft--;
@@ -525,7 +752,47 @@ public class CardRuntime
     /// <summary>Adds raw mana, capped at maxMana (no regen modifier).</summary>
     public void GainMana(int amount)
     {
+        int before = mana;
         mana = Mathf.Clamp(mana + amount, 0, maxMana);
+        if (mana > before && manaHookDepth == 0) ManaGained(mana - before);
+    }
+
+    static int manaHookDepth;
+
+    /// <summary>Mana Conduit (heal per 20 Mana) and Celestial Influence (damage per Mana gained by either side).</summary>
+    void ManaGained(int gained)
+    {
+        manaHookDepth++;
+        try
+        {
+            if (manaConduitHeal > 0f && IsAlive)
+            {
+                manaConduitStore += gained;
+                int n = manaConduitStore / 20;
+                if (n > 0)
+                {
+                    manaConduitStore -= n * 20;
+                    Heal(Mathf.Max(1, Mathf.RoundToInt(maxHealth * manaConduitHeal * n * DamageCalculator.SkillScale(this))));
+                }
+            }
+            CelestialStrike(this, gained);
+            if (opponent != null) CelestialStrike(opponent, gained);
+        }
+        finally { manaHookDepth--; }
+    }
+
+    /// <summary>Celestial Influence: every Mana either fighter gains hurts the owner's opponent.</summary>
+    static void CelestialStrike(CardRuntime owner, int gained)
+    {
+        if (owner == null || owner.celestialManaDamage <= 0f || !owner.IsAlive) return;
+        var target = owner.opponent;
+        if (target == null || !target.IsAlive) return;
+        int dmg = Mathf.Max(1, Mathf.RoundToInt(gained * owner.celestialManaDamage * GameRules.HpMultiplier / 10f));
+        BattleLog.Status(owner, $"<color=#C78BFF>[Celestial Influence] +{gained} Mana: {dmg} damage to {target.DisplayName}</color>");
+        bool was = owner.fullScale;
+        owner.fullScale = true; // a team gains Mana ~3x as often but also has ~3x the HP: already in proportion
+        target.TakeTrueDamage(dmg, DamageKind.True);
+        owner.fullScale = was;
     }
 
     /// <summary>Adds mana scaled by <see cref="manaRegen"/> (doubled while silenced by the Silence talent).</summary>
@@ -609,6 +876,7 @@ public class CardRuntime
         if (debuffImmuneTurns > 0)
         {
             BattleLog.Status(this, $"<color=#E0F7FA>{DisplayName} is immune (Purify)</color>");
+            PurifyReward();
             return true;
         }
         if (debuffResistChance > 0f && BattleRandom.Value < debuffResistChance)
@@ -617,6 +885,19 @@ public class CardRuntime
             return true;
         }
         return false;
+    }
+
+    /// <summary>Purify: a debuff blocked by its immunity gives permanent ATK, Mana and a heal.</summary>
+    void PurifyReward()
+    {
+        if (purifyBlockAtk <= 0f && purifyBlockMana <= 0 && purifyBlockHeal <= 0f) return;
+        int atk = Mathf.Max(0, Mathf.RoundToInt(baseAttack * purifyBlockAtk));
+        var engine = BattleLog.Current;
+        if (engine != null && engine.InStatRules) pendingAttack += atk; // the stat rules would overwrite it
+        else attack += atk;
+        BattleLog.Status(this, $"<color=#E0F7FA>[Purify] The blocked debuff feeds {DisplayName}: +{atk} ATK" + (purifyBlockMana > 0 ? $", +{purifyBlockMana} Mana" : "") + "</color>");
+        if (purifyBlockMana > 0) GainMana(purifyBlockMana);
+        if (purifyBlockHeal > 0f) Heal(Mathf.Max(1, Mathf.RoundToInt(maxHealth * purifyBlockHeal)));
     }
 
     // ========== Talent State Management ==========
@@ -654,7 +935,11 @@ public class CardRuntime
         if (regenerationStacks > 0) parts.Add($"<color=#5DFFB0>REGEN x{regenerationStacks}</color>");
         if (hasEndurance) parts.Add($"<color=#6FD3FF>ENDURE {enduranceTurns}</color>");
         if (buffTurnsLeft > 0) parts.Add($"<color=#FFD54F>BLESS {buffTurnsLeft}</color>");
-        if (lifesteal > 0) parts.Add($"<color=#FF6B8B>LIFESTEAL {lifesteal}%</color>");
+        if (TotalLifesteal > 0) parts.Add($"<color=#FF6B8B>LIFESTEAL {TotalLifesteal}%</color>");
+        if (markedTurns > 0) parts.Add($"<color=#64FFDA>MARKED {markedTurns}</color>");
+        if (bleedStacks > 0) parts.Add($"<color=#E53935>BLEED x{bleedStacks}</color>");
+        if (mirrorCoatTurns > 0) parts.Add($"<color=#80DEEA>MIRROR {mirrorCoatTurns}</color>");
+        if (soulLinkTurns > 0) parts.Add($"<color=#F48FB1>LINK {soulLinkTurns}</color>");
         if (critIgnoresEvasion) parts.Add("<color=#FFB23D>SURE CRIT</color>");
         if (shield > 0) parts.Add($"<color=#6FD3FF>SHIELD {shield}</color>");
         if (debuffImmuneTurns > 0) parts.Add($"<color=#E0F7FA>IMMUNE {debuffImmuneTurns}</color>");

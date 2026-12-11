@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 898685d3d03f0bd448e5c99e1273ddac, type: 3}
   element: 5
   rarity: 8
-  talent: {fileID: 11400000, guid: ba0bfcf142e6da54e8f39fc276e685de, type: 2}
-  talent2: {fileID: 11400000, guid: 87061fea3fa978b4fa1fe4efb28fcc84, type: 2}
+  talent: {fileID: 11400000, guid: cde07f506c580634e9070f4b996cf21d, type: 2}
+  talent2: {fileID: 11400000, guid: 68b944ab7f8be9942b127e0d7711a146, type: 2}
   health: 2970
   defense: 227
   attack: 281
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Revue Starlight: The Movie'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/126667-98azvGF4uGr8.png
   characterId: 126667-98azvGF4uGr8
+  hidden: 0
+  teamSlot: 0

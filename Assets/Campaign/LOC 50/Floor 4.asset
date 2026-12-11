@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 37eb41922c942fb46aab7652dd6d2394, type: 3}
   element: 3
   rarity: 4
-  talent: {fileID: 11400000, guid: ecc59f9c3740f9247b242cb852687689, type: 2}
+  talent: {fileID: 11400000, guid: 43dbd674abfda9b4ea6d1f1e745f83db, type: 2}
   talent2: {fileID: 0}
   health: 60
   defense: 205
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Fruits Basket The Final Season
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b6571-H6JruBvnORjl.jpg
   characterId: b6571-H6JruBvnORjl
+  hidden: 0
+  teamSlot: 0

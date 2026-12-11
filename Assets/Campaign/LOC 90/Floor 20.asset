@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: a4f0309acfd6dd3408480da80bae3adc, type: 3}
   element: 3
   rarity: 8
-  talent: {fileID: 11400000, guid: 21ee3b026cfd9854ba1dd561a9f0acc3, type: 2}
-  talent2: {fileID: 11400000, guid: e6f4fb386b39d4a43b0bc1568a98da0a, type: 2}
+  talent: {fileID: 11400000, guid: 5b23e2f9b40572f46886b0351bffef08, type: 2}
+  talent2: {fileID: 11400000, guid: a22b9d5f83cbf404394f9c6994a29670, type: 2}
   health: 5650
   defense: 189
   attack: 142
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: The Apothecary Diaries Season 3
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b323687-JlH1KOS7n11C.png
   characterId: b323687-JlH1KOS7n11C
+  hidden: 0
+  teamSlot: 0

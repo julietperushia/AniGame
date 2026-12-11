@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 8188d5d28b7d87447a30085f004b43a3, type: 3}
   element: 7
   rarity: 8
-  talent: {fileID: 11400000, guid: 8eeb5124909b5004ebd188cbc47691d3, type: 2}
-  talent2: {fileID: 11400000, guid: f5b5e166b2070844b8665f0af32b8375, type: 2}
+  talent: {fileID: 11400000, guid: ecc59f9c3740f9247b242cb852687689, type: 2}
+  talent2: {fileID: 11400000, guid: a1478e34354bc4c42b74e1e4482534cb, type: 2}
   health: 4060
   defense: 220
   attack: 15
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: HAIKYU!! TO THE TOP
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b71269-pi9vjyxKPFAu.jpg
   characterId: b71269-pi9vjyxKPFAu
+  hidden: 0
+  teamSlot: 0

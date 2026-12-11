@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: a46aaa68a4662bb4090718873f222d5b, type: 3}
   element: 1
   rarity: 8
-  talent: {fileID: 11400000, guid: add3380d0448380439b92120ae052364, type: 2}
-  talent2: {fileID: 11400000, guid: 2aeb22294aa6e1546a08f7328a127752, type: 2}
+  talent: {fileID: 11400000, guid: 2111f0282d97d944fb30aa7aed7a9a64, type: 2}
+  talent2: {fileID: 11400000, guid: c66abb71bf0004349b734f10cb34b146, type: 2}
   health: 1530
   defense: 538
   attack: 222
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Code Geass: Lelouch of the Rebellion R2'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b1117-Zc6IwzGMj4Qy.png
   characterId: b1117-Zc6IwzGMj4Qy
+  hidden: 0
+  teamSlot: 0

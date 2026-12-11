@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: a013427710e6afe4ea00342446213deb, type: 3}
   element: 3
   rarity: 8
-  talent: {fileID: 11400000, guid: 8eeb5124909b5004ebd188cbc47691d3, type: 2}
-  talent2: {fileID: 11400000, guid: 749a0abb25bd21e4abb4e4cd9dd69421, type: 2}
+  talent: {fileID: 11400000, guid: 0d4ff2ccd36c58b4382e4c97f1737790, type: 2}
+  talent2: {fileID: 11400000, guid: 867c5627cf5762b49ad8a319f715b76a, type: 2}
   health: 3740
   defense: 450
   attack: 215
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 86 EIGHTY-SIX
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b236363-uaCzhp8WZBqL.png
   characterId: b236363-uaCzhp8WZBqL
+  hidden: 0
+  teamSlot: 0

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c08b970db37d784fbb41bd986973f4e, type: 3}
+  m_Name: Catalyst
+  m_EditorClassIdentifier: Assembly-CSharp::Catalyst
+  talentName: Catalyst
+  autoDescription: 1
+  description: 'After each of your hits, each of these can happen on its own: 50%
+    (Max 60%) chance one of your debuffs loses 1 turn (or stack) and the enemy gets
+    1 turn of it; 50% (Max 60%) chance one of the enemy''s debuffs lasts 1 more turn
+    (Burn, Poison, Bleed: +1 stack); 30% (Max 36%) chance one of your buffs lasts
+    1 more turn; 30% (Max 36%) chance one of the enemy''s buffs loses 1 turn (or
+    stack) and you get 1 turn of it. Buffs: timed ATK/DEF, Endurance, timed barriers,
+    debuff immunity, Mirror Coat, Soul Link, timed lifesteal, Regeneration.'
+  debuffMoveChance: 50
+  debuffExtendChance: 50
+  buffExtendChance: 30
+  buffStealChance: 30

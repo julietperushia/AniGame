@@ -17,7 +17,7 @@ MonoBehaviour:
   element: 5
   rarity: 8
   talent: {fileID: 11400000, guid: e3656e06e93e5684ba3bc50c2bb8190e, type: 2}
-  talent2: {fileID: 11400000, guid: 749a0abb25bd21e4abb4e4cd9dd69421, type: 2}
+  talent2: {fileID: 11400000, guid: e87d62c4f9b27fe488bff950d20d6e9c, type: 2}
   health: 1180
   defense: 284
   attack: 119
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Kimi ni Todoke: From Me to You Season 3'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b28461-APAt93ZQ5Pcm.jpg
   characterId: b28461-APAt93ZQ5Pcm
+  hidden: 0
+  teamSlot: 0

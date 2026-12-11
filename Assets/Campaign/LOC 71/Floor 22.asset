@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: fd25c07ff492bf6478722af1dbee66ce, type: 3}
   element: 6
   rarity: 8
-  talent: {fileID: 11400000, guid: e918351d988cc4140b7ea29e3ede88e8, type: 2}
-  talent2: {fileID: 11400000, guid: 1e148cdecebd50e46a6a3dc9b9413bfd, type: 2}
+  talent: {fileID: 11400000, guid: 0d4ff2ccd36c58b4382e4c97f1737790, type: 2}
+  talent2: {fileID: 11400000, guid: f5b5e166b2070844b8665f0af32b8375, type: 2}
   health: 3770
   defense: 213
   attack: 252
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Cyberpunk: Edgerunners'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b287947-ltdXiLP8WfJj.png
   characterId: b287947-ltdXiLP8WfJj
+  hidden: 0
+  teamSlot: 0

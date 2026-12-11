@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: bb11b989a73e0ae4fa84f1209dead574, type: 3}
   element: 4
   rarity: 8
-  talent: {fileID: 11400000, guid: 8db71f7e5ce7dc244ba36f23618ffe8f, type: 2}
-  talent2: {fileID: 11400000, guid: 2a077a1e9b7320244a76c3d71e841a03, type: 2}
+  talent: {fileID: 11400000, guid: 4c40a765e5f629b49b84839e08c0bf12, type: 2}
+  talent2: {fileID: 11400000, guid: a60854487f0d3d0469a2d0e3c073226b, type: 2}
   health: 3670
   defense: 329
   attack: 394
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Mushoku Tensei: Jobless Reincarnation Season 3'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b88350-QU1iwgZ887U8.png
   characterId: b88350-QU1iwgZ887U8
+  hidden: 0
+  teamSlot: 0

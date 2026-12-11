@@ -30,6 +30,12 @@ public class GameBalance : ScriptableObject
     [Tooltip("Normal attack damage x this in 3v3. Team ATK and DEF are the totals of 3 cards, which makes every hit about 3x a 1v1 hit, " +
              "and 3 cards attack per round. 0.33 keeps 3v3 battles about as long as 1v1; 1 = no change (much shorter battles).")]
     [Range(0.05f, 1f)] public float teamAttackScale = 0.33f;
+    [Tooltip("Talent damage (skill and true damage) and the healing of a team's own active talents x this in 3v3 (Dec 2026). " +
+             "Every card of a team casts its own active and passives trigger on all 6 attacks, so a team's talents fire about 3x as often per round " +
+             "as a 1v1 card's while working on 3-card totals. 0.33 would match normal attacks; 0.40 leaves skills a little stronger (the 1v1 skill nukers' " +
+             "base numbers were cut instead, 11 Dec); 1 = no change (talent nukes end battles in 2-3 rounds). " +
+             "Only team against team: Boss fights (one boss against your team) are not cut.")]
+    [Range(0.05f, 1f)] public float teamSkillScale = 0.40f;
 
     [Header("Hidden Location (3v3)")]
     [Tooltip("Cards of Mythic rarity or higher needed to unlock the Hidden Location.")]

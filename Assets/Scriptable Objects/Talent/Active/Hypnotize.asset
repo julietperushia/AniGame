@@ -14,12 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hypnotize
   talentName: Hypnotize
   autoDescription: 1
-  description: 'Add a Hypnotize stack to the enemy. Each stack gives it a 20% chance
-    to attack itself instead of you (that hit deals 50% of its normal damage). When
-    it hits itself, the stacks reset and it can''t be hypnotized for 2 turns. Mana
-    cost: 100.'
+  description: 'Drain 15 of the enemy''s Mana and add a Hypnotize stack to it. Each
+    stack gives it a 25% (Max 30%) chance to attack itself instead of you (that hit
+    deals 65% of its normal damage; in 3v3 at the card''s full strength, so it hurts
+    the whole pool). When it hits itself it loses one stack and can''t be hypnotized
+    for 0 turns. Mana cost: 100.'
   manaCost: 100
   stacksPerCast: 1
-  chancePerStack: 20
-  selfDamage: 0.5
-  immuneTurns: 2
+  chancePerStack: 25
+  selfDamage: 0.65
+  immuneTurns: 0
+  manaDrain: 15

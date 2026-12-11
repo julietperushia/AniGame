@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 9eed4ca82e147c743a018a6e1b27b8ae, type: 3}
   element: 2
   rarity: 8
-  talent: {fileID: 11400000, guid: 50615731e2803ec4fadcf6fe583a2663, type: 2}
-  talent2: {fileID: 11400000, guid: 299a9135d83083f419da495ab6809560, type: 2}
+  talent: {fileID: 11400000, guid: ba51a4a6e7705d54f914342a0b8b4887, type: 2}
+  talent2: {fileID: 11400000, guid: 2e1669aef28e47b4cb36e3b52d4ae522, type: 2}
   health: 2330
   defense: 74
   attack: 209
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Kimi ni Todoke: From Me to You Season 3'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b13533-h57wBVMsdCjo.jpg
   characterId: b13533-h57wBVMsdCjo
+  hidden: 0
+  teamSlot: 0

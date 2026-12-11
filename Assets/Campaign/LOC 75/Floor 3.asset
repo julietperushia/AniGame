@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: f29481b56fae25f47b406109921eea2c, type: 3}
   element: 5
   rarity: 7
-  talent: {fileID: 11400000, guid: 793e3da2fd254d34785af23899b5b47a, type: 2}
+  talent: {fileID: 11400000, guid: d3165f8b81def8a4489276652f6f826c, type: 2}
   talent2: {fileID: 0}
   health: 270
   defense: 338
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Kaguya-sama: Love is War -Ultra Romantic-'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b120649-NPaWaIpWy60E.png
   characterId: b120649-NPaWaIpWy60E
+  hidden: 0
+  teamSlot: 0

@@ -11,6 +11,7 @@ public class HiddenLocationScreen : MonoBehaviour
     RectTransform root, listContent, floorsRow, teamRow;
     Text header, subHeader, teamText, message;
     readonly List<Button> locButtons = new List<Button>();
+    readonly List<Button> endlessButtons = new List<Button>(); // LOC 21+ (Dec 2026): endless floors after every floor is cleared
     int selected = 1;
 
     public static void BuildLayout(RectTransform canvas)
@@ -85,6 +86,18 @@ public class HiddenLocationScreen : MonoBehaviour
             b.onClick.AddListener(() => Select(n));
             locButtons.Add(b);
         }
+        for (int n = GameRules.HiddenLocationCount + 1; n <= Endless.LastShownHiddenLocation(); n++)
+        {
+            int en = n;
+            var b = UIFactory.CreateButton(listContent, $"Endless{n}", "", UIFactory.PanelLight, 18);
+            UIFactory.SetLayoutSize(b, 0, 70);
+            var label = UIFactory.ButtonLabel(b);
+            label.alignment = TextAnchor.MiddleLeft;
+            label.rectTransform.offsetMin = new Vector2(16, 0);
+            label.supportRichText = true;
+            b.onClick.AddListener(() => Select(en));
+            endlessButtons.Add(b);
+        }
 
         // ---- detail (right)
         header = UIFactory.CreateText(root, "Header", "", 40, UIFactory.TextMain, TextAnchor.MiddleLeft, FontStyle.Bold);
@@ -138,10 +151,21 @@ public class HiddenLocationScreen : MonoBehaviour
                 : $"<color=#6A6F80><b>LOC {loc.number}</b>  LOCKED  <size=15>{CardStats.RarityName(loc.rarity).ToUpperInvariant()}</size>\n<size=16>{loc.anime}</size></color>";
             locButtons[i].image.color = loc.number == selected ? new Color(0.45f, 0.25f, 0.65f) : open ? UIFactory.PanelLight : new Color(0.1f, 0.1f, 0.14f);
         }
+        for (int i = 0; i < endlessButtons.Count; i++)
+        {
+            int n = GameRules.HiddenLocationCount + 1 + i;
+            bool open = PlayerProfile.IsHiddenOpen(n, 1);
+            float mul = Endless.HiddenMultiplier(n, 1);
+            UIFactory.ButtonLabel(endlessButtons[i]).text = open
+                ? $"<b>ENDLESS {Endless.HiddenNumber(n)}</b>  {Pips(n)}  <size=15><color=#FF8A80>+{(mul - 1f) * 100f:0.#}%</color></size>\n<size=16>Random God teams</size>"
+                : $"<color=#6A6F80><b>ENDLESS {Endless.HiddenNumber(n)}</b>  LOCKED\n<size=16>Random God teams</size></color>";
+            endlessButtons[i].image.color = n == selected ? new Color(0.65f, 0.2f, 0.35f) : open ? UIFactory.PanelLight : new Color(0.1f, 0.1f, 0.14f);
+        }
     }
 
     void Select(int number)
     {
+        if (Endless.IsEndlessHidden(number)) { SelectEndless(number); return; }
         var db = CardDatabase.Instance;
         var loc = db.GetHidden(number);
         if (loc == null) return;
@@ -157,6 +181,38 @@ public class HiddenLocationScreen : MonoBehaviour
         UIFactory.Clear(floorsRow);
         for (int f = 1; f <= loc.floors.Count; f++)
         {
+            bool fc = PlayerProfile.IsHiddenCleared(number, f);
+            FloorColumn(number, f, loc.floors[f - 1].enemies, GameRules.HiddenGold(number, f, !fc).ToString("N0"), GameRules.HiddenDiamonds(number, f).ToString());
+        }
+    }
+
+    /// <summary>ENDLESS n (LOC 20 + n): 3 floors of generated God teams, each 2% stronger than the one before.</summary>
+    void SelectEndless(int number)
+    {
+        selected = number;
+        GameSession.SelectedHiddenLocation = number;
+        RefreshList();
+        int last = GameRules.HiddenLocationCount, lastFloor = GameRules.HiddenFloorsPerLocation;
+        float m1 = Endless.HiddenMultiplier(number, 1), m3 = Endless.HiddenMultiplier(number, lastFloor);
+        header.text = $"ENDLESS {Endless.HiddenNumber(number)}";
+        header.color = Color.Lerp(CardStats.RarityColor(CardRarity.God), Color.white, 0.35f);
+        subHeader.text = $"God teams with random characters, elements and talents. Every floor is 2% stronger than the one before it " +
+                         $"(here +{(m1 - 1f) * 100f:0.#}% to +{(m3 - 1f) * 100f:0.#}% over LOC {last} floor {lastFloor}) and pays 2% more.";
+        UIFactory.Clear(floorsRow);
+        for (int f = 1; f <= lastFloor; f++)
+        {
+            var team = Endless.HiddenFloor(number, f);
+            var cards = new List<Card>();
+            if (team != null) foreach (var x in team) cards.Add(x.art);
+            float mul = Endless.HiddenMultiplier(number, f);
+            bool fc = PlayerProfile.IsHiddenCleared(number, f);
+            FloorColumn(number, f, cards, Endless.RewardText(GameRules.HiddenGold(last, lastFloor, !fc), mul), Endless.RewardText(GameRules.HiddenDiamonds(last, lastFloor), mul));
+        }
+    }
+
+    void FloorColumn(int number, int f, List<Card> enemies, string goldText, string diamondsText)
+    {
+        {
             int floor = f;
             var col = UIFactory.CreatePanel(floorsRow, $"Floor{f}", new Color(0.07f, 0.06f, 0.13f, 0.95f), true);
             UIFactory.TopLeft(col.rectTransform, (f - 1) * 460, 0, 446, 470);
@@ -165,7 +221,6 @@ public class HiddenLocationScreen : MonoBehaviour
             UIFactory.AddOutline(col, cleared ? new Color(1f, 0.84f, 0.3f, 0.8f) : open ? new Color(0.7f, 0.45f, 1f, 0.9f) : new Color(0.3f, 0.3f, 0.4f, 0.6f), 2f);
             var title = UIFactory.CreateText(col.transform, "Title", $"FLOOR {f}" + (cleared ? "  <color=#FFD54F>CLEARED</color>" : open ? "  <color=#C9A2FF>NEXT</color>" : "  <color=#6A6F80>LOCKED</color>"), 26, UIFactory.TextMain, TextAnchor.MiddleCenter, FontStyle.Bold);
             UIFactory.TopStrip(title.rectTransform, 10, 40, 10, 10);
-            var enemies = loc.floors[f - 1].enemies;
             for (int k = 0; k < enemies.Count && k < 3; k++)
             {
                 var c = enemies[k];
@@ -180,7 +235,7 @@ public class HiddenLocationScreen : MonoBehaviour
             var names = new List<string>();
             foreach (var c in enemies) if (c != null) names.Add(c.DisplayName);
             info.text = (open ? string.Join(", ", names) : "Beat the floor before to see this team.") +
-                        $"\n<color=#FFD54F>{(cleared ? "Replay" : "First clear")}: {GameRules.HiddenGold(number, f, !cleared):N0} gold" + (cleared ? "" : $" + {GameRules.HiddenDiamonds(number, f)} diamonds") + "</color>";
+                        $"\n<color=#FFD54F>{(cleared ? "Replay" : "First clear")}: {goldText} gold" + (cleared ? "" : $" + {diamondsText} diamonds") + "</color>";
             var fight = UIFactory.CreateButton(col.transform, "Fight", cleared ? "REPLAY" : "FIGHT", cleared ? UIFactory.PanelLight : new Color(1f, 0.35f, 0.62f), 26);
             UIFactory.Place((RectTransform)fight.transform, new Vector2(0.5f, 0f), new Vector2(0, 18), new Vector2(300, 64));
             fight.interactable = open;

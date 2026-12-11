@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: c25f51687ef5fa8428d516fa33c622e2, type: 3}
   element: 8
   rarity: 8
-  talent: {fileID: 11400000, guid: 50615731e2803ec4fadcf6fe583a2663, type: 2}
-  talent2: {fileID: 11400000, guid: 2e1669aef28e47b4cb36e3b52d4ae522, type: 2}
+  talent: {fileID: 11400000, guid: 0d2844ad920495245b0875653c174abc, type: 2}
+  talent2: {fileID: 11400000, guid: 1d0ec6e18878f7e409301c5636d4e286, type: 2}
   health: 2510
   defense: 74
   attack: 88
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Heaven Official's Blessing Season 2
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b261438-fO1QopXt7QYL.png
   characterId: b261438-fO1QopXt7QYL
+  hidden: 0
+  teamSlot: 0

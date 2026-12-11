@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: a9827785b092ee2479b47bdd625eab8c, type: 3}
   element: 0
   rarity: 5
-  talent: {fileID: 11400000, guid: ee59b57e9da74524d8b36d7f25a7c501, type: 2}
+  talent: {fileID: 11400000, guid: a60854487f0d3d0469a2d0e3c073226b, type: 2}
   talent2: {fileID: 0}
   health: 1800
   defense: 139
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Umamusume: Cinderella Gray 2nd Cour'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b372412-H4z9mbEH2kO3.jpg
   characterId: b372412-H4z9mbEH2kO3
+  hidden: 0
+  teamSlot: 0

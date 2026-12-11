@@ -14,9 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Assassinate
   talentName: Assassinate
   autoDescription: 1
-  description: 'Strike once for 130% (Max 156%) of a normal attack. The hit is always
-    a critical hit (your crit damage applies) and can''t be evaded. It is your normal
-    attack for this turn (you don''t attack again), so lifesteal and on-hit effects
-    work. Mana cost: 100.'
+  description: 'Strike once for 81.88% (Max 98.26%) of a normal attack. The hit is
+    always a critical hit (your crit damage applies) and can''t be evaded. Then finish:
+    bonus true damage equal to 8% of the enemy''s missing HP (at most 25% of your
+    max HP). It is your normal attack for this turn (you don''t attack again), so
+    lifesteal and on-hit effects work. Mana cost: 100.'
   manaCost: 100
-  atkPercent: 1.3
+  atkPercent: 0.8188
+  missingHpPercent: 0.08
+  finisherCap: 0.25

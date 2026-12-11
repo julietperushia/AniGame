@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 0943cc416b7fae242b7bf89451f6f56f, type: 3}
   element: 6
   rarity: 8
-  talent: {fileID: 11400000, guid: 3cc0e599e9bbcb74f831b91bd92de210, type: 2}
-  talent2: {fileID: 11400000, guid: 68b44e19342f01d4aac8d5d3547317d0, type: 2}
+  talent: {fileID: 11400000, guid: eab17026203253b4a8045f2a325aee14, type: 2}
+  talent2: {fileID: 11400000, guid: 2e1669aef28e47b4cb36e3b52d4ae522, type: 2}
   health: 3750
   defense: 263
   attack: 79
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: ONE PIECE FAN LETTER
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b347754-Ut8PcCFIjg5I.png
   characterId: b347754-Ut8PcCFIjg5I
+  hidden: 0
+  teamSlot: 0

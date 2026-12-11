@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 227a69b153d116a4b8fa3916973ec8b0, type: 3}
   element: 8
   rarity: 8
-  talent: {fileID: 11400000, guid: e3656e06e93e5684ba3bc50c2bb8190e, type: 2}
-  talent2: {fileID: 11400000, guid: a22b9d5f83cbf404394f9c6994a29670, type: 2}
+  talent: {fileID: 11400000, guid: 8eeb5124909b5004ebd188cbc47691d3, type: 2}
+  talent2: {fileID: 11400000, guid: 793e3da2fd254d34785af23899b5b47a, type: 2}
   health: 3130
   defense: 512
   attack: 44
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Girls Band Cry
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b339453-Gy2dwyqMzKDg.png
   characterId: b339453-Gy2dwyqMzKDg
+  hidden: 0
+  teamSlot: 0

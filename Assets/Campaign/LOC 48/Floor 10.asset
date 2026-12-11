@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 6ff30bcdb29349d40bc421e23a282bb8, type: 3}
   element: 3
   rarity: 4
-  talent: {fileID: 11400000, guid: a86b1480b2bc53449b3346863a20c392, type: 2}
+  talent: {fileID: 11400000, guid: 43ec2653b46deca42bed8f2c58fa4db5, type: 2}
   talent2: {fileID: 0}
   health: 1530
   defense: 250
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Teasing Master Takagi-san: The Movie'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b189581-F16jV4QsDI6S.png
   characterId: b189581-F16jV4QsDI6S
+  hidden: 0
+  teamSlot: 0

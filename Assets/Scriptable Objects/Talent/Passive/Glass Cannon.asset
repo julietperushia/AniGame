@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e890a3ca5e27b73498f1a45e53fc5275, type: 3}
+  m_Name: Glass Cannon
+  m_EditorClassIdentifier: Assembly-CSharp::GlassCannon
+  talentName: Glass Cannon
+  autoDescription: 1
+  description: Start the battle with -25% DEF and -10% max HP, but +45% (Max 54%)
+    ATK and +20% (Max 24%) crit chance.
+  defLoss: 0.25
+  hpLoss: 0.1
+  atkGain: 0.45
+  critRateGain: 20

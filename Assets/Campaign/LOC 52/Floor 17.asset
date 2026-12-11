@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 6dffca8496ff014459bd31539366d284, type: 3}
   element: 3
   rarity: 6
-  talent: {fileID: 11400000, guid: 4c40a765e5f629b49b84839e08c0bf12, type: 2}
+  talent: {fileID: 11400000, guid: 77f60627da86f824aa039852b0964487, type: 2}
   talent2: {fileID: 0}
   health: 1770
   defense: 117
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: My Hero Academia FINAL SEASON
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b301303-Tb2ie5hKaJNU.png
   characterId: b301303-Tb2ie5hKaJNU
+  hidden: 0
+  teamSlot: 0

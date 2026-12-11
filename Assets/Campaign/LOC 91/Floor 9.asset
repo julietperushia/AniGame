@@ -16,8 +16,8 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: f8da0ad56e1844648b0b9f40aaef512a, type: 3}
   element: 4
   rarity: 8
-  talent: {fileID: 11400000, guid: ce8f3742887cc44438d1698e2ba9f07d, type: 2}
-  talent2: {fileID: 11400000, guid: 291a764b154d2ce46aec536395b39191, type: 2}
+  talent: {fileID: 11400000, guid: eab17026203253b4a8045f2a325aee14, type: 2}
+  talent2: {fileID: 11400000, guid: 2e1669aef28e47b4cb36e3b52d4ae522, type: 2}
   health: 4090
   defense: 373
   attack: 20
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: Journal with Witch
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/b189957-86qFcAGEfBHh.jpg
   characterId: b189957-86qFcAGEfBHh
+  hidden: 0
+  teamSlot: 0
