@@ -56,6 +56,7 @@ public class MainMenuScreen : MonoBehaviour
             return;
         }
         BuildBackButton();
+        BuildTermsButton();
         if (buffsButton != null) buffsButton.onClick.AddListener(() => Teleport("enchant", SceneNames.Buffs));
         if (libraryButton != null) libraryButton.onClick.AddListener(() => Teleport("library", SceneNames.Library));
         if (characterButton != null) characterButton.onClick.AddListener(() => Teleport("guild", SceneNames.Character));
@@ -170,6 +171,17 @@ public class MainMenuScreen : MonoBehaviour
     }
 
     Button hiddenButton, bossButton, minigamesButton, tutorialButton, farmButton;
+
+    /// <summary>Small TERMS &amp; INFO link in the bottom-right corner (Dec 2026), made at runtime so the scene needs no rebuild.</summary>
+    void BuildTermsButton()
+    {
+        var root = transform as RectTransform;
+        if (root == null || root.Find("TermsButton") != null) return;
+        var b = UIFactory.CreateButton(root, "TermsButton", "TERMS & INFO", UIFactory.PanelLight, 18);
+        UIFactory.Place((RectTransform)b.transform, new Vector2(1f, 0f), new Vector2(-24, 116), new Vector2(220, 44));
+        b.onClick.AddListener(() => TermsPanel.Show());
+        TooltipTrigger.Add(b.image, "Terms of Service, Rules, Privacy, Credits and how to contact the developer.\nAniGame is a free, unofficial fan game.");
+    }
 
     /// <summary>
     /// Bottom rows: CHARACTER / SETTINGS / RESET SAVE / QUIT, then the modes HIDDEN LOCATION (3 Mythic+ cards),

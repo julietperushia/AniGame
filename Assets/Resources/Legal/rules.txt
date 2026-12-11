@@ -1,0 +1,31 @@
+# AniGame - Rules
+
+Last updated: 11 December 2026
+
+AniGame is a single-player game, but these rules keep it fair, free and friendly for everyone who plays or talks about it. They are part of the Terms of Service.
+
+## Keep it free
+- Never sell or buy AniGame, saves, cards, items, "boosting" or any other part of the game for money or for anything of value.
+- Don't put the game behind a paywall, ads or a subscription when you share it.
+
+## Play fair
+- Cheats, save editing and exploits only change your own game, but don't share edited saves or cheated progress as if they were real.
+- Found a bug or an exploit? Tell the developer on Discord (thisisjuli174) instead of spreading it.
+- Test Mode and debug tools are for testing; progress made with them doesn't count.
+
+## Respect the creators
+- Keep the credits. Don't rip the art, music or sounds, and don't re-upload them anywhere.
+- Never use AniGame's content for AI training or generation, NFTs, blockchain or crypto.
+- Character pictures belong to their owners: don't use AniGame to collect or redistribute them.
+
+## Respect Anigame and Discord
+- AniGame is a fan game, not the real Anigame. Always say it is unofficial.
+- Don't impersonate the Anigame team, don't advertise AniGame in Anigame's servers or channels, and don't send AniGame questions to them.
+
+## Respect people
+- Be kind when you share AniGame or talk about it. No harassment, hate, threats, spam or scams.
+- Card names and pictures you add should be safe to show anyone: nothing illegal, hateful, sexual or hurtful.
+- Follow Discord's Terms and Community Guidelines when you talk about AniGame on Discord.
+
+## Breaking the rules
+Breaking these rules ends your permission to use AniGame (Terms of Service, section 11). Problems, questions or reports: Discord thisisjuli174.

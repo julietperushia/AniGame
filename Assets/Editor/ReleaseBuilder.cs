@@ -113,6 +113,7 @@ public static class ReleaseBuilder
         // Unity's debug-symbol folders are not for players
         foreach (var d in Directory.GetDirectories(folder).Where(d => d.EndsWith("_DoNotShip") || d.EndsWith("_ButDontShipItWithYourGame")))
             try { Directory.Delete(d, true); } catch { }
+        WriteLegalFiles(folder);
 
         string line = $"release: AniGame {version} built in {sw.Elapsed.TotalMinutes:0.0} min ({sum.totalSize / (1024f * 1024f):0} MB) -> {folder}";
         File.WriteAllText(Path.Combine(ReleasesRoot.EnsureDir(), "latest_build.txt"), version);
@@ -230,13 +231,51 @@ public static class ReleaseBuilder
     }
 
     /// <summary>Writes the Inno Setup script for a build and compiles it when Inno Setup 6 is installed.</summary>
+    // =============================================================== Terms, Rules, Privacy, Credits (Dec 2026)
+    const string LegalFolder = "Assets/Resources/Legal";
+    static readonly (string page, string file)[] LegalFiles =
+    {
+        ("terms", "AniGame - Terms of Service.txt"), ("rules", "AniGame - Rules.txt"),
+        ("privacy", "AniGame - Privacy.txt"), ("credits", "AniGame - Credits.txt"),
+    };
+
+    /// <summary>Copies the texts next to AniGame.exe (Windows line endings) so players can read them without the game.</summary>
+    static void WriteLegalFiles(string buildFolder)
+    {
+        foreach (var (page, file) in LegalFiles)
+        {
+            string src = Path.Combine(LegalFolder, page + ".txt");
+            if (!File.Exists(src)) continue;
+            string text = File.ReadAllText(src).Replace("\r\n", "\n").Replace("\n", "\r\n");
+            File.WriteAllText(Path.Combine(buildFolder, file), text, new UTF8Encoding(true));
+        }
+    }
+
+    /// <summary>The installer's licence page: Terms + Rules + Privacy in one file (the player must accept to install).</summary>
+    static string LicenseFile(string version)
+    {
+        var sb = new StringBuilder();
+        foreach (var page in new[] { "terms", "rules", "privacy" })
+        {
+            string src = Path.Combine(LegalFolder, page + ".txt");
+            if (!File.Exists(src)) continue;
+            if (sb.Length > 0) sb.AppendLine().AppendLine(new string('=', 60)).AppendLine();
+            sb.Append(File.ReadAllText(src).Replace("\r\n", "\n"));
+        }
+        if (sb.Length == 0) return null;
+        string path = Path.Combine(Path.GetDirectoryName(IssPath(version)), $"AniGame_Terms_{version}.txt");
+        File.WriteAllText(path, sb.ToString().Replace("\n", "\r\n"), new UTF8Encoding(true));
+        return Path.GetFullPath(path);
+    }
+
     public static string MakeSetup(string version)
     {
         string folder = BuildFolder(version);
         if (!File.Exists(Path.Combine(folder, ExeName))) return $"setup: no build of {version} in {folder} - build the game first";
+        WriteLegalFiles(folder); // older builds get them too
         string iss = IssPath(version);
         Directory.CreateDirectory(Path.GetDirectoryName(iss));
-        File.WriteAllText(iss, InnoScript(version, folder), new UTF8Encoding(true));
+        File.WriteAllText(iss, InnoScript(version, folder, LicenseFile(version)), new UTF8Encoding(true));
 
         string iscc = FindIscc();
         if (iscc == null)
@@ -259,7 +298,7 @@ public static class ReleaseBuilder
             : "setup: Inno Setup finished but the Setup.exe was not found in " + ReleasesRoot;
     }
 
-    static string InnoScript(string version, string buildFolder)
+    static string InnoScript(string version, string buildFolder, string licenseFile = null)
     {
         string publisher = Publisher.Replace("\"", "");
         string verInfo = version + ".0";
@@ -288,6 +327,9 @@ public static class ReleaseBuilder
         sb.AppendLine("Compression=lzma2/max");
         sb.AppendLine("SolidCompression=yes");
         sb.AppendLine("WizardStyle=modern");
+        if (!string.IsNullOrEmpty(licenseFile)) sb.AppendLine($"LicenseFile={licenseFile}"); // Terms + Rules + Privacy: accept to install
+        sb.AppendLine($"AppContact=Discord {Legal.Discord}");
+        sb.AppendLine("AppComments=A free, unofficial fan game made for learning. Not affiliated with Anigame or Discord.");
         string icon = Path.GetFullPath(GameIconSetup.IcoFile);   // the Spire icon (Tools > AniGame > Apply Game Icon)
         if (File.Exists(icon)) sb.AppendLine($"SetupIconFile={icon}");
         sb.AppendLine("ArchitecturesAllowed=x64compatible");

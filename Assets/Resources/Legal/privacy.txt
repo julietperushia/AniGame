@@ -1,0 +1,31 @@
+# AniGame - Privacy
+
+Last updated: 11 December 2026
+
+Short version: AniGame has no accounts, no ads and no tracking. Everything stays on your computer, and nothing is sent to the developer.
+
+## What the game does NOT do
+- No sign-in or account, and it never asks for your name, e-mail, age or any other personal information.
+- No analytics, tracking, ads or crash reports (Unity Analytics, Cloud Diagnostics and performance reporting are turned off).
+- Nothing about you or your game is sent to the developer.
+
+## What is saved on your computer
+- Your save: anigame_save.json and its backup anigame_save.json.bak (your character, cards, progress, settings for sound).
+- Pictures you imported for your cards (folder "pictures") and downloaded card pictures (folder "image_cache").
+- Some settings (graphics quality, full screen, that you agreed to these Terms) in Unity's PlayerPrefs (on Windows: the registry, under Software\Juli\AniGame).
+- Where: %USERPROFILE%\AppData\LocalLow\Juli\AniGame
+- Uninstalling the game does not delete these files, so your progress is kept for the next install. To remove everything, use RESET SAVE in the game and delete that folder.
+
+## When the game uses the internet
+- To show a card picture that isn't inside the game, AniGame downloads it from AniList's image server (s4.anilist.co) and keeps a copy in "image_cache".
+- When you give a card a picture from a link, AniGame downloads that link.
+- Like any website, those servers can see your IP address and the request. Their own privacy policies apply. The game works without internet, only those pictures may be missing.
+
+## Save files you export
+- EXPORT SAVE makes a file you choose where to keep. It holds your progress and imported pictures. Share it only with people you trust.
+
+## Children
+AniGame collects no personal information from anyone. Younger players should ask a parent or guardian before playing or importing pictures from the internet.
+
+## Questions
+Discord: thisisjuli174

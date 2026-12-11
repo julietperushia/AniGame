@@ -1,0 +1,63 @@
+# AniGame - Terms of Service
+
+Last updated: 11 December 2026
+
+By installing, opening or playing AniGame you agree to these Terms. If you don't agree, please don't play and uninstall the game.
+
+## 1. What AniGame is
+- AniGame is a free, non-commercial fan game made for educational purposes: to learn game development with Unity.
+- It is inspired by Anigame, an anime card battle game played on Discord. AniGame is an independent, unofficial project.
+- It is made by one developer, reachable on Discord as thisisjuli174 ("the developer", "we" below).
+
+## 2. Not official, not affiliated
+- AniGame is NOT made, approved, sponsored or supported by Anigame or its team, by Discord Inc., by AniList, or by any anime studio, publisher or author.
+- Please don't contact the Anigame team or Discord about AniGame. Questions go to the developer (see Contact).
+- All names, logos and trademarks belong to their owners. Using them here does not mean they endorse AniGame.
+
+## 3. Free to play, no money
+- AniGame is completely free. There are no purchases, subscriptions, ads or real-money items, now or later.
+- Gold, Diamonds, orbs, stamina, cards, fragments and every other in-game item have no real-world value. They can't be bought, sold, traded or exchanged for money or anything outside the game.
+- If anyone asks you to pay for AniGame, its items, saves or "services", it is not from us: don't pay, and tell the developer.
+
+## 4. What you may do
+- Play AniGame for free, for your own personal, non-commercial use.
+- Share screenshots, videos and streams of your play, as long as you say it is an unofficial fan game.
+- Share the official download for free, unchanged, with this credit: "AniGame - a free fan game by thisisjuli174".
+
+## 5. What you may not do
+- Sell, rent or charge money for AniGame, any part of it, or access to it; put it behind a paywall, ads or a subscription.
+- Claim AniGame, or any part of it, as your own work.
+- Take the art, pictures, music or sounds out of the game and use or share them elsewhere. They belong to their owners and are licensed only for use inside this game (see Credits).
+- Use any part of AniGame for AI or machine-learning training or generation, NFTs, blockchain or crypto projects.
+- Pretend that AniGame is the official Anigame, or use it to mislead anyone.
+- Break the Rules (see the RULES page).
+
+## 6. Characters, pictures and other people's content
+- Anime characters, their names and their pictures belong to their creators, studios and publishers. They appear here only in a free, non-commercial, educational fan project. We don't claim any ownership of them.
+- Many card pictures are loaded from AniList's public image servers (anilist.co).
+- If you own rights to something in AniGame and want it changed or removed, message the developer on Discord. We will remove it as quickly as we can.
+
+## 7. Pictures you add
+- You can give your cards pictures from your computer or from a link. They stay on your computer (and in save files you export).
+- Only use pictures you are allowed to use. Don't add anything illegal, hateful, sexual or that hurts other people. You are responsible for what you add.
+
+## 8. Your save
+- Your progress is saved only on your computer. The developer can't see, restore or recover it.
+- Editing your save or the game's files can break your progress. The game may notice a tampered save and go back to its backup.
+- Use EXPORT SAVE (Settings) to keep a backup. Uninstalling the game keeps your save; deleting it is up to you (see Privacy).
+
+## 9. Changes and updates
+- AniGame is a learning project: features, balance, content and these Terms can change, or the project can stop, at any time.
+- When the Terms change, the game shows them again and you need to agree to keep playing.
+
+## 10. No warranty
+- AniGame is provided "as is", without any warranty. It may have bugs, crash, lose data or stop working.
+- As far as the law allows, the developer is not responsible for any loss or damage that comes from using or not being able to use AniGame, including lost saves.
+- Nothing in these Terms limits rights you have by law that can't be limited.
+
+## 11. Ending
+- You can stop at any time by uninstalling the game.
+- If you break these Terms, your permission to use AniGame ends and you must delete it.
+
+## 12. Contact
+Questions, bug reports, ideas and removal requests: Discord thisisjuli174.

@@ -8,6 +8,15 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Added (Terms of Service, Rules, Privacy, Credits: 11 Dec 2026)
+- **TERMS & INFO** (`UI/TermsPanel.cs`, `Rules/Legal.cs`, texts in `Assets/Resources/Legal/`): Terms of Service, Rules,
+  Privacy, Credits and Contact (Discord thisisjuli174). AniGame is stated to be a free, unofficial, non-commercial fan
+  game made for learning, not affiliated with Anigame or Discord.
+- First launch asks to agree (I AGREE / QUIT, per PC, again when `Legal.Version` changes); readable any time from
+  SETTINGS and the button screen.
+- Releases: the texts are copied next to `AniGame.exe`, and the installer shows Terms + Rules + Privacy as its licence
+  page. See [legal/README.md](../legal/README.md).
+
 ### Added / Changed (talent pack 3, 3v3 balance, endless floors: 11 Dec 2026)
 - **14 new talents:** Hemorrhage, Prism Shift, Mirror Coat, Overcharge, Soul Link, Blood Pact (active); Vanguard,
   Spell Echo, Harmony, Shatter Shield, Catalyst, Opportunist, Mana Conduit, Glass Cannon (passive). 88 talents now.

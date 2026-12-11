@@ -117,6 +117,7 @@ assistant drive the open editor through files:
 | `talentsync`, `talentdesc[:Name]` | Sync / print talent descriptions (`talentsync` also saves unsaved Inspector edits) |
 | `release…`, `makesetup[:version]`, `findiscc`, `seticon`, `articon` | Release build / Setup.exe / where Inno Setup was found / apply the game icon / regenerate the Clone Orb icon |
 | `configreload`, `configsave[:reset]` | Re-read the JSON configs after editing them by hand / write them (or the defaults) |
+| `terms`, `termsreset` | Open TERMS & INFO (play mode) / make this PC agree to the Terms again |
 | `talenticons` | Generates icons only for talents that have none (new talents); other art untouched |
 | `skillscale[:x]` | Simulator override of `GameBalance.teamSkillScale` (empty = the asset's value); not saved |
 | `endlesstest[:battles]` | The first endless Boss gates and Hidden floors, and how random max God teams do against them |

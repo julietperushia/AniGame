@@ -1,0 +1,37 @@
+# AniGame - Credits and notices
+
+Last updated: 11 December 2026
+
+## Made by
+- Game design, code and the Spire icon: thisisjuli174 (Discord)
+- Made with Unity. Unity is a trademark of Unity Technologies.
+
+## Inspired by
+- Anigame, the anime card battle game on Discord. AniGame is an unofficial fan game and is not affiliated with, approved by or connected to Anigame, its team or Discord Inc.
+- The damage formula follows the community Anigame calculator (github.com/julietperushia/calculator).
+
+## Characters and pictures
+- Every anime character, name and picture belongs to its creators, studios and publishers. They are used only in this free, non-commercial, educational fan project, with no claim of ownership.
+- Character pictures and names: AniList (anilist.co). AniList is not affiliated with AniGame.
+- Rights holders who want something changed or removed: message thisisjuli174 on Discord.
+
+## Pixel art
+- Knight player 1.4 by Jump_Button (@Jump_Button on Twitter / X)
+- Tiny Top-Down Village by Pixel-Deck: "Pixel Art Assets by Pixel-Deck.com" (pixel-deck.com)
+- Mystic Woods by Game Endeavor (free version)
+- Super Retro World Character Pack by Gif (@gif_not_jif), Noiracide (@Noiracide) and Romi (@DessRomaric)
+- Minifolks Forest Animals
+- pixel_16_woods v2 (free)
+- FreeEnvironment pack
+- Portal shard animation
+
+## Music and sounds
+- Forest Folk loop pack by Prompt.fm: "Willow's Waltz", "Mosslight Market", "Tea Beneath the Trees", "Burrow Beneath the Stars"
+- "Twilight Battle" (battle music)
+- Sound effects: menu select, pack opening, sword swing, hit and miss, charge, damage
+
+## Licence terms of these assets
+- The art, music and sounds are used under their creators' licences. You may not take them out of AniGame, sell or redistribute them, claim them as yours, or use them for AI / machine-learning, NFT, metaverse or blockchain projects.
+
+## Trademarks
+- Anigame, Discord, AniList and Unity are names or trademarks of their owners. Their use here only says where things come from; it doesn't mean they endorse AniGame.

@@ -618,6 +618,18 @@ public static class AniGameDevBridge
                     }
                 break;
             }
+            case "termsreset":
+                // termsreset - forgets that this PC agreed to the Terms (the gate shows again on the next Play)
+                PlayerPrefs.DeleteKey(Legal.AcceptKey);
+                PlayerPrefs.Save();
+                Append($"termsreset: the Terms ({Legal.Version}) will be asked again");
+                break;
+            case "terms":
+                // terms - opens TERMS & INFO (play mode)
+                if (!playing) { Append("terms: play mode only"); break; }
+                TermsPanel.Show();
+                Append("terms: opened");
+                break;
             case "skillscale":
             {
                 // skillscale[:x] - simulator override of GameBalance.teamSkillScale (0 / empty = use the asset); not saved

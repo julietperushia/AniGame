@@ -110,6 +110,9 @@ public class SettingsPanel : MonoBehaviour
         UIFactory.TopStrip(p.info.rectTransform, 700, 30, 40, 40);
         var close = Btn("CLOSE", UIFactory.Accent, 370, 730, 260, 56, p.Close, 24);
         _ = close;
+        // Terms of Service, Rules, Privacy, Credits and Contact (Dec 2026)
+        var terms = Btn("TERMS & INFO", UIFactory.PanelLight, 690, 730, 260, 56, () => TermsPanel.Show(), 20);
+        TooltipTrigger.Add(terms.image, "Terms of Service, Rules, Privacy, Credits and how to contact the developer.");
         return p;
     }
 
