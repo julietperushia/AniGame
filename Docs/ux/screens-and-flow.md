@@ -48,7 +48,7 @@ flowchart TD
 |---|---|---|---|
 | **Town** | `Town` | The hub: walkable pixel-art town inside an endless seeded world ([town-and-open-world.md](../design/town-and-open-world.md)) | Walk (WASD / arrows / click), E or click to use; traveller dialogs; minimap; MENU; TUTORIAL |
 | **The Spire** | `Tower` | The 100 LOCs as tower floors, hero on your LOC | Click a floor, GO TO LOC n |
-| **Button screen** | `MainMenu` | Every module as a button, your builds, currencies; save warnings once | Modules (teleport), CHARACTER, SETTINGS (volume, graphics, EXPORT / IMPORT SAVE), RESET SAVE (asks twice), QUIT, TEST MODE (editor / dev builds) |
+| **Button screen** | `MainMenu` | Every module as a button, your builds, currencies; save warnings once | Modules (teleport), CHARACTER, SETTINGS (volume, graphics, full screen, EXPORT / IMPORT SAVE), RESET SAVE (asks twice), QUIT, TEST MODE (editor / dev builds) |
 | **Character** | `Character` | Create (first launch) or edit your character: name (≤20) and picture (PC file / path / URL, or a built-in portrait) | Save; cards preview the change live |
 | **Location Map** | `LocationMap` | Floors of the chosen LOC, the floor's enemy and rewards | Choose a build slot, FIGHT (5 stamina) |
 | **Collection** | `Collection` | Showcase of the selected card, upgrade panel, filterable grid (pages of 60), the 3 build slots | Reroll stats / element / talent (preview), KEEP / DISCARD, PUT IN S1–S3, fuse, auto merge, CLONE, God Orb, dismantle (SELL for clones), lock, materials / exchange; click the name to edit the card |
@@ -62,6 +62,11 @@ flowchart TD
 | **Boss** | `Boss` | The 20 gates, the boss and its rewards, your team | FIGHT, gate list |
 | **Minigames** | `Minigames` | The 6 games, their prizes, the shared cooldown | PLAY A RANDOM GAME ([minigames.md](../design/minigames.md)) |
 | **Farm** | `Farm` | Storage bar, production table, material rarity chances | COLLECT, UPGRADE ([farm.md](../design/farm.md)) |
+
+**Full screen** (SETTINGS, per PC in PlayerPrefs, `GameSettings`): ON = borderless full screen at the screen's own
+resolution; OFF = a window **half the screen's width and height** that can be resized by dragging its edges
+(Player Settings › Resizable Window, set by *Steps › Apply Project Settings* / bridge `settings`). A windowed game
+that starts as big as the screen is shrunk to half; a size you dragged it to is kept.
 
 `SampleScene` is still in the build settings but nothing uses it ([known issues](../project/roadmap.md#known-issues)).
 
