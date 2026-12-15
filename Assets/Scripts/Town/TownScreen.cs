@@ -300,7 +300,7 @@ public class TownScreen : MonoBehaviour
         UIFactory.ButtonLabel(back).text = "MENU";
         back.onClick.AddListener(() => Leave(SceneNames.MainMenu, null));
         title.text = "TOWN";
-        TooltipTrigger.Add(back.image, "<b>Menu</b> (Escape)\nThe button screen (also in YOUR HOUSE): every building as a button that teleports you there, SETTINGS, reset and quit.");
+        TooltipTrigger.Add(back.image, "<b>Menu</b> (Escape)\nThe button screen (also in YOUR HOUSE): every building as a button that opens it right away (you stay where you are; only PLAY takes you to the Tower), SETTINGS, reset and quit.");
 
         var help = UIFactory.CreateText(root, "Help", "WASD / ARROWS  walk     SHIFT  run     E / SPACE  enter     CLICK  walk there", 20, UIFactory.TextMain, TextAnchor.LowerLeft, FontStyle.Bold);
         UIFactory.Place(help.rectTransform, new Vector2(0f, 0f), new Vector2(24f, 16f), new Vector2(1000f, 34f));

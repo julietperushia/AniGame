@@ -14,16 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoulLink
   talentName: Death's Elegy
   autoDescription: 1
-  description: 'THIS CARD is in SONG & CHORUS series. (Song & Chorus talents consume
-    the Notes of the Song to increase their effect.) Link ALLIES'' Music with the
-    enemy for 3 turns: 50% (Max 60%) of the healing ALLIES receive hits the enemy
-    as true damage, and 30% of the damage ALLIES take from its attacks and skills
-    is passed on to it. Each time the enemy heals, the link consumes 3 Notes, and
-    breaks if there aren''t enough. When the ENEMIES take damage from the Music,
-    add 1 Note to the Song.'
+  description: 'THIS CARD is in <b><color=#F48FB1>SONG & CHORUS</color></b> series.
+    Link ALLIES'' Music with the enemy for 3 turns: 50% (Max 60%) of the healing
+    ALLIES receive hits the enemy as true damage, and 30% of the damage ALLIES take
+    from its attacks and skills is passed on to it. Each time the enemy heals, the
+    link consumes 3 Notes, and breaks if there aren''t enough. When the ENEMIES take
+    damage from the Music, 50% chance to add 1 Note to the Song.'
   manaCost: 100
   turns: 3
   healToDamage: 0.5
   damageShare: 0.3
   notesPerEnemyHeal: 3
   notesPerMusicHit: 1
+  noteChance: 0.5

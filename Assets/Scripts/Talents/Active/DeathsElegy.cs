@@ -16,8 +16,10 @@ public class DeathsElegy : ActiveTalent
     public float damageShare = 0.25f;
     [Tooltip("Notes the link consumes each time the enemy heals (it breaks if the Song has fewer).")]
     public int notesPerEnemyHeal = 3;
-    [Tooltip("Notes added to the Song each time the Music damages the enemy.")]
+    [Tooltip("Notes added to the Song when the Music damages the enemy (if the chance below hits).")]
     public int notesPerMusicHit = 1;
+    [Tooltip("Chance that a Music hit adds the Notes (0.5 = 50%).")]
+    public float noteChance = 0.5f;
 
     public override TalentSeries Series => TalentSeries.SongAndChorus;
     public override string DefaultName => "Death's Elegy";
@@ -25,7 +27,7 @@ public class DeathsElegy : ActiveTalent
         $"Link ALLIES' Music with the enemy for {N(turns, "turn")}: {PctF(healToDamage)} of the healing ALLIES receive hits the enemy as true damage, " +
         $"and {P(damageShare)} of the damage ALLIES take from its attacks and skills is passed on to it. " +
         $"Each time the enemy heals, the link consumes {notesPerEnemyHeal} Notes, and breaks if there aren't enough. " +
-        $"When the ENEMIES take damage from the Music, add {N(notesPerMusicHit, "Note")} to the Song.";
+        $"When the ENEMIES take damage from the Music, {P(noteChance)} chance to add {N(notesPerMusicHit, "Note")} to the Song.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
@@ -34,6 +36,7 @@ public class DeathsElegy : ActiveTalent
         self.soulLinkShare = damageShare;
         self.soulLinkNoteCost = Mathf.Max(0, notesPerEnemyHeal);
         self.soulLinkNoteGain = Mathf.Max(0, notesPerMusicHit);
+        self.soulLinkNoteChance = Mathf.Clamp01(noteChance);
         BattleLog.Info($"<color=#F48FB1>[Death's Elegy] {self.DisplayName} links its Music with {enemy.DisplayName} for {turns} turns</color>");
     }
 }

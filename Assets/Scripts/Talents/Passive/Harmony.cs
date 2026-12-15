@@ -12,18 +12,17 @@ public class Harmony : PassiveTalent
     public float elementBonus = 0.15f;
     [Tooltip("1v1: the effective-hit bonus grows this much per Note in the Song (0.01 = +1%). The Notes aren't used up.")]
     public float perNote = 0.01f;
-    [Tooltip("3v3: Notes added to the Song whenever ALLIES gain a stat.")]
-    public int teamNotesPerGain = 1;
-    [Tooltip("1v1: Notes added to the Song whenever any card gains or loses a stat.")]
-    public int soloNotesPerChange = 2;
+    [Tooltip("Notes added to the Song whenever any card gains or loses a stat...")]
+    public int notesPerChange = 1;
+    [Tooltip("...or this many when it is ALLIES that gain a stat.")]
+    public int notesPerOwnGain = 2;
 
     public override TalentSeries Series => TalentSeries.SongAndChorus;
     public override string DefaultName => "Harmony";
     public override string DefaultDescription => ByMode(
-        $"ALLIES gain +{PctF(perElementBonus)} ATK, DEF and SPD for each different element in YOUR TEAM. " +
-        $"When ALLIES gain any stat, add {N(teamNotesPerGain, "Note")} to the Song.",
-        $"THIS CARD's lowest base stat gains +{PctF(soloBonus)}, and its effective hits deal +{P(elementBonus)} more damage, +{P(perNote)} for each Note in the Song. " +
-        $"When any card gains or loses a stat, add {N(soloNotesPerChange, "Note")} to the Song.");
+        $"ALLIES gain +{PctF(perElementBonus)} ATK, DEF and SPD for each different element in YOUR TEAM.",
+        $"THIS CARD's lowest base stat gains +{PctF(soloBonus)}, and its effective hits deal +{P(elementBonus)} more damage, +{P(perNote)} for each Note in the Song.") +
+        $" When any card gains or loses a stat, add {N(notesPerChange, "Note")} to the Song ({notesPerOwnGain} when ALLIES gain one).";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

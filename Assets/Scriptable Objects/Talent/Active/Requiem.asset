@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Requiem
   talentName: Requiem
   autoDescription: 1
-  description: 'THIS CARD is in SONG & CHORUS series. (Song & Chorus talents consume
-    the Notes of the Song to increase their effect.) Mark the enemy with Requiem
-    for 3 turns: whenever it takes damage, it takes extra elemental damage equal
-    to 5% (Max 6%) of THIS CARD''s ATK. Consumes all Notes: +1% of ATK for each.
-    Whenever an ALLY takes damage, add 1 Note to the Song.'
+  description: 'THIS CARD is in <b><color=#F48FB1>SONG & CHORUS</color></b> series.
+    Mark the enemy with Requiem for 3 turns: whenever it takes damage, it takes extra
+    elemental damage equal to 5% (Max 6%) of THIS CARD''s ATK. Consumes all Notes:
+    +1% of ATK for each. Whenever an ALLY takes damage, 50% chance to add 1 Note
+    to the Song.'
   manaCost: 100
   turns: 3
   atkPercent: 0.05
   perNote: 0.01
   notesPerAllyHit: 1
+  noteChance: 0.5

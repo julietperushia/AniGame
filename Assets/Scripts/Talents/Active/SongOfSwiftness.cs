@@ -13,14 +13,16 @@ public class SongOfSwiftness : ActiveTalent
     public float spdPercent = 0.05f;
     [Tooltip("Extra damage per Note consumed, in % of your SPD (0.01 = +1%).")]
     public float perNote = 0.01f;
-    [Tooltip("Notes added to the Song when a card slower than THIS CARD makes a normal attack.")]
+    [Tooltip("Notes added to the Song when a card slower than THIS CARD makes a normal attack (if the chance below hits).")]
     public int notesPerSlowerAttack = 1;
+    [Tooltip("Chance that a slower card's normal attack adds the Notes (0.3 = 30%).")]
+    public float noteChance = 0.3f;
 
     public override TalentSeries Series => TalentSeries.SongAndChorus;
     public override string DefaultName => "Song of Swiftness";
     public override string DefaultDescription =>
         $"Raise THIS CARD's SPD by {Pct(speedGainPercent)} for the rest of the battle, then deal elemental damage equal to {PctF(spdPercent)} of its SPD, " +
-        $"+{P(perNote)} of its SPD for each Note consumed. When any card slower than THIS CARD makes a normal attack, add {N(notesPerSlowerAttack, "Note")} to the Song.";
+        $"+{P(perNote)} of its SPD for each Note consumed. When any card slower than THIS CARD makes a normal attack, {P(noteChance)} chance to add {N(notesPerSlowerAttack, "Note")} to the Song.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

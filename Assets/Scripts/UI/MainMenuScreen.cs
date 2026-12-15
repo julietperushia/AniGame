@@ -115,10 +115,20 @@ public class MainMenuScreen : MonoBehaviour
         }
     }
 
-    /// <summary>A module that is a building in town: go back to town and teleport the hero there (it then opens).
-    /// Without the town scene, the module opens directly.</summary>
+    /// <summary>
+    /// Dec 2026: the buttons open their screen (or dialog) right away and the hero stays where they stood in the world,
+    /// however far from town; BACK returns here, then to the same spot. Only PLAY ("tower") teleports the hero to the
+    /// Tower in town. Without the town scene every module opens directly.
+    /// </summary>
     void Teleport(string spot, string fallbackScene, System.Action fallback = null)
     {
+        if (spot != "tower")
+        {
+            SfxSynth.Play("click", 0.5f);
+            if (fallbackScene != null && Application.CanStreamedLevelBeLoaded(fallbackScene)) GameSession.LoadScene(fallbackScene);
+            else fallback?.Invoke();
+            return;
+        }
         if (Application.CanStreamedLevelBeLoaded(SceneNames.Town))
         {
             GameSession.TeleportTo = spot;
@@ -136,7 +146,7 @@ public class MainMenuScreen : MonoBehaviour
         var back = UIFactory.CreateButton(transform, "BackButton", "< TOWN", UIFactory.PanelLight, 26);
         UIFactory.Place((RectTransform)back.transform, new Vector2(0f, 1f), new Vector2(24f, -16f), new Vector2(170f, 56f));
         back.onClick.AddListener(() => GameSession.Back(SceneNames.Town));
-        TooltipTrigger.Add(back.image, "<b>Back to town</b> (Escape)\nThe buttons here teleport you to their building in town.");
+        TooltipTrigger.Add(back.image, "<b>Back to town</b> (Escape)\nThe buttons here open their screen and keep you where you stood in the world. Only PLAY takes you to the Tower in town.");
     }
 
     IEnumerator RefreshLoop()

@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MoonPriestess
   talentName: Moon Priestess
   autoDescription: 1
-  description: "THIS CARD is in LUNAR PHASE series. (The moon always follows NEW
-    MOON \u2192 CRESCENT MOON \u2192 FULL MOON \u2192 CRESCENT MOON \u2192 NEW MOON,
-    and moves one step every time a Lunar Phase card attacks.) When NEW MOON comes
-    (even on another card's turn), ALLIES heal 8% (Max 9.6%) of their max HP. During
-    FULL MOON, ALLIES take 5% (Max 6%) less damage."
+  description: THIS CARD is in <b><color=#B39DDB>LUNAR PHASE</color></b> series.
+    When NEW MOON comes (even on another card's turn), ALLIES heal 8% (Max 9.6%)
+    of their max HP. During FULL MOON, ALLIES take 5% (Max 6%) less damage.
   newMoonHeal: 0.08
   fullMoonGuard: 0.05

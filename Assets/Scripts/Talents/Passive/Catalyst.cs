@@ -177,7 +177,7 @@ public class Catalyst : PassiveTalent
         p.Add(e.soulLinkTurns > 0, "Death's Elegy", () =>
         {
             e.soulLinkTurns--;
-            if (self.soulLinkTurns <= 0) { self.soulLinkHeal = e.soulLinkHeal; self.soulLinkShare = e.soulLinkShare; self.soulLinkNoteCost = e.soulLinkNoteCost; self.soulLinkNoteGain = e.soulLinkNoteGain; }
+            if (self.soulLinkTurns <= 0) { self.soulLinkHeal = e.soulLinkHeal; self.soulLinkShare = e.soulLinkShare; self.soulLinkNoteCost = e.soulLinkNoteCost; self.soulLinkNoteGain = e.soulLinkNoteGain; self.soulLinkNoteChance = e.soulLinkNoteChance; }
             self.soulLinkTurns = Mathf.Max(self.soulLinkTurns, 1);
         });
         p.Add(e.lifestealTurns > 0 && e.lifestealTimed > 0, "lifesteal boost", () =>

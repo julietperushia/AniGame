@@ -763,6 +763,10 @@ public class BattleScreen : MonoBehaviour
         var who = target ?? actor;
         switch (e.tag)
         {
+            case "weather": // the weather's element flashes in the middle of the screen
+                WeatherFlash.Show(popupLayer, (CardElement)e.amount);
+                SfxSynth.Play("whoosh", 0.45f, 0.8f);
+                return true;
             case "charge":
                 if (actor == null) return false;
                 actor.Pulse(0.4f, 0.05f);

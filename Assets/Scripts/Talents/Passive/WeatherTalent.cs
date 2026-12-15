@@ -15,6 +15,8 @@ public abstract class WeatherTalent : PassiveTalent
     [SeriesShared] public float damagePerCard3v3 = 0.01f;
     [Tooltip("Extra damage per Weather Forecast stack (1 stack per weather card in the battle) (0.02 = +2%). Shared by every weather talent.")]
     [SeriesShared] public float perStack = 0.02f;
+    [Tooltip("Damage multiplier for cards of the element the weather beats (1.5 = +50%; was x2 until 15 Dec 2026). Shared by every weather talent.")]
+    [SeriesShared] public float victimMultiplier = 1.5f;
 
     public override TalentSeries Series => TalentSeries.WeatherForecast;
 
@@ -30,7 +32,7 @@ public abstract class WeatherTalent : PassiveTalent
         {
             string e = ElementSystem.DisplayName(WeatherElement), v = ElementSystem.DisplayName(Victim);
             return $"Every round both sides take true damage equal to {P(damage1v1)} of max HP (3v3: {P(damagePerCard3v3)} of each card's), " +
-                   $"+{P(perStack)} for each Weather Forecast stack. {e} cards are immune and {v} cards take double. " +
+                   $"+{P(perStack)} for each Weather Forecast stack. {e} cards are immune and {v} cards take {P(Mathf.Max(0f, victimMultiplier - 1f))} more. " +
                    $"THIS CARD always counts as {e}, and element weaknesses can't hurt it.";
         }
     }
@@ -76,6 +78,12 @@ public abstract class WeatherTalent : PassiveTalent
         if (weathers.Count == 0) return;
         int stacks = Stacks(engine);
         foreach (var w in weathers)
+        {
+            // the weather's element flashes in the middle of the screen (BattleScreen / TeamBattleScreen, tag "weather")
+            var flash = engine.Emit(BattleEventType.Info, null, null);
+            flash.tag = "weather";
+            flash.amount = (int)w.WeatherElement;
+            flash.text = $"<color=#90CAF9>[{w.DisplayName}] {ElementSystem.DisplayName(w.WeatherElement)} weather!</color>";
             foreach (var c in new[] { engine.Player, engine.Enemy })
             {
                 if (!c.IsAlive) continue;
@@ -84,12 +92,13 @@ public abstract class WeatherTalent : PassiveTalent
                 BattleLog.Status(c, $"<color=#90CAF9>[{w.DisplayName}] The weather hits {c.DisplayName} ({stacks} forecast stack{(stacks == 1 ? "" : "s")})</color>");
                 c.TakeWeatherDamage(dmg);
             }
+        }
     }
 
     float Factor(CardElement e, bool ignoreWeakness)
     {
         if (e == WeatherElement) return 0f;
-        if (e == Victim && !ignoreWeakness) return 2f;
+        if (e == Victim && !ignoreWeakness) return Mathf.Max(0f, victimMultiplier);
         return 1f;
     }
 

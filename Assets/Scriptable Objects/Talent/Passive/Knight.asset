@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Thief
   talentName: Knight
   autoDescription: 1
-  description: 'THIS CARD is in CHESS PIECE series. 3v3: TEAMMATES'' normal attacks
-    give the enemy a barrier of 10% of the damage dealt. THIS CARD''s normal attacks
-    ignore barriers and damage reduction, and steal the enemy''s barrier for ALLIES.
-    1v1: THIS CARD''s normal attacks ignore barriers and damage reduction, and steal
-    the enemy''s barrier.'
+  description: 'THIS CARD is in <b><color=#FFD54F>CHESS PIECE</color></b> series.
+    3v3: TEAMMATES'' normal attacks give the enemy a barrier of 10% of the damage
+    dealt. THIS CARD''s normal attacks ignore barriers and damage reduction, and
+    steal the enemy''s barrier for ALLIES. 1v1: THIS CARD''s normal attacks ignore
+    barriers and damage reduction, and steal the enemy''s barrier.'
   baitShield: 0.1

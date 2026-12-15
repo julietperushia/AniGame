@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Rook
   talentName: Rook
   autoDescription: 1
-  description: THIS CARD is in CHESS PIECE series. Decrease THIS CARD's SPD by 12%
-    of its current SPD, and give it 1 (Max 1.2) ATK and DEF for each SPD point lost.
-    While THIS CARD is the slowest card in the battle, ALLIES take 8% (Max 9.6%)
-    less damage.
+  description: THIS CARD is in <b><color=#FFD54F>CHESS PIECE</color></b> series.
+    Decrease THIS CARD's SPD by 12% of its current SPD, and give it 1 (Max 1.2) ATK
+    and DEF for each SPD point lost. While THIS CARD is the slowest card in the battle,
+    ALLIES take 8% (Max 9.6%) less damage.
   manaCost: 100
   speedCut: 0.12
   statPerSpeed: 1

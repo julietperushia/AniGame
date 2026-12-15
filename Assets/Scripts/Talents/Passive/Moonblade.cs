@@ -15,6 +15,7 @@ public class Moonblade : PassiveTalent
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
+        LunarCycle.MakeDark(self, this);
         self.moonbladeSight = true;
         self.moonbladeCrit = Mathf.Max(self.moonbladeCrit, Scaled(crescentCrit, self));
         self.moonbladeOwner = self.Holder(this);

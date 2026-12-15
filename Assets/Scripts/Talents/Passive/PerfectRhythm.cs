@@ -16,15 +16,17 @@ public class PerfectRhythm : PassiveTalent
     public float teamNextAttack = 0.05f;
     [Tooltip("1v1: THIS CARD's damage per Note in the Song (0.05 = +5%). The Notes aren't used up.")]
     public float soloPerNote = 0.05f;
-    [Tooltip("1v1: Notes added to the Song whenever any card makes a normal attack.")]
+    [Tooltip("1v1: Notes added to the Song when any card makes a normal attack (if the chance below hits).")]
     public int soloNotesPerAttack = 1;
+    [Tooltip("1v1: chance that a normal attack adds the Notes (0.15 = 15%).")]
+    public float soloNoteChance = 0.15f;
 
     public override TalentSeries Series => TalentSeries.SongAndChorus;
     public override string DefaultName => "Perfect Rhythm";
     public override string DefaultDescription =>
         $"Add {N(notesPerSeriesTalent, "Note")} to the Song for each Song & Chorus talent in the battle. " + ByMode(
             $"When 2 or more Notes are consumed at once, add {N(teamNoteBack, "Note")} to the Song and ALLIES' next normal attack deals +{PctF(teamNextAttack)} damage.",
-            $"THIS CARD deals +{P(soloPerNote)} damage for each Note in the Song. When any card makes a normal attack, add {N(soloNotesPerAttack, "Note")} to the Song.");
+            $"THIS CARD deals +{P(soloPerNote)} damage for each Note in the Song. When any card makes a normal attack, {P(soloNoteChance)} chance to add {N(soloNotesPerAttack, "Note")} to the Song.");
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

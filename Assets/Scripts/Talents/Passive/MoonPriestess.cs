@@ -16,6 +16,7 @@ public class MoonPriestess : PassiveTalent
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
+        LunarCycle.MakeDark(self, this);
         self.moonGuard = Mathf.Max(self.moonGuard, Mathf.Clamp01(Scaled(fullMoonGuard, self)));
     }
 

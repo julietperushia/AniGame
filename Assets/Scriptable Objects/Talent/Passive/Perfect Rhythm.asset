@@ -14,14 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PerfectRhythm
   talentName: Perfect Rhythm
   autoDescription: 1
-  description: 'THIS CARD is in SONG & CHORUS series. (Song & Chorus talents consume
-    the Notes of the Song to increase their effect.) Add 3 Notes to the Song for
-    each Song & Chorus talent in the battle. 3v3: When 2 or more Notes are consumed
-    at once, add 1 Note to the Song and ALLIES'' next normal attack deals +5% (Max
-    6%) damage. 1v1: THIS CARD deals +5% damage for each Note in the Song. When any
-    card makes a normal attack, add 1 Note to the Song.'
+  description: 'THIS CARD is in <b><color=#F48FB1>SONG & CHORUS</color></b> series.
+    Add 3 Notes to the Song for each Song & Chorus talent in the battle. 3v3: When
+    2 or more Notes are consumed at once, add 1 Note to the Song and ALLIES'' next
+    normal attack deals +5% (Max 6%) damage. 1v1: THIS CARD deals +5% damage for
+    each Note in the Song. When any card makes a normal attack, 15% chance to add
+    1 Note to the Song.'
   notesPerSeriesTalent: 3
   teamNoteBack: 1
   teamNextAttack: 0.05
   soloPerNote: 0.05
   soloNotesPerAttack: 1
+  soloNoteChance: 0.15

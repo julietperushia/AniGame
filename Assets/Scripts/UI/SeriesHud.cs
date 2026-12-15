@@ -187,6 +187,47 @@ public class NotesBadge : MonoBehaviour
     }
 }
 
+/// <summary>Weather (Dec 2026): the weather's element flashes in the middle of the screen at 50% opacity, then fades away.</summary>
+public class WeatherFlash : MonoBehaviour
+{
+    Image icon, glow;
+    RectTransform rt;
+    float t;
+    const float Hold = 0.25f, Fade = 1.1f, Alpha = 0.5f;
+
+    public static void Show(RectTransform layer, CardElement element)
+    {
+        var theme = UITheme.Instance;
+        if (layer == null) return;
+        var root = UIFactory.CreateRect("WeatherFlash", layer);
+        UIFactory.Place(root, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(460f, 460f));
+        root.pivot = new Vector2(0.5f, 0.5f);
+        root.anchoredPosition = Vector2.zero;
+        var col = ElementSystem.GetColor(element);
+        var glow = UIFactory.CreateImage(root, "Glow", new Color(col.r, col.g, col.b, 0.3f), theme != null ? theme.glow : null);
+        UIFactory.Stretch(glow.rectTransform, -260, -260, -260, -260);
+        var icon = UIFactory.CreateImage(root, "Element", new Color(1f, 1f, 1f, Alpha), theme != null ? theme.ElementIcon(element) : null);
+        icon.preserveAspect = true;
+        UIFactory.Stretch(icon.rectTransform);
+        if (icon.sprite == null) icon.color = new Color(col.r, col.g, col.b, Alpha);
+        var f = root.gameObject.AddComponent<WeatherFlash>();
+        f.icon = icon;
+        f.glow = glow;
+        f.rt = root;
+        root.SetAsLastSibling();
+    }
+
+    void Update()
+    {
+        t += Time.unscaledDeltaTime;
+        float k = t <= Hold ? 1f : Mathf.Clamp01(1f - (t - Hold) / Fade);
+        var c = icon.color; c.a = Alpha * k; icon.color = c;
+        var g = glow.color; g.a = 0.3f * k; glow.color = g;
+        rt.localScale = Vector3.one * Mathf.Lerp(0.85f, 1.12f, Mathf.Clamp01(t / (Hold + Fade)));
+        if (t >= Hold + Fade) Destroy(gameObject);
+    }
+}
+
 /// <summary>Battle (Dec 2026): an area at the side of the screen for one team's buff / debuff pictures
 /// (the player's on the left, the enemy's on the right). Give it to a CardView with <see cref="CardView.SetStatusArea"/>.</summary>
 public static class SideStatusArea

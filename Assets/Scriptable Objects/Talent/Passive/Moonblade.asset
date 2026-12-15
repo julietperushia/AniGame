@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moonblade
   talentName: Moonblade
   autoDescription: 1
-  description: "THIS CARD is in LUNAR PHASE series. (The moon always follows NEW
-    MOON \u2192 CRESCENT MOON \u2192 FULL MOON \u2192 CRESCENT MOON \u2192 NEW MOON,
-    and moves one step every time a Lunar Phase card attacks.) During CRESCENT MOON,
-    ENEMIES can't evade ALLIES' attacks and THIS CARD gains +15% (Max 18%) crit rate."
+  description: THIS CARD is in <b><color=#B39DDB>LUNAR PHASE</color></b> series.
+    During CRESCENT MOON, ENEMIES can't evade ALLIES' attacks and THIS CARD gains
+    +15% (Max 18%) crit rate.
   crescentCrit: 15

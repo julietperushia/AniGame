@@ -15,7 +15,7 @@ and two landmarks: the Old Mine (bosses) and the Hidden Portal (Hidden Location)
 | Walk | WASD or arrow keys (Shift = run: 6.6 instead of 4.2 tiles per second) |
 | Walk to a spot | Click the ground (A* path around obstacles) |
 | Use a building / talk | Walk up to it and press **E**, Space or Enter, or click it (the hero walks there first) |
-| Button screen | **MENU** (top left) or **Escape**: every building as a button (teleports you to it) |
+| Button screen | **MENU** (top left) or **Escape**: every building as a button that opens its screen right away; the hero stays where they stood, however far from town (only **PLAY** teleports to the Tower) |
 | Minimap | Top left, with your tile coordinates; mine and portal markers stay pinned to its edge |
 
 The hero's position is saved (`SaveData.hasTownPos / townX / townY`), so the game reopens where you left.

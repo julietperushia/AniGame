@@ -39,7 +39,9 @@ flowchart TD
   to the Spire. Battles are never put on the history.
 - **Escape** (`UI/EscapeRouter.cs`) closes the top dialog (its CLOSE / CANCEL / OK button) or presses BACK; during a
   fight it opens PAUSE.
-- The button screen's module buttons **teleport** you to that building in town, which then opens by itself.
+- The button screen's module buttons **open their screen right away** (Tutorial opens its dialog there); the hero stays
+  where they stood in the world, and BACK returns to the button screen, then to that spot. Only **PLAY** teleports the
+  hero to the Tower in town (15 Dec 2026; before, every button teleported to its building).
 - Every scene change goes through `GameSession.LoadScene` → `ScreenFader` (a slanted pink and purple wipe).
 
 ## Screens
@@ -48,7 +50,7 @@ flowchart TD
 |---|---|---|---|
 | **Town** | `Town` | The hub: walkable pixel-art town inside an endless seeded world ([town-and-open-world.md](../design/town-and-open-world.md)) | Walk (WASD / arrows / click), E or click to use; traveller dialogs; minimap; MENU; TUTORIAL |
 | **The Spire** | `Tower` | The 100 LOCs as tower floors, hero on your LOC | Click a floor, GO TO LOC n |
-| **Button screen** | `MainMenu` | Every module as a button, your builds, currencies; save warnings once | Modules (teleport), CHARACTER, SETTINGS (volume, graphics, full screen, EXPORT / IMPORT SAVE), RESET SAVE (asks twice), QUIT, TEST MODE (editor / dev builds) |
+| **Button screen** | `MainMenu` | Every module as a button, your builds, currencies; save warnings once | Modules (open directly; PLAY teleports to the Tower), CHARACTER, SETTINGS (volume, graphics, full screen, EXPORT / IMPORT SAVE), RESET SAVE (asks twice), QUIT, TEST MODE (editor / dev builds) |
 | **Character** | `Character` | Create (first launch) or edit your character: name (≤20) and picture (PC file / path / URL, or a built-in portrait) | Save; cards preview the change live |
 | **Location Map** | `LocationMap` | Floors of the chosen LOC, the floor's enemy and rewards | Choose a build slot, FIGHT (5 stamina) |
 | **Collection** | `Collection` | Showcase of the selected card, upgrade panel, filterable grid (pages of 60), the 3 build slots | Reroll stats / element / talent (preview), KEEP / DISCARD, PUT IN S1–S3, fuse, auto merge, CLONE, God Orb, dismantle (SELL for clones), lock, materials / exchange; click the name to edit the card |

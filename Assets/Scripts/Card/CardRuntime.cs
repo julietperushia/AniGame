@@ -240,7 +240,10 @@ public class CardRuntime
     public float rhythmPerNote;            // Perfect Rhythm (1v1): extra damage per Note in the Song
     public float harmonyPerNote;           // Harmony (1v1): extra effective-hit bonus per Note in the Song
     public int soulLinkNoteCost;           // Death's Elegy: Notes the link consumes each time the enemy heals (0 = old rule: it breaks)
-    public int soulLinkNoteGain;           // Death's Elegy: Notes added when the Music damages the enemy
+    public int soulLinkNoteGain;           // Death's Elegy: Notes added when the Music damages the enemy...
+    public float soulLinkNoteChance = 1f;  // ...with this chance
+    public int bloodPactTurns;             // Blood Pact (Lunar Phase): its buff is on (no new cast, less Mana Regeneration)...
+    public float bloodPactRegenCut;        // ...Mana Regeneration cut while it lasts (0.8 = -80%)
     public bool hasMark;                   // Elemental Reaction: an element mark is on this side...
     public CardElement mark;               // ...of this element
     public ElementalReaction reaction;     // Elemental Reaction on this side (its numbers)...
@@ -729,7 +732,7 @@ public class CardRuntime
             {
                 amount -= shared;
                 BattleLog.Status(this, $"<color=#F48FB1>[Death's Elegy] {shared} damage is passed on to {src.DisplayName}</color>");
-                if (src.TakeTrueDamage(shared, DamageKind.Reflect) > 0) Song.Gain(this, soulLinkNoteGain, "Death's Elegy (the Music hurts the enemy)");
+                if (src.TakeTrueDamage(shared, DamageKind.Reflect) > 0 && BattleRandom.Value < soulLinkNoteChance) Song.Gain(this, soulLinkNoteGain, "Death's Elegy (the Music hurts the enemy)");
             }
         }
         return Mathf.Max(1, amount);
@@ -769,7 +772,7 @@ public class CardRuntime
             fullScale = true; // in proportion to the healing (already scaled)
             int done = opponent.TakeTrueDamage(hurt, DamageKind.True);
             fullScale = was;
-            if (done > 0) Song.Gain(this, soulLinkNoteGain, "Death's Elegy (the Music hurts the enemy)");
+            if (done > 0 && BattleRandom.Value < soulLinkNoteChance) Song.Gain(this, soulLinkNoteGain, "Death's Elegy (the Music hurts the enemy)");
         }
     }
 
@@ -948,6 +951,7 @@ public class CardRuntime
     /// <summary>Decrements buff duration and removes buffs when expired (called at the end of this card's turn).</summary>
     public void TickBuffs()
     {
+        if (bloodPactTurns > 0 && --bloodPactTurns == 0) BattleLog.Status(this, $"{DisplayName}'s Blood Pact ends");
         if (lifestealTurns > 0 && --lifestealTurns == 0 && lifestealTimed != 0)
         {
             lifestealTimed = 0;
@@ -1020,6 +1024,7 @@ public class CardRuntime
         float boost = silenceTurns > 0 ? Mathf.Max(0f, silenceManaMultiplier) : 1f;
         if (shield > 0) boost *= Mathf.Max(0f, shieldManaRegen);                                     // Burst Barrier
         if (opponent != null && opponent.sleepTurns > 0) boost *= Mathf.Max(0f, opponent.sleepCasterRegen); // Sleep caster
+        if (bloodPactTurns > 0) boost *= 1f - Mathf.Clamp01(bloodPactRegenCut);                       // Blood Pact's buff
         if (manaBlockTurns > 0) return;                                                                    // Silence: no regen at all
         GainMana(Mathf.RoundToInt(amount * Mathf.Max(0, manaRegen) / 100f * boost));
     }

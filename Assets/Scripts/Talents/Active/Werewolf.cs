@@ -25,6 +25,8 @@ public class Werewolf : ActiveTalent
     public int Blood(CardRuntime self) => self.GetTalentState(Key("blood"), 0);
     public int Frenzy(CardRuntime self) => self.GetTalentState(Key("frenzy"), 0);
 
+    public override void OnBattleStart(CardRuntime self, CardRuntime enemy) => LunarCycle.MakeDark(self, this);
+
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
         int b = Blood(self) + Mathf.Max(1, bloodPerCast);

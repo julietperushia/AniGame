@@ -18,10 +18,22 @@ public static class LunarCycle
     /// <summary>The moon of the battle being run (NEW MOON outside a battle).</summary>
     public static MoonPhase Current => BattleLog.Current != null ? BattleLog.Current.Moon : MoonPhase.NewMoon;
 
-    /// <summary>True if the attacking card (3v3: the acting card) has a Lunar Phase talent.</summary>
+    /// <summary>Lunar Phase talents (15 Dec 2026): THIS CARD is Dark for good (a weather card keeps its weather's element) and
+    /// element disadvantage can't hurt it, weather included. Called by every Lunar Phase talent at battle start.</summary>
+    public static void MakeDark(CardRuntime self, Talent t)
+    {
+        var m = self.Holder(t);
+        if (m != null) { if (!m.elementLocked) { m.element = CardElement.Dark; m.elementLocked = true; } m.ignoreWeakness = true; }
+        else { if (!self.elementLocked) { self.element = CardElement.Dark; self.elementLocked = true; } self.ignoreWeakness = true; }
+    }
+
+    /// <summary>True if this attack moves the moon: the attacking card (3v3: the acting card) has a Lunar Phase talent, or is a
+    /// Dark or Light card (only in a battle that has a moon).</summary>
     public static bool MovesMoon(CardRuntime attacker)
     {
         if (attacker == null) return false;
+        var e = attacker.Element;
+        if ((e == CardElement.Dark || e == CardElement.Light) && InBattle(BattleLog.Current)) return true;
         foreach (var t in attacker.talents)
         {
             if (t == null || t.Series != TalentSeries.LunarPhase) continue;
@@ -115,10 +127,13 @@ public static class Song
                     if (side == attacker && side.IsTeam && attacker.currentMember == holder) continue; // its own attack
                     if (side == attacker && !side.IsTeam) continue;
                     int mine = holder != null ? holder.Speed(side) : side.TotalSpeed;
-                    if (attackerSpeed < mine) Gain(side, s.notesPerSlowerAttack, $"Song of Swiftness ({attacker.ActorName} is slower)");
+                    if (attackerSpeed < mine && BattleRandom.Value < Mathf.Clamp01(s.noteChance))
+                        Gain(side, s.notesPerSlowerAttack, $"Song of Swiftness ({attacker.ActorName} is slower)");
                 }
                 else if (t is PerfectRhythm pr && !side.IsTeam)
-                    Gain(side, pr.soloNotesPerAttack, "Perfect Rhythm (a normal attack)");
+                {
+                    if (BattleRandom.Value < Mathf.Clamp01(pr.soloNoteChance)) Gain(side, pr.soloNotesPerAttack, "Perfect Rhythm (a normal attack)");
+                }
             }
         }
     }
@@ -151,8 +166,9 @@ public static class Song
             foreach (var t in side.talents)
             {
                 if (!(t is Harmony h)) continue;
-                if (side.IsTeam) { if (card == side && gained) Gain(side, h.teamNotesPerGain, "Harmony (ALLIES gain stats)"); }
-                else Gain(side, h.soloNotesPerChange, $"Harmony ({card.DisplayName}'s stats change)");
+                // any card's gain or loss adds Notes; more when it is ALLIES that gain
+                if (card == side && gained) Gain(side, h.notesPerOwnGain, "Harmony (ALLIES gain stats)");
+                else Gain(side, h.notesPerChange, $"Harmony ({card.DisplayName}'s stats change)");
             }
         }
     }
@@ -168,7 +184,7 @@ public static class Song
         // Whenever an ALLY receives damage, its Requiem adds a Note
         if (victim.IsAlive)
             foreach (var t in victim.talents)
-                if (t is Requiem r) Gain(victim, r.notesPerAllyHit, "Requiem (an ALLY is hurt)");
+                if (t is Requiem r && BattleRandom.Value < Mathf.Clamp01(r.noteChance)) Gain(victim, r.notesPerAllyHit, "Requiem (an ALLY is hurt)");
         // The Requiem mark: extra elemental damage from the card that cast it
         var src = victim.requiemSource;
         if (victim.requiemTurns <= 0 || src == null || !src.IsAlive || !victim.IsAlive || victim.requiemPercent <= 0f) return;
@@ -267,14 +283,18 @@ public static class SeriesInfo
         switch (s)
         {
             case TalentSeries.WeatherForecast:
+            {
+                var w = ChessBoard.Piece<Weatherstorm>();
                 return "Every weather card in the battle adds 1 Weather Forecast stack. Every round, each weather in the battle hits BOTH sides with true damage " +
-                       "(a share of max HP, more for every stack).\n" +
-                       "• Cards of the weather's element are immune; cards of the element it beats take double.\n" +
+                       "(a share of max HP, more for every stack), and its element flashes in the middle of the screen.\n" +
+                       $"• Cards of the weather's element are immune; cards of the element it beats take {P(Mathf.Max(0f, w.victimMultiplier - 1f))} more.\n" +
                        "• A weather card always counts as its weather's element (Prism Shift can't change it), and element weaknesses can't hurt it.\n" +
                        "• Several weathers all hit, every round.";
+            }
             case TalentSeries.LunarPhase:
                 return "The lunar phase always follows this cycle: NEW MOON → CRESCENT MOON → FULL MOON → CRESCENT MOON → NEW MOON, " +
-                       "and it always moves one step when a Lunar Phase talent's card attacks.\n" +
+                       "and it always moves one step when a Lunar Phase card, a Dark card or a Light card attacks.\n" +
+                       "• A Lunar Phase talent's card is DARK for good (a weather card keeps its weather's element), and element disadvantage can't hurt it, weather included.\n" +
                        "• One moon per battle, shared by both sides. It starts at NEW MOON.\n" +
                        "• Normal attacks, Haste and counters move it (missed ones too); skill hits like Flurry don't.\n" +
                        "• Lunar talents react to the new phase even on another card's turn.\n" +

@@ -8,6 +8,25 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Changed (Lunar Phase turns Dark, Note chances, Blood Pact: 15 Dec 2026, night, later)
+- **Lunar Phase:** every Lunar Phase talent makes its card Dark for good (a weather card keeps its element) and element
+  disadvantage can't hurt it, weather included (`LunarCycle.MakeDark`). Dark and Light cards' attacks move the moon too
+  (in a battle that has one).
+- **Blood Pact** joins the Lunar Phase series: FULL MOON = no HP paid (still +ATK and Lifesteal); CRESCENT MOON = the
+  buff lasts 1 more turn (`crescentExtraTurns`); while the buff is on, ALLIES' Mana Regeneration −80% (`manaRegenCut`)
+  and it can't be cast (`CardRuntime.bloodPactTurns`).
+- **Note chances:** Perfect Rhythm (1v1) 15% per normal attack (`soloNoteChance`); Requiem 50% per ALLY hit
+  (`noteChance`); Death's Elegy 50% per Music hit (`noteChance`). **Harmony** (both modes): any card's stat gain or loss
+  adds 1 Note, 2 when ALLIES gain (`notesPerChange`, `notesPerOwnGain`).
+
+### Changed (Song of Swiftness chance, menu buttons, weather flash: 15 Dec 2026, night)
+- **Song of Swiftness:** a slower card's normal attack adds its Note with a **30% chance** (`noteChance`), not always.
+- **Button screen:** module buttons open their screen (Tutorial: its dialog) right away and the hero keeps their place in
+  the world; only PLAY teleports to the Tower (`MainMenuScreen.Teleport`).
+- **Weather:** the element a weather beats takes **+50%** instead of double (`WeatherTalent.victimMultiplier` 1.5,
+  `[SeriesShared]`); every weather's element flashes in the middle of the battle screen at 50% opacity, then fades
+  (`WeatherFlash`, event tag `weather`).
+
 ### Added / Changed (battle HUD for the series, Harmony per element: 15 Dec 2026, night)
 - **Battle HUD** (`UI/SeriesHud.cs`): the **moon** in the middle of the screen when a Lunar Phase talent is in the
   battle (its shadow slides: NEW dark, CRESCENT a sliver, FULL bright; hover = the series rules); each side's **Song

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Bishop
   talentName: Bishop
   autoDescription: 1
-  description: 'THIS CARD is in CHESS PIECE series. 3v3: The ENEMIES'' fastest card
-    loses 8% (Max 9.6%) of its current ATK and DEF, and ALLIES'' slowest card gains
-    them. 1v1: The enemy loses 8% (Max 9.6%) of its current ATK and DEF, and THIS
-    CARD gains them.'
+  description: 'THIS CARD is in <b><color=#FFD54F>CHESS PIECE</color></b> series.
+    3v3: The ENEMIES'' fastest card loses 8% (Max 9.6%) of its current ATK and DEF,
+    and ALLIES'' slowest card gains them. 1v1: The enemy loses 8% (Max 9.6%) of its
+    current ATK and DEF, and THIS CARD gains them.'
   manaCost: 100
   steal: 0.08

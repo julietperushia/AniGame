@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Sleep
   talentName: Lullaby
   autoDescription: 1
-  description: 'THIS CARD is in SONG & CHORUS series. (Song & Chorus talents consume
-    the Notes of the Song to increase their effect.) Put the enemy to sleep for 2
-    turns: it skips its turns and can''t evade (attacks don''t wake it). Meanwhile
-    ALLIES'' normal attacks on it deal 60% less damage and ALLIES'' Mana Regeneration
-    is cut to 80%. Consumes up to 12 Notes: each makes that damage cut 5% less. When
-    any card skips its turn (Stun, Freeze, Sleep) or evades, add 2 Notes to the Song.'
+  description: 'THIS CARD is in <b><color=#F48FB1>SONG & CHORUS</color></b> series.
+    Put the enemy to sleep for 2 turns: it skips its turns and can''t evade (attacks
+    don''t wake it). Meanwhile ALLIES'' normal attacks on it deal 60% less damage
+    and ALLIES'' Mana Regeneration is cut to 80%. Consumes up to 12 Notes: each makes
+    that damage cut 5% less. When any card skips its turn (Stun, Freeze, Sleep) or
+    evades, add 2 Notes to the Song.'
   manaCost: 100
   turns: 2
   attackDamageCut: 0.6

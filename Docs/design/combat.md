@@ -183,19 +183,24 @@ Percentages marked as scaling grow with the caster's [talent power](talents.md#r
 - **Weather** (15 Dec 2026: Weatherstorm, Sandstorm, Heatwave, Tsunami, Deforestation, Solar Eclipse, Lunar Eclipse):
   at the start of every round both sides take true damage, 3% of max HP (3v3: 1% of each card's own max HP) + 2% per
   Weather Forecast stack (one per weather card in the battle). Cards of the weather's element are immune, cards of the
-  element it beats take double. The weather card becomes that element for good and can't be hit super-effectively.
+  element it beats take +50% (`victimMultiplier` 1.5, shared by the series; double until 15 Dec). The weather card
+  becomes that element for good and can't be hit super-effectively. Each weather's element flashes in the middle of
+  the screen (50% opacity, then fades) when it hits.
   Several weathers all hit (`WeatherTalent.TickRound`).
 - **Ironclad:** no single hit takes more than 15% of max HP. **Tax Collector:** the enemy's actives cost 30% more Mana
   (1v1: its bar grows to hold it) and the extra goes to the collector (`BattleEngine.CostWithTax`). **Time Dilation:**
   timed buffs last ×2 on its side and ×0.5 on the other (`CardRuntime.BuffTurns`). **Knight** (was Thief): its card's
   normal attacks ignore barriers and damage reduction and steal barriers; its teammates' hits give the enemy a small barrier.
-- **The moon** (Lunar Phase series): NEW MOON → CRESCENT → FULL MOON → CRESCENT, one step per attack of a Lunar Phase
-  card. NEW MOON: Moon Priestess heals ALLIES 8% (Max 9.6%). FULL MOON: Moon Priestess's side takes 5% (Max 6%) less
-  damage; Werewolf's Blood stacks become empowered attacks. CRESCENT: Moonblade (above).
+- **The moon** (Lunar Phase series): NEW MOON → CRESCENT → FULL MOON → CRESCENT, one step per attack of a Lunar Phase,
+  Dark or Light card (only when a Lunar Phase talent is in the battle). Lunar Phase cards are Dark for good and can't be
+  hit super-effectively (weather included). NEW MOON: Moon Priestess heals ALLIES 8% (Max 9.6%). FULL MOON: Moon
+  Priestess's side takes 5% (Max 6%) less damage; Werewolf's Blood stacks become empowered attacks; Blood Pact costs no
+  HP. CRESCENT: Moonblade (above); Blood Pact's buff lasts 1 more turn. While Blood Pact's buff is on, ALLIES' Mana
+  Regeneration is −80% and it can't be cast again.
 - **The Song** (Song & Chorus series): each side's bar of Notes, no limit. Notes come from: a slower card's normal
-  attack (Song of Swiftness, +1), any card skipping a turn or evading (Lullaby, +2), stat changes (Harmony: 3v3 ALLIES
-  gain +1, 1v1 any card +2), an ALLY taking damage (Requiem, +1), the Music hurting the enemy (Death's Elegy, +1),
-  every normal attack (Perfect Rhythm 1v1, +1), and 3 per Song & Chorus talent in the battle at the start (Perfect
+  attack (Song of Swiftness, 30% chance of +1), any card skipping a turn or evading (Lullaby, +2), any card's stat
+  change (Harmony: +1, or +2 when ALLIES gain), an ALLY taking damage (Requiem, 50% chance of +1), the Music hurting the
+  enemy (Death's Elegy, 50% chance of +1), every normal attack (Perfect Rhythm 1v1, 15% chance of +1), and 3 per Song & Chorus talent in the battle at the start (Perfect
   Rhythm). Consumed by Song of Swiftness (+1% of SPD each), Lullaby (up to 12), Requiem (+1% of ATK each) and Death's
   Elegy (3 per enemy heal). Read without consuming: Harmony 1v1 (+1% effective-hit bonus each), Perfect Rhythm 1v1
   (+5% damage each). Perfect Rhythm 3v3: a consume of 2+ Notes gives 1 back and +5% (Max 6%) to the next normal attack.

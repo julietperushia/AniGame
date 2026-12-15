@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DexterityDrive
   talentName: Song of Swiftness
   autoDescription: 1
-  description: THIS CARD is in SONG & CHORUS series. (Song & Chorus talents consume
-    the Notes of the Song to increase their effect.) Raise THIS CARD's SPD by 8%
-    (Max 10%) for the rest of the battle, then deal elemental damage equal to 8%
-    (Max 9.6%) of its SPD, +1% of its SPD for each Note consumed. When any card slower
-    than THIS CARD makes a normal attack, add 1 Note to the Song.
+  description: THIS CARD is in <b><color=#F48FB1>SONG & CHORUS</color></b> series.
+    Raise THIS CARD's SPD by 8% (Max 10%) for the rest of the battle, then deal elemental
+    damage equal to 8% (Max 9.6%) of its SPD, +1% of its SPD for each Note consumed.
+    When any card slower than THIS CARD makes a normal attack, 30% chance to add
+    1 Note to the Song.
   manaCost: 100
   speedGainPercent: 8
   spdPercent: 0.08
   perNote: 0.01
   notesPerSlowerAttack: 1
+  noteChance: 0.3

@@ -13,14 +13,16 @@ public class Requiem : ActiveTalent
     public float atkPercent = 0.05f;
     [Tooltip("Extra % of ATK per Note consumed by the cast (0.01 = +1%).")]
     public float perNote = 0.01f;
-    [Tooltip("Notes added to the Song whenever an ALLY takes damage.")]
+    [Tooltip("Notes added to the Song when an ALLY takes damage (if the chance below hits).")]
     public int notesPerAllyHit = 1;
+    [Tooltip("Chance that an ALLY taking damage adds the Notes (0.5 = 50%).")]
+    public float noteChance = 0.5f;
 
     public override TalentSeries Series => TalentSeries.SongAndChorus;
     public override string DefaultName => "Requiem";
     public override string DefaultDescription =>
         $"Mark the enemy with Requiem for {N(turns, "turn")}: whenever it takes damage, it takes extra elemental damage equal to {PctF(atkPercent)} of THIS CARD's ATK. " +
-        $"Consumes all Notes: +{P(perNote)} of ATK for each. Whenever an ALLY takes damage, add {N(notesPerAllyHit, "Note")} to the Song.";
+        $"Consumes all Notes: +{P(perNote)} of ATK for each. Whenever an ALLY takes damage, {P(noteChance)} chance to add {N(notesPerAllyHit, "Note")} to the Song.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

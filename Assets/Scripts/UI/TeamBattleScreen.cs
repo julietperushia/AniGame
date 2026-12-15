@@ -473,6 +473,13 @@ public class TeamBattleScreen : MonoBehaviour
             default:
                 Log(e.text);
                 if (e.type == BattleEventType.Status || e.type == BattleEventType.PassiveTriggered) RefreshTeams();
+                if (e.tag == "weather" && !skipping) // the weather's element flashes in the middle of the screen
+                {
+                    WeatherFlash.Show(fxLayer, (CardElement)e.amount);
+                    SfxSynth.Play("whoosh", 0.45f, 0.8f);
+                    yield return new PausableWait(Wait(0.4f));
+                    break;
+                }
                 yield return new PausableWait(Wait(e.type == BattleEventType.BattleStart ? 0.4f : 0.08f));
                 break;
         }

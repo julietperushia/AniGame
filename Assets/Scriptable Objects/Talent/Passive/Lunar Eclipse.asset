@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LunarEclipse
   talentName: Lunar Eclipse
   autoDescription: 1
-  description: 'THIS CARD is in WEATHER FORECAST series. (Every weather card in the
-    battle adds 1 Weather Forecast stack.) Every round both sides take true damage
-    equal to 3% of max HP (3v3: 1% of each card''s), +2% for each Weather Forecast
-    stack. Dark cards are immune and Light cards take double. THIS CARD always counts
-    as Dark, and element weaknesses can''t hurt it.'
+  description: 'THIS CARD is in <b><color=#4FC3F7>WEATHER FORECAST</color></b> series.
+    Every round both sides take true damage equal to 3% of max HP (3v3: 1% of each
+    card''s), +1% for each Weather Forecast stack. Dark cards are immune and Light
+    cards take 50% more. THIS CARD always counts as Dark, and element weaknesses
+    can''t hurt it.'
   damage1v1: 0.03
   damagePerCard3v3: 0.01
-  perStack: 0.02
+  perStack: 0.01
+  victimMultiplier: 1.5
