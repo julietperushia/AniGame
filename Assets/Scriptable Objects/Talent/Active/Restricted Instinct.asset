@@ -14,10 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RestrictedInstinct
   talentName: Restricted Instinct
   autoDescription: 1
-  description: 'Silence the enemy for 2 turns: it can''t use its active talent, and
-    its max Mana is cut to 100 (any Mana above that is lost). If the enemy has no
-    active talent, you heal 6% (Max 7.2%) of your max HP for each passive talent
-    it has when the Silence ends. Mana cost: 100.'
+  description: 'Silence the enemy for 2 turns: it can''t use its active talent and
+    its max Mana drops to 100. If it has no active talent, ALLIES heal 6% (Max 7.2%)
+    of max HP per passive talent it has when the Silence ends.'
   manaCost: 100
   silenceDuration: 2
   manaCap: 100

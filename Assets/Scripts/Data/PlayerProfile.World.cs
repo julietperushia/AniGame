@@ -65,7 +65,7 @@ public static partial class PlayerProfile
     }
 
     /// <summary>Beat an NPC: rewards (once), the NPC is gone for good.</summary>
-    public static BattleRewards ApplyNpcVictory(NpcInfo npc)
+    public static BattleRewards ApplyNpcVictory(NpcInfo npc, float auraMul = 1f)
     {
         var r = new BattleRewards { victory = true, firstClear = true };
         if (npc == null) return r;
@@ -108,6 +108,7 @@ public static partial class PlayerProfile
             r.lines.Add("+1 GOD ORB!");
         }
 
+        AuraRewards(r, auraMul);
         if (Data.npcDefeated == null) Data.npcDefeated = new List<string>();
         Data.npcDefeated.Add(npc.id);
         defeatedCache = null;

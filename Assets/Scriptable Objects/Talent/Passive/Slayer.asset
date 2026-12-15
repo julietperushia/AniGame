@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Slayer
   talentName: Slayer
   autoDescription: 1
-  description: Each of your normal attacks deals extra damage equal to 5% (Max 6%)
-    of the enemy's current HP (strongest against a healthy enemy).
+  description: ALLIES' normal attacks deal extra damage equal to 5% (Max 6%) of the
+    enemy's current HP.
   currentHpPercent: 0.05

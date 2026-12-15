@@ -11,7 +11,7 @@ public class Cursed : PassiveTalent
     public override string DefaultName => "Cursed";
     public override string DefaultDescription =>
         $"Every time the enemy casts an active talent, it takes true damage equal to {PctF(damagePercent)} of its max HP, " +
-        (healPercent >= 1f ? "and you heal that much." : $"and you heal {P(healPercent)} of it.");
+        (healPercent >= 1f ? "and ALLIES heal that much." : $"and ALLIES heal {P(healPercent)} of it.");
 
     public override void OnEnemySkill(CardRuntime self, CardRuntime enemy)
     {

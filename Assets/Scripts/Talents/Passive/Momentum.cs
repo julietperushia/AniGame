@@ -12,9 +12,9 @@ public class Momentum : PassiveTalent
 
     public override string DefaultName => "Momentum";
     public override string DefaultDescription =>
-        $"Every normal attack that deals damage gives a stack of +{PctF(atkPerStack)} attack damage, up to {maxStacks} stacks (+{PctF(atkPerStack * maxStacks)}). " +
-        "Missing or getting evaded resets all stacks." +
-        (healAtMax > 0f ? $" While at max stacks, your normal attacks also heal you {PctF(healAtMax)} of the damage they deal." : "");
+        $"Every normal attack that deals damage gives ALLIES a shared stack of +{PctF(atkPerStack)} attack damage (max {maxStacks} = +{PctF(atkPerStack * maxStacks)}). " +
+        "A miss or evade resets all stacks." +
+        (healAtMax > 0f ? $" At max stacks, normal attacks also heal ALLIES {PctF(healAtMax)} of their damage." : "");
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

@@ -10,7 +10,7 @@ public class BalancingStrike : ActiveTalent
 
     public override string DefaultName => "Balancing Strike";
     public override string DefaultDescription =>
-        $"Deal true damage equal to {PctF(lowHpPercent)} of your max HP if your HP% is lower than the enemy's; otherwise {PctF(highHpPercent)} of your max HP.";
+        $"Deal true damage equal to {PctF(lowHpPercent)} of YOUR TEAM's max HP if its HP% is lower than the enemy's, otherwise {PctF(highHpPercent)}.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

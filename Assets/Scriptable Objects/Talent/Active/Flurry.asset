@@ -14,14 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Flurry
   talentName: Flurry
   autoDescription: 1
-  description: 'Strike 3 times for 35% (Max 42%) of a normal attack each (105% (Max
-    126%) in total). Every hit can crit and be evaded on its own, and counts as a
-    normal attack (lifesteal and on-hit effects apply). Every hit that lands also
-    does one of these at random: Break (the enemy loses 3% of its base DEF for good),
-    Armor Rend (+1% of its max HP as true damage) or Healing Sprout (you heal 2%
-    of your max HP). Each hit counts as an attack for Mana: this turn gives 35% of
-    a normal turn''s Mana per hit instead of the usual 10 after a skill. Mana cost:
-    100.'
+  description: 'THIS CARD strikes 3 times for 35% (Max 42%) of a normal attack each.
+    Every hit can crit or be evaded, and a hit that lands also does one at random:
+    Break (the enemy loses 3% of its base DEF for good), Armor Rend (+1% of its max
+    HP as true damage) or Healing Sprout (ALLIES heal 2% of max HP). Each hit gives
+    ALLIES 35% of a normal turn''s Mana.'
   manaCost: 100
   hits: 3
   atkPercent: 0.35

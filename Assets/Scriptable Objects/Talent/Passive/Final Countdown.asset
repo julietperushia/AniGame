@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50815b260499cc241805f67459becfe3, type: 3}
+  m_Name: Final Countdown
+  m_EditorClassIdentifier: Assembly-CSharp::FinalCountdown
+  talentName: Final Countdown
+  autoDescription: 1
+  description: 'ALLIES take 5% (Max 6%) less damage. While it is in battle there
+    is no enrage (no late-round ATK boost for anyone), and YOUR TEAM can only lose
+    by being defeated: a draw counts as a win.'
+  damageTakenReductionPercent: 5

@@ -155,8 +155,8 @@ public static class TalentBalancer
         S.rounds = Mathf.Clamp(S.rounds, 1, 10);
         S.maxSteps = Mathf.Clamp(S.maxSteps, 1, 10);
         talents = TeamSimulator.AllTalents();
-        allActives = talents.Where(t => t.IsActive).ToList();
-        allPassives = talents.Where(t => !t.IsActive).ToList();
+        allActives = talents.Where(t => t.IsActive && Talent.InRandomPools(t)).ToList();   // random partners / enemies
+        allPassives = talents.Where(t => !t.IsActive && Talent.InRandomPools(t)).ToList();
         originals.Clear();
         knobCache.Clear();
         tried.Clear();

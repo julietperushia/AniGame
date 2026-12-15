@@ -9,8 +9,8 @@ public class Greedy : PassiveTalent
     public override string DefaultName => "Greedy";
     public override string DefaultDescription =>
         stealPercent >= 1f
-            ? "All of the enemy's healing (talents, regeneration, lifesteal) heals you instead."
-            : $"{P(stealPercent)} of every heal the enemy gets (talents, regeneration, lifesteal) heals you instead.";
+            ? "All of the enemy's healing heals ALLIES instead."
+            : $"{P(stealPercent)} of every heal the enemy gets heals ALLIES instead.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) => self.greedyPercent = Mathf.Clamp01(stealPercent);
 }

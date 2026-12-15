@@ -90,7 +90,7 @@ public class UITheme : ScriptableObject
         : type == OrbType.Clone ? (cloneOrbIcon != null ? cloneOrbIcon : fusionOrbIcon) : godOrbIcon;
 
     public static string IconKey(string name) =>
-        string.IsNullOrEmpty(name) ? "" : name.Replace(" ", "").Replace("-", "").Replace("_", "").Replace("'", "").ToLowerInvariant();
+        string.IsNullOrEmpty(name) ? "" : name.Replace(" ", "").Replace("-", "").Replace("_", "").Replace("'", "").Replace("&", "").ToLowerInvariant();
 
     public Sprite TalentIcon(string talentName)
     {

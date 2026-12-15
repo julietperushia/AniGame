@@ -10,9 +10,7 @@ public class Chaotic : PassiveTalent
 
     public override string DefaultName => "Chaotic";
     public override string DefaultDescription =>
-        "While this card is in battle, stat changes are reversed for both sides: anything that would raise ATK, DEF, SPD or max HP lowers it instead, " +
-        "and anything that would lower it raises it. Every time a change is reversed, you heal the amount that was reversed " +
-        $"(ATK, DEF and SPD points count like HP stat points; at most {P(maxHealPerChange)} of your max HP per change).";
+        "Stat changes are reversed for both sides: raises become drops and drops become raises. Every reversed change heals ALLIES the reversed amount.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) =>
         BattleLog.Passive(self, "<color=#FF4081>[Chaotic] All stat changes are reversed!</color>");

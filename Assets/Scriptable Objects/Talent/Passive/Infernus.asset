@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Infernus
   talentName: Infernus
   autoDescription: 1
-  description: 25% (Max 30%) of your normal attack damage is dealt as true damage
-    (it ignores DEF and damage reduction), and you heal 75% of that true damage.
+  description: 25% (Max 30%) of THIS CARD's normal attack damage is dealt as true
+    damage, and ALLIES heal 75% of it. Its TEAMMATES' attacks get half of the true
+    damage and no healing.
   truePart: 0.25
   maxTruePart: 0.9
   heal: 0.75
+  allyEffect: 0.5

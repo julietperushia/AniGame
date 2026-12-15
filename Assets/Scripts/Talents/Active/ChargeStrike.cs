@@ -12,8 +12,8 @@ public class ChargeStrike : ActiveTalent
 
     public override string DefaultName => "Charge Strike";
     public override string DefaultDescription =>
-        $"Skip your attack this turn to charge up. Your next normal attack deals {damageMultiplier:0.##}x damage{(unevadable ? " and can't be evaded" : "")}, " +
-        $"and until it lands you take {P(damageTakenCut)} less damage. 3v3: the charged attack is the casting card's own next attack.";
+        $"THIS CARD skips its attack to charge: its next normal attack deals {damageMultiplier:0.##}x damage{(unevadable ? " and can't be evaded" : "")}, " +
+        $"and ALLIES take {P(damageTakenCut)} less damage until it lands.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

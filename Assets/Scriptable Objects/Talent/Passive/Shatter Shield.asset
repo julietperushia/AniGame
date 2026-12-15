@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShatterShield
   talentName: Shatter Shield
   autoDescription: 1
-  description: 'Your normal attacks and skills deal +100% (Max 120%) damage to barriers,
-    and the enemy''s Endurance reflect and Thorns can''t hurt you. You heal 100%
-    of every damage that gets blocked: what the enemy''s barrier, Endurance or Mirror
-    Coat stops of your hits, and the reflect and Thorns you ignore.'
+  description: THIS CARD's normal attacks and skills deal +100% (Max 120%) damage
+    to barriers (halved for its TEAMMATES), and the enemy's Endurance reflect and
+    Thorns can't hurt ALLIES. ALLIES heal 100% of every damage that gets blocked.
   barrierBonus: 1
   blockedHeal: 1
+  allyShare: 0.5

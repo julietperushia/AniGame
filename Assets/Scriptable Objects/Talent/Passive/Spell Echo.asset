@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpellEcho
   talentName: Spell Echo
   autoDescription: 1
-  description: 'When you cast an active talent (3v3: any card of your team), 25%
-    (Max 30%) chance to cast it again at once at 40% power for no Mana; every 3rd
-    cast always echoes. Once per turn.'
+  description: When ALLIES cast an active talent, 25% (Max 30%) chance to cast it
+    again at once at 40% power for free; every 3rd cast always echoes. Once per turn.
   chance: 25
   guaranteedEvery: 3
   echoPower: 0.4

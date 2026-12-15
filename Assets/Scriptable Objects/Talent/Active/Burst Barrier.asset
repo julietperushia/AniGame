@@ -14,14 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BurstBarrier
   talentName: Burst Barrier
   autoDescription: 1
-  description: 'Raise a barrier worth 4.5% (Max 5.4%) of your max HP for 2 turns.
-    It absorbs all damage before your HP. If it breaks, it explodes and deals true
-    damage equal to 15% (Max 18%) of your ATK to the enemy; if it lasts, it fades
-    without exploding. While the barrier is up, your Mana Regeneration is reduced
-    by 80%. Casting again refreshes the time and keeps the bigger barrier. Mana cost:
-    100.'
+  description: ALLIES raise a barrier of 6% (Max 7.2%) of max HP for 2 turns. If
+    it breaks, it explodes for true damage equal to 10% (Max 12%) of YOUR ATK. While
+    it is up, ALLIES' Mana Regeneration is cut by 90%. Recasting refreshes it and
+    keeps the bigger barrier.
   manaCost: 100
-  shieldPercent: 0.045
+  shieldPercent: 0.06
   turns: 2
-  burstAtkPercent: 0.15
-  manaRegenCut: 0.8
+  burstAtkPercent: 0.1
+  manaRegenCut: 0.9

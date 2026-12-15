@@ -420,7 +420,8 @@ public static class CampaignGenerator
 
     // ------------------------------------------------------------------ talents by character name
 
-    /// <summary>Every talent asset, one per name, in a stable order (sorted by class name).</summary>
+    /// <summary>Every talent asset an enemy can have, one per name, in a stable order (sorted by class name).
+    /// Reroll-only talents (Aura Farming) are left out.</summary>
     public static List<Talent> TalentPool()
     {
         var seen = new HashSet<string>();
@@ -428,7 +429,7 @@ public static class CampaignGenerator
         foreach (string guid in AssetDatabase.FindAssets("t:Talent"))
         {
             var t = AssetDatabase.LoadAssetAtPath<Talent>(AssetDatabase.GUIDToAssetPath(guid));
-            if (t != null && seen.Add(t.GetType().Name)) list.Add(t);
+            if (Talent.InRandomPools(t) && seen.Add(t.GetType().Name)) list.Add(t);
         }
         list.Sort((a, b) => string.CompareOrdinal(a.GetType().Name, b.GetType().Name));
         return list;
@@ -446,8 +447,14 @@ public static class CampaignGenerator
     public const int Pack3FromLoc = 41;
     public static readonly HashSet<string> Pack3 = new HashSet<string>
     {
-        "Hemorrhage", "PrismShift", "MirrorCoat", "Overcharge", "SoulLink", "BloodPact", "Vanguard",
+        "Hemorrhage", "PrismShift", "MirrorCoat", "Overcharge", "DeathsElegy", "BloodPact", "Vanguard",
         "SpellEcho", "Harmony", "ShatterShield", "Catalyst", "Opportunist", "ManaConduit", "GlassCannon",
+        "Jackpot", "DamagedShield", "SwordAndShield", // Dec 2026 (13th): also kept out of LOC 1-40
+        "FinalCountdown", "Backfire", "MechaSuit", "AuraFarming", // Dec 2026 (13th, later)
+        "Weatherstorm", "Sandstorm", "Heatwave", "Tsunami", "Deforestation", "SolarEclipse", "LunarEclipse", // Dec 2026 (15th)
+        "ElementalFury", "Ironclad", "TaxCollector", "Investment", "EchoOfPain", "TimeDilation", "MotherOfNature", "Knight",
+        "ElementalReaction", "Werewolf", "MoonPriestess", "Moonblade", "Pawn", "Rook", "Bishop", "King", // Dec 2026 (15th, series)
+        "Requiem", "PerfectRhythm",
     };
 
     /// <summary>The talent pool of a campaign LOC: without the pack 3 talents below <see cref="Pack3FromLoc"/>.</summary>
@@ -460,9 +467,13 @@ public static class CampaignGenerator
     /// active / passive, so God cards keep one of each). Deterministic: cards are visited in LOC / floor order.
     /// Returns the number of cards changed.
     /// </summary>
-    public static int EnsureEveryTalent(List<Card> cards, List<Talent> full)
+    public static int EnsureEveryTalent(List<Card> cards, List<Talent> full) =>
+        EnsureEveryTalentIn(cards.Where(c => c != null && !c.hidden && c.location >= Pack3FromLoc).ToList(), full);
+
+    /// <summary>Same as <see cref="EnsureEveryTalent"/> for any set of cards (LOC Talent Randomizer: one LOC range).</summary>
+    public static int EnsureEveryTalentIn(List<Card> cards, List<Talent> full)
     {
-        var high = cards.Where(c => c != null && !c.hidden && c.location >= Pack3FromLoc).OrderBy(c => c.location).ThenBy(c => c.floor).ThenBy(c => c.name, StringComparer.Ordinal).ToList();
+        var high = cards.Where(c => c != null).OrderBy(c => c.location).ThenBy(c => c.floor).ThenBy(c => c.name, StringComparer.Ordinal).ToList();
         if (high.Count == 0) return 0;
         int changed = 0;
         Dictionary<Talent, int> Count()
@@ -519,6 +530,7 @@ public static class CampaignGenerator
         var before = cards.Where(c => c.location >= Pack3FromLoc).ToDictionary(c => c, c => (c.talent, c.talent2));
         foreach (var c in before.Keys) AssignTalents(c, c.cardName, full);
         int fixes = EnsureEveryTalent(cards, full);
+        int kept = LocTalentRandomizer.ApplyOverrides(before.Keys); // LOC Talent Randomizer results stay
         int changed = before.Count(kv => kv.Key.talent != kv.Value.Item1 || kv.Key.talent2 != kv.Value.Item2);
         var present = new HashSet<Talent>();
         foreach (var c in before.Keys) { if (c.talent != null) present.Add(c.talent); if (c.talent2 != null) present.Add(c.talent2); }
@@ -526,6 +538,7 @@ public static class CampaignGenerator
                         $"{changed} get new talents ({fixes} swapped in so every talent appears), {present.Count}/{full.Count} talents present";
         var absent = full.Where(t => !present.Contains(t)).Select(t => t.DisplayName).ToList();
         if (absent.Count > 0) report += "; missing: " + string.Join(", ", absent);
+        if (kept > 0) report += $"; {kept} cards keep their LOC Talent Randomizer talents";
         if (!apply)
         {
             foreach (var kv in before) { kv.Key.talent = kv.Value.Item1; kv.Key.talent2 = kv.Value.Item2; } // undo (in memory only)
@@ -672,6 +685,7 @@ public static class CampaignGenerator
         // LOC 41-100: every talent appears on some enemy (Dec 2026)
         if (EnsureEveryTalent(result, talentPool) > 0)
             foreach (var c in result) if (c != null && c.location >= Pack3FromLoc) EditorUtility.SetDirty(c);
+        LocTalentRandomizer.ApplyOverrides(result); // LOC Talent Randomizer results survive a rebuild
 
         AssetDatabase.SaveAssets();
         return result;

@@ -12,8 +12,7 @@ public class GrievousLimiter : PassiveTalent
 
     public override string DefaultName => "Grievous Limiter";
     public override string DefaultDescription =>
-        $"When the battle starts, lower the enemy's ATK by {Pct(startReduction)} of its base ATK. It gets back {recoveryPerTurn}% of its base ATK at the start of each of your turns " +
-        "until the whole debuff is gone.";
+        $"At the start of the battle, lower the enemy's ATK by {Pct(startReduction)} of its base ATK. It gets back {recoveryPerTurn}% each turn until the debuff is gone.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

@@ -10,7 +10,7 @@ public class ManaReaver : ActiveTalent
 
     public override string DefaultName => "Mana Reaver";
     public override string DefaultDescription =>
-        $"Absorb {Pct(manaStealPercent)} of the enemy's current Mana (you gain it) and deal true damage equal to the absorbed Mana x {damagePerMana}.";
+        $"Steal {Pct(manaStealPercent)} of the enemy's current Mana for ALLIES and deal true damage equal to {damagePerMana}x the Mana stolen.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

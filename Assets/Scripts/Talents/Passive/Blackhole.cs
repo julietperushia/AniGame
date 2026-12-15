@@ -12,9 +12,9 @@ public class Blackhole : PassiveTalent
 
     public override string DefaultName => "Blackhole";
     public override string DefaultDescription =>
-        $"While this card is in battle, the enemy {(enemyGainKept <= 0f ? "can't raise its ATK, DEF, SPD or max HP: every stat gain is swallowed" : $"keeps only {P(enemyGainKept)} of every ATK, DEF, SPD or max HP gain")}" +
-        (swallowedToYou > 0f && enemyGainKept < 1f ? $". {P(swallowedToYou)} of what it swallows from the enemy goes to you as permanent stats, " : ", ") +
-        $"and you keep {(ownGainKept >= 1f ? "all" : P(ownGainKept))} of your own stat gains. Stat drops and healing still work.";
+        $"The enemy {(enemyGainKept <= 0f ? "can't raise its ATK, DEF, SPD or max HP" : $"keeps only {P(enemyGainKept)} of its ATK, DEF, SPD and max HP gains")}" +
+        (swallowedToYou > 0f && enemyGainKept < 1f ? $"; {P(swallowedToYou)} of what it loses goes to ALLIES for good" : "") +
+        $", and ALLIES keep {(ownGainKept >= 1f ? "all" : P(ownGainKept))} of their own stat gains.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) =>
         BattleLog.Passive(self, $"<color=#9E9E9E>[Blackhole] Enemy stat gains x{enemyGainKept:0.##}, own stat gains x{ownGainKept:0.##}</color>");

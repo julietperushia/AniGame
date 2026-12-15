@@ -11,13 +11,12 @@ public class BerserkerStrike : ActiveTalent
 
     public override string DefaultName => "Berserk Strike";
     public override string DefaultDescription =>
-        $"Deal damage of your element equal to {PctF(atkPercent)} of your ATK. It grows with the HP you are missing: +{P(maxRageBonus * 0.5f)} at half HP, " +
-        $"up to +{P(maxRageBonus)} near 0 HP. Element advantage applies.";
+        $"Deal {PctF(atkPercent)} of YOUR ATK as elemental damage, +{P(maxRageBonus * 0.5f)} at half HP up to +{P(maxRageBonus)} near 0 HP.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
         float rage = 1f + Mathf.Clamp01(1f - self.healthPercent) * Mathf.Max(0f, maxRageBonus);
-        int damage = Mathf.RoundToInt(DamageCalculator.FromStat(self.TotalAttack, Scaled(atkPercent, self)) * rage);
+        int damage = Mathf.RoundToInt(DamageCalculator.FromStat(self.SumAttack, Scaled(atkPercent, self)) * rage);
         damage = DamageCalculator.WithElement(damage, self, enemy);
         BattleLog.Info($"<color=#FF8A3D>[Berserk Strike] Rage x{rage:0.00}</color>");
         self.lastDamageDealt = enemy.TakeDamage(damage, DamageKind.Skill);

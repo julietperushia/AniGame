@@ -44,6 +44,9 @@ public class BattleEvent
     /// <summary>Burst Barrier shields at the time of the event (drawn on the HP bars).</summary>
     public int playerShield, enemyShield;
     public int enemyHp, enemyMaxHp, enemyMana, enemyMaxMana;
+    /// <summary>Talent series (Dec 2026): the moon's step (-1 = no moon in this battle) and each side's Song Notes.</summary>
+    public int moonStep = -1;
+    public int playerNotes, enemyNotes;
 }
 
 /// <summary>

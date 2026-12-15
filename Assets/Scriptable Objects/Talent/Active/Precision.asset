@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Precision
   talentName: Precision
   autoDescription: 1
-  description: 'Gain +20% (Max 24%) crit rate (max 100%) and +25% (Max 30%) crit
-    damage. Every cast stacks. From the first cast on, your critical hits can''t
-    be evaded. 3v3: only the card that casts it gets the crit (it only matters for
-    that card''s own attacks). Mana cost: 100.'
+  description: THIS CARD gains +20% (Max 24%) crit rate (max 100%) and +25% (Max
+    30%) crit damage. Stacks. Its critical hits can't be evaded.
   manaCost: 100
   critRateBonus: 20
   critDamageBonus: 25

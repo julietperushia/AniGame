@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4cdd351e7abe4146a4973ce91297e78, type: 3}
+  m_Name: King
+  m_EditorClassIdentifier: Assembly-CSharp::King
+  talentName: King
+  autoDescription: 1
+  description: 'THIS CARD is in CHESS PIECE series. THIS CARD becomes a random piece
+    until its next cast (each 1/3): ROOK (casts Rook at once and keeps Rook''s guard),
+    BISHOP (casts Bishop at once) or KNIGHT (gains Knight). 3v3: No random Castling:
+    when YOUR TEAM has a King and a Queen (a promoted Pawn), it castles: THIS CARD
+    keeps all three pieces for good (Knight always on, and every cast casts Rook
+    and Bishop together). 1v1: 10% (Max 12%) chance to castle instead. CASTLING:
+    THIS CARD keeps all three pieces for good (Knight always on, and every cast casts
+    Rook and Bishop together).'
+  manaCost: 100
+  castlingChance: 0.1

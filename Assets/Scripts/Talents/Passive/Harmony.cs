@@ -4,34 +4,39 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Talents/Passive/Harmony")]
 public class Harmony : PassiveTalent
 {
-    [Tooltip("3v3: ATK, DEF and SPD bonus when every card of the team has a different element (0.10 = +10% of base).")]
-    public float teamBonus = 0.10f;
+    [Tooltip("3v3: ATK, DEF and SPD bonus for EACH different element in the team (0.04 = +4% of base per element: 3 elements = +12%).")]
+    public float perElementBonus = 0.04f;
     [Tooltip("1v1: bonus to your lowest base stat (0.12 = +12% of base).")]
     public float soloBonus = 0.12f;
     [Tooltip("1v1: extra element advantage when your element is effective (0.15 = +15% damage on top of the +25%).")]
     public float elementBonus = 0.15f;
+    [Tooltip("1v1: the effective-hit bonus grows this much per Note in the Song (0.01 = +1%). The Notes aren't used up.")]
+    public float perNote = 0.01f;
+    [Tooltip("3v3: Notes added to the Song whenever ALLIES gain a stat.")]
+    public int teamNotesPerGain = 1;
+    [Tooltip("1v1: Notes added to the Song whenever any card gains or loses a stat.")]
+    public int soloNotesPerChange = 2;
 
+    public override TalentSeries Series => TalentSeries.SongAndChorus;
     public override string DefaultName => "Harmony";
-    public override string DefaultDescription =>
-        $"3v3: if every card on your team has a different element, the team gains +{PctF(teamBonus)} ATK, DEF and SPD. " +
-        $"1v1: your lowest base stat gains +{PctF(soloBonus)}, and when your element is effective it deals +{P(elementBonus)} more damage.";
+    public override string DefaultDescription => ByMode(
+        $"ALLIES gain +{PctF(perElementBonus)} ATK, DEF and SPD for each different element in YOUR TEAM. " +
+        $"When ALLIES gain any stat, add {N(teamNotesPerGain, "Note")} to the Song.",
+        $"THIS CARD's lowest base stat gains +{PctF(soloBonus)}, and its effective hits deal +{P(elementBonus)} more damage, +{P(perNote)} for each Note in the Song. " +
+        $"When any card gains or loses a stat, add {N(soloNotesPerChange, "Note")} to the Song.");
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
         if (self.IsTeam)
         {
-            bool distinct = self.members.Select(m => m.element).Distinct().Count() == self.members.Count;
-            if (!distinct || self.members.Count < 2)
-            {
-                BattleLog.Passive(self, "<color=#AED581>[Harmony] The team's elements aren't all different: no bonus</color>");
-                return;
-            }
-            float p = Scaled(teamBonus, self);
+            // Dec 2026: the bonus counts every different element of the team (no longer "all different or nothing")
+            int distinct = self.members.Select(m => m.element).Distinct().Count();
+            float p = Scaled(perElementBonus, self) * distinct;
             int atk = Mathf.RoundToInt(self.baseAttack * p), def = Mathf.RoundToInt(self.baseDefense * p), spd = Mathf.RoundToInt(self.baseSpeed * p);
             self.attack += atk;
             self.defense += def;
             self.speed += spd;
-            BattleLog.Passive(self, $"<color=#AED581>[Harmony] Every element different: +{atk} ATK, +{def} DEF, +{spd} SPD</color>");
+            BattleLog.Passive(self, $"<color=#AED581>[Harmony] {distinct} different element{(distinct == 1 ? "" : "s")}: +{atk} ATK, +{def} DEF, +{spd} SPD</color>");
             return;
         }
         float s = Scaled(soloBonus, self);
@@ -43,6 +48,7 @@ public class Harmony : PassiveTalent
         else if (low == self.baseSpeed) { int v = Mathf.RoundToInt(self.baseSpeed * s); self.speed += v; what = $"+{v} SPD"; }
         else { int v = Mathf.RoundToInt(self.baseMaxHealth * s); self.maxHealth += v; self.health += v; what = $"+{v} max HP"; }
         self.harmonyElementBonus = Mathf.Max(self.harmonyElementBonus, elementBonus);
+        self.harmonyPerNote = Mathf.Max(self.harmonyPerNote, perNote);
         BattleLog.Passive(self, $"<color=#AED581>[Harmony] {what}, element advantage +{elementBonus * 100f:0}%</color>");
     }
 }

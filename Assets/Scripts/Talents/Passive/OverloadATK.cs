@@ -12,8 +12,8 @@ public class OverloadATK : PassiveTalent
 
     public override string DefaultName => "Overload ATK";
     public override string DefaultDescription =>
-        $"When the battle starts, raise your ATK by {Pct(startBonus)} of your base ATK. At the start of each of your turns it drops by {decayPerTurn}% of your base ATK, " +
-        (floorPercent > 0 ? $"and keeps dropping below base until it reaches {floorPercent}% of your base ATK." : "and it keeps dropping below base: the longer the battle, the lower it gets.");
+        $"ALLIES start with +{Pct(startBonus)} of base ATK. It drops by {decayPerTurn}% of base ATK each turn " +
+        (floorPercent > 0 ? $"until it reaches {floorPercent}% of base ATK." : "and keeps falling below base.");
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

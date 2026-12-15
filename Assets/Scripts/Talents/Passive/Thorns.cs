@@ -10,7 +10,7 @@ public class Thorns : PassiveTalent
 
     public override string DefaultName => "Thorns";
     public override string DefaultDescription =>
-        $"{PctF(reflect)} of the damage you take from normal attacks goes back to the attacker as true damage ({PctF(critReflect)} from critical hits).";
+        $"{PctF(reflect)} of the normal attack damage ALLIES take is reflected as true damage ({PctF(critReflect)} from critical hits).";
 
     public override void OnHitTaken(CardRuntime self, CardRuntime attacker, int damage, bool crit)
     {

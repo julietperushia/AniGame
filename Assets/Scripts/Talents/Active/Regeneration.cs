@@ -14,10 +14,9 @@ public class Regeneration : ActiveTalent
 
     public override string DefaultName => "Regeneration";
     public override string DefaultDescription =>
-        $"Heal {PctF(healPercent)} of your max HP now and gain a Regeneration stack: at the start of each of your turns you heal {PctF(healPercent)} of your max HP " +
-        $"per stack (max {maxStacks} stacks = {PctF(healPercent * maxStacks)} per turn). " +
-        $"Each turn's heal can fail: {missBase}% with one stack, +{missPerStack}% for every extra stack (max {Mathf.Clamp(missBase + missPerStack * (maxStacks - 1), 0, 100)}%). " +
-        "A failed turn heals nothing and loses one stack.";
+        $"Heal ALLIES {PctF(healPercent)} of max HP and give them a Regeneration stack: each of their turns heals {PctF(healPercent)} of max HP per stack " +
+        $"(max {maxStacks} stacks = {PctF(healPercent * maxStacks)}). Each tick can fail ({missBase}%, +{missPerStack}% per extra stack, max {Mathf.Clamp(missBase + missPerStack * (maxStacks - 1), 0, 100)}%); " +
+        "a failed tick heals nothing and loses a stack.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

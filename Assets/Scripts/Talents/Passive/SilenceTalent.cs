@@ -12,9 +12,8 @@ public class SilenceTalent : PassiveTalent
 
     public override string DefaultName => "Silence";
     public override string DefaultDescription =>
-        $"Whenever the enemy uses its active talent, it gets no Mana Regeneration for the rest of that turn and its next {N(regenBlockTurns, "turn")}. " +
-        "Mana from being hit or evading still counts." +
-        (incomingCut > 0f ? $" While it is silenced like that, you take {PctF(incomingCut, 0.9f)} less damage (not true damage)." : "");
+        $"Whenever the enemy uses its active talent, it gets no Mana Regeneration for that turn and its next {N(regenBlockTurns, "turn")}." +
+        (incomingCut > 0f ? $" Meanwhile ALLIES take {PctF(incomingCut, 0.9f)} less damage (not true damage)." : "");
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) => Arm(self);
     public override void OnLearnedInBattle(CardRuntime self, CardRuntime enemy) => Arm(self);
@@ -27,8 +26,10 @@ public class SilenceTalent : PassiveTalent
     public override void OnEnemySkill(CardRuntime self, CardRuntime enemy)
     {
         if (enemy == null || !enemy.IsAlive || regenBlockTurns <= 0) return;
-        if (enemy.ResistsDebuff()) return;
-        enemy.manaBlockTurns = Mathf.Max(enemy.manaBlockTurns, regenBlockTurns + 1); // +1: the casting turn itself
+        var t = StatusEffects.Aim(enemy); // Backfire: the block lands on this card
+        if (t.ResistsDebuff()) return;
+        t.manaBlockTurns = Mathf.Max(t.manaBlockTurns, regenBlockTurns + 1); // +1: the casting turn itself
+        if (t == self) return;
         BattleLog.Passive(self, $"<color=#C78BFF>[Silence] {enemy.DisplayName}'s Mana Regeneration stops for {regenBlockTurns} turns" +
                                 (self.silenceGuard > 0f ? $" ({self.DisplayName} takes {self.silenceGuard * 100f:0}% less damage meanwhile)" : "") + "</color>");
     }

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Reversion
   talentName: Reversion
   autoDescription: 1
-  description: The first time your HP is below 20% at the start of your turn, both
-    sides go back to their base stats and full base HP, then you gain +12% (Max 14%)
-    DEF and SPD. Once per battle.
+  description: The first time YOUR TEAM's HP is below 20% at the start of a turn,
+    both sides return to base stats and full base HP, then ALLIES gain +12% (Max
+    14%) DEF and SPD. Once per battle.
   triggerHp: 0.2
   bonusPercent: 12

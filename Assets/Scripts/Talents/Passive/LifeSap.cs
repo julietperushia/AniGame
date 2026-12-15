@@ -10,7 +10,7 @@ public class LifeSap : PassiveTalent
 
     public override string DefaultName => "Life Sap";
     public override string DefaultDescription =>
-        $"At the start of each of your turns, deal damage equal to {PctF(damagePercent / 100f)} of the enemy's max HP and heal {healMultiplier}% of the damage dealt.";
+        $"At the start of each turn, deal {PctF(damagePercent / 100f)} of the enemy's max HP as damage and heal ALLIES {healMultiplier}% of it.";
 
     public override void OnTurnStart(CardRuntime self, CardRuntime enemy)
     {

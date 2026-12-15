@@ -16,17 +16,37 @@ public class TrueSight : ActiveTalent
 
     public override string DefaultName => "True Sight";
     public override string DefaultDescription =>
-        $"The enemy loses {PctF(stealPercent, maxSteal)} of its evasion rating, and you gain {P(gainPercent)} of the rating it lost. " +
-        $"It is also marked for {N(markTurns, "turn")}: none of your attacks or skills can be evaded, and your normal attacks get +{Pct(markCrit)} crit rate against it " +
-        "(3v3: the crit bonus is for the casting card's attacks).";
+        $"The enemy card with the highest evasion loses {PctF(stealPercent, maxSteal)} of its evasion rating, and YOU gain {P(gainPercent)} of it. " +
+        $"All enemies are marked for {N(markTurns, "turn")}: THIS CARD's attacks and skills can't be evaded by them, and its normal attacks get +{Pct(markCrit)} crit rate against them.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
-        int lost = Mathf.RoundToInt(enemy.evasion * Mathf.Min(maxSteal, Scaled(stealPercent, self)));
-        enemy.evasion = Mathf.Max(0, enemy.evasion - lost);
-        int gain = Mathf.RoundToInt(lost * gainPercent);
+        float steal = Mathf.Min(maxSteal, Scaled(stealPercent, self));
+        string who = enemy.DisplayName;
+        int lost, teamLoss;
+        if (enemy.IsTeam && enemy.members.Count > 1)
+        {
+            // 3v3 (Dec 2026): the enemy card with the highest evasion loses part of ITS rating; the team's average falls by its share
+            float avg = 0f;
+            foreach (var m in enemy.members) avg += m.evasion;
+            avg /= enemy.members.Count;
+            float spread = enemy.evasion - avg; // team-wide changes (Evasion casts, Counter Stance...) count for every card
+            TeamMember best = enemy.members[0];
+            foreach (var m in enemy.members) if (m.evasion > best.evasion) best = m;
+            lost = Mathf.RoundToInt(Mathf.Max(0f, best.evasion + spread) * steal);
+            best.evasion = Mathf.Max(0, best.evasion - lost);
+            teamLoss = Mathf.RoundToInt(lost / (float)enemy.members.Count);
+            who = best.name;
+        }
+        else
+        {
+            lost = Mathf.RoundToInt(enemy.evasion * steal);
+            teamLoss = lost;
+        }
+        enemy.evasion = Mathf.Max(0, enemy.evasion - teamLoss);
+        int gain = self.SelfEvasion(Mathf.RoundToInt(lost * gainPercent)); // 3v3: THIS CARD's gain in the team's average
         self.evasion += gain;
-        BattleLog.Info($"<color=#64FFDA>[True Sight] {enemy.DisplayName} evasion -{lost}, {self.DisplayName} +{gain} ({GameRules.EvasionLabel(self.evasion)})</color>");
-        StatusEffects.ApplyMark(enemy, markTurns, Scaled(markCrit, self), self.IsTeam ? self.currentMember : null);
+        BattleLog.Info($"<color=#64FFDA>[True Sight] {who} evasion -{lost}, {self.ActorName} +{gain} ({GameRules.EvasionLabel(self.evasion)})</color>");
+        StatusEffects.ApplyMark(enemy, markTurns, Scaled(markCrit, self), self.Holder(this)); // 3v3: only THIS CARD's attacks use the mark
     }
 }

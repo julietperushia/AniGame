@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14e95714b0dc107428242f7f64364fad, type: 3}
+  m_Name: Werewolf
+  m_EditorClassIdentifier: Assembly-CSharp::Werewolf
+  talentName: Werewolf
+  autoDescription: 1
+  description: "THIS CARD is in LUNAR PHASE series. (The moon always follows NEW
+    MOON \u2192 CRESCENT MOON \u2192 FULL MOON \u2192 CRESCENT MOON \u2192 NEW MOON,
+    and moves one step every time a Lunar Phase card attacks.) Gain 1 Blood stack.
+    When FULL MOON comes (even on another card's turn), every Blood stack turns into
+    one empowered attack: THIS CARD's next attacks (one per stack) deal +80% (Max
+    96%) damage and heal ALLIES 80% of the damage dealt."
+  manaCost: 100
+  bloodPerCast: 1
+  damageBoost: 0.8
+  heal: 0.8

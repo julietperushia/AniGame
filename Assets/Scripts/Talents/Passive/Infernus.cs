@@ -9,14 +9,19 @@ public class Infernus : PassiveTalent
     public float maxTruePart = 0.9f;
     [Tooltip("You heal this part of the true damage (0.5 = 50%).")]
     public float heal = 0.5f;
+    [Tooltip("3v3: the other cards' attacks get this share of the true damage, and don't heal (0.5 = half).")]
+    [BalancerFixed] public float allyEffect = 0.5f;
 
     public override string DefaultName => "Infernus";
     public override string DefaultDescription =>
-        $"{PctF(truePart, maxTruePart)} of your normal attack damage is dealt as true damage (it ignores DEF and damage reduction), and you heal {P(heal)} of that true damage.";
+        $"{PctF(truePart, maxTruePart)} of THIS CARD's normal attack damage is dealt as true damage, and ALLIES heal {P(heal)} of it. " +
+        $"Its TEAMMATES' attacks get {(Mathf.Approximately(allyEffect, 0.5f) ? "half" : P(allyEffect))} of the true damage and no healing.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
         self.infernusPercent = Mathf.Min(maxTruePart, Scaled(truePart, self));
         self.infernusHeal = heal;
+        self.infernusOwner = self.Holder(this);
+        self.infernusAllyShare = Mathf.Clamp01(allyEffect);
     }
 }

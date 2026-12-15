@@ -12,8 +12,7 @@ public class Endurance : ActiveTalent
 
     public override string DefaultName => "Endurance";
     public override string DefaultDescription =>
-        $"For {N(duration, "turn")}, take {P(reduction)} less damage from normal attacks, and {PctF(reflect)} of the damage blocked goes back to the attacker as true damage. " +
-        "Piercing Edge weakens the reduction.";
+        $"For {N(duration, "turn")}, ALLIES take {P(reduction)} less damage from normal attacks, and {PctF(reflect)} of the blocked damage is reflected as true damage.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

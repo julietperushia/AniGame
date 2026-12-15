@@ -92,7 +92,15 @@ Columns, generator behaviour and validation: [tech/data-pipeline.md](../tech/dat
   ([elements.md](elements.md#campaign-enemies)).
 - **Talents don't come from the sheet** (its TALENT column is ignored): every enemy's talent is picked from a hash
   of the character's name, God enemies get an active + a passive (`CampaignGenerator.AssignTalents`). LOC 1–40 use
-  the 74 older talents; **LOC 41–100 use all 88** and the generator makes sure every talent appears there
-  (`EnsureEveryTalent`, Dec 2026; bridge `campaigntalents[:apply]` re-assigns only LOC 41–100).
+  the 74 older talents; **LOC 41–100 use every enemy talent** and the generator makes sure every talent appears there
+  (`EnsureEveryTalent`, Dec 2026; bridge `campaigntalents[:apply]` re-assigns only LOC 41–100). Talents added on
+  13 Dec appear there after the next regeneration or a LOC Talent Randomizer run. Aura Farming is reroll-only and
+  never on an enemy.
+- **LOC Talent Randomizer** (13 Dec 2026, *Tools > AniGame > LOC Talent Randomizer*, bridge `loctalents`): two LOC
+  numbers, e.g. 80 and 100, give every campaign enemy of LOC 80 to 100 (both included, nothing else) new random
+  talents from every enemy talent, new ones included (God: an active + a passive; optionally every talent at least
+  once in the range; seed 0 = a new result every time). PREVIEW only reports. The result is saved in
+  `Assets/Data/loc_talent_overrides.json`, which the campaign generator and `campaigntalents` apply after their own
+  assignment, so a rebuild keeps it; RESET TO DEFAULT puts a range back to the by-name talents.
 - Changing the sheet changes the database's data version; saves are **kept and updated** (with a backup), and
   cleared floors carry over by LOC and floor number ([save-format.md](../tech/save-format.md#versioning-and-resets)).

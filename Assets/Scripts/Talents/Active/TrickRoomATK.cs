@@ -8,7 +8,7 @@ public class TrickRoomATK : ActiveTalent
 
     public override string DefaultName => "Trick Room ATK";
     public override string DefaultDescription =>
-        $"If the enemy's ATK is higher than yours, take {Pct(swapPercent)} of the difference: you gain that much ATK and the enemy loses it. No effect if your ATK is already higher.";
+        $"If the enemy's ATK is higher than ALLIES', take {Pct(swapPercent)} of the difference: ALLIES gain that much ATK and the enemy loses it.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

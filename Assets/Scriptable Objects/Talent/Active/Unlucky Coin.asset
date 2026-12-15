@@ -14,10 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnluckyCoin
   talentName: Unlucky Coin
   autoDescription: 1
-  description: 'Roll a 20-sided dice: one random enemy stat (ATK, DEF, SPD or max
-    HP) drops by the roll x 1.67% (Max 2%) of its base value (1.67% (Max 2%) to 33.4%
-    (Max 40.08%)). Jackpot on 18+: two different stats drop. A roll of 3 or less
-    refunds 50 Mana. Mana cost: 100.'
+  description: 'Roll a 20-sided dice: a random enemy stat (ATK, DEF, SPD or max HP)
+    drops by the roll x 1.67% (Max 2%) of its base. 18+: two stats drop. 3 or less:
+    ALLIES get +50 Mana.'
   manaCost: 100
   diceSides: 20
   percentPerRoll: 0.0167

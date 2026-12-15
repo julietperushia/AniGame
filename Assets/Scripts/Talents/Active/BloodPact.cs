@@ -14,15 +14,14 @@ public class BloodPact : ActiveTalent
 
     public override string DefaultName => "Blood Pact";
     public override string DefaultDescription =>
-        $"Sacrifice {P(hpCost)} of your current HP to gain +{Pct(atkBonus)} ATK and +{Pct(lifestealBonus)} Lifesteal for {N(turns, "turn")} " +
-        "(3v3: the lifesteal is for the casting card's own attacks).";
+        $"Sacrifice {P(hpCost)} of ALLIES' current HP: THIS CARD gains +{Pct(atkBonus)} ATK and +{Pct(lifestealBonus)} Lifesteal for {N(turns, "turn")}.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
         int lost = self.PayHealth(Mathf.RoundToInt(self.health * hpCost * DamageCalculator.SkillScale(self))); // 3v3 team vs team: cut like the team's talents
         int atk = Scaled(atkBonus, self), ls = Scaled(lifestealBonus, self);
-        self.AddTimedBuff(atk, 0, turns);
-        self.AddTimedLifesteal(ls, turns, self.IsTeam ? self.currentMember : null);
+        self.AddTimedBuff(atk, 0, turns, self.Holder(this));     // 3v3: THIS CARD's share
+        self.AddTimedLifesteal(ls, turns, self.Holder(this));    // 3v3: THIS CARD's attacks
         BattleLog.Info($"<color=#C62828>[Blood Pact] {self.ActorName} pays {lost} HP: +{atk}% ATK and +{ls}% Lifesteal for {turns} turns</color>");
     }
 }

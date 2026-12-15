@@ -12,7 +12,7 @@ public class PiercingEdge : PassiveTalent
 
     public override string DefaultName => "Piercing Edge";
     public override string DefaultDescription =>
-        $"Your normal attacks ignore {PctF(ignoreDef, maxIgnore)} of the enemy's DEF, and the enemy's damage reduction (Endurance, Protector) loses {P(reductionPierce)} of its effect against you.";
+        $"ALLIES' normal attacks ignore {PctF(ignoreDef, maxIgnore)} of the enemy's DEF, and the enemy's damage reduction loses {P(reductionPierce)} of its effect against them.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

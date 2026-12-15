@@ -14,9 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Harmony
   talentName: Harmony
   autoDescription: 1
-  description: '3v3: if every card on your team has a different element, the team
-    gains +10% (Max 12%) ATK, DEF and SPD. 1v1: your lowest base stat gains +25.8%
-    (Max 30.96%), and when your element is effective it deals +15% more damage.'
+  description: 'THIS CARD is in SONG & CHORUS series. (Song & Chorus talents consume
+    the Notes of the Song to increase their effect.) 3v3: If every card of YOUR TEAM
+    has a different element, ALLIES gain +10% (Max 12%) ATK, DEF and SPD. When ALLIES
+    gain any stat, add 1 Note to the Song. 1v1: THIS CARD''s lowest base stat gains
+    +25.8% (Max 30.96%), and its effective hits deal +15% more damage, +1% for each
+    Note in the Song. When any card gains or loses a stat, add 2 Notes to the Song.'
   teamBonus: 0.1
   soloBonus: 0.258
   elementBonus: 0.15
+  perNote: 0.01
+  teamNotesPerGain: 1
+  soloNotesPerChange: 2

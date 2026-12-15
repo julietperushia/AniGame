@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77dea9068d2550a419a79d2864008405, type: 3}
+  m_Name: Perfect Rhythm
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectRhythm
+  talentName: Perfect Rhythm
+  autoDescription: 1
+  description: 'THIS CARD is in SONG & CHORUS series. (Song & Chorus talents consume
+    the Notes of the Song to increase their effect.) Add 3 Notes to the Song for
+    each Song & Chorus talent in the battle. 3v3: When 2 or more Notes are consumed
+    at once, add 1 Note to the Song and ALLIES'' next normal attack deals +5% (Max
+    6%) damage. 1v1: THIS CARD deals +5% damage for each Note in the Song. When any
+    card makes a normal attack, add 1 Note to the Song.'
+  notesPerSeriesTalent: 3
+  teamNoteBack: 1
+  teamNextAttack: 0.05
+  soloPerNote: 0.05
+  soloNotesPerAttack: 1

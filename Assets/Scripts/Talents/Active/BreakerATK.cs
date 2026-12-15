@@ -7,7 +7,8 @@ public class BreakerATK : ActiveTalent
     public int atkReduction = 20;
 
     public override string DefaultName => "Breaker ATK";
-    public override string DefaultDescription => $"Lower the enemy's ATK by {Pct(atkReduction)} of its base ATK. Every cast stacks.";
+    public override string DefaultDescription =>
+        $"Lower the enemy's ATK by {Pct(atkReduction)} of its base ATK. Stacks.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

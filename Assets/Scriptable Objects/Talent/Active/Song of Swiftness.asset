@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415089c7d30068748b6d83a2ceffa5dc, type: 3}
+  m_Name: Song of Swiftness
+  m_EditorClassIdentifier: Assembly-CSharp::DexterityDrive
+  talentName: Song of Swiftness
+  autoDescription: 1
+  description: THIS CARD is in SONG & CHORUS series. (Song & Chorus talents consume
+    the Notes of the Song to increase their effect.) Raise THIS CARD's SPD by 8%
+    (Max 10%) for the rest of the battle, then deal elemental damage equal to 8%
+    (Max 9.6%) of its SPD, +1% of its SPD for each Note consumed. When any card slower
+    than THIS CARD makes a normal attack, add 1 Note to the Song.
+  manaCost: 100
+  speedGainPercent: 8
+  spdPercent: 0.08
+  perNote: 0.01
+  notesPerSlowerAttack: 1

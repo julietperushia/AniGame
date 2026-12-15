@@ -20,16 +20,17 @@ public class Blind : ActiveTalent
 
     public override string DefaultName => "Blind";
     public override string DefaultDescription =>
-        $"Blind the enemy for {N(turns, "turn")}: each of its normal attacks has a {missChance}% chance to miss, and each of its skill hits a {skillCutChance}% chance to deal {P(skillCut)} less damage. " +
-        $"Every time it misses or is evaded while blinded, it loses {missManaLoss} Mana, you gain {missManaGain}, and it takes true damage equal to {P(missAtkDamage)} of your ATK.";
+        $"Blind the enemy for {N(turns, "turn")}: its normal attacks have a {missChance}% chance to miss and its skill hits a {skillCutChance}% chance to deal {P(skillCut)} less damage. " +
+        $"Every miss or evade costs it {missManaLoss} Mana, gives ALLIES {missManaGain} Mana and deals true damage equal to {P(missAtkDamage)} of YOUR ATK.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
-        if (!StatusEffects.ApplyBlind(enemy, turns, missChance)) return; // resisted
-        enemy.blindManaLoss = missManaLoss;
-        enemy.blindManaGain = missManaGain;
-        enemy.blindMissDamage = missAtkDamage > 0f ? DamageCalculator.FromStat(self.TotalAttack, missAtkDamage) : 0;
-        enemy.blindSkillCutChance = skillCutChance;
-        enemy.blindSkillCut = skillCut;
+        var t = StatusEffects.Aim(enemy); // Backfire: may land on the caster
+        if (!StatusEffects.ApplyBlind(t, turns, missChance)) return; // resisted
+        t.blindManaLoss = missManaLoss;
+        t.blindManaGain = missManaGain;
+        t.blindMissDamage = missAtkDamage > 0f ? DamageCalculator.FromStat(self.SumAttack, missAtkDamage) : 0;
+        t.blindSkillCutChance = skillCutChance;
+        t.blindSkillCut = skillCut;
     }
 }

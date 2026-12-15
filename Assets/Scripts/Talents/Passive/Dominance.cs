@@ -13,9 +13,9 @@ public class Dominance : PassiveTalent
 
     public override string DefaultName => "Dominance";
     public override string DefaultDescription =>
-        $"While your HP% is greater than or equal to the enemy's, your ATK is raised by {Pct(atkBonus)} of your base ATK. " +
-        (defBonus > 0 ? $"While your HP% is lower, your DEF is raised by {Pct(defBonus)} of your base DEF instead. " : "") +
-        "Checked at the start of each of your turns.";
+        $"While YOUR TEAM's HP% is at least the enemy's, ALLIES' ATK is raised by {Pct(atkBonus)} of base ATK. " +
+        (defBonus > 0 ? $"While lower, their DEF is raised by {Pct(defBonus)} instead. " : "") +
+        "Checked each turn.";
 
     public override void OnTurnStart(CardRuntime self, CardRuntime enemy)
     {

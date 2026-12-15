@@ -10,8 +10,8 @@ public class Opportunist : PassiveTalent
 
     public override string DefaultName => "Opportunist";
     public override string DefaultDescription =>
-        $"Whenever the enemy skips a turn (Stun, Freeze, Sleep), misses, or has an attack evaded, strike at once for {PctF(strikePercent)} of a normal attack and gain {manaGain} Mana. " +
-        "The free strike can't be countered and doesn't trigger another free strike.";
+        $"Whenever the enemy skips a turn, misses or is evaded, THIS CARD strikes at once for {PctF(strikePercent)} of a normal attack (can't crit or be countered) " +
+        $"and ALLIES gain {manaGain} Mana.";
 
     public override void OnEnemyWhiff(CardRuntime self, CardRuntime enemy)
     {
@@ -20,7 +20,7 @@ public class Opportunist : PassiveTalent
         var prev = self.currentMember;
         if (self.IsTeam) self.currentMember = self.OwnerOf(this) ?? prev ?? self.members[0];
         BattleLog.Passive(self, $"<color=#FFD54F>[Opportunist] {self.ActorName} seizes the opening!</color>");
-        engine.PerformAttack(self, enemy, new BattleEngine.AttackOptions { bonus = true, multiplier = Scaled(strikePercent, self) });
+        engine.PerformAttack(self, enemy, new BattleEngine.AttackOptions { bonus = true, noCrit = true, multiplier = Scaled(strikePercent, self) });
         if (self.IsAlive && manaGain > 0) self.GainMana(manaGain);
         self.currentMember = prev;
     }

@@ -14,13 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Catalyst
   talentName: Catalyst
   autoDescription: 1
-  description: 'After each of your hits, each of these can happen on its own: 50%
-    (Max 60%) chance one of your debuffs loses 1 turn (or stack) and the enemy gets
-    1 turn of it; 50% (Max 60%) chance one of the enemy''s debuffs lasts 1 more turn
-    (Burn, Poison, Bleed: +1 stack); 30% (Max 36%) chance one of your buffs lasts
-    1 more turn; 30% (Max 36%) chance one of the enemy''s buffs loses 1 turn (or
-    stack) and you get 1 turn of it. Buffs: timed ATK/DEF, Endurance, timed barriers,
-    debuff immunity, Mirror Coat, Soul Link, timed lifesteal, Regeneration.'
+  description: 'After each of ALLIES'' hits, each of these can happen: 50% (Max 60%)
+    chance one of ALLIES'' debuffs loses 1 turn and the enemy gets it; 50% (Max 60%)
+    chance one enemy debuff lasts 1 more turn; 30% (Max 36%) chance one of ALLIES''
+    buffs lasts 1 more turn; 30% (Max 36%) chance one enemy buff loses 1 turn and
+    ALLIES get it.'
   debuffMoveChance: 50
   debuffExtendChance: 50
   buffExtendChance: 30

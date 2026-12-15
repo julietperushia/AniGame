@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AmplifierATK
   talentName: Amplifier ATK
   autoDescription: 1
-  description: 'Permanently raise your ATK by 20% (Max 24%) of your base ATK. Every
-    cast stacks. Mana cost: 100.'
+  description: Permanently raise THIS CARD's ATK by 20% (Max 24%), +5% for every
+    other Amplifier (ATK or DEF) in YOUR TEAM. Stacks.
   manaCost: 100
   atkBonus: 20
+  perAmplifier: 5

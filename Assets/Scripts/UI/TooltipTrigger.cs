@@ -19,5 +19,5 @@ public class TooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     public void OnPointerEnter(PointerEventData eventData) => UITooltip.Show(text, (RectTransform)transform, this);
     public void OnPointerExit(PointerEventData eventData) => UITooltip.Hide(this);
-    void OnDisable() => UITooltip.Hide(this);
+    void OnDisable() => UITooltip.HideNow(this);
 }

@@ -10,12 +10,14 @@ public class Rot : PassiveTalent
 
     public override string DefaultName => "Rot";
     public override string DefaultDescription =>
-        $"The enemy's healing and lifesteal are {PctF(reduction, 1f)} weaker for the whole battle." +
-        (atkPerHealingCut > 0f ? $" Every time Rot cuts a heal, you permanently gain ATK equal to {PctF(atkPerHealingCut)} of the healing it stopped." : "");
+        $"The enemy's healing and lifesteal are {PctF(reduction, 1f)} weaker." +
+        (atkPerHealingCut > 0f ? $" Every heal Rot cuts gives THIS CARD ATK equal to {PctF(atkPerHealingCut)} of the healing stopped, for good." : "");
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
-        enemy.healTakenMultiplier *= Mathf.Clamp01(1f - Scaled(reduction, self));
+        var t = StatusEffects.Aim(enemy); // Backfire: the rot lands on this card (and feeds nothing)
+        t.healTakenMultiplier *= Mathf.Clamp01(1f - Scaled(reduction, self));
+        if (t == self) return;
         enemy.rotSource = self;
         enemy.rotTalent = this;
         enemy.rotAtkShare = Mathf.Max(0f, Scaled(atkPerHealingCut, self));

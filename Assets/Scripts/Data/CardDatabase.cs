@@ -156,11 +156,18 @@ public class CardDatabase : ScriptableObject
 
     Dictionary<CardRarity, List<Card>> byRarity;
 
-    /// <summary>Talent by display name, asset name or class name (null if unknown).</summary>
+    /// <summary>Old names of renamed talents (saves, configs and LOC overrides keep working).</summary>
+    static readonly Dictionary<string, string> Renamed = new Dictionary<string, string>
+    {
+        { "thief", "knight" }, { "sleep", "lullaby" }, { "dexteritydrive", "songofswiftness" }, { "soullink", "deathselegy" }, // 15 Dec 2026
+    };
+
+    /// <summary>Talent by display name, asset name or class name (null if unknown). Old names of renamed talents work too.</summary>
     public Talent FindTalent(string name)
     {
         if (string.IsNullOrEmpty(name)) return null;
         string n = Normalize(name);
+        if (Renamed.TryGetValue(n, out var now)) n = now;
         foreach (var t in talents)
         {
             if (t == null) continue;
@@ -169,21 +176,22 @@ public class CardDatabase : ScriptableObject
         return null;
     }
 
-    public Talent RandomTalent()
+    /// <summary>A random talent. forReroll: a Talent reroll, the only way to get a reroll-only talent (Aura Farming).</summary>
+    public Talent RandomTalent(bool forReroll = false)
     {
-        var valid = talents.FindAll(t => t != null);
+        var valid = talents.FindAll(t => t != null && (forReroll || Talent.InRandomPools(t)));
         return valid.Count > 0 ? valid[UnityEngine.Random.Range(0, valid.Count)] : null;
     }
 
-    public Talent RandomActive()
+    public Talent RandomActive(bool forReroll = false)
     {
-        var valid = talents.FindAll(t => t != null && t.IsActive);
+        var valid = talents.FindAll(t => t != null && t.IsActive && (forReroll || Talent.InRandomPools(t)));
         return valid.Count > 0 ? valid[UnityEngine.Random.Range(0, valid.Count)] : null;
     }
 
-    public Talent RandomPassive()
+    public Talent RandomPassive(bool forReroll = false)
     {
-        var valid = talents.FindAll(t => t != null && !t.IsActive);
+        var valid = talents.FindAll(t => t != null && !t.IsActive && (forReroll || Talent.InRandomPools(t)));
         return valid.Count > 0 ? valid[UnityEngine.Random.Range(0, valid.Count)] : null;
     }
 
@@ -206,7 +214,7 @@ public class CardDatabase : ScriptableObject
         return null;
     }
 
-    static string Normalize(string s) => string.IsNullOrEmpty(s) ? "" : s.Replace(" ", "").Replace("_", "").Replace("-", "").ToLowerInvariant();
+    static string Normalize(string s) => string.IsNullOrEmpty(s) ? "" : s.Replace(" ", "").Replace("_", "").Replace("-", "").Replace("'", "").Replace("&", "").ToLowerInvariant();
 
     void OnEnable()
     {

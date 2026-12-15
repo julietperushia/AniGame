@@ -10,7 +10,7 @@ public class Slayer : PassiveTalent
 
     public override string DefaultName => "Slayer";
     public override string DefaultDescription =>
-        $"Each of your normal attacks deals extra damage equal to {PctF(currentHpPercent)} of the enemy's current HP (strongest against a healthy enemy).";
+        $"ALLIES' normal attacks deal extra damage equal to {PctF(currentHpPercent)} of the enemy's current HP.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) => self.slayerPercent = Scaled(currentHpPercent, self);
 }

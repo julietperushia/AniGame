@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManaConduit
   talentName: Mana Conduit
   autoDescription: 1
-  description: Every 20 Mana you gain heals you 1% (Max 1.2%) of your max HP, and
-    whenever you cast an active talent you gain a barrier of 4% of your max HP for
-    1 turn.
+  description: Every 20 Mana ALLIES gain heals them 1% (Max 1.2%) of max HP, and
+    every active talent they cast gives a barrier of 4% of max HP for 1 turn.
   healPer20: 0.01
   barrierPercent: 0.04
   barrierTurns: 1

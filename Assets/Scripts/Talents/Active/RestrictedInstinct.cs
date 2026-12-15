@@ -15,8 +15,8 @@ public class RestrictedInstinct : ActiveTalent
 
     public override string DefaultName => "Restricted Instinct";
     public override string DefaultDescription =>
-        $"Silence the enemy for {TurnsS(silenceDuration)}: it can't use its active talent, and its max Mana is cut to {manaCap} (any Mana above that is lost). " +
-        $"If the enemy has no active talent, you heal {PctF(healPerPassive)} of your max HP for each passive talent it has when the Silence ends.";
+        $"Silence the enemy for {TurnsS(silenceDuration)}: it can't use its active talent and its max Mana drops to {manaCap}. " +
+        $"If it has no active talent, ALLIES heal {PctF(healPerPassive)} of max HP per passive talent it has when the Silence ends.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

@@ -102,7 +102,7 @@ public static partial class PlayerProfile
     }
 
     /// <summary>Boss win: first clear gives the gate's rewards and opens the next gate; a replay gives the replay % of them.</summary>
-    public static BattleRewards ApplyBossVictory(int gate, bool testFight)
+    public static BattleRewards ApplyBossVictory(int gate, bool testFight, float auraMul = 1f)
     {
         var r = new BattleRewards { victory = true };
         var cfg = BossConfig.Current;
@@ -112,7 +112,8 @@ public static partial class PlayerProfile
         r.firstClear = !IsBossCleared(gate);
         if (r.firstClear) Data.bossCleared = Mathf.Max(Data.bossCleared, gate);
         float share = r.firstClear ? 1f : Mathf.Clamp01(cfg.replayRewardPercent / 100f);
-        float mul = Endless.GateMultiplier(gate); // endless gates pay 2% more each
+        if (auraMul > 1.0001f) r.notes.Add($"Aura Farming: +{(auraMul - 1f) * 100f:0}% rewards");
+        float mul = Endless.GateMultiplier(gate) * Mathf.Max(1f, auraMul); // endless gates pay 2% more each; Aura Farming
         void Give(Prize p)
         {
             if (mul > 1f) p = new Prize(p.type, Endless.ScaledReward(p.amount, mul), p.materialTier);

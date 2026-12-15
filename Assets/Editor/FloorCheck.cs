@@ -26,7 +26,8 @@ public static class FloorCheck
             var range = parts[1].Split('-');
             if (range.Length == 2 && int.TryParse(range[0], out int a) && int.TryParse(range[1], out int b)) { s.fromLoc = a; s.toLoc = b; }
         }
-        if (parts.Length > 2 && parts[2].Trim().ToLowerInvariant() == "max")
+        foreach (var part in parts.Skip(1)) if (part.Trim().ToLowerInvariant() == "best") s.bestElement = true; // the best element for each floor
+        if (parts.Skip(1).Any(part => part.Trim().ToLowerInvariant() == "max"))
         {
             s.roll = GameRules.MaxDeviation(GameRules.Tier(s.rarity));
             s.godOrbs = GameRules.Tier(s.rarity) >= GameRules.MaxTier ? GameRules.GodOrbMaxStacks : 0;
@@ -237,7 +238,7 @@ public static class FloorCheck
     public static string BossSim(int battles = 100)
     {
         var cfg = BossConfig.Current;
-        var all = TeamSimulator.AllTalents();
+        var all = TeamSimulator.RandomPool();
         var actives = all.Where(t => t.IsActive).ToList();
         var passives = all.Where(t => !t.IsActive).ToList();
         var rng = new System.Random(7);

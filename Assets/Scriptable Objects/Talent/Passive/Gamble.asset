@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gamble
   talentName: Gamble
   autoDescription: 1
-  description: At the start of the battle you draw 1 random active and 1 random passive
-    talents that you don't have yet. They work at 60% strength for this battle.
+  description: At the start of the battle THIS CARD draws 1 random active and 1 random
+    passive talents it doesn't have. They work at 60% strength.
   strength: 0.6
   activeCount: 1
   passiveCount: 1

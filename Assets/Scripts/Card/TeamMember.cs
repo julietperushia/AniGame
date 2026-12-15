@@ -30,14 +30,19 @@ public class TeamMember
     public bool critIgnoresEvasion;
     public int lifestealTimed;
     public int lifestealTurns;
+    // 3v3 scope (Dec 2026): SPD a "THIS CARD" talent gave only this card (Haste, Song of Swiftness, Lucky Coin, Overcharge...)
+    public int bonusSpeed;
+    public float hasteChance;          // Haste: this card's chance to attack again while it is faster
+    public bool elementLocked;         // Weather talents: this card keeps its weather element (Prism Shift can't change it)
+    public bool ignoreWeakness;        // Weather talents: enemy element advantage (and weather double damage) can't hurt it
 
     public int Tier => GameRules.Tier(rarity);
 
-    /// <summary>Current SPD: this card's base SPD scaled by the team's SPD changes (Frostbite, Haste...).</summary>
+    /// <summary>Current SPD: this card's base SPD scaled by the team's SPD changes (Frostbite...), plus its own SPD (Haste, Song of Swiftness...).</summary>
     public int Speed(CardRuntime team)
     {
-        if (team == null || team.baseSpeed <= 0) return Mathf.Max(1, baseSpeed);
-        return Mathf.Max(1, Mathf.RoundToInt(baseSpeed * team.TotalSpeed / (float)team.baseSpeed));
+        if (team == null || team.baseSpeed <= 0) return Mathf.Max(1, baseSpeed + bonusSpeed);
+        return Mathf.Max(1, Mathf.RoundToInt(baseSpeed * team.TotalSpeed / (float)team.baseSpeed) + bonusSpeed);
     }
 
     /// <summary>Mana this card adds to the team pool: 100, or more when its active talent costs more (Soul Swap 200).</summary>

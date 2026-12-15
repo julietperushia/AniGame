@@ -14,11 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Dispel
   talentName: Dispel
   autoDescription: 1
-  description: 'Strip every buff from the enemy: raised ATK / DEF / SPD, timed buffs,
-    crit rate above 5%, crit damage above 135%, Precision''s evasion pierce, evasion
-    rating above 5, Regeneration stacks, Endurance, barriers, lifesteal, debuff immunity
-    and Momentum. Then deal true damage equal to 12% (Max 14.4%) of your ATK for
-    each buff removed (every Regeneration stack counts). Mana cost: 100.'
+  description: Strip every buff from the enemy (raised stats, timed buffs, crit above
+    5% / 135%, evasion above 5, Regeneration, Endurance, barriers, lifesteal, immunity,
+    Momentum), then deal true damage equal to 12% (Max 14.4%) of YOUR ATK per buff
+    removed.
   manaCost: 100
   atkPercentPerStack: 0.12
   critRateFloor: 5

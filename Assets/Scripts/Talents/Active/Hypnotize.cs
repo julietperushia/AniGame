@@ -16,9 +16,9 @@ public class Hypnotize : ActiveTalent
 
     public override string DefaultName => "Hypnotize";
     public override string DefaultDescription =>
-        $"Drain {manaDrain} of the enemy's Mana and add {(stacksPerCast == 1 ? "a Hypnotize stack" : $"{stacksPerCast} Hypnotize stacks")} to it. Each stack gives it a {Pct(chancePerStack)} chance to attack itself " +
-        $"instead of you (that hit deals {P(selfDamage)} of its normal damage; in 3v3 at the card's full strength, so it hurts the whole pool). " +
-        $"When it hits itself it loses one stack and can't be hypnotized for {N(immuneTurns, "turn")}.";
+        $"Drain {manaDrain} Mana from the enemy and add {(stacksPerCast == 1 ? "a Hypnotize stack" : $"{stacksPerCast} Hypnotize stacks")}: each stack gives it a {Pct(chancePerStack)} chance " +
+        $"to hit itself for {P(selfDamage)} of its normal damage instead, losing one stack." +
+        (immuneTurns > 0 ? $" Then it can't be hypnotized for {N(immuneTurns, "turn")}." : "");
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

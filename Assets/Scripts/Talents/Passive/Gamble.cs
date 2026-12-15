@@ -13,14 +13,14 @@ public class Gamble : PassiveTalent
 
     public override string DefaultName => "Gamble";
     public override string DefaultDescription =>
-        $"At the start of the battle you draw {activeCount} random active and {passiveCount} random passive talent{(activeCount + passiveCount == 1 ? "" : "s")} " +
-        $"that you don't have yet. They work at {P(strength)} strength for this battle.";
+        $"At the start of the battle THIS CARD draws {activeCount} random active and {passiveCount} random passive talent{(activeCount + passiveCount == 1 ? "" : "s")} it doesn't have. " +
+        $"They work at {P(strength)} strength.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
         var db = CardDatabase.Instance;
         if (db == null) return;
-        var pool = db.talents.Where(t => t != null && !(t is Gamble) && !self.HasTalent(t)).ToList();
+        var pool = db.talents.Where(t => Talent.InRandomPools(t) && !(t is Gamble) && !self.HasTalent(t)).ToList();
         var drawn = new System.Collections.Generic.List<Talent>();
         for (int i = 0; i < activeCount; i++) Draw(pool.Where(t => t.IsActive && !drawn.Contains(t)).ToList(), drawn);
         for (int i = 0; i < passiveCount; i++) Draw(pool.Where(t => !t.IsActive && !drawn.Contains(t)).ToList(), drawn);

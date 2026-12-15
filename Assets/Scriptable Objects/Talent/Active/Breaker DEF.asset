@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BreakerDEF
   talentName: Breaker DEF
   autoDescription: 1
-  description: 'Lower the enemy''s DEF by 14% (Max 17%) of its base DEF. Every cast
-    stacks. Mana cost: 100.'
+  description: Lower the enemy's DEF by 14% (Max 17%) of its base DEF. Stacks.
   manaCost: 100
   defReduction: 14

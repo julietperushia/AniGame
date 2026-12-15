@@ -12,8 +12,8 @@ public class ChargeAttack : PassiveTalent
 
     public override string DefaultName => "Charge Attack";
     public override string DefaultDescription =>
-        $"While your HP is above {P(hpThreshold)}, your normal attacks are stored instead of hitting (up to {maxStored}). When {maxStored} are stored, " +
-        $"or once your HP is {P(hpThreshold)} or lower, your next attack releases them: its normal damage plus {P(releaseMultiplier)} of all the stored damage.";
+        $"While YOUR TEAM's HP is above {P(hpThreshold)}, ALLIES' normal attacks are stored instead of hitting (up to {maxStored}). " +
+        $"At {maxStored} stored, or at {P(hpThreshold)} HP or lower, the next attack releases them: +{P(releaseMultiplier)} of all stored damage.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

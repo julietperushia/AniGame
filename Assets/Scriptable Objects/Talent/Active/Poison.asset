@@ -14,10 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Poison
   talentName: Poison
   autoDescription: 1
-  description: 'Inflict a stack of Poison. At the start of each of its turns a poisoned
-    enemy takes 5 true damage plus 4% (Max 4.8%) of its max HP per stack. Each tick
-    can miss: 15% with one stack, +7% for every extra stack. A miss cures the poison
-    and removes every stack. Mana cost: 100.'
+  description: 'Inflict a Poison stack: each turn the enemy takes 5 + 4% (Max 4.8%)
+    of its max HP as true damage per stack. Each tick can miss (15%, +7% per extra
+    stack); a miss removes every stack.'
   manaCost: 100
   stacksPerCast: 1
   percentPerStack: 0.04

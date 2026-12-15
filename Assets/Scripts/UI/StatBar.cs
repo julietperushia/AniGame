@@ -16,6 +16,39 @@ public class StatBar : MonoBehaviour
 
     float target = 1f;
     float ghostValue = 1f;
+    readonly System.Collections.Generic.List<Image> markers = new System.Collections.Generic.List<Image>();
+
+    /// <summary>Mecha Suit (Dec 2026): lines that cut the HP bar into <paramref name="parts"/> parts. A line whose bit is set in
+    /// <paramref name="brokenMask"/> (bit k = the line at k/parts) already stopped a hit: it is drawn faded.</summary>
+    public void SetMarkers(int parts, int brokenMask)
+    {
+        int lines = parts > 1 ? parts - 1 : 0;
+        var parent = fill != null ? fill.parent : transform;
+        while (markers.Count < lines)
+        {
+            var img = UIFactory.CreatePanel(parent, "MechaLine", Color.white, false);
+            img.raycastTarget = false;
+            UIFactory.AddOutline(img, new Color(0f, 0f, 0f, 0.85f), 1f);
+            markers.Add(img);
+        }
+        for (int i = 0; i < markers.Count; i++)
+        {
+            bool on = i < lines;
+            markers[i].gameObject.SetActive(on);
+            if (!on) continue;
+            int k = i + 1;
+            bool broken = (brokenMask & (1 << k)) != 0;
+            float x = k / (float)parts;
+            var rt = markers[i].rectTransform;
+            rt.anchorMin = new Vector2(x, 0f);
+            rt.anchorMax = new Vector2(x, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(broken ? 2f : 4f, 6f); // a little taller than the bar
+            rt.anchoredPosition = Vector2.zero;
+            markers[i].color = broken ? new Color(1f, 0.45f, 0.4f, 0.45f) : new Color(0.92f, 0.96f, 1f, 0.95f);
+            rt.SetAsLastSibling();
+        }
+    }
 
     public void Set(int current, int max, bool instant = false) => Set(current, max, 0, instant);
 

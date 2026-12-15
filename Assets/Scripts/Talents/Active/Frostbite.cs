@@ -18,9 +18,8 @@ public class Frostbite : ActiveTalent
 
     public override string DefaultName => "Frostbite";
     public override string DefaultDescription =>
-        $"Lower the enemy's SPD by {Pct(spdPercent)} of its base SPD (stacks up to {N(maxStacks, "time")}), then try to Freeze it: " +
-        $"{Pct(freezeChance)} chance at full SPD, growing as its SPD drops, up to {maxFreezeChance}% once its SPD is {maxChanceAtSpeedPercent}% of its base SPD or lower. " +
-        "A frozen card skips its next turn and can't evade until then.";
+        $"Lower the enemy's SPD by {Pct(spdPercent)} of its base SPD (stacks {N(maxStacks, "time")}), then try to Freeze it: {Pct(freezeChance)} chance, rising as its SPD drops, " +
+        $"up to {maxFreezeChance}% at {maxChanceAtSpeedPercent}% SPD. A frozen enemy skips its next turn and can't evade.";
 
     /// <summary>Freeze chance against this enemy now: from the base chance at full SPD up to the max at the SPD threshold.</summary>
     public int FreezeChanceVs(CardRuntime self, CardRuntime enemy)

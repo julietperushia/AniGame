@@ -12,7 +12,7 @@ public class ManaConduit : PassiveTalent
 
     public override string DefaultName => "Mana Conduit";
     public override string DefaultDescription =>
-        $"Every 20 Mana you gain heals you {PctF(healPer20)} of your max HP, and whenever you cast an active talent you gain a barrier of {P(barrierPercent)} of your max HP for {N(barrierTurns, "turn")}.";
+        $"Every 20 Mana ALLIES gain heals them {PctF(healPer20)} of max HP, and every active talent they cast gives a barrier of {P(barrierPercent)} of max HP for {N(barrierTurns, "turn")}.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) =>
         self.manaConduitHeal = Mathf.Max(self.manaConduitHeal, Scaled(healPer20, self));
@@ -22,7 +22,7 @@ public class ManaConduit : PassiveTalent
         if (barrierPercent <= 0f || !self.IsAlive) return;
         int b = Mathf.Max(1, Mathf.RoundToInt(self.maxHealth * barrierPercent * DamageCalculator.SkillScale(self)));
         self.shield += b;
-        self.shieldTurns = Mathf.Max(self.shieldTurns, barrierTurns);
+        self.shieldTurns = Mathf.Max(self.shieldTurns, self.BuffTurns(barrierTurns)); // Time Dilation
         BattleLog.Passive(self, $"<color=#4FC3F7>[Mana Conduit] {self.DisplayName} gains a {b} barrier</color>");
     }
 }

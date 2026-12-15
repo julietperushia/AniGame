@@ -173,7 +173,7 @@ public class CardRuntime
     public int mirrorCoatTurns;          // Mirror Coat: skill / true damage cut, part of the blocked damage reflected
     public float mirrorCoatCut;
     public float mirrorCoatReflect;
-    public int soulLinkTurns;            // Soul Link: healing received also hurts the opponent; part of the damage taken is passed on
+    public int soulLinkTurns;            // Death's Elegy (was Soul Link): healing received also hurts the opponent; part of the damage taken is passed on
     public float soulLinkHeal;
     public float soulLinkShare;
     public float vanguardPer5;           // Vanguard: bonus damage per 5 SPD the opponent has above this card
@@ -200,7 +200,70 @@ public class CardRuntime
     public bool fullScale;               // 3v3: what this card deals / heals now is already in proportion (no team talent scale)
     public int pendingChaoticHeal;       // Chaotic: healing earned while the stat rules run (healed right after them)
     public TeamMember chargeOwner;       // 3v3: Charge Strike's charged attack belongs to the card that charged
-    public TeamMember markOwner;         // 3v3: True Sight's crit bonus belongs to the card that marked
+    public TeamMember markOwner;         // 3v3: True Sight's mark (crit, no evading) works for the card that marked
+    // 3v3 scope (Dec 2026): passives that stay with their own card, or work weaker for its allies
+    public TeamMember infernusOwner;       // Infernus: full effect on this card's attacks...
+    public float infernusAllyShare = 0.5f; // ...its allies' attacks get this share and don't heal
+    public TeamMember vanguardOwner;       // Vanguard: this card's SPD is compared with the enemy's
+    public TeamMember shatterOwner;        // Shatter Shield: allies' hits get a share of the barrier bonus
+    public float shatterAllyShare = 0.5f;
+    public TeamMember gutsOwner;           // Guts: the ATK and lifesteal go to this card
+    public TeamMember purifyOwner;         // Purify: the ATK reward goes to this card
+    public int stance;                     // Sword & Shield: 0 none, 1 Attacking, 2 Defending (the whole team)
+    public TeamMember stanceOwner;         // ...switches after this card's normal attacks
+    public float stanceBoost = 0.5f;       // Attacking: +50% damage dealt and taken; Defending: -50%
+    public float stanceFlip = 0.2f;        // chance a hit switches the form first
+    public bool backfire;                  // Backfire: the enemy's debuffs bounce back, its buffs come to this side
+    public bool finalCountdown;            // Final Countdown: no enrage while it is in battle; a draw is a win for this side
+    public int mechaParts;                 // Mecha Suit: max HP split into this many parts...
+    public int mechaBroken;                // ...bit k set = the line at k/parts of max HP is already broken
+    public bool elementLocked;             // Weather talents (1v1): the card keeps its weather element (Prism Shift can't change it)
+    public bool ignoreWeakness;            // Weather talents (1v1): enemy element advantage (and weather double damage) can't hurt it
+    public float hitCap;                   // Ironclad: no single hit takes more than this part of max HP
+    public float manaTax;                  // Tax Collector (set on the taxed card): its actives cost this much more...
+    public CardRuntime taxCollector;       // ...and the extra Mana goes to this card
+    public int taxBarExtra;                // 1v1: room the Mana bar got to hold the tax
+    public bool timeDilation;              // Time Dilation: own timed buffs last twice as long, the enemy's half as long
+    public int woundTurns;                 // Elemental Fury (Water): healing received is cut...
+    public float woundCut;                 // ...by this much
+    public bool thief;                     // Knight (was Thief): its card's normal attacks ignore barriers and damage reduction and steal barriers...
+    public TeamMember thiefOwner;          // ...(3v3: that card's); TEAMMATES' attacks give the enemy a barrier of this share of the damage
+    public float thiefShieldShare = 0.1f;
+    public bool bypassDefenses;            // set while a Knight hit lands: no barrier, no damage reduction
+
+    // ---- talent series (Dec 2026)
+    public int notes;                      // Song & Chorus: Notes in this side's Song (no limit)
+    public int moonSeen = -1;              // Lunar Phase: the battle's moon step (-1 = no moon in this battle), for the status chip
+    public float attackBoost;              // the attack being made: extra damage (Werewolf), set in OnBeforeAttack, used once
+    public float attackDrain;              // the attack being made: ALLIES heal this part of the damage dealt (Werewolf)
+    public float rhythmNextBoost;          // Perfect Rhythm (3v3): extra damage on ALLIES' next normal attack
+    public float rhythmPerNote;            // Perfect Rhythm (1v1): extra damage per Note in the Song
+    public float harmonyPerNote;           // Harmony (1v1): extra effective-hit bonus per Note in the Song
+    public int soulLinkNoteCost;           // Death's Elegy: Notes the link consumes each time the enemy heals (0 = old rule: it breaks)
+    public int soulLinkNoteGain;           // Death's Elegy: Notes added when the Music damages the enemy
+    public bool hasMark;                   // Elemental Reaction: an element mark is on this side...
+    public CardElement mark;               // ...of this element
+    public ElementalReaction reaction;     // Elemental Reaction on this side (its numbers)...
+    public TeamMember reactionOwner;       // ...3v3: the card whose attacks leave random marks
+    public float moonGuard;                // Moon Priestess: ALLIES take this much less damage during FULL MOON
+    public bool moonbladeSight;            // Moonblade: during CRESCENT MOON the enemy can't evade ALLIES' attacks...
+    public int moonbladeCrit;              // ...and the Moonblade card gets this crit rate
+    public TeamMember moonbladeOwner;
+    public float pawnCut;                  // Pawn: THIS CARD deals this much less damage...
+    public float pawnBarrier;              // ...and gets a barrier of this part of what it deals (both 0 once it is a Queen)
+    public TeamMember pawnOwner;
+    public bool hasQueen;                  // a Pawn of this side promoted (3v3: the King castles)
+    public TeamMember queenMember;
+    public float rookGuard;                // Rook (or a King holding it): ALLIES take this much less damage while that card is the slowest in the battle
+    public TeamMember rookOwner;
+    public int requiemTurns;               // Requiem (on the marked card): extra elemental damage whenever it takes damage...
+    public float requiemPercent;           // ...this part of the caster's ATK...
+    public CardRuntime requiemSource;      // ...from this fighter...
+    public TeamMember requiemOwner;        // ...(3v3: this card's own ATK and element)
+
+    /// <summary>Pawn: THIS CARD is the one dealing the damage now (1v1: always).</summary>
+    public bool PawnActing => (pawnCut > 0f || pawnBarrier > 0f) && (!IsTeam || pawnOwner == null || currentMember == pawnOwner);
+    int damageRound = -1, damageThisRound, damageLastRound; // Echo of Pain: HP lost this round and the round before
 
     // Player buffs (set by PlayerProfile.ApplyCombatBuffs)
     public float secondWindChance;   // revive with 1 HP once
@@ -300,8 +363,9 @@ public class CardRuntime
     }
 
     /// <summary>
-    /// A 3v3 team: HP, ATK and DEF are the totals of the 3 cards; evasion is shared (average rating);
-    /// SPD stays per card (the team's SPD is the average, used as the reference for SPD changes).
+    /// A 3v3 team: HP is the total of the 3 cards (one shared pool); ATK and DEF are the AVERAGES of the cards (global stats,
+    /// Dec 2026: every change moves the average; the damage math multiplies them back by the card count, <see cref="StatN"/>);
+    /// evasion is shared (average rating); SPD stays per card (the team's SPD is the average, the reference for SPD changes).
     /// The mana pool holds 100 per card (more for cards whose active costs more). All talents are global.
     /// </summary>
     public static CardRuntime ForTeam(string name, List<TeamMember> cards)
@@ -321,7 +385,7 @@ public class CardRuntime
         rt.rarity = best;
         rt.element = cards.Count > 0 ? cards[0].element : CardElement.Neutral;
         rt.talentPower = GameRules.TalentPower(rt.Tier);
-        rt.SetBaseStats(hp, atk, def, Mathf.RoundToInt(spd / (float)n));
+        rt.SetBaseStats(hp, Mathf.RoundToInt(atk / (float)n), Mathf.RoundToInt(def / (float)n), Mathf.RoundToInt(spd / (float)n));
         rt.mana = 0;
         rt.maxMana = Mathf.Max(100, pool);
         rt.basePool = rt.maxMana;
@@ -363,6 +427,101 @@ public class CardRuntime
 
     /// <summary>The card that owns a talent (3v3), or null.</summary>
     public TeamMember OwnerOf(Talent t) => t != null && talentOwner.TryGetValue(t, out var m) ? m : null;
+
+    // ========== 3v3 scope (Dec 2026) ==========
+    // "THIS CARD" changes only move that card's own share of the team's global stats: in a team of three 100 ATK cards
+    // (pool 300, average 100), +14% ATK for THIS CARD adds 14 (average 104.7); +14% for ALLIES adds 42 (average 114).
+
+    /// <summary>Simulator only (bridge "legacyscope:on"): the 3v3 rules before 13 Dec 2026 (every talent team-wide), to compare.</summary>
+    public static bool LegacyScope;
+
+    /// <summary>3v3: the card a talent belongs to (its owner, else the acting card). 1v1: null.</summary>
+    public TeamMember Holder(Talent t) => IsTeam && !LegacyScope ? (OwnerOf(t) ?? currentMember) : null;
+
+    /// <summary>THIS CARD's base ATK: 3v3 its own share of the team's ATK, 1v1 the base ATK.</summary>
+    /// 3v3 ATK / DEF are averages: one card's own part of the average is its stat / card count ((100 + 100 + 114) / 3).
+    public int SelfBaseAttack(Talent t) { var m = Holder(t); return m != null ? Mathf.Max(1, Mathf.RoundToInt(m.atk / (float)StatN)) : baseAttack; }
+    public int SelfBaseDefense(Talent t) { var m = Holder(t); return m != null ? Mathf.Max(1, Mathf.RoundToInt(m.def / (float)StatN)) : baseDefense; }
+    public int SelfBaseHealth(Talent t) { var m = Holder(t); return m != null ? Mathf.Max(1, m.hp) : baseMaxHealth; }
+    public int SelfBaseSpeed(Talent t) { var m = Holder(t); return m != null ? Mathf.Max(1, m.baseSpeed) : baseSpeed; }
+
+    /// <summary>THIS CARD's part of the team's ATK (1 in 1v1), for gains counted in points (Hex, Rot).</summary>
+    public float AttackShare(Talent t) { var m = Holder(t); return m != null ? Mathf.Clamp01(m.atk / (float)Mathf.Max(1, baseAttack * StatN)) : 1f; }
+
+    /// <summary>Cards whose ATK / DEF make up this fighter's average (1 for a single card or a lone boss).</summary>
+    public int StatN => IsTeam ? Mathf.Max(1, members.Count) : 1;
+    /// <summary>ATK / DEF as the team's totals: talent damage "X% of YOUR ATK" and the hit formula use these, so the
+    /// average stats keep the battle pace of the old summed pool.</summary>
+    public int SumAttack => TotalAttack * StatN;
+    public int SumDefense => TotalDefense * StatN;
+
+    /// <summary>Time Dilation: a timed buff this card gets lasts twice as long (its own Time Dilation) or half as long (the enemy's).</summary>
+    public int BuffTurns(int turns)
+    {
+        if (turns <= 0) return turns;
+        bool mine = timeDilation, theirs = opponent != null && opponent.timeDilation;
+        if (mine && !theirs) return turns * 2;
+        if (theirs && !mine) return Mathf.Max(1, Mathf.CeilToInt(turns / 2f));
+        return turns;
+    }
+
+    /// <summary>Echo of Pain: HP this card lost this round and the round before.</summary>
+    public int DamageTakenRecent()
+    {
+        SyncDamageRound();
+        return damageThisRound + damageLastRound;
+    }
+
+    void SyncDamageRound()
+    {
+        int r = BattleLog.Current != null ? BattleLog.Current.Round : 0;
+        if (r == damageRound) return;
+        damageLastRound = r == damageRound + 1 ? damageThisRound : 0;
+        damageThisRound = 0;
+        damageRound = r;
+    }
+
+    /// <summary>Weather: true damage from the field (no attacker, so no attacker bonuses, Mirror Coat or Soul Link).</summary>
+    public int TakeWeatherDamage(int amount) => TakeSelfDamage(amount, DamageKind.True, true);
+
+    /// <summary>Evasion is the team's average rating: one card's own gain counts once among the cards.</summary>
+    public int SelfEvasion(int rating) => IsTeam && !LegacyScope ? Mathf.RoundToInt(rating / (float)Mathf.Max(1, members.Count)) : rating;
+
+    /// <summary>THIS CARD's current SPD (3v3: its own turn SPD).</summary>
+    public int SelfSpeed(Talent t) { var m = Holder(t); return m != null ? m.Speed(this) : TotalSpeed; }
+
+    /// <summary>SPD for THIS CARD only. 1v1: the card's SPD (the stat rules run after the talent call). 3v3: that card's own SPD,
+    /// with the same rules applied here (Chaotic reverses it, Blackhole keeps part of a gain). Returns the SPD really added.</summary>
+    public int AddSelfSpeed(Talent t, int amount)
+    {
+        var m = Holder(t);
+        if (m == null) { speed += amount; return amount; }
+        if (amount == 0) return 0;
+        if (HasTalent<Chaotic>() || (opponent != null && opponent.HasTalent<Chaotic>())) amount = -amount;
+        if (amount > 0) amount = Mathf.RoundToInt(amount * Blackhole.GainKept(this));
+        m.bonusSpeed += amount;
+        Song.OnStatChange(this, amount > 0, amount < 0); // Harmony
+        return amount;
+    }
+
+    /// <summary>Takes back SPD that <see cref="AddSelfSpeed"/> gave (Overcharge wearing off), without the stat rules in 3v3.</summary>
+    public void RemoveSelfSpeed(Talent t, int amount)
+    {
+        var m = Holder(t);
+        if (m == null) speed -= amount;
+        else m.bonusSpeed -= amount;
+    }
+
+    /// <summary>Sword & Shield: damage multiplier of the current form.</summary>
+    public float StanceMultiplier => stance == 1 ? 1f + stanceBoost : stance == 2 ? Mathf.Max(0f, 1f - stanceBoost) : 1f;
+
+    /// <summary>Sword & Shield: switches the team's form (1 Attacking, 2 Defending).</summary>
+    public void SetStance(int s, string why = null)
+    {
+        if (stance == 0 || s == stance) return;
+        stance = s;
+        BattleLog.Status(this, $"<color=#9FA8DA>[Sword & Shield] {DisplayName} {(why != null ? why + ": " : "")}{(s == 1 ? "ATTACKING form" : "DEFENDING form")}</color>");
+    }
 
     /// <summary>Strength of one talent: its owner's rarity (3v3) or this card's, times its scale (Gamble 60%).</summary>
     public float PowerOf(Talent t)
@@ -424,6 +583,7 @@ public class CardRuntime
         var engine = BattleLog.Current;
         float fatigue = GameRules.HealingMultiplier(engine != null ? engine.Round : 0); // healing fatigue after round 10
         float withoutRot = (1f + healingBonus) * (1f - healingReduction) * fatigue;
+        if (woundTurns > 0) withoutRot *= 1f - Mathf.Clamp01(woundCut); // Elemental Fury (Water)
         float multiplier = withoutRot * Mathf.Max(0f, healTakenMultiplier);
         int actualHeal = Mathf.Max(0, Mathf.RoundToInt(amount * multiplier)); // Can't heal if reduction >= 100%
         int before = health;
@@ -434,7 +594,7 @@ public class CardRuntime
         if (rotSource != null && rotAtkShare > 0f && healTakenMultiplier < 1f && engine != null && rotSource.IsAlive)
         {
             int would = Mathf.Min(Mathf.Max(0, maxHealth - before), Mathf.Max(0, Mathf.RoundToInt(amount * withoutRot)));
-            int gain = Mathf.RoundToInt(Mathf.Max(0, would - (health - before)) * rotAtkShare);
+            int gain = Mathf.RoundToInt(Mathf.Max(0, would - (health - before)) * rotAtkShare * rotSource.AttackShare(rotTalent) / rotSource.StatN); // 3v3: THIS CARD's part of the average ATK
             if (gain > 0)
             {
                 var src = rotSource;
@@ -462,8 +622,9 @@ public class CardRuntime
         if (!IsAlive) return 0;
         // Counter Stance: skill damage can be evaded too (and countered)
         if (kind == DamageKind.Skill && counterStance && BattleLog.Current != null && BattleLog.Current.TryEvadeSkill(this)) return 0;
+        if (bypassDefenses) reductionScale = 0f; // Knight: damage reduction doesn't count
         float scaled = amount * (1f - Mathf.Clamp01(damageTakenReduction * reductionScale));
-        if (silenceGuard > 0f && opponent != null && opponent.manaBlockTurns > 0) scaled *= 1f - Mathf.Clamp01(silenceGuard); // Silence
+        if (!bypassDefenses && silenceGuard > 0f && opponent != null && opponent.manaBlockTurns > 0) scaled *= 1f - Mathf.Clamp01(silenceGuard); // Silence
         scaled *= DamageMultiplier(kind);
         int actualDamage = Mathf.Max(1, Mathf.RoundToInt(scaled) - Mathf.RoundToInt(damageReduction * reductionScale));
         actualDamage = MirrorAndLink(actualDamage, kind);
@@ -501,7 +662,8 @@ public class CardRuntime
     {
         float per = cut ? vanguardCutPer5 : vanguardPer5;
         if (per <= 0f || opponent == null) return 0f;
-        int lead = opponent.TotalSpeed - TotalSpeed;
+        int mine = vanguardOwner != null && IsTeam ? vanguardOwner.Speed(this) : TotalSpeed; // 3v3: the Vanguard card's own SPD
+        int lead = opponent.TotalSpeed - mine;
         if (lead < 5) return 0f;
         return Mathf.Min(cut ? vanguardCutMax : vanguardMax, lead / 5 * per);
     }
@@ -510,14 +672,29 @@ public class CardRuntime
     float DamageMultiplier(DamageKind kind)
     {
         float m = 1f;
-        if (chargeStrikeReady && chargeGuard > 0f && !hittingSelf && kind != DamageKind.Recoil) m *= 1f - Mathf.Clamp01(chargeGuard); // Charge Strike
+        if (chargeStrikeReady && chargeGuard > 0f && !hittingSelf && !bypassDefenses && kind != DamageKind.Recoil) m *= 1f - Mathf.Clamp01(chargeGuard); // Charge Strike
+        if (kind != DamageKind.Recoil)
+        {
+            if (moonGuard > 0f && LunarCycle.Current == MoonPhase.FullMoon) m *= 1f - Mathf.Clamp01(moonGuard);             // Moon Priestess
+            if (rookGuard > 0f && ChessBoard.IsSlowest(this, rookOwner)) m *= 1f - Mathf.Clamp01(rookGuard);               // Rook
+        }
         var src = DamageSource(kind);
         if (src == null) return m;
+        if (src.PawnActing && src.pawnCut > 0f) m *= 1f - Mathf.Clamp01(src.pawnCut);                                    // Pawn
+        if (!src.IsTeam && src.rhythmPerNote > 0f && src.notes > 0) m *= 1f + src.rhythmPerNote * src.notes;             // Perfect Rhythm (1v1)
         // 3v3 (Dec 2026): talent damage from a team is cut like its normal attacks
         if (src.IsTeam && !src.fullScale && (kind == DamageKind.Skill || kind == DamageKind.True)) m *= DamageCalculator.SkillScale(src);
         m *= 1f + src.VanguardBonus(false);
         m *= 1f - VanguardBonus(true);
         var engine = BattleLog.Current;
+        // Sword & Shield: a strike (normal attack or skill) may switch a form first, then both forms apply
+        if (src.stance != 0 || stance != 0)
+        {
+            bool strike = kind == DamageKind.Normal || kind == DamageKind.Critical || (engine != null && engine.ActiveCaster == src);
+            if (strike && src.stance == 2 && BattleRandom.Value < src.stanceFlip) src.SetStance(1, "seizes the moment");
+            if (strike && stance == 1 && BattleRandom.Value < stanceFlip) SetStance(2, "raises the shield");
+            m *= src.StanceMultiplier * StanceMultiplier;
+        }
         if (src.blindTurns > 0 && src.blindSkillCutChance > 0 && engine != null && engine.ActiveCaster == src && BattleRandom.Chance(src.blindSkillCutChance))
         {
             m *= 1f - Mathf.Clamp01(src.blindSkillCut);
@@ -551,8 +728,8 @@ public class CardRuntime
             if (shared > 0)
             {
                 amount -= shared;
-                BattleLog.Status(this, $"<color=#F48FB1>[Soul Link] {shared} damage is passed on to {src.DisplayName}</color>");
-                src.TakeTrueDamage(shared, DamageKind.Reflect);
+                BattleLog.Status(this, $"<color=#F48FB1>[Death's Elegy] {shared} damage is passed on to {src.DisplayName}</color>");
+                if (src.TakeTrueDamage(shared, DamageKind.Reflect) > 0) Song.Gain(this, soulLinkNoteGain, "Death's Elegy (the Music hurts the enemy)");
             }
         }
         return Mathf.Max(1, amount);
@@ -571,23 +748,28 @@ public class CardRuntime
         fullScale = was;
     }
 
-    /// <summary>Soul Link: the opponent's healing breaks the link; the linked card's healing also hurts the opponent.</summary>
+    /// <summary>Death's Elegy (was Soul Link): the opponent's healing costs Notes or breaks the link; the linked card's healing also hurts the opponent.</summary>
     void SoulLinkOnHeal(int healed)
     {
         if (healed <= 0 || opponent == null) return;
         if (opponent.soulLinkTurns > 0)
         {
-            opponent.soulLinkTurns = 0;
-            BattleLog.Status(opponent, $"<color=#F48FB1>[Soul Link] {DisplayName} heals: the link breaks!</color>");
+            // Death's Elegy: the enemy's healing costs the link Notes; without enough Notes it breaks
+            if (opponent.soulLinkNoteCost <= 0 || !Song.Pay(opponent, opponent.soulLinkNoteCost, $"Death's Elegy ({DisplayName} heals)"))
+            {
+                opponent.soulLinkTurns = 0;
+                BattleLog.Status(opponent, $"<color=#F48FB1>[Death's Elegy] {DisplayName} heals: the link breaks!</color>");
+            }
         }
         if (soulLinkTurns > 0 && soulLinkHeal > 0f && opponent.IsAlive)
         {
             int hurt = Mathf.Max(1, Mathf.RoundToInt(healed * soulLinkHeal));
-            BattleLog.Status(this, $"<color=#F48FB1>[Soul Link] The healing also hurts {opponent.DisplayName}</color>");
+            BattleLog.Status(this, $"<color=#F48FB1>[Death's Elegy] The healing also hurts {opponent.DisplayName}</color>");
             bool was = fullScale;
             fullScale = true; // in proportion to the healing (already scaled)
-            opponent.TakeTrueDamage(hurt, DamageKind.True);
+            int done = opponent.TakeTrueDamage(hurt, DamageKind.True);
             fullScale = was;
+            if (done > 0) Song.Gain(this, soulLinkNoteGain, "Death's Elegy (the Music hurts the enemy)");
         }
     }
 
@@ -595,11 +777,14 @@ public class CardRuntime
     int ApplyDamage(int amount, DamageKind kind)
     {
         int burst = 0;
-        if (shield > 0 && amount > 0)
+        if (shield > 0 && amount > 0 && !bypassDefenses) // Knight: its hits go past barriers
         {
             // Shatter Shield: the attacker's hits count double (or more) against the barrier
             var src = DamageSource(kind);
-            float boost = src != null && src.shatterBonus > 0f ? 1f + src.shatterBonus : 1f;
+            float bonus = src != null ? src.shatterBonus : 0f;
+            if (bonus > 0f && src.IsTeam && src.shatterOwner != null && src.currentMember != null && src.currentMember != src.shatterOwner)
+                bonus *= src.shatterAllyShare; // 3v3: the Shatter Shield card's allies get half
+            float boost = bonus > 0f ? 1f + bonus : 1f;
             int hit = Mathf.RoundToInt(amount * boost);
             int absorbed = Mathf.Min(shield, hit);
             shield -= absorbed;
@@ -641,12 +826,35 @@ public class CardRuntime
             storedDamage += stored;
         }
         int actualDamage = Mathf.Min(Mathf.Max(0, amount), health);
+        // Ironclad: no single hit takes more than hitCap of max HP
+        if (hitCap > 0f && actualDamage > 0)
+        {
+            int cap = Mathf.Max(1, Mathf.RoundToInt(maxHealth * hitCap));
+            if (actualDamage > cap)
+            {
+                BattleLog.Status(this, $"<color=#B0BEC5>[Ironclad] {DisplayName} holds: {actualDamage - cap} damage is stopped</color>");
+                actualDamage = cap;
+            }
+        }
+        // Mecha Suit: the first hit that crosses a part line stops on it (each line once per battle)
+        if (mechaParts > 1 && actualDamage > 0)
+            for (int k = mechaParts - 1; k >= 1; k--)
+            {
+                if ((mechaBroken & (1 << k)) != 0) continue;
+                int line = Mathf.RoundToInt(maxHealth * k / (float)mechaParts);
+                if (health <= line || health - actualDamage > line) continue;
+                mechaBroken |= 1 << k;
+                int lost = actualDamage - (health - line);
+                actualDamage = health - line;
+                BattleLog.Status(this, $"<color=#90CAF9>[Mecha Suit] {DisplayName}'s armour part breaks at {line} HP{(lost > 0 ? $": {lost} damage is lost" : "")}</color>");
+                break;
+            }
         if (gutsReady && actualDamage >= health)
         {
             gutsReady = false;
             actualDamage = Mathf.Max(0, health - Mathf.Max(1, gutsHp));
-            AddTimedBuff(gutsAtkBonus, 0, gutsTurns);
-            if (gutsLifesteal > 0) AddTimedLifesteal(gutsLifesteal, gutsTurns);
+            AddTimedBuff(gutsAtkBonus, 0, gutsTurns, gutsOwner);            // 3v3: THIS CARD's share
+            if (gutsLifesteal > 0) AddTimedLifesteal(gutsLifesteal, gutsTurns, gutsOwner); // 3v3: THIS CARD's attacks
             string extra = "";
             if (burnStacks > 0 || poisonStacks > 0)
             {
@@ -657,14 +865,23 @@ public class CardRuntime
             {
                 int b = Mathf.Max(1, Mathf.RoundToInt(maxHealth * gutsBarrier));
                 shield += b;
-                shieldTurns = Mathf.Max(shieldTurns, 2); // the owner's next turn start counts one: it lasts through the enemy's next turn
+                shieldTurns = Mathf.Max(shieldTurns, BuffTurns(2)); // the owner's next turn start counts one: it lasts through the enemy's next turn
                 extra = $", {b} emergency barrier";
             }
             BattleLog.Status(this, $"<color=#FF8A3D>[Guts] {DisplayName} refuses to fall! +{gutsAtkBonus}% ATK" +
                                    (gutsLifesteal > 0 ? $" and +{gutsLifesteal}% Lifesteal" : "") + $" for {gutsTurns} turns{extra}</color>");
         }
         health -= actualDamage;
+        if (actualDamage > 0) { SyncDamageRound(); damageThisRound += actualDamage; } // Echo of Pain
         BattleLog.Damaged(this, actualDamage, kind);
+        var dealer = DamageSource(kind);
+        if (dealer != null && actualDamage > 0 && dealer.pawnBarrier > 0f && dealer.PawnActing && dealer.IsAlive) // Pawn: a barrier from what it deals
+        {
+            int b = Mathf.Max(1, Mathf.RoundToInt(actualDamage * dealer.pawnBarrier));
+            dealer.shield += b;
+            BattleLog.Status(dealer, $"<color=#BCAAA4>[Pawn] {dealer.ActorName} gains a {b} barrier</color>");
+        }
+        if (actualDamage > 0) Song.OnDamaged(this, actualDamage); // Requiem
         if (damageStoreRate > 0f && health > 0 && storedDamage >= health)
         {
             BattleLog.Status(this, $"<color=#B39DDB>[Death's Dance] The stored damage ({storedDamage}) catches up with {DisplayName}!</color>");
@@ -696,6 +913,7 @@ public class CardRuntime
         attack = baseAttack;
         defense = baseDefense;
         speed = baseSpeed;
+        if (IsTeam) foreach (var m in members) m.bonusSpeed = 0;
         bonusAttack = 0;
         bonusDefense = 0;
         buffTurnsLeft = 0;
@@ -705,12 +923,13 @@ public class CardRuntime
         if (health > before) BattleLog.Healed(this, health - before);
     }
 
-    /// <summary>Adds a timed buff with percentage-based stat bonuses.</summary>
-    public void AddTimedBuff(int atkBonusPercent, int defBonusPercent, int turns)
+    /// <summary>Adds a timed buff with percentage-based stat bonuses. holder (3v3): a THIS CARD buff, in % of that card's own share.</summary>
+    public void AddTimedBuff(int atkBonusPercent, int defBonusPercent, int turns, TeamMember holder = null)
     {
-        bonusAttack += baseAttack * atkBonusPercent / 100;
-        bonusDefense += baseDefense * defBonusPercent / 100;
-        buffTurnsLeft = Mathf.Max(buffTurnsLeft, turns);
+        bool own = holder != null && IsTeam;
+        bonusAttack += (own ? Mathf.Max(1, Mathf.RoundToInt(holder.atk / (float)StatN)) : baseAttack) * atkBonusPercent / 100;
+        bonusDefense += (own ? Mathf.Max(1, Mathf.RoundToInt(holder.def / (float)StatN)) : baseDefense) * defBonusPercent / 100;
+        buffTurnsLeft = Mathf.Max(buffTurnsLeft, BuffTurns(turns));
     }
 
     /// <summary>Adds timed lifesteal (Guts, Blood Pact); it ends with <see cref="TickBuffs"/>.</summary>
@@ -719,11 +938,11 @@ public class CardRuntime
         if (owner != null && IsTeam) // 3v3 active (Blood Pact): only that card's attacks heal
         {
             owner.lifestealTimed += percent;
-            owner.lifestealTurns = Mathf.Max(owner.lifestealTurns, turns);
+            owner.lifestealTurns = Mathf.Max(owner.lifestealTurns, BuffTurns(turns));
             return;
         }
         lifestealTimed += percent;
-        lifestealTurns = Mathf.Max(lifestealTurns, turns);
+        lifestealTurns = Mathf.Max(lifestealTurns, BuffTurns(turns));
     }
 
     /// <summary>Decrements buff duration and removes buffs when expired (called at the end of this card's turn).</summary>
@@ -891,7 +1110,7 @@ public class CardRuntime
     void PurifyReward()
     {
         if (purifyBlockAtk <= 0f && purifyBlockMana <= 0 && purifyBlockHeal <= 0f) return;
-        int atk = Mathf.Max(0, Mathf.RoundToInt(baseAttack * purifyBlockAtk));
+        int atk = Mathf.Max(0, Mathf.RoundToInt((purifyOwner != null && IsTeam ? Mathf.Max(1, purifyOwner.atk / (float)StatN) : baseAttack) * purifyBlockAtk)); // 3v3: THIS CARD's part of the average
         var engine = BattleLog.Current;
         if (engine != null && engine.InStatRules) pendingAttack += atk; // the stat rules would overwrite it
         else attack += atk;

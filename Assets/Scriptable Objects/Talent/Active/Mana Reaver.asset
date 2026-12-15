@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManaReaver
   talentName: Mana Reaver
   autoDescription: 1
-  description: 'Absorb 20% (Max 24%) of the enemy''s current Mana (you gain it) and
-    deal true damage equal to the absorbed Mana x 10. Mana cost: 100.'
+  description: Steal 20% (Max 24%) of the enemy's current Mana for ALLIES and deal
+    true damage equal to 10x the Mana stolen.
   manaCost: 100
   manaStealPercent: 20
   damagePerMana: 10

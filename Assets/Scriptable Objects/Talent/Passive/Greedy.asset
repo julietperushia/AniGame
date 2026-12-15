@@ -14,6 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Greedy
   talentName: Greedy
   autoDescription: 1
-  description: 80% of every heal the enemy gets (talents, regeneration, lifesteal)
-    heals you instead.
+  description: 80% of every heal the enemy gets heals ALLIES instead.
   stealPercent: 0.8

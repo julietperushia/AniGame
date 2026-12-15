@@ -89,7 +89,7 @@ override, 3v3 test switch, simulators, and the editors for bosses, minigame priz
 | 1v1 talent matrix | Tools window, Test Mode, bridge `talentmatrix[:battles][\|Rarity]` | Every talent vs every talent; CSVs in `Logs/AniGameBridge/TalentMatrix` |
 | 3v3 simulator | Tools window, Test Mode, bridge `teamsim` | Headless 3v3 batches |
 | Hidden Location sim | Test Mode, bridge `hiddensim[:battlesPerFloor]` | Every Hidden floor vs teams of 3 max-stat God cards |
-| Floor sim | bridge `floorsim[:battles][\|from-to][\|max]` | Every talent alone vs every campaign floor of a LOC range; CSVs in `Logs/AniGameBridge/FloorSim` |
+| Floor sim | bridge `floorsim[:battles][\|from-to][\|max][\|best]` | Every talent alone vs every campaign floor of a LOC range; `max` = a max-roll God card with every God Orb, `best` = on each floor the card takes the element that counters that enemy best (`FloorSim.BestElement`). Summary lists each talent's climb (every floor ≥ 50%) and climb with retries (until a floor never won); CSVs in `Logs/AniGameBridge/FloorSim` (each run overwrites them: copy a run you want to keep) |
 | Floor check | bridge `floorcheck[:Talents]` | Your slot cards vs every campaign floor (casts, stuck turns) |
 | Boss sim | bridge `bosssim[:battles]` | Every boss gate vs your build slots and vs max God teams |
 
@@ -114,14 +114,16 @@ assistant drive the open editor through files:
 | `simulate`, `talentmatrix`, `matrixtry:Talent.field=value;...`, `teamsim`, `hiddensim`, `floorsim`, `floorcheck`, `bosssim` | Simulators (above); `matrixtry` changes talent numbers in memory only |
 | `talenttest:A,B\|C\|Rarity\|n` | n headless battles between talent sets, with the first battle's log |
 | `balance…`, `balancestatus`, `balancestop`, `balanceapply`, `balancerevert` | Talent Balancer |
-| `talentsync`, `talentdesc[:Name]` | Sync / print talent descriptions (`talentsync` also saves unsaved Inspector edits) |
+| `talentsync`, `talentdesc[:Name]` | Sync / print talent descriptions (`talentsync` also saves unsaved Inspector edits, and reports a talent series whose `[SeriesShared]` numbers disagree) |
 | `release…`, `makesetup[:version]`, `findiscc`, `seticon`, `articon` | Release build / Setup.exe / where Inno Setup was found / apply the game icon / regenerate the Clone Orb icon |
 | `configreload`, `configsave[:reset]` | Re-read the JSON configs after editing them by hand / write them (or the defaults) |
 | `terms`, `termsreset` | Open TERMS & INFO (play mode) / make this PC agree to the Terms again |
 | `talenticons` | Generates icons only for talents that have none (new talents); other art untouched |
 | `skillscale[:x]` | Simulator override of `GameBalance.teamSkillScale` (empty = the asset's value); not saved |
+| `legacyscope[:on\|off]` | Simulator switch: the 3v3 talent scope from before 13 Dec 2026 (every talent team-wide), to compare (`CardRuntime.LegacyScope`); not saved |
 | `endlesstest[:battles]` | The first endless Boss gates and Hidden floors, and how random max God teams do against them |
-| `campaigntalents[:apply]` | Re-assigns the talents of campaign LOC 41–100 from the full pool so every talent appears (LOC 1–40 untouched); without `apply` only reports |
+| `campaigntalents[:apply]` | Re-assigns the talents of campaign LOC 41–100 from the full pool so every talent appears (LOC 1–40 untouched; LOC Talent Randomizer results are kept); without `apply` only reports |
+| `loctalents:FROM-TO[\|seed=N][\|apply][\|reset][\|noall]` | LOC Talent Randomizer: random talents for the campaign enemies of LOC FROM to TO (both included) from every enemy talent; `reset` = back to the by-name talents; `noall` = don't force every talent in; preview unless `apply`. Saved in `Assets/Data/loc_talent_overrides.json`. Window: *Tools > AniGame > LOC Talent Randomizer* |
 | `uniquetest`, `savetest` | Unique cards + clones + rolls checks on a fake save / export-import round trip |
 | `open:Scene`, `play`, `stop`, `tick:on\|off` | Scenes and Play mode (`tick` keeps frames advancing in the background) |
 | `shot:name`, `render:name[@WxH]`, `worldshot:name` | Screenshot (works unfocused) / render the UI canvases / camera + canvases → `Logs/AniGameBridge/<name>.png` |

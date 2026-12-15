@@ -3,11 +3,11 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Copies a talent. Priority:
-///  0. Nothingness on its OWN side (Dec 2026): copied instead of an enemy talent, and the enemy pays a share of the price;
+/// Copies a talent. Priority (Dec 2026):
+///  0. Nothingness on its OWN side: copied instead of an enemy talent, and the enemy pays a share of the price;
 ///  1. Nothingness, if any enemy card has it (a trap: every copy costs HP, set on the Nothingness asset; Mimic never
-///     keeps it, so the next cast copies it again and pays again - Dec 2026);
-///  2. an active talent of the strongest enemy card (Mimic casts it itself);
+///     keeps it, so the next cast copies it again and pays again);
+///  2. the active talent of a random enemy card that has one (Mimic casts it itself);
 ///  3. a passive talent of the strongest enemy card (kept for the rest of the battle).
 /// Once Mimic has learned a passive, every later cast heals instead.
 /// </summary>
@@ -21,11 +21,8 @@ public class Mimic : ActiveTalent
 
     public override string DefaultName => "Mimic";
     public override string DefaultDescription =>
-        "Copy one talent per cast. First choice: Nothingness on your own side: Mimic copies it instead of an enemy talent, and the enemy takes part of its price as true damage (see Nothingness). " +
-        "Next: Nothingness, if any enemy has it: a trap that costs you HP and teaches you nothing, so the next cast copies it again and pays again. " +
-        "Next: an active talent of the strongest enemy card, which you cast yourself at once. " +
-        "Otherwise: a passive talent of the strongest enemy card, which you keep for the rest of the battle. " +
-        $"Once Mimic has learned a passive, every later cast heals you {PctF(healPercent)} of your max HP instead.";
+        "Copy one talent per cast: Nothingness first if either side has it, otherwise the active talent of a random enemy card (cast at once), " +
+        $"otherwise a passive talent of the strongest enemy card, kept for the battle. Once Mimic has learned a passive, every cast heals ALLIES {PctF(healPercent)} of max HP instead.";
 
     static int Strength(CardRuntime c) =>
         c.maxHealth / Mathf.Max(1, GameRules.HpMultiplier) + c.TotalAttack + c.TotalDefense + c.TotalSpeed;
@@ -36,8 +33,6 @@ public class Mimic : ActiveTalent
         var own = self.Passives().FirstOrDefault(p => p is Nothingness) as Nothingness;
         if (own != null && enemy != null && enemy.IsAlive) { own.AllyCopy(self, enemy, Power(self)); return; }
 
-        if (self.GetTalentState(Key, false)) { Heal(self); return; }
-
         var engine = BattleLog.Current;
         List<CardRuntime> enemies = engine != null ? engine.EnemiesOf(self) : new List<CardRuntime> { enemy };
         enemies = enemies.Where(e => e != null && e.IsAlive).OrderByDescending(Strength).ToList();
@@ -46,19 +41,26 @@ public class Mimic : ActiveTalent
         var nothing = enemies.SelectMany(e => e.Passives()).FirstOrDefault(p => p is Nothingness);
         if (nothing != null) { CopyNothingness(self, enemy, nothing); return; }
 
-        // 2. An active talent of the strongest enemy that has one
+        if (self.GetTalentState(Key, false)) { Heal(self); return; }
+
+        // 2. The active talent of a random enemy card (3v3: a random card among those with a usable active)
+        var usable = new List<(CardRuntime e, ActiveTalent a, TeamMember owner)>();
         foreach (var e in enemies)
-        {
             foreach (var a in e.Actives())
             {
                 if (a is Mimic) continue;
                 bool can = true;
                 try { can = a.CanActivate(self, e); } catch { can = false; }
-                if (!can) continue;
-                BattleLog.Info($"<color=#CE93D8>[Mimic] {self.DisplayName} copies {e.DisplayName}'s {a.DisplayName}!</color>");
-                a.Activate(self, e);
-                return;
+                if (can) usable.Add((e, a, e.OwnerOf(a)));
             }
+        if (usable.Count > 0)
+        {
+            var cards = usable.Select(u => u.owner).Distinct().ToList();
+            var card = cards[BattleRandom.Range(0, cards.Count)];
+            var pick = usable.First(u => u.owner == card);
+            BattleLog.Info($"<color=#CE93D8>[Mimic] {self.ActorName} copies {(card != null ? card.name : pick.e.DisplayName)}'s {pick.a.DisplayName}!</color>");
+            pick.a.Activate(self, pick.e);
+            return;
         }
 
         // 3. A passive talent of the strongest enemy

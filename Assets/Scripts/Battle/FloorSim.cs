@@ -10,6 +10,8 @@ public class FloorSimSettings
 {
     public CardRarity rarity = CardRarity.God;
     public CardElement element = CardElement.Neutral;
+    /// <summary>Every floor: the card takes the element that does best against that floor's enemy (<see cref="FloorSim.BestElement"/>).</summary>
+    public bool bestElement;
     /// <summary>Roll on every stat (0 = the 1v1 matrix card; the max Roll is GameRules.MaxDeviation).</summary>
     public int roll;
     public int godOrbs;
@@ -17,7 +19,7 @@ public class FloorSimSettings
     public int battlesPerFloor = 6;
     public int seed = 1;
     public int maxLogChars = 7000;
-    public string CardText => $"{CardStats.RarityName(rarity)}, Roll {(roll >= 0 ? "+" : "")}{roll}, {godOrbs} God Orbs, {ElementSystem.DisplayName(element)}, HP x{GameRules.HpMultiplier}, no buffs";
+    public string CardText => $"{CardStats.RarityName(rarity)}, Roll {(roll >= 0 ? "+" : "")}{roll}, {godOrbs} God Orbs, {(bestElement ? "best element for each floor" : ElementSystem.DisplayName(element))}, HP x{GameRules.HpMultiplier}, no buffs";
 }
 
 /// <summary>One campaign floor in the floor simulator.</summary>
@@ -25,6 +27,7 @@ public class FloorSimFloor
 {
     public int loc, floor;
     public string enemy, enemyTalents, enemyElement;
+    public CardElement playerElement;   // the element the card fights this floor with
     public int hp, atk, def, spd;
     public string Name => $"LOC {loc} F{floor}";
 }
@@ -60,6 +63,10 @@ public class FloorSimResult
     public int NeverWon(FloorSimTalent t) => Enumerable.Range(0, floors.Count).Count(f => t.wins[f] == 0);
     public int FirstLost(FloorSimTalent t) { for (int f = 0; f < floors.Count; f++) if (FloorRate(t, f) < 0.5f) return f; return -1; }
     public int StreakFromStart(FloorSimTalent t) { int f = 0; while (f < floors.Count && FloorRate(t, f) >= 0.5f) f++; return f; }
+    /// <summary>Climb with retries: floors from the start until one that was never won in all its battles.</summary>
+    public int ReachWithRetries(FloorSimTalent t) { int f = 0; while (f < floors.Count && t.wins[f] > 0) f++; return f; }
+    /// <summary>"LOC 37 F2" for the floor where a climb stops (or "all cleared").</summary>
+    public string StopName(int f) => f >= floors.Count ? "all cleared" : floors[f].Name;
 
     public float LocRate(FloorSimTalent t, int loc)
     {
@@ -75,7 +82,7 @@ public class FloorSimResult
 
     public string SummaryCsv()
     {
-        var sb = new StringBuilder("Rank,Talent,Type,Win %,Floors cleared (>=50%),Floors lost (<50%),Floors never won,Floors,Cleared in a row from LOC " + settings.fromLoc + ",First lost floor,Avg HP left on wins %,Avg rounds,Worst LOC,Worst LOC win %\n");
+        var sb = new StringBuilder("Rank,Talent,Type,Win %,Floors cleared (>=50%),Floors lost (<50%),Floors never won,Floors,Cleared in a row from LOC " + settings.fromLoc + ",First lost floor,Avg HP left on wins %,Avg rounds,Worst LOC,Worst LOC win %,Climb with retries (floors),Climb with retries stops at\n");
         int rank = 0;
         foreach (var t in Ranking())
         {
@@ -84,7 +91,8 @@ public class FloorSimResult
             int worstLoc = settings.fromLoc; float worst = 2f;
             for (int l = settings.fromLoc; l <= settings.toLoc; l++) { float r = LocRate(t, l); if (r < worst) { worst = r; worstLoc = l; } }
             sb.Append($"{rank},{Q(t.talent.DisplayName)},{(t.talent.IsActive ? "Active" : "Passive")},{Pct(t.Rate)},{cleared},{floors.Count - cleared},{NeverWon(t)},{floors.Count},{StreakFromStart(t)},");
-            sb.Append($"{Q(first < 0 ? "none" : floors[first].Name)},{Pct(t.totalWins == 0 ? 0f : t.hpLeftOnWins / t.totalWins)},{(t.battles == 0 ? 0 : t.totalRounds / (float)t.battles).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)},{worstLoc},{Pct(worst)}\n");
+            sb.Append($"{Q(first < 0 ? "none" : floors[first].Name)},{Pct(t.totalWins == 0 ? 0f : t.hpLeftOnWins / t.totalWins)},{(t.battles == 0 ? 0 : t.totalRounds / (float)t.battles).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)},{worstLoc},{Pct(worst)},");
+            sb.Append($"{ReachWithRetries(t)},{Q(StopName(ReachWithRetries(t)))}\n");
         }
         return sb.ToString();
     }
@@ -105,13 +113,13 @@ public class FloorSimResult
 
     public string FloorsCsv()
     {
-        var sb = new StringBuilder("LOC,Floor,Enemy,Enemy talents,Element,HP,ATK,DEF,SPD,Avg win % (all talents),Talents that clear (>=50%),Best talent,Best win %\n");
+        var sb = new StringBuilder("LOC,Floor,Enemy,Enemy talents,Element,Card element,HP,ATK,DEF,SPD,Avg win % (all talents),Talents that clear (>=50%),Best talent,Best win %\n");
         for (int f = 0; f < floors.Count; f++)
         {
             var fl = floors[f];
             float sum = 0f; int clear = 0; FloorSimTalent best = null; float bestR = -1f;
             foreach (var t in talents) { float r = FloorRate(t, f); sum += r; if (r >= 0.5f) clear++; if (r > bestR) { bestR = r; best = t; } }
-            sb.Append($"{fl.loc},{fl.floor},{Q(fl.enemy)},{Q(fl.enemyTalents)},{fl.enemyElement},{fl.hp},{fl.atk},{fl.def},{fl.spd},{Pct(sum / Mathf.Max(1, talents.Count))},{clear},{Q(best?.talent.DisplayName)},{Pct(Mathf.Max(0f, bestR))}\n");
+            sb.Append($"{fl.loc},{fl.floor},{Q(fl.enemy)},{Q(fl.enemyTalents)},{fl.enemyElement},{ElementSystem.DisplayName(fl.playerElement)},{fl.hp},{fl.atk},{fl.def},{fl.spd},{Pct(sum / Mathf.Max(1, talents.Count))},{clear},{Q(best?.talent.DisplayName)},{Pct(Mathf.Max(0f, bestR))}\n");
         }
         return sb.ToString();
     }
@@ -144,6 +152,11 @@ public class FloorSimResult
         sb.AppendLine($"floorsim: {talents.Count} talents x {floors.Count} floors (LOC {settings.fromLoc}-{settings.toLoc}) x {settings.battlesPerFloor} = {battles} battles in {seconds:0.0}s");
         sb.AppendLine($"  card: {settings.CardText} -> HP {cardHp}, ATK/DEF/SPD {cardStat}");
         var rk = Ranking();
+        var climb = talents.OrderByDescending(StreakFromStart).ThenByDescending(ReachWithRetries).ThenByDescending(t => t.Rate).ToList();
+        sb.AppendLine($"  highest climbs from LOC {settings.fromLoc} (every floor >= 50%; with retries = until a floor never won):");
+        foreach (var t in climb.Take(top)) sb.AppendLine($"    {t.talent.DisplayName}: stops at {StopName(StreakFromStart(t))} ({StreakFromStart(t)} floors); with retries {StopName(ReachWithRetries(t))}");
+        sb.AppendLine("  lowest climbs:");
+        foreach (var t in climb.Skip(Mathf.Max(0, climb.Count - top))) sb.AppendLine($"    {t.talent.DisplayName}: stops at {StopName(StreakFromStart(t))}; with retries {StopName(ReachWithRetries(t))}");
         sb.AppendLine("  most floors cleared:");
         foreach (var t in rk.Take(top)) sb.AppendLine($"    {t.talent.DisplayName}: {Cleared(t)}/{floors.Count} cleared, win {Pct(t.Rate)}%, first loss {(FirstLost(t) < 0 ? "none" : floors[FirstLost(t)].Name)}");
         sb.AppendLine("  fewest floors cleared:");
@@ -174,12 +187,27 @@ public static class FloorSim
         return folder;
     }
 
-    static CardRuntime Make(FloorSimSettings s, Talent t)
+    /// <summary>The element that does best against an enemy element: the highest (damage dealt / damage taken) element factor,
+    /// then the most damage dealt (ties keep ElementSystem.All's order).</summary>
+    public static CardElement BestElement(CardElement enemy)
+    {
+        CardElement best = CardElement.Neutral;
+        float bestRatio = -1f, bestDeal = -1f;
+        foreach (var e in ElementSystem.All)
+        {
+            float deal = ElementSystem.GetElementMultiplier(e, enemy), take = Mathf.Max(0.01f, ElementSystem.GetElementMultiplier(enemy, e));
+            float ratio = deal / take;
+            if (ratio > bestRatio + 0.0001f || (Mathf.Abs(ratio - bestRatio) <= 0.0001f && deal > bestDeal + 0.0001f)) { best = e; bestRatio = ratio; bestDeal = deal; }
+        }
+        return best;
+    }
+
+    static CardRuntime Make(FloorSimSettings s, Talent t, CardElement? element = null)
     {
         var inst = new CardInstance
         {
             uid = 1, rarity = s.rarity, godBonus = s.godOrbs,
-            build = new BuildData { hp = s.roll, atk = s.roll, def = s.roll, spd = s.roll, element = s.element, name = t != null ? t.DisplayName : "No talent" }
+            build = new BuildData { hp = s.roll, atk = s.roll, def = s.roll, spd = s.roll, element = element ?? s.element, name = t != null ? t.DisplayName : "No talent" }
         };
         var rt = CardRuntime.ForBuild(inst, inst.build);
         rt.talents.Clear();
@@ -214,6 +242,7 @@ public static class FloorSim
                 r.floors.Add(new FloorSimFloor
                 {
                     loc = loc, floor = f, enemy = c.DisplayName, enemyElement = ElementSystem.DisplayName(c.element),
+                    playerElement = s.bestElement ? FloorSim.BestElement(c.element) : s.element,
                     enemyTalents = string.Join(" + ", probe.talents.Where(t => t != null).Select(t => t.DisplayName)),
                     hp = probe.maxHealth, atk = probe.baseAttack, def = probe.baseDefense, spd = probe.baseSpeed,
                 });
@@ -235,7 +264,7 @@ public static class FloorSim
                 string firstLog = null;
                 for (int k = 0; k < per; k++)
                 {
-                    var p = Make(s, all[i]);
+                    var p = Make(s, all[i], fl.playerElement);
                     var e = new CardRuntime(enemyCard);
                     var engine = new BattleEngine(p, e, s.seed * 7919 + i * 100003 + fl.loc * 1009 + fl.floor * 31 + k);
                     BattleState res;

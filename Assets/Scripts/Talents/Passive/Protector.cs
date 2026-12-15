@@ -16,8 +16,8 @@ public class Protector : PassiveTalent
 
     public override string DefaultName => "Protector";
     public override string DefaultDescription =>
-        $"The first time your HP is below {P(triggerHp)} at the start of your turn: gain a barrier of {Pct(shieldPercent)} of your max HP (it lasts until it breaks), " +
-        $"raise your DEF by {Pct(defBonusPercent)} of base DEF and take {Pct(damageTakenReductionPercent)} less damage for the rest of the battle. Once per battle.";
+        $"The first time YOUR TEAM's HP is below {P(triggerHp)} at the start of a turn, ALLIES gain a barrier of {Pct(shieldPercent)} of max HP (lasts until broken), " +
+        $"+{Pct(defBonusPercent)} of base DEF and take {Pct(damageTakenReductionPercent)} less damage for the rest of the battle.";
 
     public override void OnTurnStart(CardRuntime self, CardRuntime enemy)
     {

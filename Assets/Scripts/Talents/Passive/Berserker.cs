@@ -12,8 +12,7 @@ public class Berserker : PassiveTalent
 
     public override string DefaultName => "Berserker";
     public override string DefaultDescription =>
-        $"While your HP is below {P(triggerHp)}, your ATK is raised by {Pct(atkBonus)} of your base ATK. The bonus goes away if you heal back above {P(triggerHp)} " +
-        "(checked at the start of each of your turns).";
+        $"While YOUR TEAM's HP is below {P(triggerHp)}, ALLIES' ATK is raised by {Pct(atkBonus)} of base ATK (checked each turn).";
 
     public override void OnTurnStart(CardRuntime self, CardRuntime enemy)
     {

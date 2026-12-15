@@ -22,9 +22,8 @@ public class Overcharge : ActiveTalent
 
     public override string DefaultName => "Overcharge";
     public override string DefaultDescription =>
-        "Drain all of your remaining Mana as well. For every " + manaPerStep + $" Mana spent (the cost included) gain +{bonusPerStep}% ATK and SPD for {N(turns, "turn")} (max +{maxBonus}%), " +
-        $"then deal {PctF(atkPercent)} of your ATK + {P(perExtraMana)} per extra Mana drained as skill damage. " +
-        "A Spell Echo copy spends no Mana: it gives its share of the last cast's bonus.";
+        "Drain ALLIES' remaining Mana. Every " + manaPerStep + $" Mana spent (cost included) gives THIS CARD +{bonusPerStep}% ATK and SPD for {N(turns, "turn")} (max +{maxBonus}%), " +
+        $"then deal {PctF(atkPercent)} of YOUR ATK +{P(perExtraMana)} per extra Mana as skill damage. A Spell Echo copy is free and gives its share of the last bonus.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
@@ -46,18 +45,18 @@ public class Overcharge : ActiveTalent
         }
         if (bonus > 0)
         {
-            self.AddTimedBuff(bonus, 0, turns);
-            int spd = self.baseSpeed * bonus / 100;
+            self.AddTimedBuff(bonus, 0, turns, self.Holder(this)); // 3v3: THIS CARD's share
+            int spd = self.SelfBaseSpeed(this) * bonus / 100;
             if (spd > 0)
             {
-                self.speed += spd;
+                spd = self.AddSelfSpeed(this, spd); // 3v3: THIS CARD's own SPD
                 self.SetTalentState(SpdKey, self.GetTalentState(SpdKey, 0) + spd);
-                self.SetTalentState(TurnKey, turns);
+                self.SetTalentState(TurnKey, self.BuffTurns(turns)); // Time Dilation
             }
         }
         BattleLog.Info(spent > 0 ? $"<color=#FFD740>[Overcharge] {self.ActorName} burns {spent} Mana: +{bonus}% ATK and SPD for {turns} turns</color>"
                                  : $"<color=#FFD740>[Overcharge] The echo adds +{bonus}% ATK and SPD for {turns} turns (no Mana spent)</color>");
-        int dmg = DamageCalculator.WithElement(DamageCalculator.FromStat(self.TotalAttack, Scaled(atkPercent, self) + perExtraMana * extra), self, enemy);
+        int dmg = DamageCalculator.WithElement(DamageCalculator.FromStat(self.SumAttack, Scaled(atkPercent, self) + perExtraMana * extra), self, enemy);
         enemy.TakeDamage(dmg, DamageKind.Skill);
     }
 
@@ -69,8 +68,8 @@ public class Overcharge : ActiveTalent
         self.SetTalentState(TurnKey, 0);
         int spd = self.GetTalentState(SpdKey, 0);
         self.SetTalentState(SpdKey, 0);
-        if (spd <= 0) return;
-        self.speed -= spd;
+        if (spd == 0) return;
+        self.RemoveSelfSpeed(this, spd);
         BattleLog.Passive(self, $"{self.DisplayName}'s Overcharge SPD wears off");
     }
 }

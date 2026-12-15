@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66d63c6e9cebb904fab0d6f098235868, type: 3}
+  m_Name: Elemental Fury
+  m_EditorClassIdentifier: Assembly-CSharp::ElementalFury
+  talentName: Elemental Fury
+  autoDescription: 1
+  description: 'THIS CARD''s hits with element advantage add an effect of its element.
+    Fire: Burn of 2% (Max 2.4%) max HP. Water: the enemy''s healing -80% for 2 turns.
+    Tree: ALLIES heal 2% (Max 2.4%) of max HP. Lightning: 20% (Max 24%) chance to
+    stun. Rock: the enemy loses 3% (Max 3.6%) of its base DEF for good. Light / Dark:
+    Blind for 1 turn. Neutral / Non-Neutral: a random stat of THIS CARD +2% (Max
+    2.4%).'
+  burnPercent: 0.02
+  healCut: 0.8
+  healCutTurns: 2
+  treeHeal: 0.02
+  stunChance: 20
+  defBreak: 0.03
+  blindTurns: 1
+  statGain: 0.02

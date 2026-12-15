@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hemorrhage
   talentName: Hemorrhage
   autoDescription: 1
-  description: 'Give the enemy 4 Bleed stacks (max 8). Every time it makes a normal
-    attack, one stack opens: it takes true damage equal to 3.13% (Max 3.76%) of its
-    max HP. Mana cost: 100.'
+  description: 'Give the enemy 4 Bleed stacks (max 8). Each normal attack it makes
+    opens one: true damage equal to 3.13% (Max 3.76%) of its max HP.'
   manaCost: 100
   stacks: 4
   bleedPercent: 0.0313

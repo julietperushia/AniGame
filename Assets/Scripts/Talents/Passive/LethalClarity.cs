@@ -12,7 +12,7 @@ public class LethalClarity : PassiveTalent
 
     public override string DefaultName => "Lethal Clarity";
     public override string DefaultDescription =>
-        $"+{Pct(critBonus)} crit rate and +{Pct(atkBonus)} ATK. Whenever you land a critical hit, heal {Pct(healPercent)} of the damage dealt.";
+        $"ALLIES gain +{Pct(critBonus)} crit rate and +{Pct(atkBonus)} ATK. Every critical hit heals ALLIES {Pct(healPercent)} of its damage.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

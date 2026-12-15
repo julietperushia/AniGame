@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7694c8bc7c12c14d8a578adc40980d9, type: 3}
+  m_Name: Mother of Nature
+  m_EditorClassIdentifier: Assembly-CSharp::MotherOfNature
+  talentName: Mother of Nature
+  autoDescription: 1
+  description: THIS CARD starts with a tree. Its normal attack plants a seed instead,
+    which grows into a tree in 2 turns (at once on a critical hit), up to 5. At the
+    start of each of THIS CARD's turns every tree attacks the enemy for 15% (Max
+    18%) of a normal attack or gives ALLIES a barrier of 2% (Max 2.4%) of max HP.
+    With 5 planted, the normal attack makes a barrier of 50% (Max 60%) of its damage
+    instead.
+  startTrees: 1
+  maxTrees: 5
+  growTurns: 2
+  treeAttack: 0.15
+  treeBarrier: 0.02
+  leafBarrier: 0.5

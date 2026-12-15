@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Vanguard
   talentName: Vanguard
   autoDescription: 1
-  description: 'For every 5 SPD the enemy has above you (checked live; 3v3: the teams''
-    average SPD), deal +1.5% (Max 1.8%) damage and take 1% less damage (up to +45%
-    damage and -30% damage taken).'
+  description: For every 5 SPD the enemy has above THIS CARD, ALLIES deal +1.5% (Max
+    1.8%) damage and take 1% less (max +45% / -30%).
   damagePer5: 0.015
   reductionPer5: 0.01
   maxDamage: 0.45

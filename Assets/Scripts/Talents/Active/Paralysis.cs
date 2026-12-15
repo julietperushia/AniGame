@@ -16,8 +16,8 @@ public class Paralysis : ActiveTalent
 
     public override string DefaultName => "Paralysis";
     public override string DefaultDescription =>
-        $"{Pct(stunChance)} chance to Stun the enemy: it skips its next turn and permanently loses {defLossPercent}% of its base DEF. " +
-        $"If the stun fails, the enemy still loses {missDefLoss}% of its base DEF and your next cast has a {boostedChance}% chance to stun.";
+        $"{Pct(stunChance)} chance to Stun the enemy: it skips its next turn and loses {defLossPercent}% of its base DEF for good. " +
+        $"On a fail it still loses {missDefLoss}% and THIS CARD's next cast has a {boostedChance}% stun chance.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

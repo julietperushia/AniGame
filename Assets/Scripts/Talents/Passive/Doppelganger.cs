@@ -8,7 +8,7 @@ public class Doppelganger : PassiveTalent
 
     public override string DefaultName => "Doppelganger";
     public override string DefaultDescription =>
-        $"Whenever the enemy raises its ATK, DEF, SPD or max HP, or heals, you gain {P(copyPercent)} of that amount too.";
+        $"Whenever the enemy raises a stat or heals, ALLIES gain {P(copyPercent)} of that amount too.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) => self.doppelgangerPercent = copyPercent;
 }

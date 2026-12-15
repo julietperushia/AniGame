@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Bloodthirster
   talentName: Bloodthirster
   autoDescription: 1
-  description: On your first turn gain 18% (Max 22%) Lifesteal and +23% (Max 27.6%)
-    healing received (max +50%). Every turn after that, gain +3% (Max 4%) Lifesteal
-    (max 75%). Lifesteal heals you that % of the damage your normal attacks deal.
+  description: On the first turn ALLIES gain 18% (Max 22%) Lifesteal and +23% (Max
+    27.6%) healing received (max +50%). Every turn after that, +3% (Max 4%) Lifesteal
+    (max 75%).
   startLifesteal: 18
   healingBonus: 0.23
   maxHealingBonus: 0.5

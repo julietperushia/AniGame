@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Thorns
   talentName: Thorns
   autoDescription: 1
-  description: 20% (Max 24%) of the damage you take from normal attacks goes back
-    to the attacker as true damage (25% (Max 30%) from critical hits).
+  description: 20% (Max 24%) of the normal attack damage ALLIES take is reflected
+    as true damage (25% (Max 30%) from critical hits).
   reflect: 0.2
   critReflect: 0.25

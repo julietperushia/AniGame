@@ -12,8 +12,7 @@ public class BloodSurge : PassiveTalent
 
     public override string DefaultName => "Blood Surge";
     public override string DefaultDescription =>
-        $"The first time your HP is at or below {P(threshold)} at the start of your turn, gain +{Pct(lifestealBonus)} Lifesteal for the rest of the battle " +
-        "(you heal that % of the damage your normal attacks deal).";
+        $"The first time YOUR TEAM's HP is at or below {P(threshold)} at the start of a turn, ALLIES gain +{Pct(lifestealBonus)} Lifesteal for the rest of the battle.";
 
     public override void OnTurnStart(CardRuntime self, CardRuntime enemy)
     {

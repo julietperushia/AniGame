@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Leech
   talentName: Leech
   autoDescription: 1
-  description: 'After every normal attack (yours and the enemy''s): deal true damage
-    equal to 1% (Max 1.2%) of the enemy''s max HP, raise your max HP by 1% (Max 1.2%)
-    of your base max HP, and heal exactly the damage dealt.'
+  description: 'After every normal attack (both sides): deal true damage equal to
+    1% (Max 1.2%) of the enemy''s max HP, raise ALLIES'' max HP by 1% (Max 1.2%)
+    of base, and heal ALLIES the damage dealt.'
   stealPercent: 0.01
   growPercent: 0.01

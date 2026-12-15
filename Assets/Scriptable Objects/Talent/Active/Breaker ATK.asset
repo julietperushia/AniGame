@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BreakerATK
   talentName: Breaker ATK
   autoDescription: 1
-  description: 'Lower the enemy''s ATK by 18% (Max 22%) of its base ATK. Every cast
-    stacks. Mana cost: 100.'
+  description: Lower the enemy's ATK by 18% (Max 22%) of its base ATK. Stacks.
   manaCost: 100
   atkReduction: 18

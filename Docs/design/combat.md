@@ -70,7 +70,7 @@ Things that change the turn mana (the "× Mana Regen %" rows):
 |---|---|
 | **Silence** (passive) on the enemy, after you cast | 0 for the rest of that turn and your next 3 turns (the Silence card takes 25% (Max 30%) less damage meanwhile) |
 | Your **Burst Barrier** is up | −80% |
-| The enemy is asleep from your **Sleep** | cut to 80% |
+| The enemy is asleep from your **Lullaby** (was Sleep) | cut to 80% |
 
 Mana from being hit or evading (+5) is never changed.
 
@@ -81,13 +81,20 @@ Mana from being hit or evading (+5) is never changed.
 1. Attacker's `OnBeforeAttack` talent hook.
 2. **Evasion:** the defender dodges with a chance from its evasion **rating**: 75% × (1 − e^(−rating / 75))
    (5 → 4.8%, 50 → 36.5%, never above 75%; `GameRules.EvadeChance`). A dodge deals no damage and gives the
-   defender +5 mana. Skill damage (Elemental Strike, Dexterity Drive, Life Sap…) can only be dodged by a card with
-   **Counter Stance**, which also strikes back after every dodge.
-3. **Damage** from the formula below, including the element multiplier and crit.
-4. **Sleep:** attacks don't wake a sleeping defender, but normal attacks on it deal −60%.
+   defender +5 mana. Skill damage (Elemental Strike, Song of Swiftness, Life Sap…) can only be dodged by a card with
+   **Counter Stance**, which also strikes back after every dodge. During CRESCENT MOON a **Moonblade** side's attacks
+   can't be evaded (and the Moonblade card gets +15% (Max 18%) crit).
+3. **Damage** from the formula below, including the element multiplier and crit. A **Werewolf** empowered attack is
+   +80% (Max 96%) and heals ALLIES 80% of what it dealt; **Perfect Rhythm** (3v3) adds its stored bonus to the next
+   normal attack.
+4. **Sleep** (Lullaby): attacks don't wake a sleeping defender, but normal attacks on it deal −60% (5 points less
+   per Note the Lullaby consumed).
 5. **Endurance:** if the defender has it, the damage is cut (45% with the current asset), and 35% of the blocked
    amount is reflected to the attacker as true damage. The 35% scales with talent power.
 6. Defender's `OnTakeDamage` talent hook.
+7. After the hit: **Elemental Reaction** marks the defender (a different mark reacts), then lifesteal and the hit
+   hooks. After every attack (missed too, not skill hits) a Lunar Phase attacker moves the moon and the Song &
+   Chorus Note rules run (`BattleEngine.AfterAnyAttack`).
 7. The damage is applied: first the percent reduction (`damageTakenReduction`), then the flat reduction
    (`damageReduction`), minimum 1. A **barrier** (Burst Barrier) absorbs it first; what it can't hold goes on to
    the HP, then the broken barrier explodes on the attacker. This holds for every kind of damage, true damage too.
@@ -134,21 +141,25 @@ From `Assets/Scripts/Battle/StatusEffects.cs`:
 | **Poison** | Poison | 5 + 4% (Max 4.8%) max HP true damage per stack. Each tick can miss: 15% with one stack, +7% per extra stack; **a miss removes every stack** | Until it misses or is removed |
 | **Stun** | Paralysis (33% (Max 40%) chance) | Skip the next turn. **DEF −10% permanently** (base DEF too). A failed try still costs the enemy 5% of its base DEF, and the next try has 73% | 1 turn |
 | **Freeze** | Frostbite | Skip the next turn and can't evade until then (the chance grows as the target's SPD drops) | 1 turn |
-| **Sleep** | Sleep | Skip turns, can't evade; attacks don't wake it, normal attacks on it −60%; the caster's Mana Regen is cut to 80% | 2 turns |
+| **Sleep** | Lullaby (was Sleep) | Skip turns, can't evade; attacks don't wake it, normal attacks on it −60%; the caster's Mana Regen is cut to 80% | 2 turns |
 | **Blind** | Blind | Each normal attack has a 50% chance to miss; each skill hit a 25% chance to deal −50%. Every miss or evaded attack while blinded: −15 Mana, the caster +10, and true damage = 4% of the caster's ATK | 2 turns |
-| **Hypnotize** | Hypnotize | Each stack: 25% (Max 30%) chance to attack itself (65% damage; in 3v3 at the card's full strength); a self-hit removes one stack (no immunity with the current asset). Each cast also drains 15 Mana | Until the stacks run out |
-| **Mark** | True Sight | Can't evade the marker's attacks or skills; the marker's normal attacks get +30% (Max 36%) crit rate against it (3v3: the marking card's) | 2 turns (its own) |
+| **Hypnotize** | Hypnotize | Each stack: 25% (Max 30%) chance to attack itself (65% damage; in 3v3 at the card's full strength); a self-hit removes one stack. With `immuneTurns` 0 (the current asset) it can be hypnotized again at once. Each cast also drains 15 Mana | Until the stacks run out |
+| **Mark** | True Sight | Can't evade the marker's attacks or skills; the marker's normal attacks get +30% (Max 36%) crit rate against it. 3v3: only the marking card's attacks and skills use it | 2 turns (its own) |
 | **Bleed** | Hemorrhage | Each normal attack the bleeding card makes opens one stack: 3.13% (Max 3.76%) of its max HP as true damage (4 stacks per cast, max 8) | Until the stacks run out |
 | **Hex** | Hex | ATK and DEF swapped (base stats too) | **Permanent** until hexed again; Purify doesn't undo it |
 | **Silence** | Restricted Instinct | Can't use the active talent; max mana capped at 100. If the enemy has no active talent, the caster heals 5% max HP per enemy passive when it ends | 2 turns |
 | **No Mana Regen** | Silence (passive) | No Mana Regeneration after casting an active; meanwhile the Silence card takes 22.1% (Max 26.5%) less damage | That turn + 4 turns |
-| **Barrier** | Burst Barrier (4.5% (Max 5.4%) max HP), Guts, Mana Conduit, Protector (20% (Max 24%) max HP, until broken) | Absorbs damage first (excess goes through); a broken Burst Barrier explodes; Burst Barrier's owner has Mana Regen −80% while it's up | Burst Barrier 2 turns |
+| **Barrier** | Burst Barrier (4.5% (Max 5.4%) max HP), Guts, Mana Conduit, Protector (20% (Max 24%) max HP, until broken), Damaged Shield (130% (Max 156%) of the HP paid, until broken or cashed in) | Absorbs damage first (excess goes through); a broken Burst Barrier explodes; Burst Barrier's owner has Mana Regen −80% while it's up | Burst Barrier 2 turns |
 | **Regeneration** | Regeneration | Heal 5% (Max 6%) max HP per stack (max 3 stacks). Each tick can fail: 10% with one stack, +10% per extra stack; a failed tick heals nothing and removes one stack | Until the stacks run out |
 | **Endurance** | Endurance | Normal attacks −40%, 35% (Max 42%) of the blocked damage reflected as true damage (not against Shatter Shield) | 3 turns |
 | **Mirror Coat** | Mirror Coat | Skill and true damage taken (not Burn / Poison / Bleed) −35% (Max 42%), 65% (Max 78%) of the blocked part reflected as true damage | 3 turns |
-| **Soul Link** | Soul Link | 50% (Max 60%) of the healing it receives also hits the enemy as true damage; 30% of the damage it takes from the enemy is passed on to it. Breaks when the enemy heals | 3 turns |
+| **Death's Elegy** | Death's Elegy (was Soul Link) | 50% (Max 60%) of the healing it receives also hits the enemy as true damage; 30% of the damage it takes from the enemy is passed on to it. Each time the enemy heals the link consumes 3 Notes, and breaks if the Song has fewer; each hit of the Music adds 1 Note | 3 turns |
+| **Element mark** | Elemental Reaction | The element of the last ally hit; a different mark reacts: 4% (Max 4.8%) of max HP true damage, ALLIES heal 50% of it | Until replaced |
+| **Requiem** | Requiem | Every time it takes damage it takes extra elemental damage: 5% (Max 6%) of the marking card's ATK, +1% per Note the cast consumed | 3 turns (its own) |
 | **Charged** | Charge Strike | Next normal attack ×2.5, can't be evaded; until it lands, damage taken −20% (3v3: the charging card's own next attack) | Until it attacks |
-| **Timed lifesteal** | Guts, Blood Pact | +39% (Guts) / +30% (Max 36%) (Blood Pact) lifesteal; Blood Pact's is the casting card's own in 3v3 | 3 turns |
+| **Timed lifesteal** | Guts, Blood Pact | +39% (Guts) / +30% (Max 36%) (Blood Pact) lifesteal; in 3v3 it belongs to the talent's own card | 3 turns |
+| **Soaked** | Elemental Fury (Water) | Healing received −80% | 2 turns |
+| **Form** | Sword & Shield | ATTACKING: damage dealt and taken +50%, a hit taken has 20% (Max 24%) to switch to DEFENDING first. DEFENDING: dealt and taken −50%, the team's attacks and skills have 20% (Max 24%) to switch to ATTACKING first. Random at the start; switches after every normal attack of the Sword & Shield card | The whole battle |
 | **Timed buff** | Divine Blessing | +30% (Max 36%) ATK and DEF of base | First 5 turns |
 
 The numbers in this table are the current values on the talent assets; [talents.md](talents.md) and
@@ -164,10 +175,42 @@ Percentages marked as scaling grow with the caster's [talent power](talents.md#r
 | Player at 0 HP | EnemyWon | DEFEAT | Returning Heroes stamina only |
 | Both at 0 HP in the same action | Draw | **Counted as a victory** (`BattleScreen.cs:209`) | Full victory rewards |
 | Round limit reached (50 at HP ×10) | Draw | TIME UP (a defeat) | Returning Heroes stamina only |
+| A draw (either kind) with **Final Countdown** on one side only | that side wins (`BattleEngine.Finish`) | VICTORY / DEFEAT | As a win / defeat |
 
 - **Enrage:** from round **20**, at the start of every round, both living fighters gain +10% of base ATK. It
   stacks, so long fights end quickly. The round limit and the enrage start scale with the HP multiplier
-  (×20 → round 100 and 40; `GameBalance.asset`).
+  (×20 → round 100 and 40; `GameBalance.asset`). No enrage at all while a **Final Countdown** card is in the battle.
+- **Weather** (15 Dec 2026: Weatherstorm, Sandstorm, Heatwave, Tsunami, Deforestation, Solar Eclipse, Lunar Eclipse):
+  at the start of every round both sides take true damage, 3% of max HP (3v3: 1% of each card's own max HP) + 2% per
+  Weather Forecast stack (one per weather card in the battle). Cards of the weather's element are immune, cards of the
+  element it beats take double. The weather card becomes that element for good and can't be hit super-effectively.
+  Several weathers all hit (`WeatherTalent.TickRound`).
+- **Ironclad:** no single hit takes more than 15% of max HP. **Tax Collector:** the enemy's actives cost 30% more Mana
+  (1v1: its bar grows to hold it) and the extra goes to the collector (`BattleEngine.CostWithTax`). **Time Dilation:**
+  timed buffs last ×2 on its side and ×0.5 on the other (`CardRuntime.BuffTurns`). **Knight** (was Thief): its card's
+  normal attacks ignore barriers and damage reduction and steal barriers; its teammates' hits give the enemy a small barrier.
+- **The moon** (Lunar Phase series): NEW MOON → CRESCENT → FULL MOON → CRESCENT, one step per attack of a Lunar Phase
+  card. NEW MOON: Moon Priestess heals ALLIES 8% (Max 9.6%). FULL MOON: Moon Priestess's side takes 5% (Max 6%) less
+  damage; Werewolf's Blood stacks become empowered attacks. CRESCENT: Moonblade (above).
+- **The Song** (Song & Chorus series): each side's bar of Notes, no limit. Notes come from: a slower card's normal
+  attack (Song of Swiftness, +1), any card skipping a turn or evading (Lullaby, +2), stat changes (Harmony: 3v3 ALLIES
+  gain +1, 1v1 any card +2), an ALLY taking damage (Requiem, +1), the Music hurting the enemy (Death's Elegy, +1),
+  every normal attack (Perfect Rhythm 1v1, +1), and 3 per Song & Chorus talent in the battle at the start (Perfect
+  Rhythm). Consumed by Song of Swiftness (+1% of SPD each), Lullaby (up to 12), Requiem (+1% of ATK each) and Death's
+  Elegy (3 per enemy heal). Read without consuming: Harmony 1v1 (+1% effective-hit bonus each), Perfect Rhythm 1v1
+  (+5% damage each). Perfect Rhythm 3v3: a consume of 2+ Notes gives 1 back and +5% (Max 6%) to the next normal attack.
+- **Chess:** a **Pawn** card deals −50% damage and gets a barrier of 100% (Max 120%) of what it deals; at the start of
+  its 7th own turn it becomes a **Queen** (+50% (Max 60%) of its base ATK, DEF, SPD and max HP; the cut and barrier
+  end). **Rook:** −12% of the card's current SPD, +1 (Max 1.2) ATK and DEF per point; while that card is the slowest in
+  the battle ALLIES take 8% (Max 9.6%) less damage. **Bishop:** the enemy's fastest card loses 8% (Max 9.6%) of its
+  current ATK and DEF, ALLIES' slowest card gains them. **King:** each cast becomes a random piece (Rook and Bishop
+  cast at once, Knight held) until the next cast. If YOUR TEAM has a King and a Queen (1v1: the card's own promoted
+  Pawn), the King castles at once: it keeps the 3 pieces for good (Knight always on, every cast makes both moves).
+  1v1 also has a 10% (Max 12%) chance to castle on each cast; 3v3 has no random castling.
+- **Mecha Suit:** the team's max HP is split into 3 parts; the first hit that crosses a line stops on it (the rest
+  of that hit is lost) and the line is gone for the battle (`CardRuntime.ApplyHpDamage`).
+- **Backfire:** the enemy's debuffs on the Backfire side (stat drops too) land on the enemy instead
+  (`StatusEffects.Aim`, bounced stat drops in `BattleEngine.ApplyStatRules`). It doesn't take the enemy's buffs.
 - **Healing fatigue:** after round **10**, all healing received drops by 5% more every round (−50% in round 20,
   none from round 30), so healing talents can't stall forever (`GameRules.HealingMultiplier`,
   `GameBalance.asset`).

@@ -14,11 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Assassinate
   talentName: Assassinate
   autoDescription: 1
-  description: 'Strike once for 81.88% (Max 98.26%) of a normal attack. The hit is
-    always a critical hit (your crit damage applies) and can''t be evaded. Then finish:
-    bonus true damage equal to 8% of the enemy''s missing HP (at most 25% of your
-    max HP). It is your normal attack for this turn (you don''t attack again), so
-    lifesteal and on-hit effects work. Mana cost: 100.'
+  description: 'THIS CARD strikes once for 81.88% (Max 98.26%) of a normal attack:
+    always a critical hit, can''t be evaded. Then it deals true damage equal to 8%
+    of the enemy''s missing HP (max 25% of YOUR TEAM''s max HP). Replaces THIS CARD''s
+    normal attack.'
   manaCost: 100
   atkPercent: 0.8188
   missingHpPercent: 0.08

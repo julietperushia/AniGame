@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fb2c5786a3175d439abe02be0ddee1a, type: 3}
+  m_Name: Mecha Suit
+  m_EditorClassIdentifier: Assembly-CSharp::MechaSuit
+  talentName: Mecha Suit
+  autoDescription: 1
+  description: YOUR TEAM's HP is split into 3 parts. The first time a hit breaks
+    into a lower part, the HP stops at the line and the rest of the damage is lost.
+    Each line works once per battle.
+  parts: 3

@@ -14,12 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PrismShift
   talentName: Prism Shift
   autoDescription: 1
-  description: 'Turn into the element that counters the enemy best (3v3: the best
-    average against all enemy cards) for 3 turns, then strike for 8.21% (Max 9.85%)
-    of your ATK as elemental skill damage. If your element is already effective,
-    Prism Shift reshapes another card instead: 1v1, the enemy turns into an element
-    that is weak against yours and weak against you; 3v3, your ally with the worst
-    element turns into the best one. Mana cost: 100.'
+  description: 'For good: THIS CARD and ALLIES take the element that counters the
+    enemy cards best, and every enemy card turns into the element it beats. Then
+    THIS CARD strikes for 8.21% (Max 9.85%) of YOUR ATK as elemental damage. Against
+    only Light and Dark cards it takes a weather''s element, or a random one. Weather
+    cards keep their element.'
   manaCost: 100
-  turns: 3
   atkPercent: 0.0821

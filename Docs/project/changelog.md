@@ -8,6 +8,109 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Added / Changed (battle HUD for the series, Harmony per element: 15 Dec 2026, night)
+- **Battle HUD** (`UI/SeriesHud.cs`): the **moon** in the middle of the screen when a Lunar Phase talent is in the
+  battle (its shadow slides: NEW dark, CRESCENT a sliver, FULL bright; hover = the series rules); each side's **Song
+  Notes**, big, next to its HP (1v1 beside the card's HP bar, 3v3 left / right of the team bars; shared by the team).
+  Both follow the event snapshots (`BattleEvent.moonStep / playerNotes / enemyNotes`).
+- **Buff / debuff pictures at the sides:** 1v1 in a column beside each card (yours left, the enemy's right) instead of
+  on the art; 3v3 once per team in a row under its bars instead of on all three cards (`CardView.SetStatusArea`,
+  `statusIconsHidden`, `SideStatusArea`). The 3v3 status text line was replaced by the pictures.
+- **Mecha Suit:** the HP bar is cut by lines at each part (faded once that line stopped a hit) (`StatBar.SetMarkers`).
+- **Harmony (3v3):** ALLIES gain +4% (Max 4.8%) ATK, DEF and SPD **for each different element** in the team (field
+  `perElementBonus`, was `teamBonus` 10% only when all three differed).
+
+### Added / Changed (series names you can hover, Library SERIES page: 15 Dec 2026, evening)
+- The series name in a description is **bold, coloured per series and hoverable**: a second tooltip shows the series'
+  full rules and its talents (`Talent.SeriesTag`, `SeriesInfo.Rules / Detail`, `UI/SeriesLinkHover.cs`, which finds the
+  series name under the pointer in any UI Text). Talent tooltips that name a series stay open while the pointer moves
+  into them (`UITooltip.ShowSeries / HideNow`). The rules text moved out of the description into the hover.
+- **Library: SERIES category** with every series, its full rules and all of its talents.
+- **Chess Piece:** if YOUR TEAM has a King and a Queen, YOUR King gains the 3 Chess Piece talents permanently, in 1v1
+  too (a God card with King + Pawn castles when the Pawn promotes); 1v1 keeps the random castling chance.
+- Descriptions: Werewolf "a missed attack keeps its stack", Pawn "at the start of its 7th own turn", Elemental
+  Reaction "Neutral and Non-Neutral cards leave none".
+
+### Added / Changed (talent series, 10 new talents, 4 renames: 15 Dec 2026, later)
+- **Talent series** (`Talent.Series`, `TalentSeries`): Weather Forecast, Lunar Phase, Chess Piece, Song & Chorus.
+  Every talent of a series opens its description with the series line. Numbers marked `[SeriesShared]` (the weathers'
+  `damage1v1`, `damagePerCard3v3`, `perStack`) follow each other: editing one in the Inspector copies it to the whole
+  series (`TalentSeriesSync`, `Editor/TalentEditor.cs`); `talentsync` reports a series that disagrees. Rules in
+  `Assets/Scripts/Talents/Series/TalentSeriesRules.cs` (`LunarCycle`, `Song`, `ChessBoard`).
+- **New talents:** Elemental Reaction (passive); Lunar Phase: Werewolf (active), Moon Priestess, Moonblade; Chess
+  Piece: Pawn, Rook (active), Bishop (active), King (active); Song & Chorus: Requiem (active), Perfect Rhythm.
+  120 talents (55 active, 65 passive); icons generated; all of them kept out of campaign LOC 1–40 (`CampaignGenerator.Pack3`).
+- **Renamed** (class, asset and name; the asset GUIDs are kept, so cards keep their talents, and old names in saves,
+  boss configs and team presets still load through `CardDatabase.FindTalent`): Thief → **Knight** (Chess Piece),
+  Sleep → **Lullaby**, Dexterity Drive → **Song of Swiftness**, Soul Link → **Death's Elegy** (Song & Chorus).
+  Song of Swiftness lost the "+N per SPD above the enemy" part (it consumes Notes instead); Lullaby's damage cut
+  shrinks per Note; Death's Elegy holds through an enemy heal by paying 3 Notes; Harmony adds Notes.
+- **1v1 / 3v3 text:** Harmony, Perfect Rhythm, Bishop, King and Knight show "3v3: … 1v1: …" in the Library and only
+  the part for the current battle in the battle tooltip (`Talent.ByMode`, `Talent.DescriptionFor(power, team)`).
+- **Battle chips:** the Song's Notes, the moon, Werewolf's Blood, Pawn / Queen, the King's piece, element marks and
+  Requiem (`CardView.SeriesChips`).
+- **Library:** the grey line under every talent ("Any rarity can have it. A number with (Max …) grows…") was removed.
+- Engine: `BattleEngine.CurrentAttack`, `Moon` / `AdvanceMoon`, `RunAllTalents`, `Talent.OnMoonPhase`;
+  `CardRuntime.attackBoost / attackDrain` (one attack's extra damage / healing); `DamageCalculator.ElementMulFrom`.
+
+### Added / Changed (weather, eight more talents, Prism Shift, 3v3 average ATK / DEF: 15 Dec 2026)
+- **3v3 ATK and DEF are averages** (global stats; HP stays one summed pool): `CardRuntime.ForTeam` stores the averages,
+  every change moves them, a THIS CARD buff adds its card's part ((100 + 100 + 114) / 3). The hit formula multiplies
+  them back by the card count (`StatN`) and talent damage from ATK uses `SumAttack`, so the pace is unchanged
+  (all-locked balancer: old talents' 3v3 win rates moved +0.5 on average, within noise). Trick Room and Hex compare
+  averages.
+- **Weather talents** (passive, `WeatherTalent`): Weatherstorm (Lightning), Sandstorm (Rock), Heatwave (Fire),
+  Tsunami (Water), Deforestation (Tree), Solar Eclipse (Light), Lunar Eclipse (Dark). Every round both sides take
+  true damage: 3% of max HP (3v3: 1% of each card's) + 2% per Weather Forecast stack (1 per weather card in the battle);
+  the weather's element is immune, the element it beats takes double; the weather card becomes that element for good
+  and can't be hit super-effectively; several weathers all hit.
+- **Elemental Fury, Ironclad, Tax Collector, Time Dilation, Mother of Nature, Thief** (passive) and **Investment, Echo
+  of Pain** (active): see [talents.md](../design/talents.md) and [combat.md](../design/combat.md).
+- **Prism Shift** is permanent and converts both teams: THIS CARD and ALLIES take the element that counters the enemy
+  cards best, every enemy card turns into the element it beats (only Light / Dark enemies: a weather's element or a
+  random one; weather cards keep their element).
+- 110 talents; icons generated; the new ones are kept out of campaign LOC 1–40 (`CampaignGenerator.Pack3`).
+
+### Added (LOC Talent Randomizer, four more talents: 13 Dec 2026, later)
+- **LOC Talent Randomizer** (`Editor/LocTalentRandomizer.cs`, *Tools > AniGame > LOC Talent Randomizer*, bridge
+  `loctalents:FROM-TO[|seed=N][|apply][|reset][|noall]`): new random talents for the campaign enemies of a LOC range
+  (both ends included) from every enemy talent, new ones included; optional "every talent at least once"; PREVIEW,
+  RANDOMIZE, RESET TO DEFAULT. Saved in `Assets/Data/loc_talent_overrides.json` and re-applied by the campaign
+  generator and `campaigntalents`, so a rebuild keeps it.
+- **Aura Farming** (passive, reroll-only): does nothing in battle; +100% rewards after a win (+50% in 3v3); 1% chance
+  to win a campaign LOC battle at once. Only from Talent rerolls (`Talent.RerollOnly`, `CardDatabase.RandomTalent(forReroll)`);
+  kept out of packs, the first card, card drops, enemies, Gamble and the simulators' random cards.
+- **Final Countdown** (passive): ALLIES take 5% (Max 6%) less damage; no enrage while it is in the battle; a draw
+  counts as a win for its side (`BattleEngine.Finish`).
+- **Backfire** (passive): the enemy's debuffs on ALLIES (stat drops too) land on the enemy (`StatusEffects.Aim`,
+  bounced stat drops in `ApplyStatRules`). Two Backfire sides cancel out. (A first version also stole the enemy's
+  buffs; removed the same day at the user's request.)
+- **Mecha Suit** (passive): the team's HP is split into 3 parts; the first hit that crosses a line stops on it and the
+  line is gone for the battle (`CardRuntime.ApplyHpDamage`).
+- 95 talents; icons generated; the four are kept out of campaign LOC 1–40 (`CampaignGenerator.Pack3`).
+
+### Changed / Added (talent scope for 1v1 and 3v3, three new talents: 13 Dec 2026)
+- **Scope words:** every talent description is shorter and says in capitals who it affects: THIS CARD / YOU / YOUR
+  (its own card), ALLIES / YOUR TEAM (the whole team), TEAMMATES (the other two cards). The mana cost line is gone
+  except for Soul Swap, Jackpot and Damaged Shield (`ActiveTalent.ShowManaCost`).
+- **3v3 rules** (every 3v3, Boss fights too): actives affect their own card; their stat gains count only that card's
+  share of the team's global stats (`CardRuntime.SelfBase*`, `AddTimedBuff(..., holder)`), SPD gains stay on the card
+  (`TeamMember.bonusSpeed`), evasion gains count once among the cards. Passives stay team-wide except Haste, Guts,
+  Rot, Infernus (teammates half, no heal), Vanguard (its own SPD), Shatter Shield (teammates half), Opportunist,
+  Gamble and Sword & Shield. True Sight's mark works only for the marking card (`BattleEngine.MarkedFor`) and hits the
+  enemy card with the highest evasion. Trick Room ATK / DEF give ALLIES what they steal.
+- **Talents:** Amplifier ATK / DEF +5% for every other Amplifier in the team; Mimic copies Nothingness first (either
+  side), then the active of a random enemy card; Opportunist's free strike can't crit; Hypnotize with 0 immunity
+  turns can be hypnotized again at once; text-only changes for Blood Pact, Final Gambit, Overcharge, Regeneration,
+  Soul Link, Spell Echo, Momentum, Nothingness, Endurance, Evasion, Berserker, Blood Surge, Bloodthirster, Catalyst,
+  Chaotic, Gigantify, Greedy and Slayer.
+- **New talents (91 now):** Jackpot (active, 50 Mana: Heart / Diamond / Spade / Club / Joker; 3 Jokers win the battle,
+  a boss takes 30% of its max HP instead), Damaged Shield (active: HP → barrier, or cash the barrier in for a heal and
+  a hit; 1 Mana per point under 100), Sword & Shield (passive: ATTACKING / DEFENDING forms). Icons generated; kept out
+  of campaign LOC 1–40 (`CampaignGenerator.Pack3`).
+- Measurements: [talents.md](../design/talents.md#talent-scope-and-three-new-talents-2026-12-13). Bridge:
+  `legacyscope[:on|off]`.
+
 ### Added (Terms of Service, Rules, Privacy, Credits: 11 Dec 2026)
 - **TERMS & INFO** (`UI/TermsPanel.cs`, `Rules/Legal.cs`, texts in `Assets/Resources/Legal/`): Terms of Service, Rules,
   Privacy, Credits and Contact (Discord thisisjuli174). AniGame is stated to be a free, unofficial, non-commercial fan

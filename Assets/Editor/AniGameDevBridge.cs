@@ -630,6 +630,33 @@ public static class AniGameDevBridge
                 TermsPanel.Show();
                 Append("terms: opened");
                 break;
+            case "loctalents":
+            {
+                // loctalents:FROM-TO[|seed=N][|apply][|reset][|noall] - random talents for the campaign enemies of LOC FROM..TO (preview unless apply)
+                if (playing) { Append("Stop play mode first."); break; }
+                var lp = (arg ?? "").Split('|');
+                var rg = lp[0].Split('-', ',', ' ');
+                int lf = 0, lt = 0, lseed = 0;
+                if (rg.Length < 1 || !int.TryParse(rg[0].Trim(), out lf)) { Append("loctalents: give a range, e.g. loctalents:80-100|apply"); break; }
+                if (rg.Length < 2 || !int.TryParse(rg[rg.Length - 1].Trim(), out lt)) lt = lf;
+                bool lapply = false, lreset = false, lall = true;
+                foreach (var part in lp.Skip(1))
+                {
+                    string q = part.Trim().ToLowerInvariant();
+                    if (q == "apply") lapply = true;
+                    else if (q == "reset") lreset = true;
+                    else if (q == "noall") lall = false;
+                    else if (q.StartsWith("seed=")) int.TryParse(q.Substring(5), out lseed);
+                }
+                Append(lreset ? LocTalentRandomizer.Reset(lf, lt, lapply) : LocTalentRandomizer.Run(lf, lt, lseed, lapply, lall));
+                break;
+            }
+            case "legacyscope":
+                // legacyscope[:on|off] - simulator switch: the 3v3 talent scope before 13 Dec 2026 (every talent team-wide); not saved
+                if (arg == "on") CardRuntime.LegacyScope = true;
+                else if (arg == "off") CardRuntime.LegacyScope = false;
+                Append($"legacyscope: {(CardRuntime.LegacyScope ? "ON (old team-wide rules)" : "off (13 Dec rules)")}");
+                break;
             case "skillscale":
             {
                 // skillscale[:x] - simulator override of GameBalance.teamSkillScale (0 / empty = use the asset); not saved

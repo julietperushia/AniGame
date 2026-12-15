@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Endurance
   talentName: Endurance
   autoDescription: 1
-  description: 'For 3 turns, take 40% less damage from normal attacks, and 35% (Max
-    42%) of the damage blocked goes back to the attacker as true damage. Piercing
-    Edge weakens the reduction. Mana cost: 100.'
+  description: For 3 turns, ALLIES take 40% less damage from normal attacks, and
+    35% (Max 42%) of the blocked damage is reflected as true damage.
   manaCost: 100
   duration: 3
   reduction: 0.4

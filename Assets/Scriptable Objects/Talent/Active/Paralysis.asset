@@ -15,8 +15,8 @@ MonoBehaviour:
   talentName: Paralysis
   autoDescription: 1
   description: '33% (Max 40%) chance to Stun the enemy: it skips its next turn and
-    permanently loses 10% of its base DEF. If the stun fails, the enemy still loses
-    5% of its base DEF and your next cast has a 73% chance to stun. Mana cost: 100.'
+    loses 10% of its base DEF for good. On a fail it still loses 5% and THIS CARD''s
+    next cast has a 73% stun chance.'
   manaCost: 100
   stunChance: 33
   defLossPercent: 10

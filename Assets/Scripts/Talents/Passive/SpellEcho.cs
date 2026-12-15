@@ -15,7 +15,7 @@ public class SpellEcho : PassiveTalent
 
     public override string DefaultName => "Spell Echo";
     public override string DefaultDescription =>
-        $"When you cast an active talent (3v3: any card of your team), {Pct(chance)} chance to cast it again at once at {P(echoPower)} power for no Mana" +
+        $"When ALLIES cast an active talent, {Pct(chance)} chance to cast it again at once at {P(echoPower)} power for free" +
         (guaranteedEvery > 0 ? $"; every {Ordinal(guaranteedEvery)} cast always echoes" : "") + ". Once per turn.";
 
     static string Ordinal(int n) => n == 1 ? "1st" : n == 2 ? "2nd" : n == 3 ? "3rd" : n + "th";

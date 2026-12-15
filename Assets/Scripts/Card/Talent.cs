@@ -1,6 +1,17 @@
 using UnityEngine;
 
 /// <summary>
+/// Talent series (Dec 2026): talents that share one battle mechanic (the weather forecast, the moon, the chess board, the Song).
+/// Every talent of a series starts its description with the series line, and the numbers marked [SeriesShared] are the same on
+/// every talent of the series: editing one in the Inspector changes them all.
+/// </summary>
+public enum TalentSeries { None, WeatherForecast, LunarPhase, ChessPiece, SongAndChorus }
+
+/// <summary>A number every talent of the series shares: changing it on one talent asset changes it on all of them (Inspector).</summary>
+[System.AttributeUsage(System.AttributeTargets.Field)]
+public class SeriesSharedAttribute : System.Attribute { }
+
+/// <summary>
 /// Base class for every talent. Talents are ScriptableObjects shared by many cards,
 /// so NEVER keep per-battle state in fields: use CardRuntime.Get/SetTalentState instead.
 ///
@@ -23,15 +34,85 @@ public abstract class Talent : ScriptableObject
 
     public virtual bool IsActive => false;
 
+    /// <summary>Only from Talent rerolls (Aura Farming): never from packs, the first card, enemies or random draws (Gamble, simulators).</summary>
+    public virtual bool RerollOnly => false;
+
+    /// <summary>Can come from a random draw (packs, enemies, Gamble, simulators): every talent except the reroll-only ones.</summary>
+    public static bool InRandomPools(Talent t) => t != null && !t.RerollOnly;
+
     /// <summary>Name used when the asset's talentName is empty (and by the setup tool when creating assets).</summary>
     public virtual string DefaultName => GetType().Name;
 
     /// <summary>Full description written from this talent's fields (without the mana cost line).</summary>
     public virtual string DefaultDescription => "";
 
+    /// <summary>The series this talent belongs to (Dec 2026): its line opens the description.</summary>
+    public virtual TalentSeries Series => TalentSeries.None;
+
+    public static string SeriesName(TalentSeries s)
+    {
+        switch (s)
+        {
+            case TalentSeries.WeatherForecast: return "Weather Forecast";
+            case TalentSeries.LunarPhase: return "Lunar Phase";
+            case TalentSeries.ChessPiece: return "Chess Piece";
+            case TalentSeries.SongAndChorus: return "Song & Chorus";
+            default: return "";
+        }
+    }
+
+    /// <summary>Colour of a series name in descriptions (bold, hoverable: <see cref="SeriesTag"/>).</summary>
+    public static string SeriesColor(TalentSeries s)
+    {
+        switch (s)
+        {
+            case TalentSeries.WeatherForecast: return "4FC3F7";
+            case TalentSeries.LunarPhase: return "B39DDB";
+            case TalentSeries.ChessPiece: return "FFD54F";
+            case TalentSeries.SongAndChorus: return "F48FB1";
+            default: return "FFFFFF";
+        }
+    }
+
+    /// <summary>The series name as it appears in a description: bold and coloured. Hovering it in the game shows the series'
+    /// full rules (SeriesLinkHover finds this exact markup).</summary>
+    public static string SeriesTag(TalentSeries s) => s == TalentSeries.None ? "" : $"<b><color=#{SeriesColor(s)}>{SeriesName(s).ToUpperInvariant()}</color></b>";
+
+    /// <summary>The first line of every description of a series (the full rules are in the hover and the Library's SERIES page).</summary>
+    public static string SeriesLine(TalentSeries s) => s == TalentSeries.None ? "" : $"THIS CARD is in {SeriesTag(s)} series.";
+
+    /// <summary>True if the text has a series name that can be hovered; series = the first one.</summary>
+    public static bool HasSeriesLink(string text, out TalentSeries series)
+    {
+        series = TalentSeries.None;
+        if (string.IsNullOrEmpty(text) || text.IndexOf("<b><color=#", System.StringComparison.Ordinal) < 0) return false;
+        foreach (TalentSeries s in System.Enum.GetValues(typeof(TalentSeries)))
+            if (s != TalentSeries.None && text.IndexOf(SeriesTag(s), System.StringComparison.Ordinal) >= 0) { series = s; return true; }
+        return false;
+    }
+
+    static readonly System.Text.RegularExpressions.Regex RichTag =
+        new System.Text.RegularExpressions.Regex(@"</?(b|i)>|<size=[^>]*>|</size>|<color=[^>]*>|</color>|<material=[^>]*>|</material>|<quad[^>]*>");
+
+    /// <summary>Text without rich-text tags (what a Text shows).</summary>
+    public static string PlainText(string s) => string.IsNullOrEmpty(s) ? "" : RichTag.Replace(s, "");
+
+    /// <summary>The description without the series line (the Library's SERIES page lists the talents under their series).</summary>
+    public string DescriptionWithoutSeries
+    {
+        get
+        {
+            string d = Description ?? "";
+            string head = SeriesLine(Series);
+            return head.Length > 0 && d.StartsWith(head) ? d.Substring(head.Length).TrimStart() : d;
+        }
+    }
+
     /// <summary>
     /// The automatic description as the Library shows it: base numbers, and after each number that grows with
-    /// rarity its God value, as "18% (Max 22%)". Actives end with their mana cost. This is the text stored in the asset.
+    /// rarity its God value, as "18% (Max 22%)". Actives whose cost isn't the usual full bar end with it (ShowManaCost).
+    /// Scope words (Dec 2026): THIS CARD / YOU = the talent's own card, ALLIES / YOUR TEAM = the whole team (1v1: the card).
+    /// This is the text stored in the asset.
     /// </summary>
     public string GeneratedDescription => ComposeIn(NumMode.WithMax, 1f);
 
@@ -45,6 +126,10 @@ public abstract class Talent : ScriptableObject
     public string DescriptionFor(float talentPower) =>
         autoDescription || string.IsNullOrEmpty(description) ? ComposeIn(NumMode.AtPower, Mathf.Max(0.1f, talentPower)) : description;
 
+    /// <summary>In battle: the card's own text, showing only the 1v1 or the 3v3 part of talents that work differently (Harmony, King...).</summary>
+    public string DescriptionFor(float talentPower, bool team) =>
+        autoDescription || string.IsNullOrEmpty(description) ? ComposeIn(NumMode.AtPower, Mathf.Max(0.1f, talentPower), team ? DescMode.Team : DescMode.Solo) : description;
+
     /// <summary>A card's own text at its rarity (see <see cref="DescriptionFor(float)"/>).</summary>
     public string DescriptionFor(CardRarity rarity) => DescriptionFor(GameRules.TalentPower(GameRules.Tier(rarity)));
 
@@ -54,7 +139,10 @@ public abstract class Talent : ScriptableObject
     string Compose()
     {
         string d = DefaultDescription ?? "";
-        if (this is ActiveTalent a) d += (d.Length > 0 ? " " : "") + $"Mana cost: {a.BaseCost}.";
+        string head = SeriesLine(Series);
+        if (head.Length > 0) d = head + (d.Length > 0 ? " " + d : "");
+        // Dec 2026: the mana cost is only written where it differs from the usual full bar (Soul Swap, Jackpot, Damaged Shield)
+        if (this is ActiveTalent a && a.ShowManaCost) d += (d.Length > 0 ? " " : "") + a.ManaCostText;
         return d;
     }
 
@@ -63,14 +151,31 @@ public abstract class Talent : ScriptableObject
     static NumMode numMode = NumMode.WithMax;
     static float numPower = 1f;
 
-    string ComposeIn(NumMode mode, float power)
+    /// <summary>Which battle the text is for: Both (Library, Collection), Solo (a 1v1 battle) or Team (a 3v3 battle).</summary>
+    protected enum DescMode { Both, Solo, Team }
+    static DescMode descMode = DescMode.Both;
+
+    string ComposeIn(NumMode mode, float power, DescMode dm = DescMode.Both)
     {
         var m = numMode;
         var p = numPower;
+        var d = descMode;
         numMode = mode;
         numPower = power;
+        descMode = dm;
         try { return Compose(); }
-        finally { numMode = m; numPower = p; }
+        finally { numMode = m; numPower = p; descMode = d; }
+    }
+
+    /// <summary>A talent that works differently in 3v3 and 1v1: the Library shows "3v3: ... 1v1: ...", a battle only its own part.</summary>
+    protected static string ByMode(string team, string solo)
+    {
+        switch (descMode)
+        {
+            case DescMode.Team: return team;
+            case DescMode.Solo: return solo;
+            default: return $"3v3: {team} 1v1: {solo}";
+        }
     }
 
     static string ScaledText(float v, System.Func<float, string> fmt, bool round, float cap)
@@ -179,6 +284,9 @@ public abstract class Talent : ScriptableObject
     /// <summary>The enemy skipped a turn (Stun, Freeze, Sleep), missed, or had an attack evaded.</summary>
     public virtual void OnEnemyWhiff(CardRuntime self, CardRuntime enemy) { }
 
+    /// <summary>Lunar Phase (Dec 2026): the moon just moved to a new phase (called for every talent of both sides).</summary>
+    public virtual void OnMoonPhase(CardRuntime self, CardRuntime enemy, MoonPhase phase) { }
+
     /// <summary>Category shown in the Library filter.</summary>
     public TalentCategory Category => TalentCatalog.CategoryOf(this);
 }
@@ -202,6 +310,15 @@ public abstract class ActiveTalent : Talent
 
     /// <summary>Mana this talent says it costs. 3v3 teams pay exactly this from the shared pool.</summary>
     public virtual int BaseCost => manaCost;
+
+    /// <summary>Mana a 3v3 team pays for it from the shared pool (Damaged Shield costs less with a small barrier).</summary>
+    public virtual int TeamCost(CardRuntime team) => BaseCost;
+
+    /// <summary>Write the mana cost in the description (only for actives whose cost isn't the usual full bar).</summary>
+    public virtual bool ShowManaCost => false;
+
+    /// <summary>The mana cost line of the description.</summary>
+    public virtual string ManaCostText => $"Mana cost: {BaseCost}.";
 
     /// <summary>Extra condition to cast (checked before mana is spent). Default: always.</summary>
     public virtual bool CanActivate(CardRuntime self, CardRuntime enemy) => true;

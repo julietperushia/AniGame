@@ -10,11 +10,14 @@ public class Haste : PassiveTalent
 
     public override string DefaultName => "Haste";
     public override string DefaultDescription =>
-        $"+{Pct(spdBonus)} SPD. While your SPD is higher than the enemy's, each of your turns has a {PctF(doubleChance)} chance to attack a second time.";
+        $"THIS CARD gains +{Pct(spdBonus)} SPD. While it is faster than the enemy, each of its turns has a {PctF(doubleChance)} chance to attack again.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
-        self.speed += Mathf.Max(1, self.baseSpeed * Scaled(spdBonus, self) / 100);
-        self.hasteChance = Scaled(doubleChance, self);
+        // Dec 2026: THIS CARD only (3v3: its own SPD and its own turns)
+        self.AddSelfSpeed(this, Mathf.Max(1, self.SelfBaseSpeed(this) * Scaled(spdBonus, self) / 100));
+        var m = self.Holder(this);
+        if (m != null) m.hasteChance = Mathf.Max(m.hasteChance, Scaled(doubleChance, self));
+        else self.hasteChance = Scaled(doubleChance, self);
     }
 }

@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrickRoomATK
   talentName: Trick Room ATK
   autoDescription: 1
-  description: 'If the enemy''s ATK is higher than yours, take 80% (Max 96%) of the
-    difference: you gain that much ATK and the enemy loses it. No effect if your
-    ATK is already higher. Mana cost: 100.'
+  description: 'If the enemy''s ATK is higher than ALLIES'', take 80% (Max 96%) of
+    the difference: ALLIES gain that much ATK and the enemy loses it.'
   manaCost: 100
   swapPercent: 80

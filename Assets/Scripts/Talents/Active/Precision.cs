@@ -12,8 +12,7 @@ public class Precision : ActiveTalent
 
     public override string DefaultName => "Precision";
     public override string DefaultDescription =>
-        $"Gain +{Pct(critRateBonus)} crit rate (max {maxCritRate}%) and +{Pct(critDamageBonus)} crit damage. Every cast stacks. From the first cast on, your critical hits can't be evaded. " +
-        "3v3: only the card that casts it gets the crit (it only matters for that card's own attacks).";
+        $"THIS CARD gains +{Pct(critRateBonus)} crit rate (max {maxCritRate}%) and +{Pct(critDamageBonus)} crit damage. Stacks. Its critical hits can't be evaded.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

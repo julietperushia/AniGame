@@ -10,8 +10,8 @@ public class Reversion : PassiveTalent
 
     public override string DefaultName => "Reversion";
     public override string DefaultDescription =>
-        $"The first time your HP is below {P(triggerHp)} at the start of your turn, both sides go back to their base stats and full base HP, " +
-        $"then you gain +{Pct(bonusPercent)} DEF and SPD. Once per battle.";
+        $"The first time YOUR TEAM's HP is below {P(triggerHp)} at the start of a turn, both sides return to base stats and full base HP, " +
+        $"then ALLIES gain +{Pct(bonusPercent)} DEF and SPD. Once per battle.";
 
     public override void OnTurnStart(CardRuntime self, CardRuntime enemy)
     {

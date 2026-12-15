@@ -10,8 +10,8 @@ public class Leech : PassiveTalent
 
     public override string DefaultName => "Leech";
     public override string DefaultDescription =>
-        $"After every normal attack (yours and the enemy's): deal true damage equal to {PctF(stealPercent)} of the enemy's max HP, raise your max HP by {PctF(growPercent)} " +
-        "of your base max HP, and heal exactly the damage dealt.";
+        $"After every normal attack (both sides): deal true damage equal to {PctF(stealPercent)} of the enemy's max HP, raise ALLIES' max HP by {PctF(growPercent)} of base, " +
+        "and heal ALLIES the damage dealt.";
 
     public override void OnAnyAttack(CardRuntime self, CardRuntime enemy, CardRuntime attacker)
     {

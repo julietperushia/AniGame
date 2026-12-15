@@ -14,8 +14,7 @@ public class Vanguard : PassiveTalent
 
     public override string DefaultName => "Vanguard";
     public override string DefaultDescription =>
-        $"For every 5 SPD the enemy has above you (checked live; 3v3: the teams' average SPD), deal +{PctF(damagePer5)} damage and take {P(reductionPer5)} less damage " +
-        $"(up to +{P(maxDamage)} damage and -{P(maxReduction)} damage taken).";
+        $"For every 5 SPD the enemy has above THIS CARD, ALLIES deal +{PctF(damagePer5)} damage and take {P(reductionPer5)} less (max +{P(maxDamage)} / -{P(maxReduction)}).";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
@@ -23,5 +22,6 @@ public class Vanguard : PassiveTalent
         self.vanguardCutPer5 = Mathf.Max(self.vanguardCutPer5, reductionPer5);
         self.vanguardMax = Mathf.Max(self.vanguardMax, maxDamage);
         self.vanguardCutMax = Mathf.Max(self.vanguardCutMax, maxReduction);
+        self.vanguardOwner = self.Holder(this); // 3v3: THIS CARD's SPD is compared
     }
 }

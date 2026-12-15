@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BalancingStrike
   talentName: Balancing Strike
   autoDescription: 1
-  description: 'Deal true damage equal to 15% (Max 18%) of your max HP if your HP%
-    is lower than the enemy''s; otherwise 5% (Max 6%) of your max HP. Mana cost:
-    100.'
+  description: Deal true damage equal to 15% (Max 18%) of YOUR TEAM's max HP if its
+    HP% is lower than the enemy's, otherwise 5% (Max 6%).
   manaCost: 100
   lowHpPercent: 0.15
   highHpPercent: 0.05

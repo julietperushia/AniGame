@@ -50,7 +50,7 @@ public static class Endless
     {
         var db = CardDatabase.Instance;
         if (db == null) return null;
-        var list = db.talents.Where(t => t != null && t.IsActive == active).OrderBy(t => t.DisplayName).ToList();
+        var list = db.talents.Where(t => Talent.InRandomPools(t) && t.IsActive == active).OrderBy(t => t.DisplayName).ToList();
         return list.Count == 0 ? null : list[rng.Next(list.Count)];
     }
 

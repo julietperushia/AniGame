@@ -8,7 +8,7 @@ public class TrickRoomDEF : ActiveTalent
 
     public override string DefaultName => "Trick Room DEF";
     public override string DefaultDescription =>
-        $"If the enemy's DEF is higher than yours, take {Pct(swapPercent)} of the difference: you gain that much DEF and the enemy loses it. No effect if your DEF is already higher.";
+        $"If the enemy's DEF is higher than ALLIES', take {Pct(swapPercent)} of the difference: ALLIES gain that much DEF and the enemy loses it.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

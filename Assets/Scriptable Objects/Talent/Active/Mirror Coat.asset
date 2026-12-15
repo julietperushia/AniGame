@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MirrorCoat
   talentName: Mirror Coat
   autoDescription: 1
-  description: 'For 3 turns, skill and true damage you take (not Burn, Poison or
-    Bleed) is cut by 35% (Max 42%), and 65% (Max 78%) of the blocked damage goes
-    back to the enemy as true damage. Mana cost: 100.'
+  description: For 3 turns, skill and true damage ALLIES take (not Burn, Poison or
+    Bleed) is cut by 35% (Max 42%), and 65% (Max 78%) of the blocked damage is reflected
+    as true damage.
   manaCost: 100
   turns: 3
   damageCut: 0.35

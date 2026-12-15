@@ -90,7 +90,7 @@ public static partial class PlayerProfile
     {
         var members = new List<TeamMember>();
         var rng = new System.Random();
-        var all = TeamSimulator.AllTalents();
+        var all = TeamSimulator.RandomPool();
         for (int i = 0; i < 3; i++)
         {
             var m = SlotMember(i);
@@ -144,7 +144,7 @@ public static partial class PlayerProfile
     }
 
     /// <summary>Win in the Hidden Location: gold (and diamonds on a first clear), progress and stamina.</summary>
-    public static BattleRewards ApplyHiddenVictory(int location, int floor)
+    public static BattleRewards ApplyHiddenVictory(int location, int floor, float auraMul = 1f)
     {
         var r = new BattleRewards { victory = true };
         if (HiddenTestMode) { r.notes.Add("Test Mode fight: no rewards and no progress."); return r; }
@@ -175,6 +175,7 @@ public static partial class PlayerProfile
                       : "THE WHOLE HIDDEN LOCATION IS CLEARED! The ENDLESS floors are open: each one is 2% stronger and pays 2% more.");
         }
         if (r.stamina > 0) r.lines.Add($"+{r.stamina} Stamina");
+        AuraRewards(r, auraMul);
         Data.battlesWon++;
         Data.hiddenWins++;
         Save();

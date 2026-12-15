@@ -14,11 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrueSight
   talentName: True Sight
   autoDescription: 1
-  description: 'The enemy loses 40% (Max 48%) of its evasion rating, and you gain
-    70% of the rating it lost. It is also marked for 2 turns: none of your attacks
-    or skills can be evaded, and your normal attacks get +30% (Max 36%) crit rate
-    against it (3v3: the crit bonus is for the casting card''s attacks). Mana cost:
-    100.'
+  description: 'The enemy card with the highest evasion loses 40% (Max 48%) of its
+    evasion rating, and YOU gain 70% of it. All enemies are marked for 2 turns: THIS
+    CARD''s attacks and skills can''t be evaded by them, and its normal attacks get
+    +30% (Max 36%) crit rate against them.'
   manaCost: 100
   stealPercent: 0.4
   gainPercent: 0.7

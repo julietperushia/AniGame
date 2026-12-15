@@ -14,9 +14,8 @@ public class Dispel : ActiveTalent
 
     public override string DefaultName => "Dispel";
     public override string DefaultDescription =>
-        $"Strip every buff from the enemy: raised ATK / DEF / SPD, timed buffs, crit rate above {critRateFloor}%, crit damage above {critDamageFloor}%, " +
-        $"Precision's evasion pierce, evasion rating above {evasionFloor}, Regeneration stacks, Endurance, barriers, lifesteal, debuff immunity and Momentum. " +
-        $"Then deal true damage equal to {PctF(atkPercentPerStack)} of your ATK for each buff removed (every Regeneration stack counts).";
+        $"Strip every buff from the enemy (raised stats, timed buffs, crit above {critRateFloor}% / {critDamageFloor}%, evasion above {evasionFloor}, Regeneration, Endurance, barriers, lifesteal, immunity, Momentum), " +
+        $"then deal true damage equal to {PctF(atkPercentPerStack)} of YOUR ATK per buff removed.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
@@ -43,6 +42,6 @@ public class Dispel : ActiveTalent
         if (enemy.debuffImmuneTurns > 0) { enemy.debuffImmuneTurns = 0; n++; }
         if (enemy.momentumStacks > 0) { enemy.momentumStacks = 0; n++; }
         BattleLog.Info($"<color=#B39DDB>[Dispel] {n} buff(s) stripped from {enemy.DisplayName}</color>");
-        if (n > 0) enemy.TakeTrueDamage(DamageCalculator.FromStat(self.TotalAttack, Scaled(atkPercentPerStack, self) * n), DamageKind.Skill);
+        if (n > 0) enemy.TakeTrueDamage(DamageCalculator.FromStat(self.SumAttack, Scaled(atkPercentPerStack, self) * n), DamageKind.Skill);
     }
 }

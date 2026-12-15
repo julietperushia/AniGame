@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GlassCannon
   talentName: Glass Cannon
   autoDescription: 1
-  description: Start the battle with -25% DEF and -10% max HP, but +45% (Max 54%)
-    ATK and +20% (Max 24%) crit chance.
+  description: ALLIES start with -25% DEF and -10% max HP, but +45% (Max 54%) ATK
+    and +20% (Max 24%) crit chance.
   defLoss: 0.25
   hpLoss: 0.1
   atkGain: 0.45

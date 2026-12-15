@@ -12,8 +12,8 @@ public class FinalGambit : ActiveTalent
 
     public override string DefaultName => "Final Gambit";
     public override string DefaultDescription =>
-        $"Sacrifice {P(hpPercent)} of your current HP (it never drops you below 1 HP and goes past your barrier), then deal true damage equal to {Mul(multiplier)} the HP you lost. " +
-        $"3v3 against a team: the price is cut like every team talent, and the damage is {Mul(teamMultiplier)} the HP lost.";
+        $"Sacrifice {P(hpPercent)} of ALLIES' current HP (never below 1 HP, ignores barriers), then deal true damage equal to {Mul(multiplier)} the HP lost " +
+        $"({Mul(teamMultiplier)} in 3v3 against a team).";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

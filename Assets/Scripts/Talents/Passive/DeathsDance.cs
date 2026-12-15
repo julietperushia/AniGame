@@ -16,8 +16,8 @@ public class DeathsDance : PassiveTalent
 
     public override string DefaultName => "Death's Dance";
     public override string DefaultDescription =>
-        $"{PctF(storeRate, maxStoreRate)} of all damage you take is stored instead of hitting your HP. If the stored damage ever reaches your current HP, you fall at once. " +
-        $"Each evade removes {P(evadeClear)} of the stored damage; each of your attacks that hits removes {P(attackClear)}, and a critical hit removes another {P(critClear)}.";
+        $"{PctF(storeRate, maxStoreRate)} of all damage ALLIES take is stored instead. If the stored damage reaches YOUR TEAM's current HP, it falls at once. " +
+        $"Each evade clears {P(evadeClear)} of it, each hit ALLIES land {P(attackClear)}, a critical hit another {P(critClear)}.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) => self.damageStoreRate = Mathf.Min(maxStoreRate, Scaled(storeRate, self));
 

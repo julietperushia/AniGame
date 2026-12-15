@@ -18,7 +18,7 @@ public class LibraryScreen : MonoBehaviour
     public ScrollRect scroll;
     public Text countText;
 
-    static readonly string[] Categories = { "All", "Elements", "Items", "Stats & Rarity", "Fusion", "Rerolls", "Talents", "Buffs", "Stamina & Rewards", "Gacha", "Battle", "Save Data", "Town" };
+    static readonly string[] Categories = { "All", "Elements", "Items", "Stats & Rarity", "Fusion", "Rerolls", "Talents", "Series", "Buffs", "Stamina & Rewards", "Gacha", "Battle", "Save Data", "Town" };
 
     class Entry
     {
@@ -53,7 +53,7 @@ public class LibraryScreen : MonoBehaviour
         {
             string cat = c;
             var b = UIFactory.CreateButton(categoryList, cat, cat.ToUpperInvariant(), UIFactory.PanelLight, 20);
-            UIFactory.SetLayoutSize(b, -1, 58f);
+            UIFactory.SetLayoutSize(b, -1, 54f);
             b.onClick.AddListener(() => { category = cat; ApplyFilter(); });
             categoryButtons.Add(b);
         }
@@ -226,10 +226,31 @@ public class LibraryScreen : MonoBehaviour
             foreach (var t in db.talents.Where(x => x != null).OrderBy(x => x.DisplayName))
             {
                 Add("Talents", t.DisplayName, theme != null ? theme.TalentIcon(t) : null,
-                    $"{(t.IsActive ? "<color=#6FD3FF>ACTIVE</color>" : "<color=#FFB23D>PASSIVE</color>")}  <color=#9AA4B5>Group: {TalentCatalog.Name(t.Category)}</color>\n{t.Description}\n<color=#9AA4B5>Any rarity can have it. A number with (Max ...) grows with rarity: +2.5% per tier, up to the Max value at God. Your cards show their own numbers.</color>",
+                    $"{(t.IsActive ? "<color=#6FD3FF>ACTIVE</color>" : "<color=#FFB23D>PASSIVE</color>")}  <color=#9AA4B5>Group: {TalentCatalog.Name(t.Category)}</color>\n{t.Description}",
                     null, 0f, (t.IsActive ? "active" : "passive") + " " + TalentCatalog.Name(t.Category));
                 entries[entries.Count - 1].talentType = t.IsActive ? 0 : 1;
                 entries[entries.Count - 1].talentCat = (int)t.Category;
+            }
+
+            // ---- Series (Dec 2026): every talent series with its full rules and all of its talents
+            var icons = new Dictionary<TalentSeries, string>
+            {
+                { TalentSeries.WeatherForecast, "Weatherstorm" }, { TalentSeries.LunarPhase, "MoonPriestess" },
+                { TalentSeries.ChessPiece, "King" }, { TalentSeries.SongAndChorus, "PerfectRhythm" },
+            };
+            foreach (TalentSeries s in Enum.GetValues(typeof(TalentSeries)))
+            {
+                if (s == TalentSeries.None) continue;
+                var members = SeriesInfo.Members(s);
+                if (members.Count == 0) continue;
+                var sb = new System.Text.StringBuilder();
+                sb.Append($"<b><color=#{Talent.SeriesColor(s)}>{Talent.SeriesName(s).ToUpperInvariant()} series</color></b>  <color=#9AA4B5>{members.Count} talents</color>\n{SeriesInfo.Rules(s)}");
+                sb.Append("\n\n<b>TALENTS IN THIS SERIES</b>");
+                foreach (var t in members)
+                    sb.Append($"\n\n<b>{t.DisplayName}</b>  {(t.IsActive ? "<color=#6FD3FF>ACTIVE</color>" : "<color=#FFB23D>PASSIVE</color>")}  <color=#9AA4B5>Group: {TalentCatalog.Name(t.Category)}</color>\n{t.DescriptionWithoutSeries}");
+                var pick = members.FirstOrDefault(m => icons.TryGetValue(s, out var c) && m.GetType().Name == c) ?? members[0];
+                Add("Series", Talent.SeriesName(s), theme != null ? theme.TalentIcon(pick) : null, sb.ToString(), null, 0f,
+                    "series " + string.Join(" ", members.Select(m => m.DisplayName)));
             }
         }
 

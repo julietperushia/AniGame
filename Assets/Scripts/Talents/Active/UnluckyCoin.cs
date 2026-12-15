@@ -17,9 +17,8 @@ public class UnluckyCoin : ActiveTalent
 
     public override string DefaultName => "Unlucky Coin";
     public override string DefaultDescription =>
-        $"Roll a {diceSides}-sided dice: one random enemy stat (ATK, DEF, SPD or max HP) drops by the roll x {PctF(percentPerRoll)} of its base value " +
-        $"({PctF(percentPerRoll)} to {PctF(percentPerRoll * diceSides)}). Jackpot on {jackpotFrom}+: two different stats drop. " +
-        $"A roll of {refundUpTo} or less refunds {refundMana} Mana.";
+        $"Roll a {diceSides}-sided dice: a random enemy stat (ATK, DEF, SPD or max HP) drops by the roll x {PctF(percentPerRoll)} of its base. " +
+        $"{jackpotFrom}+: two stats drop. {refundUpTo} or less: ALLIES get +{refundMana} Mana.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

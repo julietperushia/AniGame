@@ -1100,10 +1100,10 @@ public static partial class PlayerProfile
         if (card.Tier >= GameRules.MaxTier)
         {
             // God: one reroll gives a new active AND a new passive
-            result.talent = CardDatabase.Instance.RandomActive()?.DisplayName ?? result.talent;
-            result.talent2 = CardDatabase.Instance.RandomPassive()?.DisplayName ?? result.talent2;
+            result.talent = CardDatabase.Instance.RandomActive(true)?.DisplayName ?? result.talent;
+            result.talent2 = CardDatabase.Instance.RandomPassive(true)?.DisplayName ?? result.talent2;
         }
-        else result.talent = CardDatabase.Instance.RandomTalent().DisplayName;
+        else result.talent = CardDatabase.Instance.RandomTalent(true).DisplayName; // rerolls can give reroll-only talents (Aura Farming)
         Save();
         return null;
     }
@@ -1581,7 +1581,33 @@ public static partial class PlayerProfile
     public static float CardDropChance(Card enemy) =>
         enemy == null ? 0f : Mathf.Clamp01(GameRules.CardDropChance(enemy.rarity) + (Has(Buffs.HuntersInstinct) ? Buffs.HuntersInstinctBonus : 0f));
 
-    public static BattleRewards ApplyVictory(int location, int floor)
+    /// <summary>Aura Farming (Dec 2026): adds (mul - 1) more of a win's gold, diamonds, fragments and orbs.
+    /// A part that isn't whole is a chance for one more (+50% of 1 orb = 50% chance of a second one).</summary>
+    public static void AuraRewards(BattleRewards r, float mul)
+    {
+        if (r == null || mul <= 1.0001f) return;
+        float extra = mul - 1f;
+        int More(int v)
+        {
+            if (v <= 0) return 0;
+            float x = v * extra;
+            int n = Mathf.FloorToInt(x);
+            if (UnityEngine.Random.value < x - n) n++;
+            return n;
+        }
+        int g = More(r.gold), d = More(r.diamonds), f = More(r.fragments), fo = More(r.fusionOrbs), eo = More(r.elementOrbs), to = More(r.talentOrbs), go = More(r.godOrbs);
+        Data.gold += g; r.gold += g;
+        Data.diamonds += d; r.diamonds += d;
+        Data.fragments += f; r.fragments += f;
+        Data.fusionOrbs += fo; r.fusionOrbs += fo;
+        Data.elementOrbs += eo; r.elementOrbs += eo;
+        Data.talentOrbs += to; r.talentOrbs += to;
+        Data.godOrbs += go; r.godOrbs += go;
+        r.lines.Add($"Aura Farming: rewards +{extra * 100f:0}%");
+        r.notes.Add($"Aura Farming: +{extra * 100f:0}% rewards");
+    }
+
+    public static BattleRewards ApplyVictory(int location, int floor, float auraMul = 1f)
     {
         var r = new BattleRewards { victory = true };
         var db = CardDatabase.Instance;
@@ -1656,6 +1682,7 @@ public static partial class PlayerProfile
             r.notes.Add($"LOC {location} CLEARED! LOC {location + 1} unlocked and stamina refilled");
         }
         if (r.stamina > 0) r.lines.Add($"+{r.stamina} Stamina");
+        AuraRewards(r, auraMul);
 
         Data.battlesWon++;
         Save();

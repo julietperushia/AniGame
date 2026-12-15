@@ -237,6 +237,28 @@ public class BattleScreen : MonoBehaviour
 
     // ---------------------------------------------------------------- battle flow
 
+    float auraMul = 1f;
+
+    // Talent series HUD (Dec 2026): the moon in the middle, each side's Song Notes next to its HP,
+    // and the buff / debuff pictures beside each card (the player's on the left, the enemy's on the right)
+    SeriesHud seriesHud;
+    RectTransform playerStatusArea, enemyStatusArea;
+
+    void EnsureSideHud()
+    {
+        if (seriesHud != null || playerView == null) return;
+        var canvasRt = (RectTransform)playerView.transform.parent;
+        var mid = new Vector2(0.5f, 0.5f);
+        float cardX = ((RectTransform)playerView.transform).anchoredPosition.x;      // -500
+        float edge = Mathf.Abs(cardX) + CardView.Width * 0.5f;                       // 700: the card's outer edge
+        float top = ((RectTransform)playerView.transform).anchoredPosition.y + CardView.Height * 0.5f;
+        playerStatusArea = SideStatusArea.Build(canvasRt, "PlayerStatusIcons", mid, new Vector2(-(edge + 61f), top - 175f), new Vector2(110f, 350f), true, true, 52f, 2);
+        enemyStatusArea = SideStatusArea.Build(canvasRt, "EnemyStatusIcons", mid, new Vector2(edge + 61f, top - 175f), new Vector2(110f, 350f), false, true, 52f, 2);
+        float hpY = top - 10f - 388f - 16f;                                          // the card's HP bar (CardView.Build)
+        seriesHud = SeriesHud.Build(canvasRt, mid, new Vector2(0f, 300f), 100f,
+                                    mid, new Vector2(-(edge + 90f), hpY), new Vector2(edge + 90f, hpY), new Vector2(160f, 84f));
+    }
+
     IEnumerator RunBattle(CardRuntime player)
     {
         var enemy = new CardRuntime(enemyCard);
@@ -251,7 +273,14 @@ public class BattleScreen : MonoBehaviour
         if (reserveRow != null) reserveRow.gameObject.SetActive(false);
 
         var engine = new BattleEngine(player, enemy, System.Environment.TickCount);
+        engine.CampaignFloor = npc == null;                 // Aura Farming's instant win: LOC battles only
+        auraMul = AuraFarming.RewardMultiplier(player);    // Aura Farming: more rewards after a win
+        EnsureSideHud();
+        playerView.SetStatusArea(playerStatusArea);
+        enemyView.SetStatusArea(enemyStatusArea);
+        seriesHud.Setup(player, enemy);
         engine.Begin();
+        if (vsText != null) vsText.enabled = !seriesHud.MoonShown; // the moon takes the middle
 
         int processed = 0;
         int guard = 0;
@@ -340,6 +369,7 @@ public class BattleScreen : MonoBehaviour
     {
         playerView.SetVitals(e.playerHp, e.playerMaxHp, e.playerMana, e.playerMaxMana, instant, e.playerShield);
         enemyView.SetVitals(e.enemyHp, e.enemyMaxHp, e.enemyMana, e.enemyMaxMana, instant, e.enemyShield);
+        if (seriesHud != null) seriesHud.Apply(e, instant);
     }
 
     void PlayInstant(BattleEvent e)
@@ -510,7 +540,7 @@ public class BattleScreen : MonoBehaviour
             string type = t.IsActive ? "<color=#6FD3FF>ACTIVE</color>" : "<color=#FFB23D>PASSIVE</color>";
             float scale = rt.ScaleOf(t);
             string extra = scale < 0.99f ? $" <color=#9AA4B5>({scale * 100:0}% from Gamble)</color>" : bonus > 0 ? $" <color=#7CFC6A>+{bonus}%</color>" : "";
-            sb.Append($"<b>{t.DisplayName}</b>  {type}{extra}\n<color=#C9CEDA>{t.DescriptionFor(rt.PowerOf(t))}</color>");
+            sb.Append($"<b>{t.DisplayName}</b>  {type}{extra}\n<color=#C9CEDA>{t.DescriptionFor(rt.PowerOf(t), rt.IsTeam)}</color>");
         }
         return sb.ToString();
     }
@@ -1031,7 +1061,7 @@ public class BattleScreen : MonoBehaviour
         if (victory)
         {
             SfxSynth.Play("win");
-            var r = npc != null ? PlayerProfile.ApplyNpcVictory(npc) : PlayerProfile.ApplyVictory(location, floor);
+            var r = npc != null ? PlayerProfile.ApplyNpcVictory(npc, auraMul) : PlayerProfile.ApplyVictory(location, floor, auraMul);
             resultTitle.text = npc != null ? "VICTORY!" : r.firstClear ? "FLOOR CLEARED!" : "VICTORY!";
             resultTitle.color = UIFactory.Gold;
 

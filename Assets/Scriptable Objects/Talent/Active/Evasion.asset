@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Evasion
   talentName: Evasion
   autoDescription: 1
-  description: 'Gain +17 (Max 20) evasion rating every cast (stacks, no limit). The
-    real chance to evade a normal attack has diminishing returns and never passes
-    75% (rating 25 = 21.3%, 50 = 36.5%, 100 = 55.2%). Mana cost: 100.'
+  description: 'YOU gain +17 (Max 20) evasion rating. Stacks. Evade chance: rating
+    25 = 21.3%, 50 = 36.5%, 100 = 55.2% (max 75%).'
   manaCost: 100
   evasionBonus: 17

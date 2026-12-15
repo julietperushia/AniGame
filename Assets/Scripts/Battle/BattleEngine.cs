@@ -48,8 +48,44 @@ public class BattleEngine
     /// <summary>True while Spell Echo re-casts an active (it costs nothing: Overcharge spends no Mana then).</summary>
     public bool Echoing { get; private set; }
 
+    /// <summary>A campaign LOC floor battle (set by BattleScreen): Aura Farming's instant win only works there.</summary>
+    public bool CampaignFloor;
+
     /// <summary>Counts every card turn of the battle (Spell Echo: once per turn).</summary>
     public int TurnIndex { get; private set; }
+
+    /// <summary>Lunar Phase series: the moon's step (0 NEW MOON, 1 CRESCENT, 2 FULL MOON, 3 CRESCENT). It starts at NEW MOON.</summary>
+    public int MoonStep { get; private set; }
+    public MoonPhase Moon => LunarCycle.PhaseOf(MoonStep);
+    public MoonPhase AdvanceMoon()
+    {
+        MoonStep = (MoonStep + 1) % 4;
+        Player.moonSeen = Enemy.moonSeen = MoonStep;
+        return Moon;
+    }
+
+    /// <summary>The attack hit being made right now (null between attacks): talents can tell a skill hit (Flurry) from a normal attack.</summary>
+    public AttackOptions CurrentAttack { get; private set; }
+
+    /// <summary>Calls a hook on every talent of both sides (series events: the moon...). Inside a talent call it runs directly.</summary>
+    public void RunAllTalents(Action<Talent, CardRuntime, CardRuntime> call)
+    {
+        foreach (var side in new[] { Player, Enemy })
+            foreach (var t in side.talents.ToArray())
+            {
+                if (t == null) continue;
+                var s = side;
+                if (guardDepth > 0)
+                {
+                    float prev = s.talentPower;
+                    s.talentPower = s.PowerOf(t);
+                    try { call(t, s, s.opponent); }
+                    catch (Exception ex) { Debug.LogException(ex); }
+                    finally { s.talentPower = prev; }
+                }
+                else Guarded(s, t, () => call(t, s, s.opponent));
+            }
+    }
 
     CardRuntime first;
     CardRuntime second;
@@ -92,6 +128,11 @@ public class BattleEngine
                 sh.text = $"<color=#FFD54F>STRONGEST HERO! {Enemy.DisplayName} loses 50% HP</color>";
             }
 
+            Backfire.Prepare(Player); // before any battle-start talent, so the first debuffs already bounce
+            Backfire.Prepare(Enemy);
+            TimeDilation.Prepare(Player); // timed buffs given at battle start already follow it
+            TimeDilation.Prepare(Enemy);
+            if (LunarCycle.InBattle(this)) Player.moonSeen = Enemy.moonSeen = MoonStep; // the moon chip
             if (runPlayerStart) BattleStartTalents(Player, Enemy);
             if (runEnemyStart) BattleStartTalents(Enemy, Player);
             CurrentActor = null;
@@ -128,6 +169,7 @@ public class BattleEngine
                 rs.text = $"<color=#9AA4B5>- Round {Round} -</color>";
                 if (Round >= EnrageStartRound) ApplyEnrage();
                 AnnounceHealingFatigue();
+                WeatherTalent.TickRound(this); // Weather talents hit both sides every round
             }
 
             CardRuntime actor = turnInRound == 0 ? first : second;
@@ -154,8 +196,20 @@ public class BattleEngine
         return State;
     }
 
+    bool enrageOffShown;
+
     void ApplyEnrage()
     {
+        if (Player.finalCountdown || Enemy.finalCountdown) // Final Countdown: no battle damage boost for anyone
+        {
+            if (!enrageOffShown)
+            {
+                enrageOffShown = true;
+                var off = Emit(BattleEventType.Info, null, null);
+                off.text = "<color=#FF8A80>[Final Countdown] No enrage in this battle</color>";
+            }
+            return;
+        }
         foreach (var card in new[] { Player, Enemy })
         {
             if (!card.IsAlive) continue;
@@ -189,6 +243,7 @@ public class BattleEngine
             var skip = Emit(BattleEventType.TurnSkipped, attacker, defender);
             skip.text = $"<color=#FFE14D>{attacker.DisplayName} is {attacker.skipReason ?? "stunned"} and skips the turn!</color>";
             if (defender.IsAlive) RunTalents(defender, attacker, t => t.OnEnemyWhiff(defender, attacker)); // Opportunist
+            Song.OnSkip(this, attacker); // Lullaby
             attacker.TickBuffs();
             StatusEffects.EndOfTurn(attacker);
             return;
@@ -201,12 +256,13 @@ public class BattleEngine
         var active = attacker.silenceTurns == 0 ? attacker.NextActive(defender) : null;
         if (active != null)
         {
-            int cost = active.GetManaCost(attacker);
+            int cost = CostWithTax(attacker, active, out int tax); // Tax Collector
             bool can = false;
             try { can = active.CanActivate(attacker, defender); } catch (Exception ex) { Debug.LogException(ex); }
             if (can && attacker.mana >= cost)
             {
                 attacker.mana -= cost;
+                PayTax(attacker, tax);
                 attacker.AdvanceActive();
                 var sk = Emit(BattleEventType.SkillActivated, attacker, defender);
                 sk.text = $"<color=#6FD3FF>{attacker.DisplayName} uses <b>{active.DisplayName}</b>!</color>";
@@ -281,6 +337,7 @@ public class BattleEngine
                 rs.text = $"<color=#9AA4B5>- Round {Round} -</color>";
                 if (Round >= EnrageStartRound) ApplyEnrage();
                 AnnounceHealingFatigue();
+                WeatherTalent.TickRound(this); // Weather talents hit both sides every round
                 next = NextTeamActor(out team);
                 if (next == null) { Finish(BattleState.Draw, "No cards"); return false; }
             }
@@ -368,6 +425,7 @@ public class BattleEngine
             skip.text = $"<color=#FFE14D>{m.name} is {team.skipReason ?? "stunned"} and skips the turn!</color>";
             if (foe.IsAlive) RunTalents(foe, team, t => t.OnEnemyWhiff(foe, team)); // Opportunist
             team.currentMember = m;
+            Song.OnSkip(this, team); // Lullaby
             if (last) EndTeamRound(team);
             return;
         }
@@ -379,12 +437,13 @@ public class BattleEngine
         var active = Round >= 2 && team.silenceTurns == 0 ? team.NextActiveOf(m, foe) : null;
         if (active != null)
         {
-            int cost = Mathf.Max(1, active.BaseCost);
+            int cost = CostWithTax(team, active, out int tax); // Tax Collector
             bool can = false;
             try { can = active.CanActivate(team, foe); } catch (Exception ex) { Debug.LogException(ex); }
             if (can && team.mana >= cost)
             {
                 team.mana -= cost;
+                PayTax(team, tax);
                 m.nextActive++;
                 var sk = Emit(BattleEventType.SkillActivated, team, foe);
                 sk.text = $"<color=#6FD3FF>{m.name} uses <b>{active.DisplayName}</b>! ({cost} mana)</color>";
@@ -408,8 +467,9 @@ public class BattleEngine
         {
             NormalAttack(team, foe, AttackOptions.Normal);
             team.currentMember = m;
-            if (team.IsAlive && foe.IsAlive && team.hasteChance > 0f && m.Speed(team) > foe.TotalSpeed
-                && BattleRandom.Value < team.hasteChance)
+            float haste = Mathf.Max(m.hasteChance, team.hasteChance); // 3v3: Haste is the Haste card's own
+            if (team.IsAlive && foe.IsAlive && haste > 0f && m.Speed(team) > foe.TotalSpeed
+                && BattleRandom.Value < haste)
             {
                 var h = Emit(BattleEventType.Info, team, foe);
                 h.tag = "haste";
@@ -439,6 +499,7 @@ public class BattleEngine
         public bool forceCrit;
         public bool unevadable;
         public bool bonus;       // Opportunist's free strike: can't be countered and doesn't trigger Opportunist again
+        public bool noCrit;      // Opportunist's free strike can't crit
         public static AttackOptions Normal => new AttackOptions();
     }
 
@@ -458,23 +519,65 @@ public class BattleEngine
     }
 
     /// <summary>
-    /// Counter Stance: skill damage (Elemental Strike, Dexterity Drive, Life Sap...) can be evaded with the card's evasion
+    /// Counter Stance: skill damage (Elemental Strike, Song of Swiftness, Life Sap...) can be evaded with the card's evasion
     /// chance. An evade gives +5 Mana, runs the evade talents and the counter. Returns true if the damage was evaded.
     /// </summary>
     public bool TryEvadeSkill(CardRuntime defender)
     {
         if (defender == null || !defender.IsAlive || !defender.counterStance || defender.sleepTurns > 0 || defender.frozen) return false;
-        if (defender.markedTurns > 0) return false; // True Sight's mark: nothing can be evaded
+        if (MarkedFor(defender, defender.opponent)) return false; // True Sight's mark: the marking card's skills can't be evaded
         if (!BattleRandom.Chance(GameRules.EvadeChance(defender.evasion))) return false;
         var attacker = defender.opponent;
         var ev = Emit(BattleEventType.Evaded, attacker, defender);
         ev.elementMultiplier = attacker != null ? DamageCalculator.ElementMul(attacker, defender) : 1f;
         ev.text = $"<color=#C9D1DC>[Counter Stance] {defender.DisplayName} evades the skill!</color>";
         defender.GainMana(5);
+        Song.OnEvade(this, defender); // Lullaby
         RunTalents(defender, attacker, t => t.OnEvade(defender, attacker));
         CounterStrike(defender, attacker);
         return true;
     }
+
+    /// <summary>
+    /// Tax Collector: the cost of an active of a taxed card, with the tax on top (1v1: the Mana bar grows to hold it, once).
+    /// tax = the extra part, which the collector gets when the active is cast.
+    /// </summary>
+    static int CostWithTax(CardRuntime caster, ActiveTalent active, out int tax)
+    {
+        tax = 0;
+        if (!caster.IsTeam && (caster.manaTax <= 0f || caster.taxCollector == null)) return active.GetManaCost(caster);
+        if (caster.manaTax <= 0f || caster.taxCollector == null) return Mathf.Max(1, active.TeamCost(caster));
+        int untaxed;
+        if (caster.IsTeam) untaxed = Mathf.Max(1, active.TeamCost(caster));
+        else
+        {
+            int bar = caster.maxMana;
+            caster.maxMana = Mathf.Max(1, bar - caster.taxBarExtra); // the cost as it would be without the tax room
+            untaxed = active.GetManaCost(caster);
+            caster.maxMana = bar;
+        }
+        int taxed = Mathf.CeilToInt(untaxed * (1f + caster.manaTax));
+        if (!caster.IsTeam && taxed > caster.maxMana)
+        {
+            caster.taxBarExtra += taxed - caster.maxMana;
+            caster.maxMana = taxed;
+        }
+        taxed = Mathf.Min(taxed, Mathf.Max(untaxed, caster.maxMana)); // never more than the bar can hold
+        tax = Mathf.Max(0, taxed - untaxed);
+        return taxed;
+    }
+
+    static void PayTax(CardRuntime caster, int tax)
+    {
+        var to = caster.taxCollector;
+        if (tax <= 0 || to == null || !to.IsAlive) return;
+        BattleLog.Status(to, $"<color=#FFD54F>[Tax Collector] {to.DisplayName} collects {tax} Mana of tax</color>");
+        to.GainMana(tax);
+    }
+
+    /// <summary>True Sight: the defender is marked against this attacker (3v3: only the card that marked it).</summary>
+    public static bool MarkedFor(CardRuntime defender, CardRuntime attacker) =>
+        defender != null && defender.markedTurns > 0 && (defender.markOwner == null || attacker == null || defender.markOwner == attacker.currentMember);
 
     /// <summary>Every enemy card of a fighter (one today; team battles can return several).</summary>
     public List<CardRuntime> EnemiesOf(CardRuntime c) => new List<CardRuntime> { c == Player ? Enemy : Player };
@@ -549,8 +652,22 @@ public class BattleEngine
     void NormalAttack(CardRuntime attacker, CardRuntime defender, AttackOptions opt)
     {
         opt = opt ?? AttackOptions.Normal;
+        var prevAttack = CurrentAttack;
+        CurrentAttack = opt;
+        try { NormalAttackCore(attacker, defender, opt); }
+        finally { CurrentAttack = prevAttack; }
+    }
+
+    void NormalAttackCore(CardRuntime attacker, CardRuntime defender, AttackOptions opt)
+    {
         attacker.lastAttackLanded = false;
+        attacker.attackBoost = 0f;
+        attacker.attackDrain = 0f;
         RunTalents(attacker, defender, t => t.OnBeforeAttack(attacker, defender), true);
+        // Werewolf's empowered attack: set in OnBeforeAttack, used by this hit only
+        float boost = attacker.attackBoost, drain = attacker.attackDrain;
+        attacker.attackBoost = 0f;
+        attacker.attackDrain = 0f;
         if (!attacker.IsAlive || !defender.IsAlive) return;
 
         // Bleed (Hemorrhage): every normal attack the bleeding card makes opens one stack
@@ -573,7 +690,7 @@ public class BattleEngine
             float raw = DamageCalculator.NormalAttack(attacker, attacker, false) / Mathf.Max(0.01f, DamageCalculator.TeamScale(attacker));
             int self = Mathf.Max(1, Mathf.RoundToInt(raw * attacker.hypnoSelfDamage));
             attacker.hypnoStacks = Mathf.Max(0, attacker.hypnoStacks - 1);
-            attacker.hypnoImmuneTurns = attacker.hypnoImmuneAfter + 1; // the end of this turn already counts one
+            attacker.hypnoImmuneTurns = attacker.hypnoImmuneAfter > 0 ? attacker.hypnoImmuneAfter + 1 : 0; // the end of this turn already counts one
             var hy = Emit(BattleEventType.Info, attacker, attacker);
             hy.tag = "hypno";
             hy.text = $"<color=#BA68C8>[Hypnotize] {attacker.ActorName} attacks itself!</color>";
@@ -627,15 +744,22 @@ public class BattleEngine
         // Crit is rolled first so a Precision card's critical hits can skip the evasion check.
         // True Sight's mark: the marker's normal attacks crit more often, and nothing can be evaded
         int critRate = attacker.ActingCritRate;
-        if (!opt.skillHit && defender.markedTurns > 0 && (defender.markOwner == null || defender.markOwner == attacker.currentMember)) critRate = Mathf.Min(100, critRate + defender.markCritBonus);
-        bool isCrit = opt.forceCrit || BattleRandom.Chance(critRate);
-        bool canEvade = !unevadable && defender.markedTurns <= 0 && !(isCrit && attacker.ActingCritIgnoresEvasion) && defender.sleepTurns <= 0 && !defender.frozen;
+        bool marked = MarkedFor(defender, attacker);
+        if (!opt.skillHit && marked) critRate = Mathf.Min(100, critRate + defender.markCritBonus);
+        // Moonblade: during CRESCENT MOON the enemy can't evade ALLIES' attacks, and the Moonblade card crits more
+        bool crescent = Moon == MoonPhase.Crescent;
+        if (crescent && attacker.moonbladeCrit > 0 && (!attacker.IsTeam || attacker.moonbladeOwner == null || attacker.currentMember == attacker.moonbladeOwner))
+            critRate = Mathf.Min(100, critRate + attacker.moonbladeCrit);
+        bool moonSight = crescent && attacker.moonbladeSight;
+        bool isCrit = !opt.noCrit && (opt.forceCrit || BattleRandom.Chance(critRate));
+        bool canEvade = !unevadable && !marked && !moonSight && !(isCrit && attacker.ActingCritIgnoresEvasion) && defender.sleepTurns <= 0 && !defender.frozen;
 
         // Evasion: the defender's rating goes through the diminishing-returns curve (max 75%)
         if (canEvade && BattleRandom.Chance(GameRules.EvadeChance(defender.evasion)))
         {
             Missed(attacker, defender, elementMul, $"<color=#C9D1DC>{defender.DisplayName} evaded the attack!</color>", false, opt);
             defender.GainMana(5);
+            Song.OnEvade(this, defender); // Lullaby
             RunTalents(defender, attacker, t => t.OnEvade(defender, attacker));
             if (!opt.counter && !opt.bonus) CounterStrike(defender, attacker);
             return;
@@ -645,6 +769,14 @@ public class BattleEngine
         int damage = Mathf.RoundToInt(DamageCalculator.NormalAttack(attacker, defender, isCrit) * mult) + chargeBonus;
         if (attacker.slayerPercent > 0f) // part of the attack, so 3v3 scales it like the rest of the hit
             damage += Mathf.RoundToInt(Mathf.Max(0, defender.health) * attacker.slayerPercent * DamageCalculator.TeamScale(attacker)); // current HP
+        // Perfect Rhythm (3v3): ALLIES' next normal attack after a big Note consume hits harder
+        if (!opt.skillHit && attacker.rhythmNextBoost > 0f)
+        {
+            boost += attacker.rhythmNextBoost;
+            BattleLog.Status(attacker, $"<color=#F48FB1>[Perfect Rhythm] {attacker.ActorName} strikes on the beat: +{attacker.rhythmNextBoost * 100f:0.#}% damage</color>");
+            attacker.rhythmNextBoost = 0f;
+        }
+        if (boost > 0f) damage = Mathf.RoundToInt(damage * (1f + boost));
 
         // Sleep: attacks don't wake the target, but hitting a sleeping card deals less damage
         bool hitSleeper = defender.sleepTurns > 0 && defender.sleepDamageCut > 0f;
@@ -653,7 +785,10 @@ public class BattleEngine
         // Endurance: less damage from normal attacks, part of the blocked damage is reflected as true damage
         // (Piercing Edge weakens the reduction)
         int reflect = 0, enduranceBlocked = 0;
-        if (defender.hasEndurance)
+        // Knight (was Thief): its card's hits ignore barriers and damage reduction (Endurance too); its teammates' hits shield the enemy
+        bool thiefHit = attacker.thief && (!attacker.IsTeam || attacker.thiefOwner == null || attacker.currentMember == attacker.thiefOwner);
+        bool thiefMate = attacker.thief && attacker.IsTeam && attacker.thiefOwner != null && attacker.currentMember != attacker.thiefOwner;
+        if (defender.hasEndurance && !thiefHit)
         {
             int original = damage;
             float keep = 1f - Mathf.Clamp01(defender.enduranceReduction) * (1f - Mathf.Clamp01(attacker.reductionPierce));
@@ -676,20 +811,38 @@ public class BattleEngine
                    (hitSleeper ? $" <color=#9FA8DA>(asleep: -{defender.sleepDamageCut * 100f:0}%)</color>" : "");
 
         // Infernus: part of the damage is dealt as true damage, and half of it heals the attacker
-        int trueDamage = attacker.infernusPercent > 0f ? Mathf.RoundToInt(damage * attacker.infernusPercent) : 0;
+        // 3v3: the Infernus card's own attacks get it all; its allies' attacks get a share and don't heal
+        bool infernusAlly = attacker.IsTeam && attacker.infernusOwner != null && attacker.currentMember != null && attacker.currentMember != attacker.infernusOwner;
+        float infernus = attacker.infernusPercent * (infernusAlly ? attacker.infernusAllyShare : 1f);
+        int trueDamage = infernus > 0f ? Mathf.RoundToInt(damage * infernus) : 0;
         float reductionScale = 1f - Mathf.Clamp01(attacker.reductionPierce);
         bool wasFull = attacker.fullScale;
         attacker.fullScale = true; // the hit is already team-scaled: its true part and its healing aren't cut again
+        defender.bypassDefenses = thiefHit;
         int dealt = defender.TakeDamage(Mathf.Max(1, damage - trueDamage), isCrit ? DamageKind.Critical : DamageKind.Normal, reductionScale);
         if (trueDamage > 0 && defender.IsAlive)
         {
             int td = defender.TakeTrueDamage(trueDamage, DamageKind.True);
             dealt += td;
-            if (attacker.infernusHeal > 0f) attacker.Heal(Mathf.RoundToInt(td * attacker.infernusHeal));
+            if (attacker.infernusHeal > 0f && !infernusAlly) attacker.Heal(Mathf.RoundToInt(td * attacker.infernusHeal));
         }
         attacker.fullScale = wasFull;
+        defender.bypassDefenses = false;
         attacker.lastDamageDealt = dealt;
         attacker.lastAttackWasCrit = isCrit;
+        if (thiefHit && defender.shield > 0 && attacker.IsAlive)
+        {
+            int stolen = defender.shield;
+            defender.shield = 0; defender.shieldTurns = 0; defender.shieldBurst = 0;
+            attacker.shield += stolen;
+            BattleLog.Status(attacker, $"<color=#FFD54F>[Knight] {attacker.ActorName} steals a {stolen} barrier!</color>");
+        }
+        else if (thiefMate && dealt > 0 && defender.IsAlive && attacker.thiefShieldShare > 0f)
+        {
+            int gift = Mathf.Max(1, Mathf.RoundToInt(dealt * attacker.thiefShieldShare));
+            defender.shield += gift;
+            BattleLog.Status(defender, $"<color=#FFD54F>[Knight] {defender.DisplayName} gets a {gift} barrier (bait for the knight)</color>");
+        }
         if (enduranceBlocked > 0 && attacker.IsAlive) attacker.ShatterHeal(enduranceBlocked); // Shatter Shield: what Endurance stopped
 
         if (reflect > 0 && attacker.IsAlive)
@@ -705,6 +858,17 @@ public class BattleEngine
                 attacker.TakeTrueDamage(reflect, DamageKind.Reflect);
             }
         }
+
+        // Werewolf: the empowered attack heals ALLIES
+        if (drain > 0f && dealt > 0 && attacker.IsAlive)
+        {
+            attacker.fullScale = true;
+            attacker.Heal(Mathf.Max(1, Mathf.RoundToInt(dealt * drain)));
+            attacker.fullScale = wasFull;
+        }
+
+        // Elemental Reaction: the hit leaves an element mark (a different one reacts)
+        if (attacker.reaction != null && !opt.skillHit && defender.IsAlive) ElementalReaction.Mark(attacker, defender);
 
         // Lifesteal (Blood Surge / Bloodthirster / Guts / Blood Pact)
         int lifesteal = attacker.ActingLifesteal;
@@ -756,6 +920,11 @@ public class BattleEngine
 
     void AfterAnyAttack(CardRuntime attacker, CardRuntime defender)
     {
+        if (CurrentAttack == null || !CurrentAttack.skillHit)
+        {
+            LunarCycle.AfterAttack(this, attacker); // a Lunar Phase card's attack moves the moon
+            Song.OnNormalAttack(this, attacker);     // Song of Swiftness, Perfect Rhythm (1v1)
+        }
         foreach (var card in new[] { Player, Enemy })
         {
             if (!card.IsAlive || card.opponent == null) continue;
@@ -798,6 +967,13 @@ public class BattleEngine
 
     void Finish(BattleState state, string message)
     {
+        // Final Countdown: a draw counts as a win for its side (both sides with it: still a draw)
+        if (state == BattleState.Draw && Player.finalCountdown != Enemy.finalCountdown)
+        {
+            var w = Player.finalCountdown ? Player : Enemy;
+            state = Player.finalCountdown ? BattleState.PlayerWon : BattleState.EnemyWon;
+            message = $"{message} - Final Countdown: {w.DisplayName} wins the draw!";
+        }
         State = state;
         var e = Emit(BattleEventType.BattleEnd, null, null);
         e.text = $"<b>{message}</b>";
@@ -882,6 +1058,16 @@ public class BattleEngine
                 finally { ChaoticHealing = was; }
             }
         }
+        foreach (var bn in bounces) // Backfire: stat drops sent back to the card that caused them
+        {
+            if (bn.to == null || !bn.to.IsAlive) continue;
+            bn.to.attack += bn.atk; bn.to.bonusAttack += bn.bonusAtk;
+            bn.to.defense += bn.def; bn.to.bonusDefense += bn.bonusDef;
+            bn.to.speed += bn.spd;
+            bn.to.maxHealth = Mathf.Max(1, bn.to.maxHealth + bn.hp);
+            if (bn.to.health > bn.to.maxHealth) bn.to.health = bn.to.maxHealth;
+        }
+        bounces.Clear();
         foreach (var s in swallowed)
         {
             if (s.to == null || !s.to.IsAlive || s.atk + s.def + s.spd + s.hp <= 0) continue;
@@ -899,6 +1085,10 @@ public class BattleEngine
         }
     }
 
+    /// <summary>Backfire: stat drops bounced back to the card that caused them (applied after both cards' rules).</summary>
+    struct Bounce { public CardRuntime to; public int atk, bonusAtk, def, bonusDef, spd, hp; }
+    readonly List<Bounce> bounces = new List<Bounce>();
+
     void ApplyStatRules(CardRuntime card, StatSnap before, CardRuntime source, List<Swallowed> swallowed)
     {
         int dAtk = card.attack - before.atk, dBonusAtk = card.bonusAttack - before.bonusAtk;
@@ -908,14 +1098,23 @@ public class BattleEngine
 
         // Debuff protection: stat drops caused by the enemy
         bool anyDrop = dAtk < 0 || dBonusAtk < 0 || dDef < 0 || dBonusDef < 0 || dSpd < 0 || dHp < 0;
-        if (anyDrop && source != card && card.ResistsDebuff())
+        if (anyDrop && source != null && source != card && source == card.opponent && card.backfire && !source.backfire && source.IsAlive)
+        {
+            bounces.Add(new Bounce { to = source, atk = Mathf.Min(0, dAtk), bonusAtk = Mathf.Min(0, dBonusAtk), def = Mathf.Min(0, dDef),
+                                     bonusDef = Mathf.Min(0, dBonusDef), spd = Mathf.Min(0, dSpd), hp = Mathf.Min(0, dHp) });
+            if (dAtk < 0) dAtk = 0; if (dBonusAtk < 0) dBonusAtk = 0; if (dDef < 0) dDef = 0;
+            if (dBonusDef < 0) dBonusDef = 0; if (dSpd < 0) dSpd = 0; if (dHp < 0) dHp = 0;
+            BattleLog.Status(card, $"<color=#FF7043>[Backfire] {card.DisplayName} sends the stat drop back to {source.DisplayName}!</color>");
+        }
+        else if (anyDrop && source != card && card.ResistsDebuff())
         {
             if (dAtk < 0) dAtk = 0; if (dBonusAtk < 0) dBonusAtk = 0; if (dDef < 0) dDef = 0;
             if (dBonusDef < 0) dBonusDef = 0; if (dSpd < 0) dSpd = 0; if (dHp < 0) dHp = 0;
         }
 
         bool chaotic = Player.HasTalent<Chaotic>() || Enemy.HasTalent<Chaotic>();
-        if (chaotic) Chaotic.QueueHeal(Player, Enemy, dAtk, dBonusAtk, dDef, dBonusDef, dSpd, dHp);
+        int sn = card.StatN; // 3v3 ATK / DEF are averages: heal from their summed points, as before
+        if (chaotic) Chaotic.QueueHeal(Player, Enemy, dAtk * sn, dBonusAtk * sn, dDef * sn, dBonusDef * sn, dSpd, dHp);
         if (chaotic) { dAtk = -dAtk; dBonusAtk = -dBonusAtk; dDef = -dDef; dBonusDef = -dBonusDef; dSpd = -dSpd; dHp = -dHp; }
         // Blackhole: the enemy's gains are swallowed (part of them goes to the Blackhole card), the owner keeps half of its own
         float kept = Blackhole.GainKept(card);
@@ -969,6 +1168,9 @@ public class BattleEngine
                 BattleLog.Status(other, $"<color=#7986CB>[Doppelganger] {other.DisplayName} copies {cp * 100f:0}% of the gain</color>");
             }
         }
+        // Harmony: stat changes add Notes to the Song
+        Song.OnStatChange(card, dAtk > 0 || dBonusAtk > 0 || dDef > 0 || dBonusDef > 0 || dSpd > 0 || dHp > 0,
+                                dAtk < 0 || dBonusAtk < 0 || dDef < 0 || dBonusDef < 0 || dSpd < 0 || dHp < 0);
         _ = wasHealth;
     }
 
@@ -991,7 +1193,10 @@ public class BattleEngine
             enemyMana = Enemy.mana,
             enemyMaxMana = Enemy.maxMana,
             playerShield = Player.shield,
-            enemyShield = Enemy.shield
+            enemyShield = Enemy.shield,
+            moonStep = Player.moonSeen,
+            playerNotes = Player.notes,
+            enemyNotes = Enemy.notes
         };
         Events.Add(e);
         return e;
@@ -1043,9 +1248,10 @@ public static class DamageCalculator
     /// <summary>Normal attack damage with the crit already decided.</summary>
     public static int NormalAttack(CardRuntime attacker, CardRuntime defender, bool isCrit)
     {
-        float baseAtk = Mathf.Max(1, attacker.baseAttack);
-        float currentAtk = attacker.TotalAttack * (1f + attacker.momentumPerStack * attacker.momentumStacks); // Momentum
-        float def = Mathf.Max(1f, defender.TotalDefense * (1f - Mathf.Clamp01(attacker.defIgnore)));        // Piercing Edge
+        // 3v3 ATK / DEF are averages (Dec 2026): x card count gives the totals the formula and the team scale were tuned for
+        float baseAtk = Mathf.Max(1, attacker.baseAttack) * attacker.StatN;
+        float currentAtk = attacker.TotalAttack * attacker.StatN * (1f + attacker.momentumPerStack * attacker.momentumStacks); // Momentum
+        float def = Mathf.Max(1f, defender.TotalDefense * defender.StatN * (1f - Mathf.Clamp01(attacker.defIgnore)));        // Piercing Edge
 
         float damage = (AtkCoefficient * baseAtk * currentAtk + FlatConstant) / (DefCoefficient * def);
         damage *= ElementMul(attacker, defender);
@@ -1082,11 +1288,33 @@ public static class DamageCalculator
         if (defender.IsTeam)
         {
             float sum = 0f;
-            foreach (var m in defender.members) sum += ElementSystem.GetElementMultiplier(atk, m.element);
+            foreach (var m in defender.members)
+            {
+                float v = ElementSystem.GetElementMultiplier(atk, m.element);
+                sum += m.ignoreWeakness ? Mathf.Min(1f, v) : v; // a weather card can't be hit super-effectively
+            }
             return sum / defender.members.Count;
         }
         float mul = ElementSystem.GetElementMultiplier(atk, defender.element);
-        if (mul > 1.01f && attacker.harmonyElementBonus > 0f) mul += attacker.harmonyElementBonus; // Harmony (1v1)
+        if (defender.ignoreWeakness) mul = Mathf.Min(1f, mul);
+        if (mul > 1.01f && attacker.harmonyElementBonus > 0f) mul += attacker.harmonyElementBonus + attacker.harmonyPerNote * attacker.notes; // Harmony (1v1), +per Note
         return mul;
+    }
+
+    /// <summary>Element bonus of talent damage from a given element (Requiem: the marking card's element), like <see cref="ElementMul"/>.</summary>
+    public static float ElementMulFrom(CardElement atk, CardRuntime defender)
+    {
+        if (defender.IsTeam)
+        {
+            float sum = 0f;
+            foreach (var m in defender.members)
+            {
+                float v = ElementSystem.GetElementMultiplier(atk, m.element);
+                sum += m.ignoreWeakness ? Mathf.Min(1f, v) : v;
+            }
+            return sum / Mathf.Max(1, defender.members.Count);
+        }
+        float mul = ElementSystem.GetElementMultiplier(atk, defender.element);
+        return defender.ignoreWeakness ? Mathf.Min(1f, mul) : mul;
     }
 }

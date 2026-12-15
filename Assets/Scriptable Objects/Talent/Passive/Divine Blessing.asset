@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DivineBlessing
   talentName: Divine Blessing
   autoDescription: 1
-  description: 'Start the battle blessed: +30% (Max 36%) ATK and +30% (Max 36%) DEF
-    for your first 5 turns.'
+  description: 'ALLIES start blessed: +30% (Max 36%) ATK and +30% (Max 36%) DEF for
+    5 turns.'
   atkBonus: 30
   defBonus: 30
   duration: 5

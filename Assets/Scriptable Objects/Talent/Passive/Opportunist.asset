@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Opportunist
   talentName: Opportunist
   autoDescription: 1
-  description: Whenever the enemy skips a turn (Stun, Freeze, Sleep), misses, or
-    has an attack evaded, strike at once for 60% (Max 72%) of a normal attack and
-    gain 10 Mana. The free strike can't be countered and doesn't trigger another
-    free strike.
+  description: Whenever the enemy skips a turn, misses or is evaded, THIS CARD strikes
+    at once for 60% (Max 72%) of a normal attack (can't crit or be countered) and
+    ALLIES gain 10 Mana.
   strikePercent: 0.6
   manaGain: 10

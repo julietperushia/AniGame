@@ -7,7 +7,8 @@ public class BreakerDEF : ActiveTalent
     public int defReduction = 20;
 
     public override string DefaultName => "Breaker DEF";
-    public override string DefaultDescription => $"Lower the enemy's DEF by {Pct(defReduction)} of its base DEF. Every cast stacks.";
+    public override string DefaultDescription =>
+        $"Lower the enemy's DEF by {Pct(defReduction)} of its base DEF. Stacks.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

@@ -12,8 +12,8 @@ public class OverloadDEF : PassiveTalent
 
     public override string DefaultName => "Overload DEF";
     public override string DefaultDescription =>
-        $"When the battle starts, raise your DEF by {Pct(startBonus)} of your base DEF. At the start of each of your turns it drops by {decayPerTurn}% of your base DEF, " +
-        (floorPercent > 0 ? $"and keeps dropping below base until it reaches {floorPercent}% of your base DEF." : "and it keeps dropping below base: the longer the battle, the lower it gets.");
+        $"ALLIES start with +{Pct(startBonus)} of base DEF. It drops by {decayPerTurn}% of base DEF each turn " +
+        (floorPercent > 0 ? $"until it reaches {floorPercent}% of base DEF." : "and keeps falling below base.");
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

@@ -11,7 +11,8 @@ public class DivineBlessing : PassiveTalent
     public int duration = 5;
 
     public override string DefaultName => "Divine Blessing";
-    public override string DefaultDescription => $"Start the battle blessed: +{Pct(atkBonus)} ATK and +{Pct(defBonus)} DEF for your first {N(duration, "turn")}.";
+    public override string DefaultDescription =>
+        $"ALLIES start blessed: +{Pct(atkBonus)} ATK and +{Pct(defBonus)} DEF for {N(duration, "turn")}.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

@@ -17,10 +17,9 @@ public class CelestialBlessing : ActiveTalent
 
     public override string DefaultName => "Celestial Blessing";
     public override string DefaultDescription =>
-        $"Raise your max Mana by {maxManaIncrease} (up to {maxManaLimit}; not while silenced) and your Mana Regeneration by {Pct(manaRegenBonus)}, " +
-        $"then heal HP equal to {Mul(healPerMaxMana)} your max Mana. " +
-        (needsFullBar ? "In 1v1 a bigger Mana bar means each cast takes longer but heals more."
-                      : $"It fires again every time you have {manaCost} Mana: the bigger bar stores extra Mana and makes each heal bigger.");
+        $"Raise ALLIES' max Mana by {maxManaIncrease} (up to {maxManaLimit}, not while silenced) and Mana Regeneration by {Pct(manaRegenBonus)}, " +
+        $"then heal ALLIES {Mul(healPerMaxMana)} their max Mana as HP. " +
+        (needsFullBar ? "1v1: a bigger Mana bar means slower but bigger heals." : $"Fires every time ALLIES have {manaCost} Mana.");
 
     /// <summary>1v1: the cost stays at the talent's own Mana cost instead of growing with the bar it enlarges.</summary>
     public override int GetManaCost(CardRuntime self) => needsFullBar ? base.GetManaCost(self) : Mathf.Max(1, manaCost);

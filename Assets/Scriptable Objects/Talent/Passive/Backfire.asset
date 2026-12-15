@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d16af46b1d5e24e9940141f46580a4, type: 3}
+  m_Name: Backfire
+  m_EditorClassIdentifier: Assembly-CSharp::Backfire
+  talentName: Backfire
+  autoDescription: 1
+  description: Every debuff the enemy gives ALLIES (stat drops too) lands on the
+    enemy instead.

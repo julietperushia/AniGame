@@ -107,8 +107,10 @@ public static class TeamSimulator
         return db == null ? new List<Talent>() : db.talents.Where(t => t != null).OrderBy(t => t.DisplayName).ToList();
     }
 
-    public static List<Talent> Actives() => AllTalents().Where(t => t.IsActive).ToList();
-    public static List<Talent> Passives() => AllTalents().Where(t => !t.IsActive).ToList();
+    /// <summary>Talents a random card can get (without the reroll-only ones, Aura Farming).</summary>
+    public static List<Talent> RandomPool() => AllTalents().Where(Talent.InRandomPools).ToList();
+    public static List<Talent> Actives() => RandomPool().Where(t => t.IsActive).ToList();
+    public static List<Talent> Passives() => RandomPool().Where(t => !t.IsActive).ToList();
 
     static List<string> characterNames;
 
@@ -204,7 +206,7 @@ public static class TeamSimulator
         GameRules.TeamAttackScaleOverride = s.attackScale > 0f ? s.attackScale : -1f;
         report.hpMultiplier = GameRules.HpMultiplier;
         report.attackScale = GameRules.TeamAttackScale;
-        var all = AllTalents();
+        var all = RandomPool();
         var actives = all.Where(t => t.IsActive).ToList();
         var passives = all.Where(t => !t.IsActive).ToList();
         var rng = new System.Random(s.seed);

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8a5f3abc30169e49aadd4d72993d84e, type: 3}
+  m_Name: Requiem
+  m_EditorClassIdentifier: Assembly-CSharp::Requiem
+  talentName: Requiem
+  autoDescription: 1
+  description: 'THIS CARD is in SONG & CHORUS series. (Song & Chorus talents consume
+    the Notes of the Song to increase their effect.) Mark the enemy with Requiem
+    for 3 turns: whenever it takes damage, it takes extra elemental damage equal
+    to 5% (Max 6%) of THIS CARD''s ATK. Consumes all Notes: +1% of ATK for each.
+    Whenever an ALLY takes damage, add 1 Note to the Song.'
+  manaCost: 100
+  turns: 3
+  atkPercent: 0.05
+  perNote: 0.01
+  notesPerAllyHit: 1

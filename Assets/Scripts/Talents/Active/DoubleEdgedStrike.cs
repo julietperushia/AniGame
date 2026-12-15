@@ -10,11 +10,11 @@ public class DoubleEdgedStrike : ActiveTalent
 
     public override string DefaultName => "Double Edged Strike";
     public override string DefaultDescription =>
-        $"Deal damage of your element equal to {PctF(atkPercent)} of your ATK. You take 1/{Mathf.Max(1, recoilDivisor)} of the damage dealt as recoil (true damage). Element advantage applies.";
+        $"Deal {PctF(atkPercent)} of YOUR ATK as elemental damage. ALLIES take 1/{Mathf.Max(1, recoilDivisor)} of it as recoil.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
-        int damage = DamageCalculator.WithElement(DamageCalculator.FromStat(self.TotalAttack, Scaled(atkPercent, self)), self, enemy);
+        int damage = DamageCalculator.WithElement(DamageCalculator.FromStat(self.SumAttack, Scaled(atkPercent, self)), self, enemy);
         int dealt = enemy.TakeDamage(damage, DamageKind.Skill);
         self.lastDamageDealt = dealt;
         int recoil = Mathf.Max(1, dealt / Mathf.Max(1, recoilDivisor));

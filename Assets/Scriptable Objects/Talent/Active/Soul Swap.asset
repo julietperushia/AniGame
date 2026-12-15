@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoulSwap
   talentName: Soul Swap
   autoDescription: 1
-  description: 'If your HP% is lower than the enemy''s, swap HP% with it (you get
-    its HP%, it gets yours). Usable once per battle. Your Mana bar grows to 225 at
-    the start of the battle so you can pay for it. Mana cost: 225.'
+  description: 'If YOUR TEAM''s HP% is lower than the enemy''s, swap HP% with it.
+    Once per battle. ALLIES'' Mana bar grows to 225 so THIS CARD can pay for it.
+    Mana cost: 225.'
   manaCost: 225
   usesPerBattle: 1
   dataVersion: 1

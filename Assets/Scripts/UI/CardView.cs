@@ -255,6 +255,7 @@ public class CardView : MonoBehaviour
         string status = Runtime.StatusSummary();
         statusText.text = combat + "\n" + (string.IsNullOrEmpty(status) ? "<color=#5A6475>No effects</color>" : status);
         RefreshStatusIcons(Runtime);
+        if (hpBar != null) hpBar.SetMarkers(Runtime.mechaParts, Runtime.mechaBroken); // Mecha Suit's part lines
     }
 
     // ---------------------------------------------------------------- battle buff / debuff icons
@@ -277,6 +278,44 @@ public class CardView : MonoBehaviour
     static readonly System.Collections.Generic.Dictionary<string, Sprite> statusSprites = new System.Collections.Generic.Dictionary<string, Sprite>();
 
     const int MaxStatusIcons = 12;
+
+    /// <summary>Talent series chips (Dec 2026): the Song's Notes, the moon, Werewolf's Blood, Pawn / Queen and the King's piece.</summary>
+    static void SeriesChips(CardRuntime rt, System.Action<bool, string, string, string, string, bool> addT)
+    {
+        bool song = false, lunar = false;
+        foreach (var t in rt.talents)
+        {
+            if (t == null) continue;
+            if (t.Series == TalentSeries.SongAndChorus) song = true;
+            if (t.Series == TalentSeries.LunarPhase) lunar = true;
+        }
+        addT(song || rt.notes > 0, "Perfect Rhythm", "NOT", rt.notes.ToString(),
+             $"<b><color=#F48FB1>Song: {rt.notes} Note{(rt.notes == 1 ? "" : "s")}</color></b>\nSong & Chorus talents add Notes and consume them to grow their effect.", false);
+        if (lunar && rt.moonSeen >= 0)
+        {
+            var phase = LunarCycle.PhaseOf(rt.moonSeen);
+            addT(true, "Moon Priestess", phase == MoonPhase.FullMoon ? "FUL" : phase == MoonPhase.NewMoon ? "NEW" : "CRS", "",
+                 $"<b><color=#B39DDB>{LunarCycle.Name(phase)}</color></b>\nThe moon moves one step every time a Lunar Phase card attacks: NEW MOON, CRESCENT, FULL MOON, CRESCENT...", false);
+        }
+        foreach (var t in rt.talents)
+        {
+            if (t is Werewolf w)
+            {
+                int b = w.Blood(rt), f = w.Frenzy(rt);
+                addT(b + f > 0, "Werewolf", "WLF", f > 0 ? $"{f}!" : $"x{b}",
+                     $"<b><color=#A1887F>Werewolf</color></b>\n{b} Blood stack{(b == 1 ? "" : "s")} waiting for FULL MOON, {f} empowered attack{(f == 1 ? "" : "s")} ready.", false);
+            }
+            else if (t is King k)
+            {
+                int p = k.PieceOf(rt);
+                string[] names = { "", "ROOK", "BISHOP", "KNIGHT", "CASTLED" };
+                addT(p > 0, "King", p >= 1 && p <= 3 ? names[p].Substring(0, 3) : "CST", "",
+                     $"<b><color=#FFD54F>King: {names[Mathf.Clamp(p, 0, 4)]}</color></b>\n" + (p == 4 ? "Keeps the Rook, the Bishop and the Knight for good." : "Holds this piece until its next cast."), false);
+            }
+        }
+        addT(rt.pawnCut > 0f || rt.pawnBarrier > 0f, "Pawn", "PWN", "", "<b><color=#BCAAA4>Pawn</color></b>\nDeals less damage but gets a barrier from what it deals, until it promotes.", false);
+        addT(rt.hasQueen, "Pawn", "QUE", "", "<b><color=#FFD54F>Queen</color></b>\nA Pawn of this side promoted.", false);
+    }
     static readonly Color DebuffRing = new Color(0.62f, 0.12f, 0.18f, 0.95f);
     static readonly Color BuffRing = new Color(0.12f, 0.5f, 0.28f, 0.95f);
 
@@ -292,12 +331,28 @@ public class CardView : MonoBehaviour
         return s;
     }
 
+    /// <summary>Battle (Dec 2026): the buff / debuff pictures go to this area at the side of the screen instead of the card's art
+    /// (1v1: beside the card, 3v3: under the team's bars). The area's own GridLayoutGroup lays them out.</summary>
+    public void SetStatusArea(RectTransform area)
+    {
+        if (area == null || statusRow == area) return;
+        foreach (var s in statusIcons) if (s.ring != null) Destroy(s.ring.gameObject);
+        statusIcons.Clear();
+        if (statusRow != null && statusRow.parent == artBackground?.transform) Destroy(statusRow.gameObject);
+        statusRow = area;
+    }
+
+    /// <summary>3v3: the team's buffs and debuffs are shown once, by another card's area.</summary>
+    [System.NonSerialized] public bool statusIconsHidden;
+
     void EnsureStatusUi()
     {
-        if (statusRow != null || artBackground == null) return;
+        if (artBackground == null) return;
+        if (statusTint != null && statusRow != null) return;
         var theme = UITheme.Instance;
         int artIndex = art != null ? art.transform.GetSiblingIndex() : 0;
 
+        if (statusTint != null) { if (statusRow == null) BuildStatusRow(); return; }
         statusTint = UIFactory.CreateImage(artBackground.transform, "StatusTint", Color.clear);
         UIFactory.Stretch(statusTint.rectTransform, 4, 4, 4, 4);
         statusTint.transform.SetSiblingIndex(artIndex + 1);
@@ -308,7 +363,11 @@ public class CardView : MonoBehaviour
         silenceLock.transform.SetSiblingIndex(artIndex + 2);
         UIFactory.AddOutline(silenceLock, new Color(0.15f, 0f, 0.25f, 0.9f), 3f);
         silenceLock.gameObject.SetActive(false);
+        if (statusRow == null) BuildStatusRow();
+    }
 
+    void BuildStatusRow()
+    {
         statusRow = UIFactory.CreateRect("StatusIcons", artBackground.transform);
         UIFactory.Place(statusRow, new Vector2(0f, 0f), new Vector2(8f, 48f), new Vector2(272f, 88f));
         var grid = statusRow.gameObject.AddComponent<GridLayoutGroup>();
@@ -353,13 +412,14 @@ public class CardView : MonoBehaviour
         if (rt == null) { ClearStatusIcons(); return; }
         EnsureStatusUi();
         if (statusRow == null) return;
+        if (statusIconsHidden) { foreach (var s in statusIcons) s.ring.gameObject.SetActive(false); }
         var theme = UITheme.Instance;
         int n = 0;
         int pct(float f) => Mathf.RoundToInt(f * 100f);
 
         void Add(bool on, Sprite sprite, string shortName, string count, string tip, bool debuff)
         {
-            if (!on || n >= MaxStatusIcons) return;
+            if (!on || n >= MaxStatusIcons || statusIconsHidden) return;
             var s = GetStatusIcon(n++);
             s.ring.gameObject.SetActive(true);
             s.ring.color = debuff ? DebuffRing : BuffRing;
@@ -379,7 +439,7 @@ public class CardView : MonoBehaviour
             $"<b><color=#C78BFF>No Mana Regeneration</color></b>\nGains no Mana from Mana Regeneration ({rt.manaBlockTurns} turn{(rt.manaBlockTurns == 1 ? "" : "s")} left). Mana from being hit still counts.", true);
         AddT(rt.isStunned, "Paralysis", "STN", "", "<b><color=#FFE14D>Stunned</color></b>\nSkips its next turn.", true);
         AddT(rt.frozen, "Frostbite", "FRZ", "", "<b><color=#81D4FA>Frozen</color></b>\nSkips its next turn and can't evade until then.", true);
-        AddT(rt.sleepTurns > 0, "Sleep", "SLP", rt.sleepTurns.ToString(),
+        AddT(rt.sleepTurns > 0, "Lullaby", "SLP", rt.sleepTurns.ToString(),
             $"<b><color=#9FA8DA>Asleep</color></b>\nSkips its next {rt.sleepTurns} turn{(rt.sleepTurns == 1 ? "" : "s")} and can't evade. Attacks don't wake it, but normal attacks on it deal {pct(rt.sleepDamageCut)}% less.", true);
         AddT(rt.burnStacks > 0, "Blaze", "BRN", $"x{rt.burnStacks}",
             $"<b><color=#FF8A3D>Burning x{rt.burnStacks}</color></b>\nTakes {rt.burnPercent * rt.burnStacks * 100f:0.#}% of its max HP as true damage each turn. Healing received -{pct(rt.healingReduction)}%. {StatusEffects.BurnMissChance(rt)}% chance the next tick misses and puts out every stack.", true);
@@ -398,6 +458,10 @@ public class CardView : MonoBehaviour
             $"<b><color=#64FFDA>Marked</color></b>\nCan't evade the enemy's attacks and skills; its normal attacks get +{rt.markCritBonus}% crit ({rt.markedTurns} turn{(rt.markedTurns == 1 ? "" : "s")} left).", true);
         AddT(rt.bleedStacks > 0, "Hemorrhage", "BLE", $"x{rt.bleedStacks}",
             $"<b><color=#E53935>Bleeding x{rt.bleedStacks}</color></b>\nEach normal attack it makes opens a stack: {rt.bleedPercent * 100f:0.#}% of its max HP as true damage.", true);
+        AddT(rt.hasMark, "Elemental Reaction", ElementSystem.ShortName(rt.mark), "",
+            $"<b><color=#4DD0E1>{ElementSystem.DisplayName(rt.mark)} mark</color></b>\nAn attack that leaves a different element mark makes it react (Elemental Reaction).", true);
+        AddT(rt.requiemTurns > 0, "Requiem", "REQ", rt.requiemTurns.ToString(),
+            $"<b><color=#9575CD>Requiem</color></b>\nEvery time it takes damage it takes {rt.requiemPercent * 100f:0.#}% of the marking card's ATK as extra elemental damage ({rt.requiemTurns} turn{(rt.requiemTurns == 1 ? "" : "s")} left).", true);
 
         // ---- buffs (green)
         AddT(rt.shield > 0, "Burst Barrier", "SHD", rt.shieldTurns > 0 ? rt.shieldTurns.ToString() : "",
@@ -417,14 +481,16 @@ public class CardView : MonoBehaviour
             (rt.lifestealTurns > 0 ? $" ({rt.lifestealTimed}% of it for {rt.lifestealTurns} more turn{(rt.lifestealTurns == 1 ? "" : "s")})" : ""), false);
         AddT(rt.mirrorCoatTurns > 0, "Mirror Coat", "MIR", rt.mirrorCoatTurns.ToString(),
             $"<b><color=#80DEEA>Mirror Coat</color></b>\nSkill and true damage taken -{pct(rt.mirrorCoatCut)}%, {pct(rt.mirrorCoatReflect)}% of the blocked damage reflected ({rt.mirrorCoatTurns} turns left).", false);
-        AddT(rt.soulLinkTurns > 0, "Soul Link", "LNK", rt.soulLinkTurns.ToString(),
-            $"<b><color=#F48FB1>Soul Link</color></b>\n{pct(rt.soulLinkHeal)}% of its healing hurts the enemy; {pct(rt.soulLinkShare)}% of the damage it takes is passed on. Breaks if the enemy heals ({rt.soulLinkTurns} turns left).", false);
+        AddT(rt.soulLinkTurns > 0, "Death's Elegy", "ELG", rt.soulLinkTurns.ToString(),
+            $"<b><color=#F48FB1>Death's Elegy</color></b>\n{pct(rt.soulLinkHeal)}% of its healing hurts the enemy; {pct(rt.soulLinkShare)}% of the damage it takes is passed on. " +
+            (rt.soulLinkNoteCost > 0 ? $"Each enemy heal costs {rt.soulLinkNoteCost} Notes, or the link breaks" : "Breaks if the enemy heals") + $" ({rt.soulLinkTurns} turns left).", false);
         AddT(rt.critIgnoresEvasion, "Precision", "CRT", "", "<b><color=#FFB23D>Precision</color></b>\nIts critical hits can't be evaded.", false);
         AddT(rt.chargeStrikeReady, "Charge Strike", "CHG", "", $"<b><color=#FFB300>Charged</color></b>\nIts next normal attack deals {rt.chargeStrikeMultiplier:0.#}x damage." +
             (rt.chargeGuard > 0f ? $" Takes {pct(rt.chargeGuard)}% less damage until then." : ""), false);
         AddT(rt.chargeStored > 0, "Charge Attack", "STO", rt.chargeCount.ToString(), $"<b><color=#FFB300>Stored attacks: {rt.chargeCount}</color></b>\n{rt.chargeStored} damage waiting to be released.", false);
         AddT(rt.momentumStacks > 0, "Momentum", "MOM", $"x{rt.momentumStacks}",
             $"<b><color=#FF8A65>Momentum x{rt.momentumStacks}</color></b>\n+{rt.momentumPerStack * rt.momentumStacks * 100f:0.#}% attack damage.", false);
+        SeriesChips(rt, AddT);
 
         for (int i = n; i < statusIcons.Count; i++) statusIcons[i].ring.gameObject.SetActive(false);
 

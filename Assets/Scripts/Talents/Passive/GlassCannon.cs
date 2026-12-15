@@ -14,7 +14,7 @@ public class GlassCannon : PassiveTalent
 
     public override string DefaultName => "Glass Cannon";
     public override string DefaultDescription =>
-        $"Start the battle with -{P(defLoss)} DEF and -{P(hpLoss)} max HP, but +{PctF(atkGain)} ATK and +{Pct(critRateGain)} crit chance.";
+        $"ALLIES start with -{P(defLoss)} DEF and -{P(hpLoss)} max HP, but +{PctF(atkGain)} ATK and +{Pct(critRateGain)} crit chance.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

@@ -30,6 +30,8 @@ public class TeamBattleScreen : MonoBehaviour
     int bossGate;
     NpcInfo npc;              // a wandering NPC of the open world: free 3v3, no Hidden Location progress
     BattlePauseMenu pauseMenu;
+    SeriesHud seriesHud;                                   // Dec 2026: the moon in the middle, the Song Notes next to each team's HP
+    RectTransform playerStatusArea, enemyStatusArea;       // the team's buff / debuff pictures (yours on the left, the enemy's on the right)
     string BackScene => npc != null ? GameSession.Hub : bossMode ? SceneNames.Boss : SceneNames.HiddenLocation;
 
     float Speed => Speeds[Mathf.Clamp(speedIndex, 0, Speeds.Length - 1)] * 0.6f;
@@ -152,18 +154,25 @@ public class TeamBattleScreen : MonoBehaviour
         UIFactory.Place(orderText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -170), new Vector2(1800, 34));
         UIFactory.BestFit(orderText, 12);
 
-        playerHp = TeamBar("PlayerHP", new Vector2(-480, -220), UIFactory.HpColor, 20);
-        playerMana = TeamBar("PlayerMana", new Vector2(-480, -256), UIFactory.ManaColor, 15, 24);
-        enemyHp = TeamBar("EnemyHP", new Vector2(480, -220), UIFactory.HpColor, 20);
-        enemyMana = TeamBar("EnemyMana", new Vector2(480, -256), UIFactory.ManaColor, 15, 24);
+        playerHp = TeamBar("PlayerHP", new Vector2(-430, -220), UIFactory.HpColor, 20, 32, 720);
+        playerMana = TeamBar("PlayerMana", new Vector2(-430, -256), UIFactory.ManaColor, 15, 24, 720);
+        enemyHp = TeamBar("EnemyHP", new Vector2(430, -220), UIFactory.HpColor, 20, 32, 720);
+        enemyMana = TeamBar("EnemyMana", new Vector2(430, -256), UIFactory.ManaColor, 15, 24, 720);
+        var top = new Vector2(0.5f, 1f);
+        seriesHud = SeriesHud.Build(root, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), 110f,
+                                    top, new Vector2(-870f, -248f), new Vector2(870f, -248f), new Vector2(140f, 72f));
+        playerStatusArea = SideStatusArea.Build(root, "PlayerStatusIcons", top, new Vector2(-430, -300), new Vector2(720, 46), true, false, 44f, 1);
+        enemyStatusArea = SideStatusArea.Build(root, "EnemyStatusIcons", top, new Vector2(430, -300), new Vector2(720, 46), false, false, 44f, 1);
         var pl = UIFactory.CreateText(root, "PlayerLabel", "YOUR TEAM", 24, new Color(0.55f, 0.85f, 1f), TextAnchor.MiddleLeft, FontStyle.Bold);
-        UIFactory.Place(pl.rectTransform, new Vector2(0.5f, 1f), new Vector2(-480, -188), new Vector2(820, 30));
+        UIFactory.Place(pl.rectTransform, new Vector2(0.5f, 1f), new Vector2(-380, -188), new Vector2(820, 30)); // starts over the bars (the Notes sit left of them)
         var el = UIFactory.CreateText(root, "EnemyLabel", bossMode ? "BOSS" : "ENEMY TEAM", 24, new Color(1f, 0.6f, 0.6f), TextAnchor.MiddleRight, FontStyle.Bold);
-        UIFactory.Place(el.rectTransform, new Vector2(0.5f, 1f), new Vector2(480, -188), new Vector2(820, 30));
+        UIFactory.Place(el.rectTransform, new Vector2(0.5f, 1f), new Vector2(380, -188), new Vector2(820, 30));
         playerStatus = UIFactory.CreateText(root, "PlayerStatus", "", 16, UIFactory.TextMain, TextAnchor.MiddleLeft);
         UIFactory.Place(playerStatus.rectTransform, new Vector2(0.5f, 1f), new Vector2(-480, -288), new Vector2(820, 28));
         enemyStatus = UIFactory.CreateText(root, "EnemyStatus", "", 16, UIFactory.TextMain, TextAnchor.MiddleRight);
         UIFactory.Place(enemyStatus.rectTransform, new Vector2(0.5f, 1f), new Vector2(480, -288), new Vector2(820, 28));
+        playerStatus.gameObject.SetActive(false); // Dec 2026: the pictures in the status areas replace this text
+        enemyStatus.gameObject.SetActive(false);
 
         var logBox = UIFactory.CreatePanel(root, "LogBox", new Color(0.03f, 0.03f, 0.07f, 0.85f), true);
         UIFactory.Place(logBox.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 16), new Vector2(1860, 200));
@@ -181,10 +190,10 @@ public class TeamBattleScreen : MonoBehaviour
         UIFactory.Stretch(fxLayer);
     }
 
-    StatBar TeamBar(string name, Vector2 pos, Color color, int labelSize, float height = 32)
+    StatBar TeamBar(string name, Vector2 pos, Color color, int labelSize, float height = 32, float width = 820)
     {
         var b = StatBar.Build(root, name, color, labelSize);
-        UIFactory.Place((RectTransform)b.transform, new Vector2(0.5f, 1f), pos, new Vector2(820, height));
+        UIFactory.Place((RectTransform)b.transform, new Vector2(0.5f, 1f), pos, new Vector2(width, height));
         return b;
     }
 
@@ -203,6 +212,9 @@ public class TeamBattleScreen : MonoBehaviour
             view.ShowMember(m, team);
             if (view.hpBar != null) view.hpBar.gameObject.SetActive(false);   // HP and mana are the team's: shown above
             if (view.manaBar != null) view.manaBar.gameObject.SetActive(false);
+            // the team's buffs and debuffs are shown once, at its side of the screen (first card's area)
+            if (i == 0) view.SetStatusArea(isPlayer ? playerStatusArea : enemyStatusArea);
+            else view.statusIconsHidden = true;
             view.idle = true;
             list.Add(view);
             views[m] = view;
@@ -262,9 +274,12 @@ public class TeamBattleScreen : MonoBehaviour
     IEnumerator RunBattle()
     {
         SetupPause();
+        float auraMul = AuraFarming.RewardMultiplier(player); // Aura Farming: +50% rewards in 3v3
         var engine = new BattleEngine(player, enemy, System.Environment.TickCount);
+        if (seriesHud != null) seriesHud.Setup(player, enemy);
         engine.Begin();
         ApplySnapshot(engine.Events.Count > 0 ? engine.Events[0] : null);
+        RefreshTeams();
         int processed = 0, guard = 0;
         while (guard++ < 20000)
         {
@@ -286,20 +301,20 @@ public class TeamBattleScreen : MonoBehaviour
         if (victory && bossMode)
         {
             foreach (var v in playerViews) v.Victory();
-            var rewards = PlayerProfile.ApplyBossVictory(bossGate, testFight);
+            var rewards = PlayerProfile.ApplyBossVictory(bossGate, testFight, auraMul);
             var gate = BossConfig.Current.Gate(bossGate);
             ShowResult(true, $"You defeated {(gate != null ? gate.name : "the boss")} (gate {bossGate}) in {engine.Round} rounds.", rewards, false);
         }
         else if (victory && npc != null)
         {
             foreach (var v in playerViews) v.Victory();
-            var rewards = PlayerProfile.ApplyNpcVictory(npc);
+            var rewards = PlayerProfile.ApplyNpcVictory(npc, auraMul);
             ShowResult(true, $"You beat {npc.name} in {engine.Round} rounds.", rewards, false);
         }
         else if (victory)
         {
             foreach (var v in playerViews) v.Victory();
-            var rewards = PlayerProfile.ApplyHiddenVictory(location, floor);
+            var rewards = PlayerProfile.ApplyHiddenVictory(location, floor, auraMul);
             ShowResult(true, $"You beat Hidden {(Endless.IsEndlessHidden(location) ? $"ENDLESS {Endless.HiddenNumber(location)}" : $"LOC {location}")} floor {floor} in {engine.Round} rounds.", rewards, false);
         }
         else if (bossMode)
@@ -337,12 +352,15 @@ public class TeamBattleScreen : MonoBehaviour
         float p = e.playerMaxHp > 0 ? (float)e.playerHp / e.playerMaxHp : 0f, q = e.enemyMaxHp > 0 ? (float)e.enemyHp / e.enemyMaxHp : 0f;
         playerHp.SetColor(p > 0.5f ? UIFactory.HpColor : p > 0.25f ? new Color(1f, 0.8f, 0.25f) : UIFactory.Bad);
         enemyHp.SetColor(q > 0.5f ? UIFactory.HpColor : q > 0.25f ? new Color(1f, 0.8f, 0.25f) : UIFactory.Bad);
+        if (seriesHud != null) seriesHud.Apply(e, skipping);
     }
 
     void RefreshTeams()
     {
         foreach (var v in playerViews) v.RefreshLive();
         foreach (var v in enemyViews) v.RefreshLive();
+        playerHp.SetMarkers(player.mechaParts, player.mechaBroken); // Mecha Suit's part lines
+        enemyHp.SetMarkers(enemy.mechaParts, enemy.mechaBroken);
         string ps = player.StatusSummary(), es = enemy.StatusSummary();
         playerStatus.text = string.IsNullOrEmpty(ps) ? "" : ps;
         enemyStatus.text = string.IsNullOrEmpty(es) ? "" : es;

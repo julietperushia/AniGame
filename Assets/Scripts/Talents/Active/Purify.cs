@@ -18,15 +18,16 @@ public class Purify : ActiveTalent
 
     public override string DefaultName => "Purify";
     public override string DefaultDescription =>
-        "Remove every Burn, Poison, Bleed, mark, Stun, Freeze, Sleep, Blind, Hypnotize, Silence, Mana Regeneration stop and stat drop on you, " +
-        $"and heal {PctF(baseHeal)} of your max HP plus {PctF(healPerEffect)} for each effect removed. For {N(immuneTurns, "turn")} you can't get new debuffs, " +
-        $"and every debuff the enemy tries to give you turns into +{P(blockAtkPercent)} of your base ATK for good, +{blockMana} Mana and a heal of {P(blockHeal)} of your max HP.";
+        "Remove every debuff from ALLIES (Burn, Poison, Bleed, mark, Stun, Freeze, Sleep, Blind, Hypnotize, Silence, Mana stop, stat drops) " +
+        $"and heal ALLIES {PctF(baseHeal)} of max HP +{PctF(healPerEffect)} per debuff removed. For {N(immuneTurns, "turn")} ALLIES can't get debuffs: " +
+        $"each one blocked gives THIS CARD +{P(blockAtkPercent)} of its base ATK for good, ALLIES +{blockMana} Mana and a heal of {P(blockHeal)} of max HP.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
         int removed = StatusEffects.Cleanse(self);
-        self.debuffImmuneTurns = Mathf.Max(self.debuffImmuneTurns, immuneTurns);
+        self.debuffImmuneTurns = Mathf.Max(self.debuffImmuneTurns, self.BuffTurns(immuneTurns)); // Time Dilation
         self.purifyBlockAtk = blockAtkPercent;
+        self.purifyOwner = self.Holder(this); // 3v3: the ATK reward is THIS CARD's
         self.purifyBlockMana = blockMana;
         self.purifyBlockHeal = blockHeal;
         BattleLog.Info($"<color=#E0F7FA>[Purify] {self.DisplayName} removes {removed} effect(s) and is immune for {immuneTurns} turns</color>");

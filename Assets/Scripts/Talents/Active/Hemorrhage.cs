@@ -12,8 +12,7 @@ public class Hemorrhage : ActiveTalent
 
     public override string DefaultName => "Hemorrhage";
     public override string DefaultDescription =>
-        $"Give the enemy {stacks} Bleed stacks (max {maxStacks}). Every time it makes a normal attack, one stack opens: " +
-        $"it takes true damage equal to {PctF(bleedPercent)} of its max HP.";
+        $"Give the enemy {stacks} Bleed stacks (max {maxStacks}). Each normal attack it makes opens one: true damage equal to {PctF(bleedPercent)} of its max HP.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy) =>
         StatusEffects.ApplyBleed(enemy, stacks, Scaled(bleedPercent, self), maxStacks);

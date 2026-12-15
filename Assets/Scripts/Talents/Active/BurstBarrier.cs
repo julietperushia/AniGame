@@ -14,16 +14,15 @@ public class BurstBarrier : ActiveTalent
 
     public override string DefaultName => "Burst Barrier";
     public override string DefaultDescription =>
-        $"Raise a barrier worth {PctF(shieldPercent)} of your max HP for {N(turns, "turn")}. It absorbs all damage before your HP. " +
-        $"If it breaks, it explodes and deals true damage equal to {PctF(burstAtkPercent)} of your ATK to the enemy; if it lasts, it fades without exploding. " +
-        (manaRegenCut > 0f ? $"While the barrier is up, your Mana Regeneration is reduced by {P(manaRegenCut)}. " : "") +
-        "Casting again refreshes the time and keeps the bigger barrier.";
+        $"ALLIES raise a barrier of {PctF(shieldPercent)} of max HP for {N(turns, "turn")}. If it breaks, it explodes for true damage equal to {PctF(burstAtkPercent)} of YOUR ATK. " +
+        (manaRegenCut > 0f ? $"While it is up, ALLIES' Mana Regeneration is cut by {P(manaRegenCut)}. " : "") +
+        "Recasting refreshes it and keeps the bigger barrier.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
         self.shield = Mathf.Max(self.shield, Mathf.RoundToInt(self.maxHealth * Scaled(shieldPercent, self)));
-        self.shieldTurns = turns;
-        self.shieldBurst = DamageCalculator.FromStat(self.TotalAttack, Scaled(burstAtkPercent, self));
+        self.shieldTurns = self.BuffTurns(turns); // Time Dilation
+        self.shieldBurst = DamageCalculator.FromStat(self.SumAttack, Scaled(burstAtkPercent, self));
         self.shieldManaRegen = 1f - Mathf.Clamp01(manaRegenCut);
         BattleLog.Info($"<color=#6FD3FF>[Burst Barrier] {self.DisplayName} raises a {self.shield} HP barrier</color>");
     }

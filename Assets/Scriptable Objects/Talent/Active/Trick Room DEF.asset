@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrickRoomDEF
   talentName: Trick Room DEF
   autoDescription: 1
-  description: 'If the enemy''s DEF is higher than yours, take 80% (Max 96%) of the
-    difference: you gain that much DEF and the enemy loses it. No effect if your
-    DEF is already higher. Mana cost: 100.'
+  description: 'If the enemy''s DEF is higher than ALLIES'', take 80% (Max 96%) of
+    the difference: ALLIES gain that much DEF and the enemy loses it.'
   manaCost: 100
   swapPercent: 80

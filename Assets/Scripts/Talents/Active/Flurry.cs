@@ -18,10 +18,9 @@ public class Flurry : ActiveTalent
 
     public override string DefaultName => "Flurry";
     public override string DefaultDescription =>
-        $"Strike {N(hits, "time")} for {PctF(atkPercent)} of a normal attack each ({PctF(atkPercent * hits)} in total). Every hit can crit and be evaded on its own, " +
-        "and counts as a normal attack (lifesteal and on-hit effects apply). Every hit that lands also does one of these at random: " +
-        $"Break (the enemy loses {P(defBreak)} of its base DEF for good), Armor Rend (+{P(rendPercent)} of its max HP as true damage) or Healing Sprout (you heal {P(sproutHeal)} of your max HP). " +
-        $"Each hit counts as an attack for Mana: this turn gives {P(manaPerHit)} of a normal turn's Mana per hit instead of the usual 10 after a skill.";
+        $"THIS CARD strikes {N(hits, "time")} for {PctF(atkPercent)} of a normal attack each. Every hit can crit or be evaded, and a hit that lands also does one at random: " +
+        $"Break (the enemy loses {P(defBreak)} of its base DEF for good), Armor Rend (+{P(rendPercent)} of its max HP as true damage) or Healing Sprout (ALLIES heal {P(sproutHeal)} of max HP). " +
+        $"Each hit gives ALLIES {P(manaPerHit)} of a normal turn's Mana.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

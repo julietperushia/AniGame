@@ -18,10 +18,8 @@ public class Blaze : ActiveTalent
 
     public override string DefaultName => "Blaze";
     public override string DefaultDescription =>
-        $"Inflict {(stacksPerCast == 1 ? "a stack" : $"{stacksPerCast} stacks")} of Burn. At the start of each of its turns a burning enemy takes true damage equal to " +
-        $"{PctF(burnPercent)} of its max HP per stack (max {maxStacks} stacks = {PctF(burnPercent * maxStacks)}), and all healing it receives is reduced by {P(healingCut)}. " +
-        $"Each tick can miss: {missBase}% with one stack, +{missPerStack}% for every extra stack (max {Mathf.Clamp(missBase + missPerStack * (maxStacks - 1), 0, 100)}%). " +
-        "A miss puts the fire out and removes every stack.";
+        $"Inflict {(stacksPerCast == 1 ? "a Burn stack" : $"{stacksPerCast} Burn stacks")} (max {maxStacks}): each turn the enemy takes true damage equal to {PctF(burnPercent)} of its max HP per stack, " +
+        $"and its healing is cut by {P(healingCut)}. Each tick can miss ({missBase}%, +{missPerStack}% per extra stack, max {Mathf.Clamp(missBase + missPerStack * (maxStacks - 1), 0, 100)}%); a miss removes every stack.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

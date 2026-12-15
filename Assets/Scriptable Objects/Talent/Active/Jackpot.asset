@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8657e830ba56736429e18112123d4bc9, type: 3}
+  m_Name: Jackpot
+  m_EditorClassIdentifier: Assembly-CSharp::Jackpot
+  talentName: Jackpot
+  autoDescription: 1
+  description: 'Draw a card: Heart heals ALLIES 5% (Max 6%) of max HP; Diamond deals
+    true damage equal to 5% (Max 6%) of the enemy''s max HP; Spade casts a random
+    active talent; Club gives the enemy a random debuff; Joker does all four. Each
+    Joker halves the Joker chance. 3 Jokers win the battle (a boss takes 30% of its
+    max HP instead). Mana cost: 50.'
+  manaCost: 50
+  heartHeal: 0.05
+  diamondDamage: 0.05
+  jokerChance: 0.2
+  jokersToWin: 3
+  bossJokerDamage: 0.3

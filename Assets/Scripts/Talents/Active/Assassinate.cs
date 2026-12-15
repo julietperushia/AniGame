@@ -12,9 +12,8 @@ public class Assassinate : ActiveTalent
 
     public override string DefaultName => "Assassinate";
     public override string DefaultDescription =>
-        $"Strike once for {PctF(atkPercent)} of a normal attack. The hit is always a critical hit (your crit damage applies) and can't be evaded. " +
-        $"Then finish: bonus true damage equal to {P(missingHpPercent)} of the enemy's missing HP (at most {P(finisherCap)} of your max HP). " +
-        "It is your normal attack for this turn (you don't attack again), so lifesteal and on-hit effects work.";
+        $"THIS CARD strikes once for {PctF(atkPercent)} of a normal attack: always a critical hit, can't be evaded. " +
+        $"Then it deals true damage equal to {P(missingHpPercent)} of the enemy's missing HP (max {P(finisherCap)} of YOUR TEAM's max HP). Replaces THIS CARD's normal attack.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

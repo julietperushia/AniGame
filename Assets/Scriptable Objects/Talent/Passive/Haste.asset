@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Haste
   talentName: Haste
   autoDescription: 1
-  description: +15% (Max 18%) SPD. While your SPD is higher than the enemy's, each
-    of your turns has a 20% (Max 24%) chance to attack a second time.
+  description: THIS CARD gains +15% (Max 18%) SPD. While it is faster than the enemy,
+    each of its turns has a 20% (Max 24%) chance to attack again.
   spdBonus: 15
   doubleChance: 0.2

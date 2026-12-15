@@ -2,28 +2,36 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>Floating tooltip shown while the pointer is over a <see cref="TooltipTrigger"/> (talent and element icons, buffs...).</summary>
+/// <summary>Floating tooltip shown while the pointer is over a <see cref="TooltipTrigger"/> (talent and element icons, buffs...).
+/// A tooltip whose text names a talent series stays open while the pointer moves into it, so the series name can be
+/// hovered too: its rules show in a second tooltip (<see cref="ShowSeries"/>, used by SeriesLinkHover).</summary>
 public class UITooltip : MonoBehaviour
 {
     const float MaxWidth = 420f;
+    const float SeriesMaxWidth = 520f;
+    const float Grace = 0.35f; // seconds an interactive tooltip waits for the pointer to come in
 
-    static UITooltip instance;
+    static UITooltip instance, seriesTip;
     RectTransform rect;
     Text text;
     LayoutElement textLayout;
+    CanvasGroup group;
     Object owner;
+    bool interactive;
+    float hideAt = -1f;
 
-    static UITooltip Get(Transform near)
+    static UITooltip Get(Transform near, bool series = false)
     {
-        if (instance != null) return instance;
+        var existing = series ? seriesTip : instance;
+        if (existing != null) return existing;
         var canvas = near != null ? near.GetComponentInParent<Canvas>() : null;
         if (canvas != null) canvas = canvas.rootCanvas;
         if (canvas == null) return null;
 
-        var panel = UIFactory.CreatePanel(canvas.transform, "Tooltip", new Color(0.05f, 0.04f, 0.1f, 0.97f), false);
+        var panel = UIFactory.CreatePanel(canvas.transform, series ? "SeriesTooltip" : "Tooltip", new Color(0.05f, 0.04f, 0.1f, 0.97f), false);
         var rt = panel.rectTransform;
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-        UIFactory.AddOutline(panel, UIFactory.WithAlpha(UIFactory.Accent, 0.9f), 2f);
+        UIFactory.AddOutline(panel, UIFactory.WithAlpha(series ? new Color(0.85f, 0.75f, 1f) : UIFactory.Accent, 0.9f), 2f);
         var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(16, 16, 12, 12);
         layout.childControlWidth = layout.childControlHeight = true;
@@ -39,34 +47,61 @@ public class UITooltip : MonoBehaviour
         t.raycastTarget = false;
         t.horizontalOverflow = HorizontalWrapMode.Wrap;
 
-        instance = panel.gameObject.AddComponent<UITooltip>();
-        instance.rect = rt;
-        instance.text = t;
-        instance.textLayout = t.gameObject.AddComponent<LayoutElement>();
+        var tip = panel.gameObject.AddComponent<UITooltip>();
+        tip.rect = rt;
+        tip.text = t;
+        tip.textLayout = t.gameObject.AddComponent<LayoutElement>();
+        tip.group = group;
         panel.gameObject.SetActive(false);
-        return instance;
+        if (series) seriesTip = tip; else instance = tip;
+        return tip;
     }
 
     public static void Show(string message, RectTransform target, Object who)
     {
         if (string.IsNullOrEmpty(message) || target == null) return;
-        var tip = Get(target);
+        var corners = new Vector3[4];
+        target.GetWorldCorners(corners);
+        ShowAt(message, target, (corners[1] + corners[2]) * 0.5f, (corners[0] + corners[3]) * 0.5f, who, false);
+    }
+
+    /// <summary>The rules of a talent series, next to the hovered series name (world points above / below it).</summary>
+    public static void ShowSeries(string message, Transform near, Vector3 worldTop, Vector3 worldBottom, Object who) =>
+        ShowAt(message, near, worldTop, worldBottom, who, true);
+
+    public static void HideSeries(Object who)
+    {
+        if (seriesTip == null || (who != null && seriesTip.owner != who)) return;
+        seriesTip.gameObject.SetActive(false);
+        seriesTip.owner = null;
+    }
+
+    static void ShowAt(string message, Transform near, Vector3 worldTop, Vector3 worldBottom, Object who, bool series)
+    {
+        if (string.IsNullOrEmpty(message) || near == null) return;
+        var tip = Get(near, series);
         if (tip == null) return;
+        if (series && tip.owner == who && tip.gameObject.activeSelf && tip.text.text == message) return; // already shown
         tip.owner = who;
+        tip.hideAt = -1f;
+        tip.interactive = !series && Talent.HasSeriesLink(message, out _); // stays open so the series name can be hovered
+        tip.group.blocksRaycasts = tip.interactive;
+        var bg = tip.GetComponent<Graphic>();
+        if (bg != null) bg.raycastTarget = tip.interactive; // the pointer can rest on it
+        if (!series) HideSeries(null);
         tip.text.text = message;
         tip.textLayout.preferredWidth = -1;
         tip.gameObject.SetActive(true);
         tip.transform.SetAsLastSibling();
         Canvas.ForceUpdateCanvases();
-        if (tip.text.preferredWidth > MaxWidth) tip.textLayout.preferredWidth = MaxWidth;
+        float maxWidth = series ? SeriesMaxWidth : MaxWidth;
+        if (tip.text.preferredWidth > maxWidth) tip.textLayout.preferredWidth = maxWidth;
         LayoutRebuilder.ForceRebuildLayoutImmediate(tip.rect);
 
         // Above the target (below when there is no room), kept inside the screen.
-        var corners = new Vector3[4];
-        target.GetWorldCorners(corners);
         var canvasRt = (RectTransform)tip.rect.parent;
-        Vector2 top = canvasRt.InverseTransformPoint((corners[1] + corners[2]) * 0.5f);
-        Vector2 bottom = canvasRt.InverseTransformPoint((corners[0] + corners[3]) * 0.5f);
+        Vector2 top = canvasRt.InverseTransformPoint(worldTop);
+        Vector2 bottom = canvasRt.InverseTransformPoint(worldBottom);
         Vector2 size = tip.rect.rect.size;
         Rect bounds = canvasRt.rect;
         bool above = top.y + 12f + size.y < bounds.yMax;
@@ -76,16 +111,45 @@ public class UITooltip : MonoBehaviour
         tip.rect.anchoredPosition = pos;
     }
 
+    /// <summary>The pointer left the trigger. An interactive tooltip (it names a series) waits a moment for the pointer to come in.</summary>
     public static void Hide(Object who)
+    {
+        if (instance == null || (who != null && instance.owner != who)) return;
+        if (instance.interactive && instance.gameObject.activeSelf) { instance.hideAt = Time.unscaledTime + Grace; return; }
+        HideNow(who);
+    }
+
+    /// <summary>Hides at once (the trigger was disabled).</summary>
+    public static void HideNow(Object who)
     {
         if (instance == null || (who != null && instance.owner != who)) return;
         instance.gameObject.SetActive(false);
         instance.owner = null;
+        instance.hideAt = -1f;
+        HideSeries(null);
+    }
+
+    void Update()
+    {
+        if (this != instance || hideAt < 0f) return;
+        if (PointerOver(rect)) { hideAt = Time.unscaledTime + Grace; return; } // reading it: stay
+        if (Time.unscaledTime >= hideAt) HideNow(null);
+    }
+
+    /// <summary>True if the pointer (mouse / touch) is over this rect.</summary>
+    public static bool PointerOver(RectTransform r)
+    {
+        var p = UnityEngine.InputSystem.Pointer.current;
+        if (p == null || r == null) return false;
+        var canvas = r.GetComponentInParent<Canvas>();
+        var cam = canvas != null && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
+        return RectTransformUtility.RectangleContainsScreenPoint(r, p.position.ReadValue(), cam);
     }
 
     void OnDestroy()
     {
         if (instance == this) instance = null;
+        if (seriesTip == this) seriesTip = null;
     }
 }
 

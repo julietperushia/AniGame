@@ -9,10 +9,12 @@ public class SoulSwap : ActiveTalent
     [SerializeField, HideInInspector] int dataVersion;
     const string Key = "SoulSwapUses";
 
+    public override bool ShowManaCost => true; // costs more than the usual full bar
+
     public override string DefaultName => "Soul Swap";
     public override string DefaultDescription =>
-        "If your HP% is lower than the enemy's, swap HP% with it (you get its HP%, it gets yours). " +
-        $"Usable {(usesPerBattle == 1 ? "once" : $"{usesPerBattle} times")} per battle. Your Mana bar grows to {manaCost} at the start of the battle so you can pay for it.";
+        $"If YOUR TEAM's HP% is lower than the enemy's, swap HP% with it. {(usesPerBattle == 1 ? "Once" : $"{usesPerBattle} times")} per battle. " +
+        $"ALLIES' Mana bar grows to {manaCost} so THIS CARD can pay for it.";
 
     void Reset() { manaCost = 200; dataVersion = 1; }
 

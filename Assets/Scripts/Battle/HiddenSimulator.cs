@@ -143,7 +143,7 @@ public static class HiddenSimulator
         var result = new HiddenSimResult { settings = s, playerStat = GameRules.MaxStat(GameRules.MaxTier), hpMultiplier = GameRules.HpMultiplier };
         var db = CardDatabase.Instance;
         if (db == null || db.hiddenLocations.Count == 0) { yield return result; yield break; }
-        var all = TeamSimulator.AllTalents();
+        var all = TeamSimulator.RandomPool();
         var actives = all.Where(t => t.IsActive).ToList();
         var passives = all.Where(t => !t.IsActive).ToList();
         var rng = new System.Random(s.seed);

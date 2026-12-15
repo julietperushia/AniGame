@@ -16,9 +16,8 @@ public class Poison : ActiveTalent
 
     public override string DefaultName => "Poison";
     public override string DefaultDescription =>
-        $"Inflict {(stacksPerCast == 1 ? "a stack" : $"{stacksPerCast} stacks")} of Poison. At the start of each of its turns a poisoned enemy takes {flatDamage} true damage plus " +
-        $"{PctF(percentPerStack)} of its max HP per stack. Each tick can miss: {missBase}% with one stack, +{missPerStack}% for every extra stack. " +
-        "A miss cures the poison and removes every stack.";
+        $"Inflict {(stacksPerCast == 1 ? "a Poison stack" : $"{stacksPerCast} Poison stacks")}: each turn the enemy takes {flatDamage} + {PctF(percentPerStack)} of its max HP as true damage per stack. " +
+        $"Each tick can miss ({missBase}%, +{missPerStack}% per extra stack); a miss removes every stack.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {

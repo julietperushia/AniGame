@@ -25,12 +25,11 @@ public class Catalyst : PassiveTalent
 
     public override string DefaultName => "Catalyst";
     public override string DefaultDescription =>
-        "After each of your hits, each of these can happen on its own: " +
-        $"{Pct(debuffMoveChance)} chance one of your debuffs loses 1 turn (or stack) and the enemy gets 1 turn of it; " +
-        $"{Pct(debuffExtendChance)} chance one of the enemy's debuffs lasts 1 more turn (Burn, Poison, Bleed: +1 stack); " +
-        $"{Pct(buffExtendChance)} chance one of your buffs lasts 1 more turn; " +
-        $"{Pct(buffStealChance)} chance one of the enemy's buffs loses 1 turn (or stack) and you get 1 turn of it. " +
-        "Buffs: timed ATK/DEF, Endurance, timed barriers, debuff immunity, Mirror Coat, Soul Link, timed lifesteal, Regeneration.";
+        "After each of ALLIES' hits, each of these can happen: " +
+        $"{Pct(debuffMoveChance)} chance one of ALLIES' debuffs loses 1 turn and the enemy gets it; " +
+        $"{Pct(debuffExtendChance)} chance one enemy debuff lasts 1 more turn; " +
+        $"{Pct(buffExtendChance)} chance one of ALLIES' buffs lasts 1 more turn; " +
+        $"{Pct(buffStealChance)} chance one enemy buff loses 1 turn and ALLIES get it.";
 
     public override void OnAfterAttack(CardRuntime self, CardRuntime enemy)
     {
@@ -134,7 +133,7 @@ public class Catalyst : PassiveTalent
         p.Add(self.shield > 0 && self.shieldTurns > 0, "barrier", () => self.shieldTurns++);
         p.Add(self.debuffImmuneTurns > 0, "immunity", () => self.debuffImmuneTurns++);
         p.Add(self.mirrorCoatTurns > 0, "Mirror Coat", () => self.mirrorCoatTurns++);
-        p.Add(self.soulLinkTurns > 0, "Soul Link", () => self.soulLinkTurns++);
+        p.Add(self.soulLinkTurns > 0, "Death's Elegy", () => self.soulLinkTurns++);
         p.Add(self.lifestealTurns > 0, "lifesteal boost", () => self.lifestealTurns++);
         string n = p.Run();
         if (n != null) BattleLog.Passive(self, $"<color=#80CBC4>[Catalyst] {self.DisplayName}'s {n} lasts longer</color>");
@@ -175,10 +174,10 @@ public class Catalyst : PassiveTalent
             if (self.mirrorCoatTurns <= 0) { self.mirrorCoatCut = e.mirrorCoatCut; self.mirrorCoatReflect = e.mirrorCoatReflect; }
             self.mirrorCoatTurns = Mathf.Max(self.mirrorCoatTurns, 1);
         });
-        p.Add(e.soulLinkTurns > 0, "Soul Link", () =>
+        p.Add(e.soulLinkTurns > 0, "Death's Elegy", () =>
         {
             e.soulLinkTurns--;
-            if (self.soulLinkTurns <= 0) { self.soulLinkHeal = e.soulLinkHeal; self.soulLinkShare = e.soulLinkShare; }
+            if (self.soulLinkTurns <= 0) { self.soulLinkHeal = e.soulLinkHeal; self.soulLinkShare = e.soulLinkShare; self.soulLinkNoteCost = e.soulLinkNoteCost; self.soulLinkNoteGain = e.soulLinkNoteGain; }
             self.soulLinkTurns = Mathf.Max(self.soulLinkTurns, 1);
         });
         p.Add(e.lifestealTurns > 0 && e.lifestealTimed > 0, "lifesteal boost", () =>

@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BloodPact
   talentName: Blood Pact
   autoDescription: 1
-  description: 'Sacrifice 13.71% of your current HP to gain +25% (Max 30%) ATK and
-    +30% (Max 36%) Lifesteal for 3 turns (3v3: the lifesteal is for the casting card''s
-    own attacks). Mana cost: 100.'
+  description: 'Sacrifice 13.71% of ALLIES'' current HP: THIS CARD gains +25% (Max
+    30%) ATK and +30% (Max 36%) Lifesteal for 3 turns.'
   manaCost: 100
   hpCost: 0.1371
   atkBonus: 25

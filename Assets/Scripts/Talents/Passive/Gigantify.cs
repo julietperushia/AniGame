@@ -12,7 +12,7 @@ public class Gigantify : PassiveTalent
 
     public override string DefaultName => "Gigantify";
     public override string DefaultDescription =>
-        $"+{Pct(hpBonus)} max HP, and a {PctF(resist, maxResist)} chance to shrug off each debuff (statuses and stat drops from the enemy).";
+        $"ALLIES gain +{Pct(hpBonus)} max HP and a {PctF(resist, maxResist)} chance to shrug off each debuff.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {

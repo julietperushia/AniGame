@@ -17,9 +17,8 @@ public class LuckyCoin : ActiveTalent
 
     public override string DefaultName => "Lucky Coin";
     public override string DefaultDescription =>
-        $"Roll a {diceSides}-sided dice: one random stat (ATK, DEF, SPD or max HP) rises by the roll x {PctF(percentPerRoll)} of its base value " +
-        $"({PctF(percentPerRoll)} to {PctF(percentPerRoll * diceSides)}); HP gained is healed at once. " +
-        $"Jackpot on {jackpotFrom}+: two different stats rise. A roll of {refundUpTo} or less refunds {refundMana} Mana.";
+        $"Roll a {diceSides}-sided dice: a random stat of THIS CARD (ATK, DEF, SPD or max HP) rises by the roll x {PctF(percentPerRoll)} of its base. " +
+        $"{jackpotFrom}+: two stats rise. {refundUpTo} or less: ALLIES get +{refundMana} Mana.";
 
     public override void Activate(CardRuntime self, CardRuntime enemy)
     {
@@ -27,7 +26,7 @@ public class LuckyCoin : ActiveTalent
         float pct = roll * Scaled(percentPerRoll, self);
         var stats = CoinStats.Pick(roll >= jackpotFrom ? 2 : 1);
         var parts = new List<string>();
-        foreach (int s in stats) parts.Add(CoinStats.Change(self, s, pct, +1));
+        foreach (int s in stats) parts.Add(CoinStats.Change(self, s, pct, +1, this)); // 3v3: THIS CARD's share
         BattleLog.Info($"<color=#7CFC6A>[Lucky Coin] Rolled {roll}!{(stats.Count > 1 ? " JACKPOT!" : "")} {string.Join(", ", parts)}</color>");
         if (roll <= refundUpTo && refundMana > 0)
         {
@@ -54,33 +53,36 @@ public static class CoinStats
         return picked;
     }
 
-    /// <summary>Raises (sign +1) or lowers (-1) one stat by pct of its base value. Returns the log text.</summary>
-    public static string Change(CardRuntime c, int stat, float pct, int sign)
+    /// <summary>Raises (sign +1) or lowers (-1) one stat by pct of its base value. Returns the log text.
+    /// holder (3v3, Lucky Coin): the gain is in % of THIS CARD's own share, and SPD goes to that card only.</summary>
+    public static string Change(CardRuntime c, int stat, float pct, int sign, Talent holder = null)
     {
+        bool own = holder != null && sign > 0 && c.IsTeam;
         string s = sign > 0 ? "+" : "-";
         switch (stat)
         {
             case 0:
             {
-                int v = Mathf.Max(1, Mathf.RoundToInt(c.baseAttack * pct));
+                int v = Mathf.Max(1, Mathf.RoundToInt((own ? c.SelfBaseAttack(holder) : c.baseAttack) * pct));
                 c.attack += sign * v;
                 return $"{s}{v} ATK";
             }
             case 1:
             {
-                int v = Mathf.Max(1, Mathf.RoundToInt(c.baseDefense * pct));
+                int v = Mathf.Max(1, Mathf.RoundToInt((own ? c.SelfBaseDefense(holder) : c.baseDefense) * pct));
                 c.defense += sign * v;
                 return $"{s}{v} DEF";
             }
             case 2:
             {
-                int v = Mathf.Max(1, Mathf.RoundToInt(c.baseSpeed * pct));
-                c.speed += sign * v;
+                int v = Mathf.Max(1, Mathf.RoundToInt((own ? c.SelfBaseSpeed(holder) : c.baseSpeed) * pct));
+                if (own) v = c.AddSelfSpeed(holder, v);
+                else c.speed += sign * v;
                 return $"{s}{v} SPD";
             }
             default:
             {
-                int v = Mathf.Max(1, Mathf.RoundToInt(c.baseMaxHealth * pct));
+                int v = Mathf.Max(1, Mathf.RoundToInt((own ? c.SelfBaseHealth(holder) : c.baseMaxHealth) * pct));
                 if (sign > 0)
                 {
                     c.maxHealth += v;

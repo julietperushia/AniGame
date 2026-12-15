@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CelestialInfluence
   talentName: Celestial Influence
   autoDescription: 1
-  description: Start the battle with +40% (Max 48%) Mana Regeneration, while the
-    enemy's Mana Regeneration is reduced by 40% (Max 48%). Every time you or the
-    enemy gain Mana, the enemy takes true damage equal to 100% of the Mana gained.
+  description: ALLIES start with +40% (Max 48%) Mana Regeneration and the enemy's
+    is cut by 40% (Max 48%). Whenever either side gains Mana, the enemy takes true
+    damage equal to 100% of it.
   regenBonusPercent: 40
   penaltyPercent: 40
   manaDamage: 1

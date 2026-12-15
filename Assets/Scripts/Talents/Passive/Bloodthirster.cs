@@ -16,8 +16,8 @@ public class Bloodthirster : PassiveTalent
 
     public override string DefaultName => "Bloodthirster";
     public override string DefaultDescription =>
-        $"On your first turn gain {Pct(startLifesteal)} Lifesteal and +{PctF(healingBonus, maxHealingBonus)} healing received (max +{P(maxHealingBonus)}). " +
-        $"Every turn after that, gain +{Pct(lifestealPerTurn)} Lifesteal (max {maxLifesteal}%). Lifesteal heals you that % of the damage your normal attacks deal.";
+        $"On the first turn ALLIES gain {Pct(startLifesteal)} Lifesteal and +{PctF(healingBonus, maxHealingBonus)} healing received (max +{P(maxHealingBonus)}). " +
+        $"Every turn after that, +{Pct(lifestealPerTurn)} Lifesteal (max {maxLifesteal}%).";
 
     public override void OnTurnStart(CardRuntime self, CardRuntime enemy)
     {

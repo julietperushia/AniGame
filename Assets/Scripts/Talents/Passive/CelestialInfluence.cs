@@ -12,13 +12,14 @@ public class CelestialInfluence : PassiveTalent
 
     public override string DefaultName => "Celestial Influence";
     public override string DefaultDescription =>
-        $"Start the battle with +{Pct(regenBonusPercent)} Mana Regeneration, while the enemy's Mana Regeneration is reduced by {Pct(penaltyPercent)}. " +
-        $"Every time you or the enemy gain Mana, the enemy takes true damage equal to {P(manaDamage)} of the Mana gained.";
+        $"ALLIES start with +{Pct(regenBonusPercent)} Mana Regeneration and the enemy's is cut by {Pct(penaltyPercent)}. " +
+        $"Whenever either side gains Mana, the enemy takes true damage equal to {P(manaDamage)} of it.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
         self.manaRegen += Scaled(regenBonusPercent, self);
-        enemy.manaRegen = Mathf.Max(0, enemy.manaRegen - Scaled(penaltyPercent, self));
+        var t = StatusEffects.Aim(enemy); // Backfire: the penalty lands on this card
+        t.manaRegen = Mathf.Max(0, t.manaRegen - Scaled(penaltyPercent, self));
         self.celestialManaDamage += manaDamage;
         BattleLog.Passive(self, $"<color=#C78BFF>[Celestial Influence] Mana Regen {self.manaRegen}% vs {enemy.manaRegen}%</color>");
     }

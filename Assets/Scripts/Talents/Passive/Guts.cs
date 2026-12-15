@@ -16,8 +16,8 @@ public class Guts : PassiveTalent
 
     public override string DefaultName => "Guts";
     public override string DefaultDescription =>
-        $"Once per battle, survive a hit that would knock you out with {surviveHp} HP left. Then remove your Burn and Poison " +
-        $"(with neither on you, gain a barrier of {P(barrierPercent)} of your max HP for 1 turn instead), and gain +{Pct(atkBonus)} ATK and +{lifestealBonus}% Lifesteal for {N(turns, "turn")}.";
+        $"Once per battle, ALLIES survive a knockout hit with {surviveHp} HP. Then their Burn and Poison are removed (with neither, they gain a barrier of {P(barrierPercent)} of max HP for 1 turn), " +
+        $"and THIS CARD gains +{Pct(atkBonus)} ATK and +{lifestealBonus}% Lifesteal for {N(turns, "turn")}.";
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy)
     {
@@ -27,5 +27,6 @@ public class Guts : PassiveTalent
         self.gutsLifesteal = lifestealBonus;
         self.gutsTurns = turns;
         self.gutsBarrier = barrierPercent;
+        self.gutsOwner = self.Holder(this); // 3v3: the ATK and lifesteal go to THIS CARD
     }
 }

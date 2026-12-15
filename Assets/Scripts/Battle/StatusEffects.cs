@@ -6,6 +6,18 @@ using UnityEngine;
 /// </summary>
 public static class StatusEffects
 {
+    /// <summary>Backfire (Dec 2026): a debuff the enemy gives a Backfire card lands on the enemy instead.
+    /// Safe to call twice (the bounced target has no Backfire against its own effects).</summary>
+    public static CardRuntime Aim(CardRuntime target)
+    {
+        if (target == null || !target.backfire) return target;
+        var src = target.opponent;
+        var engine = BattleLog.Current;
+        if (src == null || src.backfire || !src.IsAlive || engine == null || engine.CurrentActor != src) return target;
+        BattleLog.Status(target, $"<color=#FF7043>[Backfire] {target.DisplayName} sends the debuff back to {src.DisplayName}!</color>");
+        return src;
+    }
+
     public const float BurnPercentPerStack = 0.05f;
     public const int MaxBurnStacks = 4;
 
@@ -14,6 +26,7 @@ public static class StatusEffects
     public static void ApplyBurn(CardRuntime target, int stacks = 1, float percentPerStack = BurnPercentPerStack,
                                  int maxStacks = MaxBurnStacks, float healingCut = 0.75f, int missBase = 15, int missPerStack = 5)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return;
         target.burnMissBase = missBase;
         target.burnMissPerStack = missPerStack;
@@ -28,6 +41,7 @@ public static class StatusEffects
     public static void ApplyPoison(CardRuntime target, int stacks = 1, float percentPerStack = 0.05f,
                                    int flatDamage = 5, int missBase = 15, int missPerStack = 5)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return;
         target.poisonFlat = flatDamage;
         target.poisonMissBase = missBase;
@@ -40,6 +54,7 @@ public static class StatusEffects
     /// <summary>Apply Stun: skips next turn, permanently reduces DEF by 10%.</summary>
     public static void ApplyStun(CardRuntime target, int defLossPercent = 10)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return;
         target.isStunned = true;
         int defReduction = target.baseDefense * Mathf.Max(0, defLossPercent) / 100;
@@ -51,6 +66,7 @@ public static class StatusEffects
     /// <summary>Apply Silence: prevents talent usage for the given turns and caps mana at 100.</summary>
     public static void ApplySilence(CardRuntime target, int turns = 3, bool capMana = true, int manaCap = 100)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return;
         target.silenceTurns = Mathf.Max(target.silenceTurns, turns);
         if (capMana)
@@ -69,13 +85,14 @@ public static class StatusEffects
         target.enduranceReflect = reflectPercent;
         target.enduranceReduction = Mathf.Clamp01(reduction);
         target.hasEndurance = true;
-        target.enduranceTurns = Mathf.Max(target.enduranceTurns, turns);
+        target.enduranceTurns = Mathf.Max(target.enduranceTurns, target.BuffTurns(turns)); // Time Dilation
         BattleLog.Status(target, $"<color=#6FD3FF>{target.DisplayName} braces with Endurance ({turns} turns)</color>");
     }
 
     /// <summary>Frostbite: the target skips its next turn (no DEF loss).</summary>
     public static void ApplyFreeze(CardRuntime target)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return;
         target.frozen = true;
         BattleLog.Status(target, $"<color=#81D4FA>{target.DisplayName} is frozen solid!</color>");
@@ -85,6 +102,7 @@ public static class StatusEffects
     /// <paramref name="damageCut"/> less and the opponent's Mana Regeneration is multiplied by <paramref name="casterRegen"/>.</summary>
     public static void ApplySleep(CardRuntime target, int turns = 2, float damageCut = 0.3f, float casterRegen = 0.5f)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return;
         target.sleepDamageCut = Mathf.Clamp01(damageCut);
         target.sleepCasterRegen = Mathf.Max(0f, casterRegen);
@@ -95,6 +113,7 @@ public static class StatusEffects
     /// <summary>Blind: the target's normal attacks have a 50% chance to miss.</summary>
     public static bool ApplyBlind(CardRuntime target, int turns = 2, int missChance = 50)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return false;
         target.blindMissChance = missChance;
         target.blindTurns = Mathf.Max(target.blindTurns, turns);
@@ -106,6 +125,7 @@ public static class StatusEffects
     /// only another Hex swaps them back. hexTurns is 1 while they are swapped. Returns false when resisted.</summary>
     public static bool ApplyHex(CardRuntime target)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return false;
         int a = target.attack;
         target.attack = target.defense;
@@ -124,6 +144,7 @@ public static class StatusEffects
     /// opponent's attacks and skills, and the opponent's normal attacks (3v3: the marking card's) get +critBonus% crit.</summary>
     public static bool ApplyMark(CardRuntime target, int turns, int critBonus, TeamMember owner = null)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return false;
         target.markedTurns = Mathf.Max(target.markedTurns, turns);
         target.markCritBonus = Mathf.Max(0, critBonus);
@@ -132,9 +153,21 @@ public static class StatusEffects
         return true;
     }
 
+    /// <summary>Elemental Fury (Water): healing the target receives is cut by <paramref name="cut"/> for <paramref name="turns"/> of its turns.</summary>
+    public static bool ApplyWound(CardRuntime target, int turns, float cut)
+    {
+        target = Aim(target); // Backfire
+        if (target.ResistsDebuff()) return false;
+        target.woundTurns = Mathf.Max(target.woundTurns, turns);
+        target.woundCut = Mathf.Max(target.woundCut, Mathf.Clamp01(cut));
+        BattleLog.Status(target, $"<color=#4FC3F7>{target.DisplayName} is soaked: healing -{cut * 100f:0}% for {turns} turns</color>");
+        return true;
+    }
+
     /// <summary>Hemorrhage: Bleed stacks. Each normal attack the target makes opens one: <paramref name="percent"/> of its max HP as true damage.</summary>
     public static bool ApplyBleed(CardRuntime target, int stacks, float percent, int maxStacks = 8)
     {
+        target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return false;
         target.bleedPercent = target.bleedStacks > 0 ? Mathf.Max(target.bleedPercent, percent) : percent;
         target.bleedStacks = Mathf.Min(Mathf.Max(1, maxStacks), target.bleedStacks + Mathf.Max(1, stacks));
@@ -145,6 +178,7 @@ public static class StatusEffects
     /// <summary>Hypnotize: +1 stack (+20% chance to hit itself). Not while immune after a trigger.</summary>
     public static void ApplyHypnotize(CardRuntime target, int stacks = 1, int chancePerStack = 20, float selfDamage = 0.5f, int immuneTurns = 2)
     {
+        target = Aim(target); // Backfire
         if (target.hypnoImmuneTurns > 0)
         {
             BattleLog.Status(target, $"<color=#BA68C8>{target.DisplayName} resists the hypnosis ({target.hypnoImmuneTurns} turns)</color>");
@@ -186,6 +220,8 @@ public static class StatusEffects
         if (card.manaBlockTurns > 0) { card.manaBlockTurns = 0; n++; }
         if (card.bleedStacks > 0) { card.bleedStacks = 0; n++; }
         if (card.markedTurns > 0) { card.markedTurns = 0; n++; }
+        if (card.woundTurns > 0) { card.woundTurns = 0; card.woundCut = 0f; n++; }
+        if (card.requiemTurns > 0) { card.requiemTurns = 0; n++; }
         if (card.attack < card.baseAttack) { card.attack = card.baseAttack; n++; }
         if (card.defense < card.baseDefense) { card.defense = card.baseDefense; n++; }
         if (card.speed < card.baseSpeed) { card.speed = card.baseSpeed; n++; }
@@ -200,6 +236,8 @@ public static class StatusEffects
         if (card.blindTurns > 0) card.blindTurns--;
         if (card.markedTurns > 0 && --card.markedTurns == 0) BattleLog.Status(card, $"{card.DisplayName} is no longer marked");
         if (card.hypnoImmuneTurns > 0) card.hypnoImmuneTurns--;
+        if (card.woundTurns > 0 && --card.woundTurns == 0) card.woundCut = 0f;
+        if (card.requiemTurns > 0 && --card.requiemTurns == 0) BattleLog.Status(card, $"{card.DisplayName}'s Requiem ends");
         if (card.manaBlockTurns > 0 && --card.manaBlockTurns == 0) BattleLog.Status(card, $"{card.DisplayName}'s Mana Regeneration is back");
     }
 
@@ -282,7 +320,7 @@ public static class StatusEffects
         }
         if (card.debuffImmuneTurns > 0) card.debuffImmuneTurns--;
         if (card.mirrorCoatTurns > 0 && --card.mirrorCoatTurns == 0) BattleLog.Status(card, $"{card.DisplayName}'s Mirror Coat fades");
-        if (card.soulLinkTurns > 0 && --card.soulLinkTurns == 0) BattleLog.Status(card, $"{card.DisplayName}'s Soul Link fades");
+        if (card.soulLinkTurns > 0 && --card.soulLinkTurns == 0) BattleLog.Status(card, $"{card.DisplayName}'s Death's Elegy fades");
 
         // Silence countdown
         if (card.silenceTurns > 0)

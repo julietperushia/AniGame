@@ -302,7 +302,7 @@ public static partial class AnimeArtGenerator
             case "blaze": glyph = "flame"; color = "FF6A3D"; break;
             case "breaker": glyph = corner == 2 ? "brokenshield" : "brokensword"; color = "7F8C8D"; break;
             case "celestialblessing": glyph = "sparkle"; color = "8E7CFF"; break;
-            case "dexteritydrive": glyph = "gear"; color = "26C6DA"; break;
+            case "songofswiftness": glyph = "wing"; color = "26C6DA"; break;
             case "doubleedgedstrike": glyph = "swords"; color = "C0392B"; break;
             case "elementalstrike": glyph = "elements"; color = "AB47BC"; break;
             case "endurance": glyph = "shield"; color = "5D8AA8"; break;
@@ -361,7 +361,7 @@ public static partial class AnimeArtGenerator
             case "chargestrike": glyph = "hammer"; color = "FF6F00"; break;
             case "chargeattack": glyph = "bolt"; color = "FFA000"; break;
             case "blind": glyph = "eye"; color = "546E7A"; break;
-            case "sleep": glyph = "moon"; color = "3949AB"; break;
+            case "lullaby": glyph = "moon"; color = "3949AB"; break;
             case "hex": glyph = "potion"; color = "6A1B9A"; break;
             case "truesight": glyph = "eye"; color = "00BFA5"; break;
             case "soulswap": glyph = "cycle"; color = "C2185B"; break;
@@ -370,7 +370,7 @@ public static partial class AnimeArtGenerator
             case "prismshift": glyph = "gem"; color = "E040FB"; break;
             case "mirrorcoat": glyph = "shield"; color = "80DEEA"; break;
             case "overcharge": glyph = "bolt"; color = "FFD740"; break;
-            case "soullink": glyph = "heart"; color = "F06292"; break;
+            case "deathselegy": glyph = "heartdrop"; color = "AD1457"; break;
             case "bloodpact": glyph = "heartdrop"; color = "7F0000"; break;
             case "vanguard": glyph = "hammer"; color = "455A64"; break;
             case "spellecho": glyph = "sparkle"; color = "B388FF"; break;
@@ -380,6 +380,39 @@ public static partial class AnimeArtGenerator
             case "opportunist": glyph = "key"; color = "FFD54F"; break;
             case "manaconduit": glyph = "halo"; color = "4DD0E1"; break;
             case "glasscannon": glyph = "star"; color = "FF5252"; break;
+            // Dec 2026
+            case "jackpot": glyph = "clover"; color = "FFB300"; break;
+            case "damagedshield": glyph = "brokenshield"; color = "90A4AE"; break;
+            case "swordshield": glyph = "swords"; color = "5C6BC0"; break;
+            case "aurafarming": glyph = "sparkle"; color = "FFC107"; break;
+            case "finalcountdown": glyph = "hourglass"; color = "E53935"; break;
+            case "backfire": glyph = "cycle"; color = "FF7043"; break;
+            case "mechasuit": glyph = "gear"; color = "607D8B"; break;
+            case "weatherstorm": glyph = "bolt"; color = "5C6BC0"; break;
+            case "sandstorm": glyph = "cube"; color = "A1887F"; break;
+            case "heatwave": glyph = "flame"; color = "FF7043"; break;
+            case "tsunami": glyph = "drop"; color = "039BE5"; break;
+            case "deforestation": glyph = "clover"; color = "558B2F"; break;
+            case "solareclipse": glyph = "halo"; color = "FFB300"; break;
+            case "lunareclipse": glyph = "moon"; color = "512DA8"; break;
+            case "elementalfury": glyph = "elements"; color = "E64A19"; break;
+            case "ironclad": glyph = "shieldplus"; color = "78909C"; break;
+            case "taxcollector": glyph = "coin"; color = "C9A227"; break;
+            case "investment": glyph = "arrowsup"; color = "43A047"; break;
+            case "echoofpain": glyph = "brokenheart"; color = "AD1457"; break;
+            case "timedilation": glyph = "hourglass"; color = "26C6DA"; break;
+            case "motherofnature": glyph = "heartplus"; color = "66BB6A"; break;
+            case "knight": glyph = "swords"; color = "455A64"; break;
+            case "elementalreaction": glyph = "elements"; color = "00ACC1"; break;
+            case "werewolf": glyph = "fang"; color = "6D4C41"; break;
+            case "moonpriestess": glyph = "halo"; color = "9575CD"; break;
+            case "moonblade": glyph = "sword"; color = "7E57C2"; break;
+            case "pawn": glyph = "arrowsup"; color = "8D6E63"; break;
+            case "rook": glyph = "shieldplus"; color = "795548"; break;
+            case "bishop": glyph = "scales"; color = "8E24AA"; break;
+            case "king": glyph = "crown"; color = "FFB300"; break;
+            case "requiem": glyph = "skull"; color = "5E35B1"; break;
+            case "perfectrhythm": glyph = "sparkle"; color = "EC407A"; break;
             default: glyph = "star"; color = "7C5CFF"; break;
         }
     }
