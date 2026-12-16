@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: d1baadd8dcb07a94f8dfb95bcc5ab754, type: 3}
   element: 7
   rarity: 7
-  talent: {fileID: 11400000, guid: 4c2b011dc2abcc146bcc48cf80b7f175, type: 2}
+  talent: {fileID: 11400000, guid: e4f1b1ffbb929264aaf4e71ecfa63110, type: 2}
   talent2: {fileID: 0}
   health: 1510
   defense: 237

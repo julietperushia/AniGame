@@ -17,7 +17,7 @@ MonoBehaviour:
   element: 4
   rarity: 8
   talent: {fileID: 11400000, guid: add3380d0448380439b92120ae052364, type: 2}
-  talent2: {fileID: 11400000, guid: 77f60627da86f824aa039852b0964487, type: 2}
+  talent2: {fileID: 11400000, guid: aadcd361c5f94a54c89b13ecf2556a23, type: 2}
   health: 3430
   defense: 171
   attack: 146

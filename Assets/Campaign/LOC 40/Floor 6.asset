@@ -16,7 +16,7 @@ MonoBehaviour:
   cardImg: {fileID: 21300000, guid: 91109f2078bcd9944a64c0188b75dac1, type: 3}
   element: 2
   rarity: 4
-  talent: {fileID: 11400000, guid: 5b23e2f9b40572f46886b0351bffef08, type: 2}
+  talent: {fileID: 11400000, guid: 4c2b011dc2abcc146bcc48cf80b7f175, type: 2}
   talent2: {fileID: 0}
   health: 800
   defense: 92
@@ -34,3 +34,5 @@ MonoBehaviour:
   anime: 'Gintama.: Silver Soul Arc'
   imageUrl: https://s4.anilist.co/file/anilistcdn/character/large/n7928-jIS5wwIWW1Yz.jpg
   characterId: n7928-jIS5wwIWW1Yz
+  hidden: 0
+  teamSlot: 0
