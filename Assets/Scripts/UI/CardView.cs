@@ -460,6 +460,8 @@ public class CardView : MonoBehaviour
             $"<b><color=#E53935>Bleeding x{rt.bleedStacks}</color></b>\nEach normal attack it makes opens a stack: {rt.bleedPercent * 100f:0.#}% of its max HP as true damage.", true);
         AddT(rt.hasMark, "Elemental Reaction", ElementSystem.ShortName(rt.mark), "",
             $"<b><color=#4DD0E1>{ElementSystem.DisplayName(rt.mark)} mark</color></b>\nAn attack that leaves a different element mark makes it react (Elemental Reaction).", true);
+        AddT(rt.comboMarks > 0, "Combo", "CMB", $"x{rt.comboMarks}",
+            $"<b><color=#FFB74E>Combo Marks x{rt.comboMarks}</color></b>\nThe enemy's Combo deals +3% of ATK for each, then removes them.", true);
         AddT(rt.requiemTurns > 0, "Requiem", "REQ", rt.requiemTurns.ToString(),
             $"<b><color=#9575CD>Requiem</color></b>\nEvery time it takes damage it takes {rt.requiemPercent * 100f:0.#}% of the marking card's ATK as extra elemental damage ({rt.requiemTurns} turn{(rt.requiemTurns == 1 ? "" : "s")} left).", true);
 

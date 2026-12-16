@@ -8,6 +8,18 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Added (Yin & Yang series, Combo, hoverable keywords: 16 Dec 2026)
+- **Yin & Yang** series (`TalentSeries.YinYang`): Sun's Grace, Shadow's Grip, Equilibrium (passives) and Taiji
+  (active). One Balance meter, −5 YIN .. +5 YANG (`BattleEngine.Balance / ShiftBalance / SetBalance`, `YinYang`):
+  Light cards' landed hits push YANG, Dark cards' YIN. The series' cards are LIGHT / DARK / NEUTRAL for good and
+  weakness-proof (`SeriesElement.Lock`, now shared with Lunar Phase). Battle: the meter under the log (1v1) or the cards
+  (3v3), black YIN left, white YANG right, value above (`BalanceMeter`, `BattleEvent.balanceOn / balance`). YIN and
+  YANG are highlighted in every text (`Talent.YinWord / YangWord`, the series tag).
+- **Combo** (active, no series): its hidden passive puts 1–3 Combo Marks on the enemy per landed normal attack of
+  THIS CARD; the cast deals 5% of ATK +3% per mark and removes them. Combo Marks show as a debuff chip.
+- **Hoverable keywords:** `Talent.KeywordTag / KeywordInfo / HasLink`; `SeriesLinkHover` now handles series names and
+  keywords, and underlines keywords. 125 talents (57 active, 68 passive).
+
 ### Changed (Lunar Phase turns Dark, Note chances, Blood Pact: 15 Dec 2026, night, later)
 - **Lunar Phase:** every Lunar Phase talent makes its card Dark for good (a weather card keeps its element) and element
   disadvantage can't hurt it, weather included (`LunarCycle.MakeDark`). Dark and Light cards' attacks move the moon too

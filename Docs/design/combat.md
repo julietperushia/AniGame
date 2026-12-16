@@ -204,6 +204,13 @@ Percentages marked as scaling grow with the caster's [talent power](talents.md#r
   Rhythm). Consumed by Song of Swiftness (+1% of SPD each), Lullaby (up to 12), Requiem (+1% of ATK each) and Death's
   Elegy (3 per enemy heal). Read without consuming: Harmony 1v1 (+1% effective-hit bonus each), Perfect Rhythm 1v1
   (+5% damage each). Perfect Rhythm 3v3: a consume of 2+ Notes gives 1 back and +5% (Max 6%) to the next normal attack.
+- **Yin & Yang:** the Balance meter (−5 YIN .. +5 YANG) moves 1 per landed normal attack of a Light (YANG) or Dark
+  (YIN) card. Start of every round: **Sun's Grace** heals ALLIES 1% (Max 1.2%) of max HP, 5% (Max 6%) at YANG +3 or
+  more; **Shadow's Grip** takes 2% (Max 2.4%) of the ENEMIES' current DEF, 5% (Max 6%) at YIN −3 or less.
+  **Equilibrium:** while the meter is −1..+1, ALLIES take 15% (Max 18%) less and deal 10% (Max 12%) more. **Taiji:**
+  flips the meter (YIN 3 → YANG 3) and deals 10% (Max 12%) of ATK +2% per point converted.
+- **Combo:** THIS CARD's landed normal attacks put 1–3 Combo Marks on the enemy (hidden passive); the cast deals 5%
+  (Max 6%) of ATK +3% per Combo Mark, then removes them.
 - **Chess:** a **Pawn** card deals −50% damage and gets a barrier of 100% (Max 120%) of what it deals; at the start of
   its 7th own turn it becomes a **Queen** (+50% (Max 60%) of its base ATK, DEF, SPD and max HP; the cut and barrier
   end). **Rook:** −12% of the card's current SPD, +1 (Max 1.2) ATK and DEF per point; while that card is the slowest in

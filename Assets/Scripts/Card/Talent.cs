@@ -5,7 +5,7 @@ using UnityEngine;
 /// Every talent of a series starts its description with the series line, and the numbers marked [SeriesShared] are the same on
 /// every talent of the series: editing one in the Inspector changes them all.
 /// </summary>
-public enum TalentSeries { None, WeatherForecast, LunarPhase, ChessPiece, SongAndChorus }
+public enum TalentSeries { None, WeatherForecast, LunarPhase, ChessPiece, SongAndChorus, YinYang }
 
 /// <summary>A number every talent of the series shares: changing it on one talent asset changes it on all of them (Inspector).</summary>
 [System.AttributeUsage(System.AttributeTargets.Field)]
@@ -57,6 +57,7 @@ public abstract class Talent : ScriptableObject
             case TalentSeries.LunarPhase: return "Lunar Phase";
             case TalentSeries.ChessPiece: return "Chess Piece";
             case TalentSeries.SongAndChorus: return "Song & Chorus";
+            case TalentSeries.YinYang: return "Yin & Yang";
             default: return "";
         }
     }
@@ -70,13 +71,50 @@ public abstract class Talent : ScriptableObject
             case TalentSeries.LunarPhase: return "B39DDB";
             case TalentSeries.ChessPiece: return "FFD54F";
             case TalentSeries.SongAndChorus: return "F48FB1";
+            case TalentSeries.YinYang: return "E0E0E0";
             default: return "FFFFFF";
         }
     }
 
     /// <summary>The series name as it appears in a description: bold and coloured. Hovering it in the game shows the series'
     /// full rules (SeriesLinkHover finds this exact markup).</summary>
-    public static string SeriesTag(TalentSeries s) => s == TalentSeries.None ? "" : $"<b><color=#{SeriesColor(s)}>{SeriesName(s).ToUpperInvariant()}</color></b>";
+    public static string SeriesTag(TalentSeries s) =>
+        s == TalentSeries.None ? "" :
+        s == TalentSeries.YinYang ? $"<b><color=#{YinColor}>YIN</color> <color=#{SeriesColor(s)}>&</color> <color=#{YangColor}>YANG</color></b>" :
+        $"<b><color=#{SeriesColor(s)}>{SeriesName(s).ToUpperInvariant()}</color></b>";
+
+    // ---- Yin & Yang (Dec 2026): the two words are highlighted everywhere they appear
+    public const string YinColor = "9A9AB8", YangColor = "FFF8E1";
+    /// <summary>"YIN", bold and dark silver (descriptions, logs, the meter).</summary>
+    public static string YinWord => $"<b><color=#{YinColor}>YIN</color></b>";
+    /// <summary>"YANG", bold and warm white.</summary>
+    public static string YangWord => $"<b><color=#{YangColor}>YANG</color></b>";
+
+    // ---- keywords (Dec 2026): underlined, hoverable words whose hover explains a hidden rule (SeriesLinkHover)
+    public const string KeywordColor = "FFB74E";
+    /// <summary>Every hoverable keyword.</summary>
+    public static readonly string[] Keywords = { "Combo Mark" };
+    /// <summary>A keyword as it appears in a description: coloured, and underlined + hoverable in the game.</summary>
+    public static string KeywordTag(string word) => $"<color=#{KeywordColor}>{word}</color>";
+    /// <summary>The hover text of a keyword (the rule it hides).</summary>
+    public static string KeywordInfo(string word)
+    {
+        switch (word)
+        {
+            case "Combo Mark": return Combo.KeywordText();
+            default: return word;
+        }
+    }
+
+    /// <summary>True if the text has anything hoverable: a series name or a keyword.</summary>
+    public static bool HasLink(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        if (HasSeriesLink(text, out _)) return true;
+        if (text.IndexOf("<color=#" + KeywordColor, System.StringComparison.Ordinal) < 0) return false;
+        foreach (var k in Keywords) if (text.IndexOf(KeywordTag(k), System.StringComparison.Ordinal) >= 0) return true;
+        return false;
+    }
 
     /// <summary>The first line of every description of a series (the full rules are in the hover and the Library's SERIES page).</summary>
     public static string SeriesLine(TalentSeries s) => s == TalentSeries.None ? "" : $"THIS CARD is in {SeriesTag(s)} series.";

@@ -8,7 +8,7 @@ Status as of **2026-12-10** (working tree). Update this file when a feature chan
 |---|---|---|---|
 | Core | Character creation and editing (+ own name / picture per card) | ✅ Done | |
 | Core | 1v1 battle engine + animated playback | ✅ Done | Seedable; x1 / x1.5; PAUSE with log, RETRY, EXIT |
-| Core | 120 talents, 9 elements, status effects | ✅ Done | Descriptions generated from the numbers |
+| Core | 125 talents, 9 elements, status effects | ✅ Done | Descriptions generated from the numbers |
 | Core | Campaign: 100 LOCs, 2,358 floors, the Spire | ✅ Done | LOC 80+ enemies +10% |
 | Upgrades | Fusion, auto merge, card materials / exchange | ✅ Done | |
 | Upgrades | Rerolls with preview, KEEP; one card = one build | ✅ Done | Dec 2026 |

@@ -3117,6 +3117,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e5fd0d3aebcfbca4fb6bd03740545560, type: 2}
   - {fileID: 11400000, guid: 291a764b154d2ce46aec536395b39191, type: 2}
   - {fileID: 11400000, guid: add3380d0448380439b92120ae052364, type: 2}
+  - {fileID: 11400000, guid: 67d35226cbf85484ba060e419a63fcda, type: 2}
   - {fileID: 11400000, guid: 68b44e19342f01d4aac8d5d3547317d0, type: 2}
   - {fileID: 11400000, guid: 118b2456bc420364a88b482b2696e120, type: 2}
   - {fileID: 11400000, guid: 4d134d719087abf438416cd5e75727b8, type: 2}
@@ -3133,6 +3134,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8247980c44b08de41896c414d3cd9e6b, type: 2}
   - {fileID: 11400000, guid: 20f0d8a99e2a02041a579e5ab4f66759, type: 2}
   - {fileID: 11400000, guid: 79b2609231f563c47adbf168ead1b903, type: 2}
+  - {fileID: 11400000, guid: f3d5b9751ffa4b24d93735e20b28c75e, type: 2}
   - {fileID: 11400000, guid: 5a653a7976f212f45a25192a15f280d7, type: 2}
   - {fileID: 11400000, guid: aadcd361c5f94a54c89b13ecf2556a23, type: 2}
   - {fileID: 11400000, guid: 9d55a5e0664b2c346be1200b71815b4c, type: 2}
@@ -3192,6 +3194,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 840b721beefe52a419e02734c2d082cc, type: 2}
   - {fileID: 11400000, guid: 299a9135d83083f419da495ab6809560, type: 2}
   - {fileID: 11400000, guid: e4f1b1ffbb929264aaf4e71ecfa63110, type: 2}
+  - {fileID: 11400000, guid: 601780d509868ff40af895fb507ef5c3, type: 2}
   - {fileID: 11400000, guid: 43ec2653b46deca42bed8f2c58fa4db5, type: 2}
   - {fileID: 11400000, guid: d3165f8b81def8a4489276652f6f826c, type: 2}
   - {fileID: 11400000, guid: 1babccfa641b4ea4eb0da3f8c05a38b8, type: 2}
@@ -3199,7 +3202,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 21ee3b026cfd9854ba1dd561a9f0acc3, type: 2}
   - {fileID: 11400000, guid: 02d8c3f6ac0142f468c367b0e30f1ff0, type: 2}
   - {fileID: 11400000, guid: 6e01d9925a4b85745a7bd9e57c7e45d3, type: 2}
+  - {fileID: 11400000, guid: 907116b332ac3a3478076bacb8691f9c, type: 2}
   - {fileID: 11400000, guid: 51bec281561675b4abdb36bf874cc2c6, type: 2}
+  - {fileID: 11400000, guid: 50a5107d07427c748b0635e639d2df1a, type: 2}
   - {fileID: 11400000, guid: 3655afe8ed29e4a41ae447536552417c, type: 2}
   - {fileID: 11400000, guid: 2e1669aef28e47b4cb36e3b52d4ae522, type: 2}
   - {fileID: 11400000, guid: 3053c53fa18870241af46d3a88751938, type: 2}
@@ -3215,4 +3220,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0dea17cd160d8ad429baff50adf6ed1d, type: 2}
   dataVersion: 1c111558fe
   sourceFile: Assets/Data/campaign.csv
-  generatedAt: 2026-12-15 15:30
+  generatedAt: 2026-12-16 11:00

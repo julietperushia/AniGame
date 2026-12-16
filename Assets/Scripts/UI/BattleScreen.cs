@@ -257,6 +257,7 @@ public class BattleScreen : MonoBehaviour
         float hpY = top - 10f - 388f - 16f;                                          // the card's HP bar (CardView.Build)
         seriesHud = SeriesHud.Build(canvasRt, mid, new Vector2(0f, 300f), 100f,
                                     mid, new Vector2(-(edge + 90f), hpY), new Vector2(edge + 90f, hpY), new Vector2(160f, 84f));
+        seriesHud.AddBalance(canvasRt, mid, new Vector2(0f, -372f), 500f); // Yin & Yang: under the battle log
     }
 
     IEnumerator RunBattle(CardRuntime player)

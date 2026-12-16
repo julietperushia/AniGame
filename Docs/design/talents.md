@@ -5,7 +5,7 @@ number is a field there) and their classes in `Assets/Scripts/Talents/Active|Pas
 `Assets/Scripts/Card/Talent.cs`). A spreadsheet of the same list, with every field value, is in
 [`Docs/talents.csv`](../talents.csv).
 
-There are **120 talents: 55 active and 65 passive** (the assets on 2026-12-15).
+There are **125 talents: 57 active and 68 passive** (the assets on 2026-12-15).
 Jackpot, Damaged Shield and Sword & Shield were added on 13 Dec; Aura Farming, Final Countdown, Backfire and Mecha Suit
 later the same day; on 15 Dec the seven weathers, Elemental Fury, Ironclad, Tax Collector, Investment, Echo of Pain,
 Time Dilation, Mother of Nature and Thief, and Prism Shift became permanent (it also converts both teams in 3v3).
@@ -13,6 +13,8 @@ Later on 15 Dec came the **talent series** (below): Elemental Reaction; Werewolf
 Phase); Pawn, Rook, Bishop and King (Chess Piece); Requiem and Perfect Rhythm (Song & Chorus). Four talents were
 renamed and joined a series: **Thief → Knight**, **Sleep → Lullaby**, **Dexterity Drive → Song of Swiftness**,
 **Soul Link → Death's Elegy** (old names in saves and configs still load: `CardDatabase.FindTalent`).
+On 16 Dec came the **Yin & Yang** series (Sun's Grace, Shadow's Grip, Equilibrium, Taiji) and **Combo** (an active with a
+hidden passive, explained by its underlined keyword).
 Every talent can appear at every rarity. A card has one talent; **God** cards have two (an active and a passive).
 Gamble and Mimic can add more during a battle.
 
@@ -66,7 +68,12 @@ each series with its full rules and every talent in it (`LibraryScreen`). Number
 | **Weather Forecast** | Weatherstorm, Sandstorm, Heatwave, Tsunami, Deforestation, Solar Eclipse, Lunar Eclipse | 1 Weather Forecast stack per weather card in the battle; every weather hits both sides each round |
 | **Lunar Phase** | Werewolf (A), Blood Pact (A), Moon Priestess, Moonblade | One moon per battle: NEW MOON → CRESCENT → FULL MOON → CRESCENT → NEW MOON, starting at NEW MOON. It moves one step every time a Lunar Phase card, a Dark card or a Light card attacks (normal attacks, Haste, counters; not skill hits). Every talent of both sides hears the change (`Talent.OnMoonPhase`), even on another card's turn. A Lunar Phase talent makes its card **Dark** for good (a weather card keeps its weather's element) and element disadvantage can't hurt it, weather included (`LunarCycle.MakeDark`) |
 | **Chess Piece** | Pawn, Knight, Rook (A), Bishop (A), King (A) | If YOUR TEAM has a King and a Queen (a Pawn promotes at the start of its 7th own turn), YOUR King gains the 3 Chess Piece talents permanently (Castling). The King's pieces use the Rook, Bishop and Knight talents' numbers; in 1v1 it also has a 10% (Max 12%) chance to castle on each cast |
+| **Yin & Yang** | Sun's Grace, Shadow's Grip, Equilibrium, Taiji (A) | One Balance meter for the whole battle, from **YIN** −5 to **YANG** +5 (0 at the start). Every landed normal attack of a Light card pushes it 1 toward YANG, of a Dark card 1 toward YIN (`BattleEngine.Balance`, `YinYang`). A Yin & Yang talent's card always counts as its talent's element (Sun's Grace LIGHT, Shadow's Grip DARK, Equilibrium and Taiji NEUTRAL) and element disadvantage can't hurt it, weather included (`SeriesElement.Lock`; a card already fixed by a weather or another series keeps its element). The battle shows the meter (black YIN left, white YANG right, value above); the words YIN and YANG are highlighted everywhere (`Talent.YinWord / YangWord`) |
 | **Song & Chorus** | Song of Swiftness (A), Lullaby (A), Harmony, Requiem (A), Death's Elegy (A), Perfect Rhythm | Each side has a **Song**: a bar of Notes with no limit. The talents add Notes on their events and consume them to grow their effect (`Song.Gain / Consume / Pay`) |
+
+**Keywords (16 Dec):** a word like **Combo Mark** is coloured and underlined in descriptions (`Talent.KeywordTag`);
+hovering it shows the rule the description hides (`Talent.KeywordInfo`, `Combo.KeywordText`). Legacy UI Text has no
+underline tag, so `SeriesLinkHover` draws thin lines under the keyword from the Text's own layout.
 
 **Choices made on 15 Dec (shown in the series rules):** the moon starts at NEW MOON and moves on normal attacks, Haste
 and counters (missed ones too), not on skill hits; a missed Werewolf attack keeps its Blood stack; Song of Swiftness
@@ -98,7 +105,7 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
   hit, the coins' d20 / jackpot / refund, Overcharge's 5-Mana step and 3 turns, Spell Echo's every 3rd cast,
   Hemorrhage's 4 stacks, Hypnotize's 1 stack per cast).
 
-## Active talents (55)
+## Active talents (57)
 
 | Talent | Category | Effect (base value, **Max** = God) | Mana |
 |---|---|---|---|
@@ -106,6 +113,7 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Balancing Strike** | Attack | Deal true damage equal to 15% (Max 18%) of YOUR TEAM's max HP if its HP% is lower than the enemy's, otherwise 5% (Max 6%). | 100 |
 | **Berserk Strike** | Attack | Deal 10% (Max 12%) of YOUR ATK as elemental damage, +50% at half HP up to +100% near 0 HP. | 100 |
 | **Charge Strike** | Attack | THIS CARD skips its attack to charge: its next normal attack deals 3x damage and can't be evaded, and ALLIES take 20% less damage until it lands. | 100 |
+| **Combo** | Attack | Deal damage equal to 5% (Max 6%) of ATK, +3% for each Combo Mark the ENEMIES have, then remove them. | 100 |
 | **Double Edged Strike** | Attack | Deal 20% (Max 24%) of YOUR ATK as elemental damage. ALLIES take 1/4 of it as recoil. | 100 |
 | **Echo of Pain** | Attack | Deal true damage equal to 50% (Max 60%) of all the damage ALLIES took over the last 2 rounds. | 100 |
 | **Elemental Strike** | Attack | Deal 16.5% (Max 19.8%) of YOUR ATK as elemental damage. | 100 |
@@ -114,6 +122,7 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Overcharge** | Attack | Drain ALLIES' remaining Mana. Every 5 Mana spent (cost included) gives THIS CARD +1% ATK and SPD for 3 turns (max +45%), then deal 5% (Max 6%) of YOUR ATK +0.06% per extra Mana as skill damage. A Spell Echo copy is free and gives its share of the last bonus. | 100 |
 | **Requiem** | Attack | THIS CARD is in SONG & CHORUS series. Mark the enemy with Requiem for 3 turns: whenever it takes damage, it takes extra elemental damage equal to 5% (Max 6%) of THIS CARD's ATK. Consumes all Notes: +1% of ATK for each. Whenever an ALLY takes damage, 50% chance to add 1 Note to the Song. | 100 |
 | **Song of Swiftness** | Attack | THIS CARD is in SONG & CHORUS series. Raise THIS CARD's SPD by 8% (Max 10%) for the rest of the battle, then deal elemental damage equal to 8% (Max 9.6%) of its SPD, +1% of its SPD for each Note consumed. When any card slower than THIS CARD makes a normal attack, 30% chance to add 1 Note to the Song. | 100 |
+| **Taiji** | Attack | THIS CARD is in YIN & YANG series. THIS CARD always counts as a NEUTRAL card. Flip the meter to the other side (YIN ↔ YANG), then deal damage equal to 10% (Max 12%) of ATK, +2% for each point converted (-3 to +3 = 6 points). | 100 |
 | **Vengeance ATK** | Attack | Deal true damage equal to 15% (Max 18%) of the enemy's ATK. | 100 |
 | **Vengeance DEF** | Attack | Deal true damage equal to 15% (Max 18%) of the enemy's DEF. | 100 |
 | **Werewolf** | Attack | THIS CARD is in LUNAR PHASE series. Gain 1 Blood stack. When FULL MOON comes (even on another card's turn), every Blood stack turns into one empowered attack: THIS CARD's next attacks (one per stack) deal +80% (Max 96%) damage and heal ALLIES 80% of the damage dealt. A missed attack keeps its stack. | 100 |
@@ -123,7 +132,7 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Evasion** | Defense | YOU gain +17 (Max 20) evasion rating. Stacks. Evade chance: rating 25 = 21.3%, 50 = 36.5%, 100 = 55.2% (max 75%). | 100 |
 | **Mirror Coat** | Defense | For 3 turns, skill and true damage ALLIES take (not Burn, Poison or Bleed) is cut by 35% (Max 42%), and 65% (Max 78%) of the blocked damage is reflected as true damage. | 100 |
 | **Rook** | Defense | THIS CARD is in CHESS PIECE series. Decrease THIS CARD's SPD by 12% of its current SPD, and give it 1 (Max 1.2) ATK and DEF for each SPD point lost. While THIS CARD is the slowest card in the battle, ALLIES take 8% (Max 9.6%) less damage. | 100 |
-| **Blood Pact** | Healing | THIS CARD is in LUNAR PHASE series. Sacrifice 25% of ALLIES' current HP: THIS CARD gains +25% (Max 30%) ATK and +30% (Max 36%) Lifesteal for 3 turns. FULL MOON: no HP is sacrificed. CRESCENT MOON: the buff lasts 1 more turn. While the buff is on, ALLIES' Mana Regeneration is cut by 80% and Blood Pact can't be cast. | 100 |
+| **Blood Pact** | Healing | THIS CARD is in LUNAR PHASE series. Sacrifice 25% of ALLIES' current HP: THIS CARD gains +25% (Max 30%) ATK and +30% (Max 36%) Lifesteal for 3 turns. FULL MOON: no HP is sacrificed. CRESCENT MOON: the buff lasts 1 more turn. While the buff is on, ALLIES' Mana Regeneration is cut by 30% and Blood Pact can't be cast. | 100 |
 | **Death's Elegy** | Healing | THIS CARD is in SONG & CHORUS series. Link ALLIES' Music with the enemy for 3 turns: 50% (Max 60%) of the healing ALLIES receive hits the enemy as true damage, and 30% of the damage ALLIES take from its attacks and skills is passed on to it. Each time the enemy heals, the link consumes 3 Notes, and breaks if there aren't enough. When the ENEMIES take damage from the Music, 50% chance to add 1 Note to the Song. | 100 |
 | **Regeneration** | Healing | Heal ALLIES 5% (Max 6%) of max HP and give them a Regeneration stack: each of their turns heals 5% (Max 6%) of max HP per stack (max 3 stacks = 15% (Max 18%)). Each tick can fail (10%, +10% per extra stack, max 30%); a failed tick heals nothing and loses a stack. | 100 |
 | **Amplifier ATK** | Stat Boost | Permanently raise THIS CARD's ATK by 20% (Max 24%), +5% for every other Amplifier (ATK or DEF) in YOUR TEAM. Stacks. | 100 |
@@ -158,7 +167,7 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Prism Shift** | Special | For good: THIS CARD and ALLIES take the element that counters the enemy cards best, and every enemy card turns into the element it beats. Then THIS CARD strikes for 8.21% (Max 9.85%) of YOUR ATK as elemental damage. Against only Light and Dark cards it takes a weather's element, or a random one. Weather cards keep their element. | 100 |
 | **Soul Swap** | Special | If YOUR TEAM's HP% is lower than the enemy's, swap HP% with it. Once per battle. ALLIES' Mana bar grows to 225 so THIS CARD can pay for it. | 225 |
 
-## Passive talents (65)
+## Passive talents (68)
 
 | Talent | Category | Effect (base value, **Max** = God) |
 |---|---|---|
@@ -179,12 +188,13 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Vanguard** | Attack | For every 5 SPD the enemy has above THIS CARD, ALLIES deal +1.5% (Max 1.8%) damage and take 1% less (max +45% / -30%). |
 | **Counter Stance** | Defense | ALLIES gain +12 (Max 14) evasion rating and can evade skill damage too. Every evade strikes back for 40% (Max 48%) of a normal attack (can't be countered, no Mana). |
 | **Death's Dance** | Defense | 40% (Max 48%) of all damage ALLIES take is stored instead. If the stored damage reaches YOUR TEAM's current HP, it falls at once. Each evade clears 30% of it, each hit ALLIES land 10%, a critical hit another 15%. |
+| **Equilibrium** | Defense | THIS CARD is in YIN & YANG series. THIS CARD always counts as a NEUTRAL card. While the meter is between -1 and +1, ALLIES take 15% (Max 18%) less damage and deal 10% (Max 12%) more damage. |
 | **Final Countdown** | Defense | ALLIES take 5% (Max 6%) less damage. While it is in battle there is no enrage (no late-round ATK boost for anyone), and YOUR TEAM can only lose by being defeated: a draw counts as a win. |
 | **Gigantify** | Defense | ALLIES gain +18% (Max 22%) max HP and a 60% (Max 72%) chance to shrug off each debuff. |
 | **Guts** | Defense | Once per battle, ALLIES survive a knockout hit with 1 HP. Then their Burn and Poison are removed (with neither, they gain a barrier of 6% of max HP for 1 turn), and THIS CARD gains +40% (Max 48%) ATK and +39% Lifesteal for 3 turns. |
 | **Ironclad** | Defense | ALLIES can't lose more than 15% of max HP to a single hit. |
 | **Mecha Suit** | Defense | YOUR TEAM's HP is split into 3 parts. The first time a hit breaks into a lower part, the HP stops at the line and the rest of the damage is lost. Each line works once per battle. |
-| **Pawn** | Defense | THIS CARD is in CHESS PIECE series. THIS CARD deals 50% less damage, but gains a barrier equal to 100% (Max 120%) of the damage it deals. At the start of its 7th own turn it promotes to a QUEEN: +50% (Max 60%) ATK, DEF, SPD and max HP, and the damage cut and barrier end. |
+| **Pawn** | Defense | THIS CARD is in CHESS PIECE series. THIS CARD deals 60% less damage, but gains a barrier equal to 50% (Max 60%) of the damage it deals. At the start of its 7th own turn it promotes to a QUEEN: +50% (Max 60%) ATK, DEF, SPD and max HP, and the damage cut and barrier end. |
 | **Protector** | Defense | The first time YOUR TEAM's HP is below 30% at the start of a turn, ALLIES gain a barrier of 20% (Max 24%) of max HP (lasts until broken), +35% (Max 42%) of base DEF and take 5% (Max 6%) less damage for the rest of the battle. |
 | **Reversion** | Defense | The first time YOUR TEAM's HP is below 20% at the start of a turn, both sides return to base stats and full base HP, then ALLIES gain +12% (Max 14%) DEF and SPD. Once per battle. |
 | **Sword & Shield** | Defense | ALLIES fight in a random form that switches every time THIS CARD makes a normal attack. ATTACKING: damage ALLIES deal and take +50%; when hit, 20% (Max 24%) chance to switch to DEFENDING first. DEFENDING: damage ALLIES deal and take -50%; their attacks and skills have a 20% (Max 24%) chance to switch to ATTACKING first. |
@@ -197,6 +207,7 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Life Sap** | Healing | At the start of each turn, deal 1% (Max 1.2%) of the enemy's max HP as damage and heal ALLIES 150% of it. |
 | **Mana Conduit** | Healing | Every 20 Mana ALLIES gain heals them 1% (Max 1.2%) of max HP, and every active talent they cast gives a barrier of 4% of max HP for 1 turn. |
 | **Moon Priestess** | Healing | THIS CARD is in LUNAR PHASE series. When NEW MOON comes (even on another card's turn), ALLIES heal 8% (Max 9.6%) of their max HP. During FULL MOON, ALLIES take 5% (Max 6%) less damage. |
+| **Sun's Grace** | Healing | THIS CARD is in YIN & YANG series. THIS CARD always counts as a LIGHT card. At the start of each round, ALLIES heal 1% (Max 1.2%) of their max HP, 5% (Max 6%) if YANG is +3 or more. |
 | **Berserker** | Stat Boost | While YOUR TEAM's HP is below 40%, ALLIES' ATK is raised by 50% (Max 60%) of base ATK (checked each turn). |
 | **Divine Blessing** | Stat Boost | ALLIES start blessed: +30% (Max 36%) ATK and +30% (Max 36%) DEF for 5 turns. |
 | **Dominance** | Stat Boost | While YOUR TEAM's HP% is at least the enemy's, ALLIES' ATK is raised by 50% (Max 60%) of base ATK. While lower, their DEF is raised by 12% (Max 14%) instead. Checked each turn. |
@@ -207,6 +218,7 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Catalyst** | Debuff | After each of ALLIES' hits, each of these can happen: 50% (Max 60%) chance one of ALLIES' debuffs loses 1 turn and the enemy gets it; 50% (Max 60%) chance one enemy debuff lasts 1 more turn; 30% (Max 36%) chance one of ALLIES' buffs lasts 1 more turn; 30% (Max 36%) chance one enemy buff loses 1 turn and ALLIES get it. |
 | **Grievous Limiter** | Debuff | At the start of the battle, lower the enemy's ATK by 72% (Max 86%) of its base ATK. It gets back 12% each turn until the debuff is gone. |
 | **Rot** | Debuff | The enemy's healing and lifesteal are 75% (Max 90%) weaker. Every heal Rot cuts gives THIS CARD ATK equal to 15% (Max 18%) of the healing stopped, for good. |
+| **Shadow's Grip** | Debuff | THIS CARD is in YIN & YANG series. THIS CARD always counts as a DARK card. At the start of each round, ENEMIES lose 2% (Max 2.4%) of their current DEF, 5% (Max 6%) if YIN is -3 or less. |
 | **Celestial Influence** | Control | ALLIES start with +40% (Max 48%) Mana Regeneration and the enemy's is cut by 40% (Max 48%). Whenever either side gains Mana, the enemy takes true damage equal to 100% of it. |
 | **Silence** | Control | Whenever the enemy uses its active talent, it gets no Mana Regeneration for that turn and its next 4 turns. Meanwhile ALLIES take 22.1% (Max 26.52%) less damage (not true damage). |
 | **Tax Collector** | Control | The enemy's active talents cost 30% (Max 36%) more Mana, and ALLIES gain the extra Mana it pays. |
@@ -229,6 +241,13 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Weatherstorm** | Special | THIS CARD is in WEATHER FORECAST series. Every round both sides take true damage equal to 3% of max HP (3v3: 1% of each card's), +1% for each Weather Forecast stack. Lightning cards are immune and Water cards take 50% more. THIS CARD always counts as Lightning, and element weaknesses can't hurt it. |
 
 ## Balance notes
+
+### Yin & Yang and Combo (2026-12-16)
+
+All 125 locked (1v1 / 3v3): Sun's Grace 48% / 53%, Shadow's Grip 37% / 47%, Equilibrium 66% / 49%, Taiji 61% / 53%,
+Combo 70% / 47%. In 1v1 a Light card against a Dark card keeps the meter near 0, so Equilibrium is on most of the time
+and Taiji often flips little. The other talents moved −0.3 / +0.2 points on average; Pawn is now 51% / 45% after its
+Inspector change (damage cut 60%, barrier 50%).
 
 ### Lunar cards turn Dark, Note chances, Blood Pact joins the moon (2026-12-15, night)
 

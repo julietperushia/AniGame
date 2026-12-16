@@ -413,6 +413,11 @@ public static partial class AnimeArtGenerator
             case "king": glyph = "crown"; color = "FFB300"; break;
             case "requiem": glyph = "skull"; color = "5E35B1"; break;
             case "perfectrhythm": glyph = "sparkle"; color = "EC407A"; break;
+            case "sunsgrace": glyph = "halo"; color = "FFE082"; break;
+            case "shadowsgrip": glyph = "eye"; color = "455A64"; break;
+            case "equilibrium": glyph = "scales"; color = "9E9E9E"; break;
+            case "taiji": glyph = "cycle"; color = "BDBDBD"; break;
+            case "combo": glyph = "fist"; color = "FF8F00"; break;
             default: glyph = "star"; color = "7C5CFF"; break;
         }
     }

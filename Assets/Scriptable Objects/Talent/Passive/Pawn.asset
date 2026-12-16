@@ -15,10 +15,10 @@ MonoBehaviour:
   talentName: Pawn
   autoDescription: 1
   description: 'THIS CARD is in <b><color=#FFD54F>CHESS PIECE</color></b> series.
-    THIS CARD deals 50% less damage, but gains a barrier equal to 100% (Max 120%)
-    of the damage it deals. At the start of its 7th own turn it promotes to a QUEEN:
+    THIS CARD deals 60% less damage, but gains a barrier equal to 50% (Max 60%) of
+    the damage it deals. At the start of its 7th own turn it promotes to a QUEEN:
     +50% (Max 60%) ATK, DEF, SPD and max HP, and the damage cut and barrier end.'
-  damageCut: 0.5
-  barrierShare: 1
+  damageCut: 0.6
+  barrierShare: 0.5
   promoteAfterTurns: 6
   queenBonus: 0.5

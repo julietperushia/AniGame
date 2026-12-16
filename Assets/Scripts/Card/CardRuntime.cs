@@ -242,6 +242,10 @@ public class CardRuntime
     public int soulLinkNoteCost;           // Death's Elegy: Notes the link consumes each time the enemy heals (0 = old rule: it breaks)
     public int soulLinkNoteGain;           // Death's Elegy: Notes added when the Music damages the enemy...
     public float soulLinkNoteChance = 1f;  // ...with this chance
+    public float equilibriumGuard;         // Equilibrium (Yin & Yang): while the Balance is -1..+1, ALLIES take this much less damage...
+    public float equilibriumBoost;         // ...and deal this much more
+    public int equilibriumRange = 1;       // ...the Balance range that counts (1 = -1..+1)
+    public int comboMarks;                 // Combo: Combo Marks on this side (added by the enemy Combo card's normal attacks)
     public int bloodPactTurns;             // Blood Pact (Lunar Phase): its buff is on (no new cast, less Mana Regeneration)...
     public float bloodPactRegenCut;        // ...Mana Regeneration cut while it lasts (0.8 = -80%)
     public bool hasMark;                   // Elemental Reaction: an element mark is on this side...
@@ -680,11 +684,13 @@ public class CardRuntime
         {
             if (moonGuard > 0f && LunarCycle.Current == MoonPhase.FullMoon) m *= 1f - Mathf.Clamp01(moonGuard);             // Moon Priestess
             if (rookGuard > 0f && ChessBoard.IsSlowest(this, rookOwner)) m *= 1f - Mathf.Clamp01(rookGuard);               // Rook
+            if (equilibriumGuard > 0f && YinYang.Within(equilibriumRange)) m *= 1f - Mathf.Clamp01(equilibriumGuard);                    // Equilibrium
         }
         var src = DamageSource(kind);
         if (src == null) return m;
         if (src.PawnActing && src.pawnCut > 0f) m *= 1f - Mathf.Clamp01(src.pawnCut);                                    // Pawn
         if (!src.IsTeam && src.rhythmPerNote > 0f && src.notes > 0) m *= 1f + src.rhythmPerNote * src.notes;             // Perfect Rhythm (1v1)
+        if (src.equilibriumBoost > 0f && YinYang.Within(src.equilibriumRange)) m *= 1f + src.equilibriumBoost;                                // Equilibrium
         // 3v3 (Dec 2026): talent damage from a team is cut like its normal attacks
         if (src.IsTeam && !src.fullScale && (kind == DamageKind.Skill || kind == DamageKind.True)) m *= DamageCalculator.SkillScale(src);
         m *= 1f + src.VanguardBonus(false);

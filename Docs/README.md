@@ -25,7 +25,7 @@ Upgradable Card System"), is referenced by section number in `GameRules.cs` but 
 | 2 | [design/cards-and-rarity.md](design/cards-and-rarity.md) | Stats, rolls, the 9 rarities, build slots, clones |
 | 3 | [design/combat.md](design/combat.md) | Turn order, mana, the damage formula, status effects, pause |
 | 4 | [design/elements.md](design/elements.md) | The 9×9 element chart |
-| 5 | [design/talents.md](design/talents.md) | All 120 talents (+ [talents.csv](talents.csv) with every number) |
+| 5 | [design/talents.md](design/talents.md) | All 125 talents (+ [talents.csv](talents.csv) with every number) |
 | 6 | [design/fusion-and-rerolls.md](design/fusion-and-rerolls.md) | Fusion, materials, rerolls, KEEP, clones, God Orbs, dismantling |
 | 7 | [design/economy-and-stamina.md](design/economy-and-stamina.md) | Currencies, income, shop, stamina |
 | 8 | [design/gacha-packs.md](design/gacha-packs.md) | The 6 packs and their odds |

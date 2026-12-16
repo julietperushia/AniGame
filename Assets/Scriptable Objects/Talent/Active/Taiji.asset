@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acf9e08801160d54e816c1117df9f71f, type: 3}
+  m_Name: Taiji
+  m_EditorClassIdentifier: Assembly-CSharp::Taiji
+  talentName: Taiji
+  autoDescription: 1
+  description: "THIS CARD is in <b><color=#9A9AB8>YIN</color> <color=#E0E0E0>&</color>
+    <color=#FFF8E1>YANG</color></b> series. THIS CARD always counts as a NEUTRAL
+    card. Flip the meter to the other side (<b><color=#9A9AB8>YIN</color></b> \u2194
+    <b><color=#FFF8E1>YANG</color></b>), then deal damage equal to 10% (Max 12%)
+    of ATK, +2% for each point converted (-3 to +3 = 6 points)."
+  manaCost: 100
+  atkPercent: 0.1
+  perPoint: 0.02

@@ -236,7 +236,7 @@ public class LibraryScreen : MonoBehaviour
             var icons = new Dictionary<TalentSeries, string>
             {
                 { TalentSeries.WeatherForecast, "Weatherstorm" }, { TalentSeries.LunarPhase, "MoonPriestess" },
-                { TalentSeries.ChessPiece, "King" }, { TalentSeries.SongAndChorus, "PerfectRhythm" },
+                { TalentSeries.ChessPiece, "King" }, { TalentSeries.SongAndChorus, "PerfectRhythm" }, { TalentSeries.YinYang, "Taiji" },
             };
             foreach (TalentSeries s in Enum.GetValues(typeof(TalentSeries)))
             {

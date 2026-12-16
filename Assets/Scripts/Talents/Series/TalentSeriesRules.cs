@@ -20,12 +20,7 @@ public static class LunarCycle
 
     /// <summary>Lunar Phase talents (15 Dec 2026): THIS CARD is Dark for good (a weather card keeps its weather's element) and
     /// element disadvantage can't hurt it, weather included. Called by every Lunar Phase talent at battle start.</summary>
-    public static void MakeDark(CardRuntime self, Talent t)
-    {
-        var m = self.Holder(t);
-        if (m != null) { if (!m.elementLocked) { m.element = CardElement.Dark; m.elementLocked = true; } m.ignoreWeakness = true; }
-        else { if (!self.elementLocked) { self.element = CardElement.Dark; self.elementLocked = true; } self.ignoreWeakness = true; }
-    }
+    public static void MakeDark(CardRuntime self, Talent t) => SeriesElement.Lock(self, t, CardElement.Dark);
 
     /// <summary>True if this attack moves the moon: the attacking card (3v3: the acting card) has a Lunar Phase talent, or is a
     /// Dark or Light card (only in a battle that has a moon).</summary>
@@ -58,6 +53,71 @@ public static class LunarCycle
         var phase = engine.AdvanceMoon();
         BattleLog.Status(attacker, $"<color=#B39DDB>[Lunar Phase] {attacker.ActorName}'s attack moves the moon: {Name(phase)}</color>");
         engine.RunAllTalents((t, self, enemy) => t.OnMoonPhase(self, enemy, phase));
+    }
+}
+
+/// <summary>Series that fix their card's element (Lunar Phase, Yin &amp; Yang): THIS CARD becomes that element for good (a card whose
+/// element is already fixed, by a weather or another series, keeps it) and element disadvantage can't hurt it, weather included.</summary>
+public static class SeriesElement
+{
+    public static void Lock(CardRuntime self, Talent t, CardElement element)
+    {
+        var m = self.Holder(t);
+        if (m != null) { if (!m.elementLocked) { m.element = element; m.elementLocked = true; } m.ignoreWeakness = true; }
+        else { if (!self.elementLocked) { self.element = element; self.elementLocked = true; } self.ignoreWeakness = true; }
+    }
+}
+
+/// <summary>
+/// Yin &amp; Yang series (Dec 2026): one Balance meter for the whole battle, from -5 (YIN) to +5 (YANG), starting at 0
+/// (<see cref="BattleEngine.Balance"/>). Every landed normal attack of a Light card pushes it 1 toward YANG, of a Dark card
+/// 1 toward YIN (only in a battle with a Yin &amp; Yang talent).
+/// </summary>
+public static class YinYang
+{
+    public const int Max = 5;
+
+    public static bool InBattle(BattleEngine e)
+    {
+        if (e == null) return false;
+        foreach (var side in new[] { e.Player, e.Enemy })
+            foreach (var t in side.talents) if (t != null && t.Series == TalentSeries.YinYang) return true;
+        return false;
+    }
+
+    /// <summary>The meter of the battle being run (0 when there is none).</summary>
+    public static int Current => BattleLog.Current != null && BattleLog.Current.BalanceOn ? BattleLog.Current.Balance : 0;
+
+    /// <summary>True while the meter is within -range..+range (Equilibrium).</summary>
+    public static bool Within(int range)
+    {
+        var e = BattleLog.Current;
+        return e != null && e.BalanceOn && Mathf.Abs(e.Balance) <= Mathf.Max(0, range);
+    }
+
+    /// <summary>"YIN 3" / "YANG 2" / "BALANCED 0", with the words highlighted.</summary>
+    public static string Describe(int v) => v < 0 ? $"{Talent.YinWord} {-v}" : v > 0 ? $"{Talent.YangWord} {v}" : "BALANCED 0";
+
+    /// <summary>A landed normal attack: Light pushes toward YANG, Dark toward YIN.</summary>
+    public static void OnHit(BattleEngine e, CardRuntime attacker)
+    {
+        if (e == null || attacker == null) return;
+        var el = attacker.Element;
+        if (el == CardElement.Light) e.ShiftBalance(+1, attacker);
+        else if (el == CardElement.Dark) e.ShiftBalance(-1, attacker);
+    }
+
+    /// <summary>Start of every round: Sun's Grace heals, Shadow's Grip weakens.</summary>
+    public static void TickRound(BattleEngine e)
+    {
+        if (e == null || !e.BalanceOn) return;
+        foreach (var side in new[] { e.Player, e.Enemy })
+            foreach (var t in side.talents.ToArray())
+            {
+                if (!side.IsAlive) break;
+                if (t is SunsGrace sg) sg.Tick(side, e);
+                else if (t is ShadowsGrip sh) sh.Tick(side, e);
+            }
     }
 }
 
@@ -322,6 +382,13 @@ public static class SeriesInfo
                        $"• Death's Elegy consumes {ele.notesPerEnemyHeal} Notes each time the enemy heals.\n" +
                        "• Harmony and Perfect Rhythm (1v1) count the Notes in the Song without consuming them.";
             }
+            case TalentSeries.YinYang:
+                return $"One Balance meter for the whole battle, from {Talent.YinWord} -5 to {Talent.YangWord} +5 (it starts at 0, BALANCED). " +
+                       $"Every hit of a Light card pushes it 1 toward {Talent.YangWord}, every hit of a Dark card 1 toward {Talent.YinWord}.\n" +
+                       "\u2022 A Yin & Yang talent's card always counts as its talent's element: Sun's Grace LIGHT, Shadow's Grip DARK, Equilibrium and Taiji NEUTRAL " +
+                       "(a card whose element is already fixed by a weather or another series keeps it). Element disadvantage can't hurt it, weather included.\n" +
+                       "\u2022 Normal attacks that land count (Haste and counters too); skill hits don't.\n" +
+                       "\u2022 The meter is shown in the battle: black for YIN on the left, white for YANG on the right.";
             default: return "";
         }
     }

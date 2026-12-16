@@ -12,7 +12,16 @@ public class SeriesHud
 {
     MoonWidget moon;
     NotesBadge playerNotes, enemyNotes;
+    BalanceMeter balance;
     bool playerSong, enemySong;
+
+    /// <summary>Yin &amp; Yang: the Balance meter (shown only when a Yin &amp; Yang talent is in the battle).</summary>
+    public void AddBalance(RectTransform parent, Vector2 anchor, Vector2 pos, float width)
+    {
+        if (balance != null) return;
+        balance = BalanceMeter.Build(parent, anchor, pos, width);
+        balance.gameObject.SetActive(false);
+    }
 
     public static SeriesHud Build(RectTransform parent, Vector2 moonAnchor, Vector2 moonPos, float moonSize,
                                   Vector2 notesAnchor, Vector2 playerNotesPos, Vector2 enemyNotesPos, Vector2 notesSize)
@@ -44,6 +53,12 @@ public class SeriesHud
         enemyNotes.gameObject.SetActive(enemySong);
         playerNotes.SetCount(player != null ? player.notes : 0, true);
         enemyNotes.SetCount(enemy != null ? enemy.notes : 0, true);
+        if (balance != null)
+        {
+            bool yy = HasSeries(player, TalentSeries.YinYang) || HasSeries(enemy, TalentSeries.YinYang);
+            balance.gameObject.SetActive(yy);
+            if (yy) balance.SetValue(0, true);
+        }
     }
 
     public bool MoonShown => moon != null && moon.gameObject.activeSelf;
@@ -55,6 +70,11 @@ public class SeriesHud
         {
             if (!moon.gameObject.activeSelf) moon.gameObject.SetActive(true);
             moon.SetStep(e.moonStep, instant);
+        }
+        if (balance != null && e.balanceOn)
+        {
+            if (!balance.gameObject.activeSelf) balance.gameObject.SetActive(true);
+            balance.SetValue(e.balance, instant);
         }
         if (playerSong || e.playerNotes > 0) { playerNotes.gameObject.SetActive(true); playerNotes.SetCount(e.playerNotes, instant); }
         if (enemySong || e.enemyNotes > 0) { enemyNotes.gameObject.SetActive(true); enemyNotes.SetCount(e.enemyNotes, instant); }
@@ -146,6 +166,104 @@ public class MoonWidget : MonoBehaviour
         if (shadow == null || Mathf.Approximately(x, targetX)) return;
         x = Mathf.MoveTowards(x, targetX, Time.unscaledDeltaTime * size * 3f);
         shadow.anchoredPosition = new Vector2(x, 0f);
+    }
+}
+
+/// <summary>Yin &amp; Yang (Dec 2026): the Balance meter. YIN on the left in black, YANG on the right in white, filled from the middle
+/// to the current value, with the value written above it.</summary>
+public class BalanceMeter : MonoBehaviour
+{
+    RectTransform yinFill, yangFill, knob;
+    Text value;
+    float shown, target;
+    int current = int.MinValue;
+
+    public static BalanceMeter Build(RectTransform parent, Vector2 anchor, Vector2 pos, float width)
+    {
+        var root = UIFactory.CreateRect("BalanceMeter", parent);
+        root.anchorMin = root.anchorMax = anchor;
+        root.pivot = new Vector2(0.5f, 0.5f);
+        root.anchoredPosition = pos;
+        root.sizeDelta = new Vector2(width, 62f);
+
+        var val = UIFactory.CreateText(root, "Value", "", 22, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+        UIFactory.Place(val.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(width, 28f));
+        UIFactory.AddOutline(val, new Color(0f, 0f, 0f, 0.9f), 1.5f);
+
+        var track = UIFactory.CreatePanel(root, "Track", new Color(0.33f, 0.33f, 0.4f, 0.95f), true);
+        UIFactory.Place(track.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(width, 30f));
+        UIFactory.AddOutline(track, new Color(0.85f, 0.85f, 0.92f, 0.9f), 2f);
+        var area = UIFactory.CreateRect("Area", track.transform);
+        UIFactory.Stretch(area, 3, 3, 3, 3);
+
+        Image Half(string name, float x0, float x1, Color c)
+        {
+            var img = UIFactory.CreateImage(area, name, c);
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(x0, 0f); rt.anchorMax = new Vector2(x1, 1f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            return img;
+        }
+        Half("YinSide", 0f, 0.5f, new Color(0f, 0f, 0f, 0.35f));
+        Half("YangSide", 0.5f, 1f, new Color(1f, 1f, 1f, 0.22f));
+        var yin = Half("YinFill", 0.5f, 0.5f, Color.black);
+        var yang = Half("YangFill", 0.5f, 0.5f, Color.white);
+        for (int i = 1; i < YinYang.Max * 2; i++) // a tick at every point
+        {
+            var tick = Half("Tick", i / (YinYang.Max * 2f), i / (YinYang.Max * 2f), i == YinYang.Max ? new Color(1f, 0.84f, 0.3f, 0.95f) : new Color(0.5f, 0.5f, 0.58f, 0.8f));
+            tick.rectTransform.sizeDelta = new Vector2(i == YinYang.Max ? 3f : 1.5f, 0f);
+        }
+        var yinLabel = UIFactory.CreateText(area, "YIN", "YIN", 18, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold);
+        UIFactory.Stretch(yinLabel.rectTransform, 8, 0, 0, 0);
+        UIFactory.AddOutline(yinLabel, new Color(0f, 0f, 0f, 0.8f), 1f);
+        var yangLabel = UIFactory.CreateText(area, "YANG", "YANG", 18, Color.black, TextAnchor.MiddleRight, FontStyle.Bold);
+        UIFactory.Stretch(yangLabel.rectTransform, 0, 0, 8, 0);
+        UIFactory.AddOutline(yangLabel, new Color(1f, 1f, 1f, 0.8f), 1f);
+        var knob = UIFactory.CreateImage(area, "Knob", new Color(1f, 0.84f, 0.3f, 1f));
+        knob.raycastTarget = false;
+        knob.rectTransform.anchorMin = knob.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        knob.rectTransform.sizeDelta = new Vector2(6f, 34f);
+        UIFactory.AddOutline(knob, new Color(0f, 0f, 0f, 0.9f), 1f);
+
+        var m = root.gameObject.AddComponent<BalanceMeter>();
+        m.yinFill = yin.rectTransform;
+        m.yangFill = yang.rectTransform;
+        m.knob = knob.rectTransform;
+        m.value = val;
+        TooltipTrigger.Add(track, SeriesInfo.Detail(TalentSeries.YinYang));
+        return m;
+    }
+
+    public void SetValue(int v, bool instant)
+    {
+        v = Mathf.Clamp(v, -YinYang.Max, YinYang.Max);
+        if (v == current && !instant) return;
+        bool changed = current != int.MinValue && v != current;
+        current = v;
+        target = v;
+        if (instant) { shown = v; Draw(); }
+        value.text = YinYang.Describe(v);
+        if (changed) UIFx.PopScale((RectTransform)value.transform, 1.25f, 0.25f);
+    }
+
+    void Update()
+    {
+        if (Mathf.Approximately(shown, target)) return;
+        shown = Mathf.MoveTowards(shown, target, Time.unscaledDeltaTime * 8f);
+        Draw();
+    }
+
+    void Draw()
+    {
+        float k = shown / YinYang.Max; // -1..1
+        yinFill.anchorMin = new Vector2(0.5f + Mathf.Min(0f, k) * 0.5f, 0f);
+        yinFill.anchorMax = new Vector2(0.5f, 1f);
+        yangFill.anchorMin = new Vector2(0.5f, 0f);
+        yangFill.anchorMax = new Vector2(0.5f + Mathf.Max(0f, k) * 0.5f, 1f);
+        yinFill.offsetMin = yinFill.offsetMax = yangFill.offsetMin = yangFill.offsetMax = Vector2.zero;
+        knob.anchorMin = knob.anchorMax = new Vector2(0.5f + k * 0.5f, 0.5f);
+        knob.anchoredPosition = Vector2.zero;
     }
 }
 

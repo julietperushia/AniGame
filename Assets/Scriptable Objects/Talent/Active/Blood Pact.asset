@@ -18,11 +18,11 @@ MonoBehaviour:
     Sacrifice 25% of ALLIES'' current HP: THIS CARD gains +25% (Max 30%) ATK and
     +30% (Max 36%) Lifesteal for 3 turns. FULL MOON: no HP is sacrificed. CRESCENT
     MOON: the buff lasts 1 more turn. While the buff is on, ALLIES'' Mana Regeneration
-    is cut by 80% and Blood Pact can''t be cast.'
+    is cut by 30% and Blood Pact can''t be cast.'
   manaCost: 100
   hpCost: 0.25
   atkBonus: 25
   lifestealBonus: 30
   turns: 3
   crescentExtraTurns: 1
-  manaRegenCut: 0.8
+  manaRegenCut: 0.3

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 663c823b863fddc4fb9fddbfb7b94fbe, type: 3}
+  m_Name: Shadow's Grip
+  m_EditorClassIdentifier: Assembly-CSharp::ShadowsGrip
+  talentName: Shadow's Grip
+  autoDescription: 1
+  description: THIS CARD is in <b><color=#9A9AB8>YIN</color> <color=#E0E0E0>&</color>
+    <color=#FFF8E1>YANG</color></b> series. THIS CARD always counts as a DARK card.
+    At the start of each round, ENEMIES lose 2% (Max 2.4%) of their current DEF,
+    5% (Max 6%) if <b><color=#9A9AB8>YIN</color></b> is -3 or less.
+  defLoss: 0.02
+  yinDefLoss: 0.05
+  yinThreshold: 3

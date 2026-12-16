@@ -19,7 +19,7 @@ public static class TalentCatalog
         { "Opportunist", TalentCategory.Attack }, { "GlassCannon", TalentCategory.Attack }, { "ElementalFury", TalentCategory.Attack },
         { "EchoOfPain", TalentCategory.Attack }, { "Knight", TalentCategory.Attack },
         { "ElementalReaction", TalentCategory.Attack }, { "Werewolf", TalentCategory.Attack }, { "Moonblade", TalentCategory.Attack },
-        { "Requiem", TalentCategory.Attack },
+        { "Requiem", TalentCategory.Attack }, { "Taiji", TalentCategory.Attack }, { "Combo", TalentCategory.Attack },
         // Defense
         { "Endurance", TalentCategory.Defense }, { "Evasion", TalentCategory.Defense }, { "Protector", TalentCategory.Defense },
         { "Reversion", TalentCategory.Defense }, { "BurstBarrier", TalentCategory.Defense }, { "CounterStance", TalentCategory.Defense },
@@ -27,11 +27,12 @@ public static class TalentCatalog
         { "DeathsDance", TalentCategory.Defense }, { "MirrorCoat", TalentCategory.Defense }, { "DamagedShield", TalentCategory.Defense },
         { "SwordAndShield", TalentCategory.Defense }, { "FinalCountdown", TalentCategory.Defense }, { "MechaSuit", TalentCategory.Defense },
         { "Ironclad", TalentCategory.Defense }, { "Pawn", TalentCategory.Defense }, { "Rook", TalentCategory.Defense },
+        { "Equilibrium", TalentCategory.Defense },
         // Healing & drain
         { "Regeneration", TalentCategory.Healing }, { "Bloodthirster", TalentCategory.Healing }, { "BloodSurge", TalentCategory.Healing },
         { "LifeSap", TalentCategory.Healing }, { "Leech", TalentCategory.Healing }, { "Greedy", TalentCategory.Healing },
         { "Cursed", TalentCategory.Healing }, { "DeathsElegy", TalentCategory.Healing }, { "BloodPact", TalentCategory.Healing },
-        { "ManaConduit", TalentCategory.Healing }, { "MoonPriestess", TalentCategory.Healing },
+        { "ManaConduit", TalentCategory.Healing }, { "MoonPriestess", TalentCategory.Healing }, { "SunsGrace", TalentCategory.Healing },
         // Stat boost
         { "AmplifierATK", TalentCategory.StatBoost }, { "AmplifierDEF", TalentCategory.StatBoost }, { "Berserker", TalentCategory.StatBoost },
         { "Dominance", TalentCategory.StatBoost }, { "DivineBlessing", TalentCategory.StatBoost }, { "OverloadATK", TalentCategory.StatBoost },
@@ -44,7 +45,7 @@ public static class TalentCatalog
         { "UnluckyCoin", TalentCategory.Debuff }, { "Frostbite", TalentCategory.Debuff }, { "Blind", TalentCategory.Debuff },
         { "Lullaby", TalentCategory.Debuff }, { "HexTalent", TalentCategory.Debuff }, { "Hypnotize", TalentCategory.Debuff },
         { "Rot", TalentCategory.Debuff }, { "Hemorrhage", TalentCategory.Debuff }, { "Catalyst", TalentCategory.Debuff },
-        { "Bishop", TalentCategory.Debuff },
+        { "Bishop", TalentCategory.Debuff }, { "ShadowsGrip", TalentCategory.Debuff },
         // Control & mana
         { "RestrictedInstinct", TalentCategory.Control }, { "SilenceTalent", TalentCategory.Control }, { "CelestialBlessing", TalentCategory.Control },
         { "CelestialInfluence", TalentCategory.Control }, { "ManaReaver", TalentCategory.Control }, { "Purify", TalentCategory.Control },

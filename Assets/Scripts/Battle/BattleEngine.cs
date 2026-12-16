@@ -64,6 +64,24 @@ public class BattleEngine
         return Moon;
     }
 
+    /// <summary>Yin &amp; Yang series (Dec 2026): the Balance meter, from -5 (YIN) to +5 (YANG), 0 at the start. On only when a
+    /// Yin &amp; Yang talent is in the battle.</summary>
+    public int Balance { get; private set; }
+    public bool BalanceOn { get; private set; }
+
+    /// <summary>Moves the meter (clamped to -5..+5). Returns how much it really moved.</summary>
+    public int ShiftBalance(int delta, CardRuntime by)
+    {
+        if (!BalanceOn || delta == 0) return 0;
+        int was = Balance;
+        Balance = Mathf.Clamp(Balance + delta, -YinYang.Max, YinYang.Max);
+        if (Balance != was && by != null)
+            BattleLog.Status(by, $"<color=#C8C8D8>[Yin & Yang] {by.ActorName} pushes the Balance toward {(delta < 0 ? Talent.YinWord : Talent.YangWord)}: {YinYang.Describe(Balance)}</color>");
+        return Balance - was;
+    }
+
+    public void SetBalance(int value) { if (BalanceOn) Balance = Mathf.Clamp(value, -YinYang.Max, YinYang.Max); }
+
     /// <summary>The attack hit being made right now (null between attacks): talents can tell a skill hit (Flurry) from a normal attack.</summary>
     public AttackOptions CurrentAttack { get; private set; }
 
@@ -133,6 +151,7 @@ public class BattleEngine
             TimeDilation.Prepare(Player); // timed buffs given at battle start already follow it
             TimeDilation.Prepare(Enemy);
             if (LunarCycle.InBattle(this)) Player.moonSeen = Enemy.moonSeen = MoonStep; // the moon chip
+            BalanceOn = YinYang.InBattle(this);                                           // the Balance meter
             if (runPlayerStart) BattleStartTalents(Player, Enemy);
             if (runEnemyStart) BattleStartTalents(Enemy, Player);
             CurrentActor = null;
@@ -170,6 +189,7 @@ public class BattleEngine
                 if (Round >= EnrageStartRound) ApplyEnrage();
                 AnnounceHealingFatigue();
                 WeatherTalent.TickRound(this); // Weather talents hit both sides every round
+                YinYang.TickRound(this);       // Sun's Grace / Shadow's Grip (start of every round)
             }
 
             CardRuntime actor = turnInRound == 0 ? first : second;
@@ -338,6 +358,7 @@ public class BattleEngine
                 if (Round >= EnrageStartRound) ApplyEnrage();
                 AnnounceHealingFatigue();
                 WeatherTalent.TickRound(this); // Weather talents hit both sides every round
+                YinYang.TickRound(this);       // Sun's Grace / Shadow's Grip (start of every round)
                 next = NextTeamActor(out team);
                 if (next == null) { Finish(BattleState.Draw, "No cards"); return false; }
             }
@@ -627,6 +648,7 @@ public class BattleEngine
     public void InitTalent(CardRuntime owner, CardRuntime enemy, Talent t)
     {
         if (owner == null || t == null) return;
+        if (t.Series == TalentSeries.YinYang) BalanceOn = true; // a copied Yin & Yang talent brings the meter
         Guarded(owner, t, () => t.OnBattleStart(owner, enemy));
         Guarded(owner, t, () => t.OnLearnedInBattle(owner, enemy)); // Nothingness punishes every copy
     }
@@ -869,6 +891,9 @@ public class BattleEngine
 
         // Elemental Reaction: the hit leaves an element mark (a different one reacts)
         if (attacker.reaction != null && !opt.skillHit && defender.IsAlive) ElementalReaction.Mark(attacker, defender);
+
+        // Yin & Yang: a Light card's hit pushes the Balance toward YANG, a Dark card's toward YIN
+        if (BalanceOn && !opt.skillHit) YinYang.OnHit(this, attacker);
 
         // Lifesteal (Blood Surge / Bloodthirster / Guts / Blood Pact)
         int lifesteal = attacker.ActingLifesteal;
@@ -1195,6 +1220,8 @@ public class BattleEngine
             playerShield = Player.shield,
             enemyShield = Enemy.shield,
             moonStep = Player.moonSeen,
+            balanceOn = BalanceOn,
+            balance = Balance,
             playerNotes = Player.notes,
             enemyNotes = Enemy.notes
         };

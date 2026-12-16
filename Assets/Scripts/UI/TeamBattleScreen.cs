@@ -161,6 +161,7 @@ public class TeamBattleScreen : MonoBehaviour
         var top = new Vector2(0.5f, 1f);
         seriesHud = SeriesHud.Build(root, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), 110f,
                                     top, new Vector2(-870f, -248f), new Vector2(870f, -248f), new Vector2(140f, 72f));
+        seriesHud.AddBalance(root, new Vector2(0.5f, 0.5f), new Vector2(0f, -255f), 600f); // Yin & Yang: under the cards
         playerStatusArea = SideStatusArea.Build(root, "PlayerStatusIcons", top, new Vector2(-430, -300), new Vector2(720, 46), true, false, 44f, 1);
         enemyStatusArea = SideStatusArea.Build(root, "EnemyStatusIcons", top, new Vector2(430, -300), new Vector2(720, 46), false, false, 44f, 1);
         var pl = UIFactory.CreateText(root, "PlayerLabel", "YOUR TEAM", 24, new Color(0.55f, 0.85f, 1f), TextAnchor.MiddleLeft, FontStyle.Bold);

@@ -84,7 +84,7 @@ public class UITooltip : MonoBehaviour
         if (series && tip.owner == who && tip.gameObject.activeSelf && tip.text.text == message) return; // already shown
         tip.owner = who;
         tip.hideAt = -1f;
-        tip.interactive = !series && Talent.HasSeriesLink(message, out _); // stays open so the series name can be hovered
+        tip.interactive = !series && Talent.HasLink(message); // stays open so a series name / keyword can be hovered
         tip.group.blocksRaycasts = tip.interactive;
         var bg = tip.GetComponent<Graphic>();
         if (bg != null) bg.raycastTarget = tip.interactive; // the pointer can rest on it
