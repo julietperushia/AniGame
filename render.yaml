@@ -1,4 +1,4 @@
-# Render Blueprint: the online AniGame Battle Log Analyzer (free plan). How to use it: Tools/BattleLogAnalyzer/README.md
+# Render Blueprint: the online AniGame Battle Log Analyzer (free plan, redeploys from main).
 services:
   - type: web
     name: anigame-battle-log-analyzer

@@ -101,7 +101,7 @@ There are no automated tests: these are the regression checks ([architecture.md]
 `run.bat` (needs the .NET 8 SDK or newer), then open http://localhost:5080/ (UI) or http://localhost:5080/swagger (API).
 Upload a log saved with SAVE BATTLE LOG (1v1 and 3v3 result screens) to see why the battle was won or lost, and
 which talent numbers / rules changed since (it reads the talent assets, script GUIDs, series, `TalentCatalog` and
-`GameBalance.asset` of this project live). Details in its README.
+`GameBalance.asset` of this project live). Its endpoints are listed on its Swagger page (`/swagger`).
 
 **Online:** https://anigame-battle-log-analyzer.onrender.com/ (Swagger: `/swagger`), Render's free plan, deployed
 from `render.yaml` + `.dockerignore` at the repo root and `Tools/BattleLogAnalyzer/Dockerfile`. The image holds only the

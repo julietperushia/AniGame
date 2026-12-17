@@ -9,7 +9,7 @@ using Microsoft.OpenApi.Models;
 // A small web API: upload a battle log saved by the game (SAVE BATTLE LOG) and get back why the battle was won or
 // lost, plus what changed in the game data (talent numbers, rules) since that battle.
 //   On your PC:  run.bat  ->  http://localhost:5080/  (Swagger: /swagger)
-//   Online:      Docker image (Dockerfile) on Render's free plan, see README.md
+//   Online:      Docker image (Dockerfile) on Render's free plan, set up by render.yaml at the repo root
 var builder = WebApplication.CreateBuilder(args);
 
 // Hosts like Render tell the app which port to use in PORT (Render: 10000) and need it on 0.0.0.0.

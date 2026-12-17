@@ -18,7 +18,7 @@ since that battle:
 - **Swagger API:** https://anigame-battle-log-analyzer.onrender.com/swagger
 
 It runs on a free server that sleeps when nobody uses it, so the first visit can take about a minute to load.
-Details, the API list and how to run it yourself: [`Tools/BattleLogAnalyzer/README.md`](Tools/BattleLogAnalyzer/README.md).
+Every API endpoint is listed, with "Try it out", on the Swagger page.
 
 ## Requirements
 

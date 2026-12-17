@@ -4,3 +4,5 @@ obj/
 .vs/
 # Unity's root .gitignore ignores every *.csproj; this one is the analyzer's real project file
 !BattleLogAnalyzer.csproj
+# Private notes kept on this PC only (the deploy guide): not on GitHub
+*.private.md

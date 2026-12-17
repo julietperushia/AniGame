@@ -1,4 +1,4 @@
-# AniGame Battle Log Analyzer: container image for online hosting (Render's free plan, see README.md).
+# AniGame Battle Log Analyzer: container image for online hosting (Render's free plan, set up by render.yaml at the repo root).
 # Build from the ROOT of the AniGame repo, so the talent data can be copied in:
 #   docker build -f Tools/BattleLogAnalyzer/Dockerfile -t battle-log-analyzer .
 #   docker run -p 10000:10000 battle-log-analyzer      ->  http://localhost:10000/  and  /swagger
