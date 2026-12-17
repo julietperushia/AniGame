@@ -2,3 +2,5 @@ bin/
 obj/
 *.user
 .vs/
+# Unity's root .gitignore ignores every *.csproj; this one is the analyzer's real project file
+!BattleLogAnalyzer.csproj
