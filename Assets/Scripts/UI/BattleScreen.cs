@@ -274,6 +274,7 @@ public class BattleScreen : MonoBehaviour
         if (reserveRow != null) reserveRow.gameObject.SetActive(false);
 
         var engine = new BattleEngine(player, enemy, System.Environment.TickCount);
+        lastEngine = engine;                                // the saved log's data block
         engine.CampaignFloor = npc == null;                 // Aura Farming's instant win: LOC battles only
         auraMul = AuraFarming.RewardMultiplier(player);    // Aura Farming: more rewards after a win
         EnsureSideHud();
@@ -548,19 +549,18 @@ public class BattleScreen : MonoBehaviour
 
     // ---------------------------------------------------------------- battle log (scrollable, saveable)
 
+    BattleEngine lastEngine;
+
+    /// <summary>SAVE BATTLE LOG: the readable log plus the data block for the Battle Log Analyzer (cards, stats, every talent
+    /// number at the time of the fight, every event): see <see cref="BattleLogFile"/>.</summary>
     void SaveBattleLog()
     {
         if (fullLog.Count == 0) { resultHint.text = "<color=#FF6B6B>The log is empty.</color>"; return; }
         string result = finalState == BattleState.PlayerWon ? "VICTORY" : finalState == BattleState.EnemyWon ? "DEFEAT" : "DRAW";
         string stamp = System.DateTime.Now.ToString("yyyy-MM-dd_HHmm");
         string defaultName = $"AniGame_battle_LOC{location}_F{floor}_{result}_{stamp}";
-        var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"AniGame battle log - {System.DateTime.Now:yyyy-MM-dd HH:mm}");
-        sb.AppendLine($"LOC {location} - Floor {floor} - {result}");
-        sb.AppendLine($"You:   {Describe(playerView.Runtime)}");
-        sb.AppendLine($"Enemy: {Describe(enemyView.Runtime)}");
-        sb.AppendLine(new string('-', 60));
-        foreach (var line in fullLog) sb.AppendLine(Strip(line));
+        var sb = new System.Text.StringBuilder(BattleLogFile.Build(npc != null ? "npc 1v1" : "campaign 1v1", $"LOC {location} - Floor {floor} - {result}",
+                                                                  result, location, floor, fullLog, lastEngine, playerView.Runtime, enemyView.Runtime));
         string path = FileDialogs.Supported ? FileDialogs.SaveFile("Save battle log", "Text file", "txt", defaultName) : null;
         if (path == null && FileDialogs.Supported) return; // cancelled
         try

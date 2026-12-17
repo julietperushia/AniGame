@@ -1,0 +1,12 @@
+# Docker build context for Tools/BattleLogAnalyzer/Dockerfile (the online Battle Log Analyzer).
+# Send nothing from the Unity project except the analyzer and the talent data it reads.
+*
+!Tools/BattleLogAnalyzer
+Tools/BattleLogAnalyzer/bin
+Tools/BattleLogAnalyzer/obj
+Tools/BattleLogAnalyzer/.vs
+!Assets/Scriptable Objects/Talent
+!Assets/Scripts/Talents
+!Assets/Scripts/Card/TalentCatalog.cs
+!Assets/Resources/GameBalance.asset
+!ProjectSettings/ProjectSettings.asset

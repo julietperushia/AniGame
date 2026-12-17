@@ -95,6 +95,19 @@ override, 3v3 test switch, simulators, and the editors for bosses, minigame priz
 
 There are no automated tests: these are the regression checks ([architecture.md](architecture.md#testing)).
 
+## Battle Log Analyzer
+
+`Tools/BattleLogAnalyzer` (outside `Assets`, so Unity ignores it) is a small ASP.NET Core 8 web app: double-click
+`run.bat` (needs the .NET 8 SDK or newer), then open http://localhost:5080/ (UI) or http://localhost:5080/swagger (API).
+Upload a log saved with SAVE BATTLE LOG (1v1 and 3v3 result screens) to see why the battle was won or lost, and
+which talent numbers / rules changed since (it reads the talent assets, script GUIDs, series, `TalentCatalog` and
+`GameBalance.asset` of this project live). Details in its README.
+
+**Online:** https://anigame-battle-log-analyzer.onrender.com/ (Swagger: `/swagger`), Render's free plan, deployed
+from `render.yaml` + `.dockerignore` at the repo root and `Tools/BattleLogAnalyzer/Dockerfile`. The image holds only the
+tool and the talent data (`Assets/Scriptable Objects/Talent`, `Assets/Scripts/Talents`, `TalentCatalog.cs`,
+`GameBalance.asset`, `ProjectSettings.asset`); a push to `main` that changes any of them redeploys it.
+
 ## Dev Bridge
 
 `Assets/Editor/AniGameDevBridge.cs` is an editor-only helper (never in a build). It lets an outside tool or AI
@@ -113,6 +126,7 @@ assistant drive the open editor through files:
 | `hiddengen[:refetch]`, `hiddentest[:on\|off]` | Build the Hidden Location / the 3v3 test switch |
 | `simulate`, `talentmatrix`, `matrixtry:Talent.field=value;...`, `teamsim`, `hiddensim`, `floorsim`, `floorcheck`, `bosssim` | Simulators (above); `matrixtry` changes talent numbers in memory only |
 | `talenttest:A,B\|C\|Rarity\|n` | n headless battles between talent sets, with the first battle's log |
+| `battlelog:A,B\|C,D[\|Rarity[\|seed[\|name]]]`, `battlelog:3v3\|act/pas,…×6[\|seed[\|name]]` | One headless battle saved as a full battle log (with the DATA block) in `Logs/AniGameBridge/BattleLogs/<name>.txt`, for the Battle Log Analyzer |
 | `balance…`, `balancestatus`, `balancestop`, `balanceapply`, `balancerevert` | Talent Balancer |
 | `talentsync`, `talentdesc[:Name]` | Sync / print talent descriptions (`talentsync` also saves unsaved Inspector edits, and reports a talent series whose `[SeriesShared]` numbers disagree) |
 | `release…`, `makesetup[:version]`, `findiscc`, `seticon`, `articon` | Release build / Setup.exe / where Inno Setup was found / apply the game icon / regenerate the Clone Orb icon |

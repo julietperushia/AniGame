@@ -21,6 +21,9 @@ public class TeamBattleScreen : MonoBehaviour
     Text resultTitle, resultBody;
     Button nextButton, retryButton, mapButton;
     readonly List<string> logLines = new List<string>();
+    readonly List<string> fullLog = new List<string>();     // every line (the screen keeps the last 250): SAVE BATTLE LOG
+    BattleEngine lastEngine;
+    Button saveLogButton;
     readonly Dictionary<TeamMember, CardView> views = new Dictionary<TeamMember, CardView>();
     readonly List<CardView> playerViews = new List<CardView>(), enemyViews = new List<CardView>();
     CardRuntime player, enemy;
@@ -277,6 +280,8 @@ public class TeamBattleScreen : MonoBehaviour
         SetupPause();
         float auraMul = AuraFarming.RewardMultiplier(player); // Aura Farming: +50% rewards in 3v3
         var engine = new BattleEngine(player, enemy, System.Environment.TickCount);
+        lastEngine = engine;
+        fullLog.Clear();
         if (seriesHud != null) seriesHud.Setup(player, enemy);
         engine.Begin();
         ApplySnapshot(engine.Events.Count > 0 ? engine.Events[0] : null);
@@ -370,6 +375,7 @@ public class TeamBattleScreen : MonoBehaviour
     void Log(string line)
     {
         if (string.IsNullOrEmpty(line)) return;
+        fullLog.Add(line);
         logLines.Add(line);
         while (logLines.Count > 250) logLines.RemoveAt(0); // the last 250 lines; scroll up to read them
         // follow the newest line unless the player scrolled up to read
@@ -486,6 +492,41 @@ public class TeamBattleScreen : MonoBehaviour
         }
     }
 
+    // ---------------------------------------------------------------- save log
+
+    /// <summary>SAVE BATTLE LOG (3v3, boss, travellers): same file as the 1v1 screen's (<see cref="BattleLogFile"/>).</summary>
+    void SaveBattleLog()
+    {
+        if (lastEngine == null || fullLog.Count == 0) return;
+        var st = lastEngine.State;
+        string result = st == BattleState.PlayerWon ? "VICTORY" : st == BattleState.EnemyWon ? "DEFEAT" : "DRAW";
+        string mode = bossMode ? "boss" : npc != null ? "npc 3v3" : "hidden 3v3";
+        string headline = bossMode ? $"BOSS - Gate {bossGate} - {result}" : npc != null ? $"TRAVELLER {npc.name} - 3v3 - {result}" : $"HIDDEN LOC {location} - Floor {floor} - {result}";
+        string stamp = System.DateTime.Now.ToString("yyyy-MM-dd_HHmm");
+        string defaultName = bossMode ? $"AniGame_battle_BOSS{bossGate}_{result}_{stamp}" : npc != null ? $"AniGame_battle_NPC_{result}_{stamp}" : $"AniGame_battle_HIDDEN{location}_F{floor}_{result}_{stamp}";
+        string text = BattleLogFile.Build(mode, headline, result, bossMode ? bossGate : location, floor, fullLog, lastEngine, player, enemy);
+        string path = FileDialogs.Supported ? FileDialogs.SaveFile("Save battle log", "Text file", "txt", defaultName) : null;
+        if (path == null && FileDialogs.Supported) return; // cancelled
+        try
+        {
+            if (path == null)
+            {
+                string dir = System.IO.Path.Combine(Application.persistentDataPath, "BattleLogs");
+                System.IO.Directory.CreateDirectory(dir);
+                path = System.IO.Path.Combine(dir, defaultName + ".txt");
+            }
+            System.IO.File.WriteAllText(path, text);
+            UIFactory.ButtonLabel(saveLogButton).text = "SAVED!";
+            TooltipTrigger.Add(saveLogButton.image, $"<b>Battle log saved</b>\n{path}");
+            SfxSynth.Play("buff", 0.6f);
+        }
+        catch (System.Exception ex)
+        {
+            UIFactory.ButtonLabel(saveLogButton).text = "SAVE FAILED";
+            TooltipTrigger.Add(saveLogButton.image, $"<b>Could not save the log</b>\n{ex.Message}");
+        }
+    }
+
     // ---------------------------------------------------------------- result
 
     void ShowResult(bool victory, string body, BattleRewards rewards, bool fatal)
@@ -511,7 +552,13 @@ public class TeamBattleScreen : MonoBehaviour
             mapButton = UIFactory.CreateButton(panel.transform, "Map", "MAP", UIFactory.PanelLight, 26);
             UIFactory.Place((RectTransform)mapButton.transform, new Vector2(0.5f, 0f), new Vector2(290, 30), new Vector2(260, 70));
             mapButton.onClick.AddListener(() => GameSession.LoadScene(BackScene));
+            saveLogButton = UIFactory.CreateButton(panel.transform, "SaveLog", "SAVE BATTLE LOG", new Color(0.25f, 0.3f, 0.45f), 18);
+            UIFactory.Place((RectTransform)saveLogButton.transform, new Vector2(1f, 1f), new Vector2(-24, -24), new Vector2(220, 46));
+            saveLogButton.onClick.AddListener(SaveBattleLog);
+            TooltipTrigger.Add(saveLogButton.image, "<b>Save battle log</b>\nThe whole log plus the data the Battle Log Analyzer reads: both teams' cards, stats and every talent number of this fight.");
         }
+        saveLogButton.gameObject.SetActive(!fatal && lastEngine != null);
+        UIFactory.ButtonLabel(saveLogButton).text = "SAVE BATTLE LOG";
         resultPanel.SetActive(true);
         resultPanel.transform.SetAsLastSibling();
         resultTitle.text = fatal ? "CAN'T START" : victory ? "VICTORY!" : "DEFEAT";

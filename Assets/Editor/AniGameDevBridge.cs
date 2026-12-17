@@ -218,6 +218,74 @@ public static class AniGameDevBridge
     /// talenttest:PlayerTalents|EnemyTalents[|Rarity][|battles] - headless battles between two equal cards
     /// (average Roll, Neutral) with the given talents. Reports results, rounds and the first battle's log.
     /// </summary>
+    /// <summary>
+    /// battlelog:A,B|C,D[|Rarity[|seed[|name]]] - one 1v1 battle (talents A,B vs C,D), saved like SAVE BATTLE LOG to Logs/AniGameBridge/BattleLogs/name.txt.
+    /// battlelog:3v3|act/pas,act/pas,act/pas,act/pas,act/pas,act/pas[|seed[|name]] - one 3v3 battle (TeamSimulator cards).
+    /// Sample files for the Battle Log Analyzer (Tools/BattleLogAnalyzer).
+    /// </summary>
+    static string BattleLogSample(string spec)
+    {
+        var db = CardDatabase.Instance;
+        if (db == null) return "battlelog: no database";
+        var parts = (spec ?? "").Split('|');
+        CardRuntime p, e;
+        string mode, headline, name;
+        int seed;
+        if (parts.Length > 0 && parts[0] == "3v3")
+        {
+            var s = new TeamSimSettings();
+            var slots = parts.Length > 1 ? parts[1].Split(',') : new string[0];
+            for (int i = 0; i < 6 && i < slots.Length; i++)
+            {
+                var tl = slots[i].Split('/');
+                s.slots[i].talent = tl[0].Trim();
+                if (tl.Length > 1) s.slots[i].talent2 = tl[1].Trim();
+            }
+            seed = parts.Length > 2 && int.TryParse(parts[2], out int sd) ? sd : 1;
+            var rng = new System.Random(seed);
+            var all = TeamSimulator.AllTalents();
+            var a = new List<TeamMember>(); var b = new List<TeamMember>();
+            for (int k = 0; k < 3; k++) a.Add(TeamSimulator.MakeMember(s.slots[k], rng, false, TeamSimulator.Actives(), TeamSimulator.Passives(), all));
+            for (int k = 3; k < 6; k++) b.Add(TeamSimulator.MakeMember(s.slots[k], rng, false, TeamSimulator.Actives(), TeamSimulator.Passives(), all));
+            p = CardRuntime.ForTeam("Team A", a);
+            e = CardRuntime.ForTeam("Team B", b);
+            mode = "test 3v3";
+            name = parts.Length > 3 && parts[3].Length > 0 ? parts[3] : "sample_3v3";
+            headline = "TEST 3v3";
+        }
+        else
+        {
+            var rarity = parts.Length > 2 && Enum.TryParse(parts[2], true, out CardRarity r) ? r : CardRarity.God;
+            seed = parts.Length > 3 && int.TryParse(parts[3], out int sd) ? sd : 1;
+            name = parts.Length > 4 && parts[4].Length > 0 ? parts[4] : "sample_1v1";
+            CardRuntime Make(string names, int uid)
+            {
+                var inst = new CardInstance { uid = uid, rarity = rarity, build = new BuildData { element = CardElement.Neutral } };
+                var rt = CardRuntime.ForBuild(inst, inst.build);
+                rt.talents.Clear();
+                rt.talent = null;
+                foreach (var n in (names ?? "").Split(','))
+                    if (!string.IsNullOrWhiteSpace(n)) rt.AddTalent(db.FindTalent(n.Trim()));
+                return rt;
+            }
+            p = Make(parts.Length > 0 ? parts[0] : "", 1);
+            e = Make(parts.Length > 1 ? parts[1] : "", 2);
+            mode = "test 1v1";
+            headline = "TEST 1v1";
+        }
+        var engine = new BattleEngine(p, e, seed);
+        engine.RunToEnd();
+        string result = engine.State == BattleState.PlayerWon ? "VICTORY" : engine.State == BattleState.EnemyWon ? "DEFEAT" : "DRAW";
+        var lines = new List<string>();
+        foreach (var ev in engine.Events) if (!string.IsNullOrEmpty(ev.text) && ev.type != BattleEventType.TurnStart) lines.Add(ev.text);
+        string text = BattleLogFile.Build(mode, $"{headline} - {result}", result, 0, 0, lines, engine, p, e);
+        string dir = Path.Combine(Dir, "BattleLogs");
+        Directory.CreateDirectory(dir);
+        string path = Path.Combine(dir, name + ".txt");
+        File.WriteAllText(path, text);
+        return $"battlelog: {result} after {engine.Round} rounds, {engine.Events.Count} events -> {path} ({text.Length / 1024} KB)";
+    }
+
     static string TalentTest(string spec)
     {
         var db = CardDatabase.Instance;
@@ -461,6 +529,9 @@ public static class AniGameDevBridge
             }
             case "talenttest":
                 Append(TalentTest(arg));
+                break;
+            case "battlelog":
+                Append(BattleLogSample(arg));
                 break;
             case "teamsim":
                 Append(TeamSim(arg));

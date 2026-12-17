@@ -1,0 +1,72 @@
+AniGame battle log - 2026-12-10 21:15
+LOC 12 - Floor 3 - DEFEAT
+You:   Ember Knight (Epic, Fire) HP 3600 ATK 420 DEF 180 SPD 95 - Pawn + Elemental Strike
+Enemy: Tide Oracle (Legendary, Water) HP 3900 ATK 470 DEF 210 SPD 104 - Blaze + Regeneration + Elemental Strike + Thief
+------------------------------------------------------------
+- Round 1 -
+Ember Knight attacks It is not very effective...
+Tide Oracle took 104 damage
+Ember Knight evaded the attack!
+- Round 2 -
+Ember Knight attacks It is not very effective...
+Tide Oracle took 92 damage
+Tide Oracle attacks - CRITICAL! It is super effective!
+Ember Knight took 310 critical damage
+Ember Knight took 144 burn damage
+[Pawn] Ember Knight gains a barrier
+- Round 3 -
+Tide Oracle evaded the attack!
+Ember Knight evaded the attack!
+Ember Knight took 144 burn damage
+- Round 4 -
+Ember Knight attacks It is not very effective...
+Tide Oracle took 93 damage
+Tide Oracle attacks It is super effective!
+Ember Knight took 228 damage
+Ember Knight took 144 burn damage
+[Regeneration] Tide Oracle healed 312 HP
+[Pawn] Ember Knight gains a barrier
+- Round 5 -
+Ember Knight is stunned and skips the turn!
+Tide Oracle attacks It is super effective!
+Ember Knight took 229 damage
+Ember Knight took 144 burn damage
+- Round 6 -
+Ember Knight is stunned and skips the turn!
+Ember Knight evaded the attack!
+Ember Knight took 144 burn damage
+[Pawn] Ember Knight gains a barrier
+- Round 7 -
+Ember Knight attacks It is not very effective...
+Tide Oracle took 94 damage
+Ember Knight evaded the attack!
+Ember Knight took 144 burn damage
+- Round 8 -
+Ember Knight attacks It is not very effective...
+Tide Oracle took 95 damage
+Tide Oracle attacks It is super effective!
+Ember Knight took 204 damage
+Ember Knight took 144 burn damage
+[Regeneration] Tide Oracle healed 312 HP
+[Pawn] Ember Knight gains a barrier
+- Round 9 -
+Ember Knight attacks - CRITICAL! It is not very effective...
+Tide Oracle took 138 critical damage
+Tide Oracle attacks It is super effective!
+Ember Knight took 206 damage
+Tide Oracle uses Elemental Strike!
+Ember Knight took 752 skill damage
+Ember Knight took 144 burn damage
+- Round 10 -
+Ember Knight attacks It is not very effective...
+Tide Oracle took 100 damage
+Tide Oracle attacks It is super effective!
+Ember Knight took 218 damage
+Ember Knight took 144 burn damage
+[Pawn] Ember Knight gains a barrier
+- Round 11 -
+Ember Knight attacks It is not very effective...
+Tide Oracle took 102 damage
+Tide Oracle attacks It is super effective!
+Ember Knight took 200 damage
+------------------------------------------------------------

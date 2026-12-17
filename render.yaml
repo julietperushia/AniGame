@@ -1,0 +1,23 @@
+# Render Blueprint: the online AniGame Battle Log Analyzer (free plan). How to use it: Tools/BattleLogAnalyzer/README.md
+services:
+  - type: web
+    name: anigame-battle-log-analyzer
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Tools/BattleLogAnalyzer/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    # Redeploy only when the analyzer or the talent data changes, not on every Unity commit.
+    buildFilter:
+      paths:
+        - "Tools/BattleLogAnalyzer/**"
+        - "Assets/Scriptable Objects/Talent/**"
+        - "Assets/Scripts/Talents/**"
+        - "Assets/Scripts/Card/TalentCatalog.cs"
+        - "Assets/Resources/GameBalance.asset"
+        - "ProjectSettings/ProjectSettings.asset"
+        - "render.yaml"
+        - ".dockerignore"

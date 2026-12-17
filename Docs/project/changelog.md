@@ -8,6 +8,23 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Added (Battle Log Analyzer, full battle logs: 17 Dec 2026)
+- **Saved battle logs carry all the data** (`Battle/BattleLogFile.cs`): the readable log, then a JSON DATA block
+  (`=== ANIGAME BATTLE DATA v1 ... ===`) with the rules, `GameBalance`, both sides' cards (start and end stats, 3v3
+  members), every talent with its class, series, group, owner, power, plain description and **every number on its
+  asset at battle time**, and every event (actor, target, amount, damage kind, crit, element, skill) with HP / shield /
+  mana / moon / Balance / Notes snapshots.
+- **SAVE BATTLE LOG in 3v3** (Hidden, Boss, traveller 3v3) on the result panel, like 1v1 (`TeamBattleScreen.SaveBattleLog`).
+- **Battle Log Analyzer** (`Tools/BattleLogAnalyzer`, ASP.NET Core 8 + Swagger, `run.bat` → http://localhost:5080):
+  upload a saved log to see why you won or lost (weighted reasons, HP race and turning point, damage by kind, crits,
+  dodges, healing, turns lost, element, counter suggestions). It reads the Unity project live and flags every talent
+  number that changed since the battle (likely nerfed / buffed / renamed / removed). Endpoints in Swagger at `/swagger`.
+- Bridge `battlelog:` writes a sample log without playing (1v1 or 3v3).
+- **Analyzer online** for everyone: `Tools/BattleLogAnalyzer/Dockerfile`, repo-root `render.yaml` (Render free plan,
+  Singapore, redeploys when the tool or talent data changes) and `.dockerignore` (only the tool + talent data go in the
+  image). Hosting: `PORT` binding, `/healthz`, CORS for any origin, 30 analyses a minute per visitor, 20 MB request
+  cap, sample logs on the page. Link in the main README.
+
 ### Added (Yin & Yang series, Combo, hoverable keywords: 16 Dec 2026)
 - **Yin & Yang** series (`TalentSeries.YinYang`): Sun's Grace, Shadow's Grip, Equilibrium (passives) and Taiji
   (active). One Balance meter, −5 YIN .. +5 YANG (`BattleEngine.Balance / ShiftBalance / SetBalance`, `YinYang`):

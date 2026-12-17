@@ -8,6 +8,18 @@ against 20 bosses, and travellers in the endless world around the town offer fre
 
 > Full design documentation lives in [`Docs/`](Docs/README.md). Start with the [Game Design Document](Docs/GDD.md).
 
+## Battle Log Analyzer (online)
+
+Lost a battle and don't know why? Save the log in game with **SAVE BATTLE LOG** on the battle result screen, then
+upload it here to see the deciding factors, the HP race, counter suggestions, and which talents were nerfed or buffed
+since that battle:
+
+- **Open the analyzer:** https://anigame-battle-log-analyzer.onrender.com/ (no log yet? try one of the samples)
+- **Swagger API:** https://anigame-battle-log-analyzer.onrender.com/swagger
+
+It runs on a free server that sleeps when nobody uses it, so the first visit can take about a minute to load.
+Details, the API list and how to run it yourself: [`Tools/BattleLogAnalyzer/README.md`](Tools/BattleLogAnalyzer/README.md).
+
 ## Requirements
 
 | What | Version |
@@ -52,6 +64,7 @@ will fail to resolve packages.
 | `Assets/Art/` | `UserArt/` (drop-in replacement art), `Assests/` (third-party pixel-art packs, boss pictures), `SoundSFX/`, `Icon/` (game icon) |
 | `Assets/Scenes/` | 16 game scenes (+ the unused `SampleScene`) |
 | `Docs/` | Design and technical documentation |
+| `Tools/BattleLogAnalyzer/` | Battle Log Analyzer web app (ASP.NET Core + Swagger; runs online on Render via `render.yaml` / `.dockerignore` at the root) |
 
 ## Everyday tasks
 

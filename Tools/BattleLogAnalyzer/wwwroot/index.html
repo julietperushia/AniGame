@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle Log Analyzer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">⚔</span> AniGame <b>Battle Log Analyzer</b></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="analyze" role="tab">Analyze</button>
+    <button class="tab" data-tab="compare" role="tab">Compare</button>
+    <button class="tab" data-tab="talents" role="tab">Talents now</button>
+  </nav>
+  <div class="right">
+    <span id="status" class="status" title="The AniGame project this tool reads">checking project…</span>
+    <a class="swagger" href="/swagger" target="_blank" rel="noopener">Swagger API ↗</a>
+  </div>
+</header>
+
+<main>
+  <!-- ============================================================ ANALYZE -->
+  <section id="tab-analyze" class="panel on">
+    <div id="drop" class="drop" tabindex="0">
+      <input id="file" type="file" accept=".txt,.log,text/plain" hidden>
+      <div class="drop-icon">📄</div>
+      <div><b>Drop a battle log here</b> or <u>choose a file</u></div>
+      <div class="muted small">The .txt saved by SAVE BATTLE LOG on the battle result screen (1v1, 3v3, boss, traveller).</div>
+    </div>
+    <div class="samples small muted">No log yet? Try a sample:
+      <a href="#" data-sample="sample_defeat_1v1.txt">1v1 defeat</a> ·
+      <a href="#" data-sample="sample_victory_1v1.txt">1v1 victory</a> ·
+      <a href="#" data-sample="sample_boss_3v3.txt">3v3 boss</a> ·
+      <a href="#" data-sample="sample_old_log_text_only.txt">old log (text only)</a>
+      <span class="muted">(made-up battles)</span>
+    </div>
+    <div id="busy" class="busy" hidden>Analyzing…</div>
+    <div id="error" class="error" hidden></div>
+    <div id="report" hidden></div>
+  </section>
+
+  <!-- ============================================================ COMPARE -->
+  <section id="tab-compare" class="panel">
+    <p class="muted">Pick two saved battles to see which talent numbers and rules changed between them (both need the data block: logs saved since 17 Dec 2026).</p>
+    <div class="pair">
+      <label class="pick">Older log<input id="older" type="file" accept=".txt,.log,text/plain"></label>
+      <label class="pick">Newer log<input id="newer" type="file" accept=".txt,.log,text/plain"></label>
+      <button id="compareBtn" class="btn">Compare</button>
+    </div>
+    <div id="compareError" class="error" hidden></div>
+    <div id="compareOut"></div>
+  </section>
+
+  <!-- ============================================================ TALENTS -->
+  <section id="tab-talents" class="panel">
+    <div class="pair">
+      <input id="search" class="search" type="search" placeholder="Search talents, series or groups…">
+      <select id="kind" class="search narrow"><option value="">All</option><option value="true">Active</option><option value="false">Passive</option></select>
+    </div>
+    <div id="talentList" class="talent-grid"></div>
+  </section>
+</main>
+
+<div id="tip" class="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
