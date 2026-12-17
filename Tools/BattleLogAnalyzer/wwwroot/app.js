@@ -76,6 +76,7 @@ function render(a, fileName) {
     timelineCard(a),
     `<div class="grid2 row-cards">${statsCard(a)}${damageCard(a)}</div>`,
     suggestionsCard(a),
+    counterplayCard(a),
     changesCard(a.changes),
   ].join("");
   out.hidden = false;
@@ -203,7 +204,16 @@ function wireChart() { /* hover handled by the shared data-tip tooltip */ }
 function suggestionsCard(a) {
   if (!a.suggestions?.length) return "";
   return `<div class="card"><h2>${a.result === "VICTORY" ? "To win even faster" : "What could turn it around"}</h2>${a.suggestions.map(s =>
-    `<div class="sugg"><span class="k">${esc(s.kind)}</span><b>${esc(s.title)}</b><div class="d">${esc(s.detail)}</div></div>`).join("")}</div>`;
+    `<div class="sugg"><span class="k">${esc(s.kind)}</span><b>${esc(s.title)}</b><div class="d">${esc(s.detail)}</div>
+      ${s.answers?.length ? `<div class="answers">answers: ${s.answers.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : ""}
+      ${s.description ? `<div class="desc">${esc(s.description)}</div>` : ""}</div>`).join("")}</div>`;
+}
+
+function counterplayCard(a) {
+  if (!a.counterplay?.length) return "";
+  const rows = a.counterplay.map(e => `<div class="cp"><div class="cp-t">${e.series ? `<span class="series">${esc(e.series)}</span> ` : ""}<b>${esc(e.talent)}</b>${e.triggers ? ` <span class="x">×${e.triggers}</span>` : ""}</div>
+    <div class="cp-o">${e.options.map(o => `<span class="ctr ${o.youHave ? "have" : ""} ${esc(o.kind)}" data-tip="${esc(o.talent + " (" + o.kind + "): " + o.why + (o.youHave ? "\nYou already have it." : ""))}">${esc(o.talent)}${o.youHave ? " ✓" : ""}</span>`).join("")}</div></div>`).join("");
+  return `<div class="card"><h2>How to counter the enemy's talents</h2><div class="small muted" style="margin-bottom:6px">Hover a counter to see why it works. Blue outline = active talent, dashed = an element, ✓ = your side already has it.</div>${rows}</div>`;
 }
 
 function sumClass(s) { return s === "likely nerfed" ? "nerf" : s === "likely buffed" ? "buff" : s === "mixed" ? "mixed" : "other"; }
@@ -239,7 +249,7 @@ $("#compareBtn").addEventListener("click", async () => {
 });
 
 // ------------------------------------------------------------------ talents now
-let talentTimer = null, talentsLoaded = false;
+let talentTimer = null, talentsLoaded = false, counterTable = null, situationTable = null;
 function loadTalents() {
   if (talentsLoaded) return; talentsLoaded = true; queryTalents();
 }
@@ -250,9 +260,18 @@ async function queryTalents() {
   if ($("#search").value.trim()) q.set("search", $("#search").value.trim());
   if ($("#kind").value) q.set("active", $("#kind").value);
   const list = await fetch("/api/talents?" + q).then(r => r.json()).catch(() => []);
+  counterTable = counterTable || await fetch("/api/counters").then(r => r.json()).catch(() => ({}));
+  situationTable = situationTable || await fetch("/api/counters/situations").then(r => r.json()).catch(() => ({}));
+  const ctr = t => (counterTable[t.name] || []).map(o => `<span class="ctr ${esc(o.kind)}" data-tip="${esc(o.why)}">${esc(o.talent)}</span>`).join("");
+  // what this talent is good against: enemy talents it answers, then battle situations
+  const good = t => [...Object.entries(counterTable), ...Object.entries(situationTable)]
+    .map(([k, opts]) => [k, opts.find(o => o.talent === t.name)]).filter(([, o]) => o)
+    .map(([k, o]) => `<span class="ctr ${situationTable[k] ? "situation" : ""}" data-tip="${esc(o.why)}">${esc(k)}</span>`).join("");
   $("#talentList").innerHTML = list.length ? list.map(t => `<div class="card"><b>${esc(t.name)}</b> <span class="muted small">${t.active ? "active" : "passive"} · ${esc(t.className)}${t.group ? " · " + esc(t.group) : ""}</span>
     ${t.series ? `<div class="small" style="color:var(--accent);font-weight:700">${esc(t.series)}</div>` : ""}
     <div class="small">${esc(t.description || "")}</div>
-    <div class="fields">${Object.entries(t.fields || {}).map(([k, v]) => `<span class="f">${esc(k)}: ${esc(v)}</span>`).join("")}</div></div>`).join("")
+    <div class="fields">${Object.entries(t.fields || {}).map(([k, v]) => `<span class="f">${esc(k)}: ${esc(v)}</span>`).join("")}</div>
+    ${good(t) ? `<div class="cp-o" style="margin-top:6px"><span class="small muted">Good against:</span> ${good(t)}</div>` : ""}
+    ${ctr(t) ? `<div class="cp-o" style="margin-top:6px"><span class="small muted">Countered by:</span> ${ctr(t)}</div>` : ""}</div>`).join("")
     : `<div class="muted">No talents found${$("#search").value ? " for that search" : " (is the project path right?)"}.</div>`;
 }

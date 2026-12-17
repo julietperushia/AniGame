@@ -11,7 +11,8 @@ namespace BattleLogAnalyzer.Controllers;
 public class GameDataController : ControllerBase
 {
     readonly GameDataService data;
-    public GameDataController(GameDataService data) { this.data = data; }
+    readonly BattleAnalyzer analyzer;
+    public GameDataController(GameDataService data, BattleAnalyzer analyzer) { this.data = data; this.analyzer = analyzer; }
 
     /// <summary>Is the AniGame project found, and how many talents does it have?</summary>
     [HttpGet("status")]
@@ -20,6 +21,7 @@ public class GameDataController : ControllerBase
     {
         ProjectPath = data.ProjectPath, ProjectFound = data.Found, GameVersion = data.GameVersion,
         Talents = data.Talents.Count, ActiveTalents = data.Talents.Count(t => t.Active), Text = data.StatusText(),
+        UnknownCounterNames = analyzer.UnknownCounterNames(),
     };
 
     /// <summary>All talents now, with every number (optionally filtered).</summary>
@@ -63,6 +65,30 @@ public class GameDataController : ControllerBase
             .OrderBy(g => g.Key)
             .ToDictionary(g => g.Key, g => g.Select(t => t.Name).OrderBy(n => n).ToList());
 
+    /// <summary>Every talent that can be countered, with the talents (or element) that answer it.</summary>
+    /// <remarks>The same table the analysis uses for its counter suggestions. Names are current talent names.</remarks>
+    [HttpGet("counters")]
+    [ProducesResponseType(typeof(Dictionary<string, List<CounterOption>>), 200)]
+    public Dictionary<string, List<CounterOption>> Counters() => analyzer.AllCounters();
+
+    /// <summary>Battle situations (higher enemy ATK, lots of healing, lost turns...) and the talents that answer them.</summary>
+    /// <remarks>The analysis checks these against each battle (stat gaps, damage types, misses, result).</remarks>
+    [HttpGet("counters/situations")]
+    [ProducesResponseType(typeof(Dictionary<string, List<CounterOption>>), 200)]
+    public Dictionary<string, List<CounterOption>> Situations() => analyzer.SituationCounters();
+
+    /// <summary>How to counter one talent.</summary>
+    /// <param name="talent">e.g. "Regeneration", "Evasion", "Heatwave" (old names of renamed talents work too).</param>
+    [HttpGet("counters/{talent}")]
+    [ProducesResponseType(typeof(List<CounterOption>), 200)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public ActionResult<List<CounterOption>> CountersFor(string talent)
+    {
+        var list = analyzer.CountersFor(talent);
+        if (list.Count == 0) return Problem($"No counters listed for '{talent}'.", statusCode: 404);
+        return list;
+    }
+
     /// <summary>The GameBalance rules now (GameBalance.asset).</summary>
     [HttpGet("rules")]
     [ProducesResponseType(typeof(Dictionary<string, string>), 200)]
@@ -88,4 +114,6 @@ public class StatusInfo
     public int Talents { get; set; }
     public int ActiveTalents { get; set; }
     public string Text { get; set; } = "";
+    /// <summary>Names in the counter table that aren't talents any more (should be empty; fix Services/CounterBook.cs).</summary>
+    public List<string> UnknownCounterNames { get; set; } = new();
 }

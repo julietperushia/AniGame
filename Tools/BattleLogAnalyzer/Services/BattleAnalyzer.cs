@@ -42,6 +42,7 @@ public class BattleAnalyzer
         r.Reasons = Reasons(rec, r).OrderByDescending(x => x.Weight).ToList();
         r.Verdict = Verdict(rec, r);
         r.Suggestions = Suggestions(rec, r);
+        r.Counterplay = Counterplay(rec, r);
         r.Series = SeriesNotes(rec);
         return r;
     }
@@ -120,7 +121,9 @@ public class BattleAnalyzer
         rep.DamagePerRound = rec.Rounds > 0 ? Math.Round((double)rep.DamageDealt / rec.Rounds, 1) : rep.DamageDealt;
         int endHp = s.EndHp >= 0 ? s.EndHp : LastHp(rec, me);
         rep.EndHp = Math.Max(0, endHp);
-        if (rec.Events.LastOrDefault(e => e.Hp != null) is { Hp: { } hp }) rep.MaxHp = me == "player" ? hp[1] : hp[3];
+        // max HP at the end: the saved end stats, else the last HP snapshot (else the start value)
+        if (s.End.TryGetValue("maxHp", out var endMax) && endMax > 0) rep.MaxHp = (int)endMax;
+        else if (rec.Events.LastOrDefault(e => e.Hp != null && (me == "player" ? e.Hp[1] : e.Hp[3]) > 1) is { Hp: { } hp }) rep.MaxHp = me == "player" ? hp[1] : hp[3];
         rep.EndHpPercent = rep.MaxHp > 0 ? Math.Round(100.0 * rep.EndHp / rep.MaxHp, 1) : 0;
 
         // talents, with how often the log shows them working
@@ -453,33 +456,34 @@ public class BattleAnalyzer
             });
         }
 
-        // talents that counter how the enemy fought
-        var have = new HashSet<string>(rec.You.Talents.Select(t => t.Name ?? ""), StringComparer.OrdinalIgnoreCase);
-        var picks = new List<(string talent, string why)>();
-        double foeTotal = Math.Max(1, foe.DamageDealt);
-        double share(params string[] k) => k.Sum(x => foe.DamageByKind.GetValueOrDefault(x)) / foeTotal;
-        if (share("Normal", "Critical") >= 0.6) { picks.Add(("Endurance", "most of its damage came from normal attacks")); picks.Add(("Thorns", "its normal attacks hurt it back")); }
-        if (foe.CritRate >= 25 || (foe.BiggestHit != null && you.MaxHp > 0 && foe.BiggestHit.Amount > you.MaxHp * 0.2))
-            picks.Add(("Ironclad", foe.CritRate >= 25 ? $"its crits ({Pc(foe.CritRate)} of its hits) can't take a big slice of your HP" : $"its biggest hit took {Pc(100.0 * foe.BiggestHit!.Amount / Math.Max(1, you.MaxHp))} of your HP"));
-        if (share("Burn", "Poison", "Bleed") >= 0.25) picks.Add(("Purify", "cleanses its Burn / Poison / Bleed"));
-        if (share("Skill", "True") >= 0.35) { picks.Add(("Mirror Coat", "cuts and reflects skill and true damage")); picks.Add(("Restricted Instinct", "silences its active talent")); }
-        if (share("Reflect") >= 0.2) picks.Add(("Shatter Shield", "the enemy's Endurance reflect and Thorns can't hurt you"));
-        double fHeal = foe.MaxHp > 0 ? (double)foe.Healing / foe.MaxHp : 0;
-        if (fHeal >= 0.2) { picks.Add(("Rot", $"it healed {Pc(fHeal * 100)} of its max HP")); picks.Add(("Blaze", "Burn cuts its healing too")); }
-        if (you.TurnsSkipped.Values.Sum() >= 2) picks.Add(("Purify", "you lost turns to Stun / Freeze / Sleep"));
-        double ya = you.Stats.GetValueOrDefault("atk"), fa = foe.Stats.GetValueOrDefault("atk");
-        if (ya > 0 && fa > ya * 1.2) picks.Add(("Grievous Limiter", $"its ATK was {(fa / ya - 1) * 100:0}% higher than yours"));
-        if (foe.Stats.GetValueOrDefault("spd") > you.Stats.GetValueOrDefault("spd") * 1.1 && rec.Rounds <= 8) picks.Add(("Frostbite", "slows the faster enemy and can Freeze it"));
-        if (you.DamageDealt < foe.DamageDealt * 0.6 && foe.Stats.GetValueOrDefault("def") > ya * 0.5) { picks.Add(("Breaker DEF", "its DEF blunted your hits")); picks.Add(("Piercing Edge", "your attacks ignore part of its DEF")); }
-        if (foe.Healing > 0 && foe.Stats.GetValueOrDefault("maxHp") > you.Stats.GetValueOrDefault("maxHp") * 1.3) picks.Add(("Piercing Edge", "it had much more HP to chew through"));
-        int shown = 0;
-        foreach (var (talent, why) in picks.DistinctBy(p => p.talent))
+        // weather: the element that is immune to the enemy's weather
+        foreach (var t in rec.Enemy.Talents)
         {
-            if (have.Contains(talent)) continue;
-            var cur = data.Found ? data.FindByName(talent) : null;
-            if (data.Found && cur == null) continue; // not in the game any more
-            list.Add(new Suggestion { Kind = "talent", Title = $"Try {cur?.Name ?? talent}", Detail = char.ToUpper(why[0]) + why[1..] + (cur?.Description != null ? $". ({FirstSentences(cur.Description)})" : ".") });
-            if (++shown >= 4) break;
+            string tn = Canon(t.Name) is { Length: > 0 } c ? c : t.Name ?? "";
+            if (!CounterBook.WeatherImmunity.TryGetValue(tn, out var immune) || youEls.Contains(immune)) continue;
+            if (list.Any(x => x.Kind == "element" && x.Title.Contains(immune))) continue;
+            list.Add(new Suggestion
+            {
+                Kind = "element", Title = $"Bring a {immune} card against {tn}", Answers = new() { tn },
+                Detail = $"{immune} cards are immune to {tn}'s damage every round (weather cards also can't be hurt by weakness).",
+            });
+        }
+
+        // counter talents: answers to what happened in this battle and to the enemy's own talents, scored and merged
+        var picks = Diverse(CounterPicks(rec, r), lost ? 6 : 3);
+        foreach (var p in picks)
+        {
+            var cur = data.Found ? data.FindByName(p.Name) : null;
+            var why = new List<string>();
+            foreach (var w in p.Reasons.OrderByDescending(x => x.score).Select(x => x.why))
+                if (why.Count < 2 && !why.Any(x => Similar(x, w))) why.Add(w);
+            list.Add(new Suggestion
+            {
+                Kind = "talent", Talent = cur?.Name ?? p.Name, Title = $"Try {cur?.Name ?? p.Name}" + (cur != null ? (cur.Active ? " (active)" : " (passive)") : ""),
+                Detail = char.ToUpper(why[0][0]) + why[0][1..] + (why.Count > 1 ? "; " + why[1] : "") + ".",
+                Answers = p.Against, Description = cur?.Description != null ? FirstSentences(cur.Description, 220) : null,
+                Score = Math.Round(p.Score, 2),
+            });
         }
 
         // stats
@@ -492,6 +496,212 @@ public class BattleAnalyzer
         if (!lost && list.Count == 0)
             list.Add(new Suggestion { Kind = "play", Title = "Nothing urgent", Detail = "You won comfortably; the same build should keep working at this power." });
         return list;
+    }
+
+    // ================================================================== counters
+
+    /// <summary>The talent's current display name (old names of renamed talents work), "" if it isn't in the game any
+    /// more; the name as given when the project isn't found.</summary>
+    string Canon(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "";
+        if (!data.Found) return name;
+        return data.FindByName(name)?.Name ?? "";
+    }
+
+    class Pick
+    {
+        public string Name = "";
+        public double Score;
+        public List<string> Against = new();
+        public List<(double score, string why)> Reasons = new();
+    }
+
+    /// <summary>Counter talents for this battle, best first: situation rules (<see cref="CounterBook.Situations"/>) and
+    /// answers to each enemy talent (<see cref="CounterBook.ByEnemyTalent"/>). Talents you already have are left out.</summary>
+    List<Pick> CounterPicks(BattleRecord rec, AnalysisResult r)
+    {
+        var you = r.You; var foe = r.Enemy;
+        bool lost = r.Result != "VICTORY";
+        var have = new HashSet<string>(rec.You.Talents.Select(t => Canon(t.Name) is { Length: > 0 } c ? c : t.Name ?? ""), StringComparer.OrdinalIgnoreCase);
+        var picks = new Dictionary<string, Pick>(StringComparer.OrdinalIgnoreCase);
+        void Add(IEnumerable<CounterPick> options, double score, string against)
+        {
+            int i = 0;
+            foreach (var o in options)
+            {
+                i++;
+                string name = Canon(o.Talent);
+                if (name.Length == 0 || have.Contains(name)) continue;
+                if (!picks.TryGetValue(name, out var p)) picks[name] = p = new Pick { Name = name };
+                double s = score * Math.Max(0.4, 1 - 0.12 * (i - 1)); // the first answers in a list are the better ones
+                p.Score += s;
+                if (!p.Against.Contains(against)) { p.Against.Add(against); p.Reasons.Add((s, o.Why)); }
+            }
+        }
+
+        double ya = you.Stats.GetValueOrDefault("atk"), fa = foe.Stats.GetValueOrDefault("atk");
+        double yd = you.Stats.GetValueOrDefault("def"), fd = foe.Stats.GetValueOrDefault("def");
+        double ys = you.Stats.GetValueOrDefault("spd"), fs = foe.Stats.GetValueOrDefault("spd");
+        double yh = you.Stats.GetValueOrDefault("maxHp"), fh = foe.Stats.GetValueOrDefault("maxHp");
+        double foeTotal = Math.Max(1, foe.DamageDealt);
+        double Share(params string[] k) => k.Sum(x => foe.DamageByKind.GetValueOrDefault(x)) / foeTotal;
+        double weight = lost ? 1 : 0.6;
+
+        if (ya > 0 && fa > ya * 1.15)
+        {
+            double sev = Math.Min(1, fa / ya - 1);
+            Add(CounterBook.Situations.HigherAtk, (3 + 4 * sev) * weight, "its higher ATK");
+            if (fd > 0 && fa > fd * 1.3) Add(new[] { CounterBook.Situations.Hex }, (2.5 + 3 * sev) * weight, "its higher ATK");
+        }
+        if (yd > 0 && fd > yd * 1.15) Add(CounterBook.Situations.HigherDef.Take(1), (2.5 + 3 * Math.Min(1, fd / yd - 1)) * weight, "its higher DEF");
+        if (you.DamageDealt < foe.DamageDealt * 0.7 && fd > 0 && ya > 0 && fd > ya * 0.4)
+            Add(CounterBook.Situations.HigherDef, 3 * weight, "its DEF blunting your hits");
+        if (ys > 0 && fs > ys * 1.08) Add(CounterBook.Situations.Faster, (2 + 3 * Math.Min(1, fs / ys - 1)) * weight, "its higher SPD");
+        if (yh > 0 && fh > yh * 1.3) Add(CounterBook.Situations.MoreHp, 2.5 * weight, "its higher max HP");
+        double fHeal = foe.MaxHp > 0 ? (double)foe.Healing / foe.MaxHp : 0;
+        if (fHeal >= 0.15) Add(CounterBook.Situations.Healing, (3 + 8 * Math.Min(1, fHeal)) * weight, $"its healing ({Pc(fHeal * 100)} of max HP)");
+        int skips = you.TurnsSkipped.Values.Sum();
+        if (skips >= 2) Add(CounterBook.Situations.LostTurns, (2 + Math.Min(5, skips)) * weight, $"your {skips} lost turns");
+        double skill = Share("Skill", "True");
+        if (skill >= 0.35) Add(CounterBook.Situations.SkillDamage, (2 + 5 * skill) * weight, "its skill / true damage");
+        double normal = Share("Normal", "Critical");
+        if (normal >= 0.6) Add(CounterBook.Situations.NormalDamage, (1.5 + 3 * normal) * weight, "its normal attacks");
+        double dot = Share("Burn", "Poison", "Bleed");
+        if (dot >= 0.25) Add(CounterBook.Situations.Dots, (2 + 5 * dot) * weight, "its Burn / Poison / Bleed");
+        double refl = Share("Reflect");
+        if (refl >= 0.2) Add(CounterBook.Situations.Reflect, (2 + 5 * refl) * weight, "reflected damage");
+        if (foe.CritRate >= 25 || (foe.BiggestHit != null && you.MaxHp > 0 && foe.BiggestHit.Amount > you.MaxHp * 0.2))
+            Add(CounterBook.Situations.BigHits, 3 * weight, foe.CritRate >= 25 ? "its critical hits" : "its biggest hit");
+        double miss = you.Attacks >= 5 ? (double)you.AttacksAvoided / you.Attacks : 0;
+        if (miss >= 0.2) Add(CounterBook.Situations.YourMisses, (2 + 6 * miss) * weight, $"your misses ({Pc(miss * 100)})");
+        if (r.Result == "DRAW") Add(CounterBook.Situations.TimeRanOut, 8, "the round limit");
+        if (r.Result == "DEFEAT" && foe.EndHpPercent <= 25) Add(CounterBook.Situations.CloseLoss, 3, "a close loss");
+        if (r.Result == "DEFEAT" && rec.Rounds <= 6) Add(CounterBook.Situations.Burst, 3, "a fast loss");
+
+        // the enemy's own talents (the busier, the more it matters)
+        foreach (var t in foe.Talents.GroupBy(t => t.Name).Select(g => g.OrderByDescending(x => x.Triggers).First()))
+        {
+            string tn = Canon(t.Name) is { Length: > 0 } c ? c : t.Name;
+            if (!CounterBook.ByEnemyTalent.TryGetValue(tn, out var options)) continue;
+            Add(options, (2 + 0.4 * Math.Min(8, t.Triggers)) * weight, tn);
+        }
+        return picks.Values.OrderByDescending(p => p.Score).ThenBy(p => p.Name).ToList();
+    }
+
+    /// <summary>The best picks, but varied: once a problem is answered, other talents that only answer the same
+    /// problems count for less, so the list covers more of what went wrong (not three heal cuts in a row).</summary>
+    static List<Pick> Diverse(List<Pick> picks, int max)
+    {
+        var pool = picks.ToList();
+        var chosen = new List<Pick>();
+        var answered = new Dictionary<string, int>(); // problem -> how many chosen talents answer it
+        while (chosen.Count < max && pool.Count > 0)
+        {
+            double Eff(Pick p)
+            {
+                int least = p.Against.Min(a => answered.GetValueOrDefault(a));
+                return p.Score * (least >= 2 ? 0.45 : least == 1 ? 0.75 : 1); // a 3rd answer to the same problems counts for little
+            }
+            var best = pool.OrderByDescending(Eff).ThenBy(p => p.Name).First();
+            chosen.Add(best);
+            foreach (var a in best.Against) answered[a] = answered.GetValueOrDefault(a) + 1;
+            pool.Remove(best);
+        }
+        return chosen;
+    }
+
+    /// <summary>For each enemy talent that has answers: the answers (yours marked).</summary>
+    List<CounterplayEntry> Counterplay(BattleRecord rec, AnalysisResult r)
+    {
+        var have = new HashSet<string>(rec.You.Talents.Select(t => Canon(t.Name) is { Length: > 0 } c ? c : t.Name ?? ""), StringComparer.OrdinalIgnoreCase);
+        var list = new List<CounterplayEntry>();
+        foreach (var t in r.Enemy.Talents.GroupBy(t => t.Name).Select(g => g.OrderByDescending(x => x.Triggers).First()))
+        {
+            string tn = Canon(t.Name) is { Length: > 0 } c ? c : t.Name;
+            var options = CountersFor(tn);
+            if (options.Count == 0) continue;
+            foreach (var o in options)
+                o.YouHave = o.Kind == "element" ? r.You.Elements.Any(e => o.Talent.StartsWith(ElementChart.Clean(e) + " ", StringComparison.OrdinalIgnoreCase)) : have.Contains(o.Talent);
+            list.Add(new CounterplayEntry { Talent = t.Name, Series = t.Series, Triggers = t.Triggers, Options = options });
+        }
+        return list.OrderByDescending(e => e.Triggers).ThenBy(e => e.Talent).ToList();
+    }
+
+    /// <summary>The answers to one talent (current names; talents no longer in the game are left out).</summary>
+    public List<CounterOption> CountersFor(string talent)
+    {
+        string tn = Canon(talent) is { Length: > 0 } c ? c : talent;
+        var list = new List<CounterOption>();
+        if (CounterBook.WeatherImmunity.TryGetValue(tn, out var immune))
+            list.Add(new CounterOption { Talent = $"{immune} card", Kind = "element", Why = $"{immune} cards are immune to {tn}" });
+        if (CounterBook.ByEnemyTalent.TryGetValue(tn, out var options))
+            foreach (var o in options)
+            {
+                string name = Canon(o.Talent);
+                if (name.Length == 0 || list.Any(x => x.Talent == name)) continue;
+                var cur = data.Found ? data.FindByName(name) : null;
+                list.Add(new CounterOption { Talent = name, Kind = cur == null ? "talent" : cur.Active ? "active" : "passive", Why = o.Why });
+            }
+        return list;
+    }
+
+    /// <summary>Every talent that has answers, with them (for GET /api/counters).</summary>
+    public Dictionary<string, List<CounterOption>> AllCounters()
+    {
+        var names = CounterBook.ByEnemyTalent.Keys.Concat(CounterBook.WeatherImmunity.Keys)
+            .Select(n => Canon(n) is { Length: > 0 } c ? c : "").Where(n => n.Length > 0).Distinct().OrderBy(n => n);
+        return names.ToDictionary(n => n, CountersFor);
+    }
+
+    /// <summary>The battle situations the analysis reacts to, each with its answers (for GET /api/counters/situations).</summary>
+    public Dictionary<string, List<CounterOption>> SituationCounters()
+    {
+        var table = new (string label, CounterPick[] picks)[]
+        {
+            ("An enemy with higher ATK", CounterBook.Situations.HigherAtk.Append(CounterBook.Situations.Hex).ToArray()),
+            ("An enemy with higher DEF", CounterBook.Situations.HigherDef),
+            ("A faster enemy", CounterBook.Situations.Faster),
+            ("An enemy with more max HP", CounterBook.Situations.MoreHp),
+            ("An enemy that heals a lot", CounterBook.Situations.Healing),
+            ("Losing turns to Stun / Freeze / Sleep", CounterBook.Situations.LostTurns),
+            ("Heavy skill or true damage", CounterBook.Situations.SkillDamage),
+            ("Heavy normal attacks", CounterBook.Situations.NormalDamage),
+            ("Burn / Poison / Bleed", CounterBook.Situations.Dots),
+            ("Reflected damage", CounterBook.Situations.Reflect),
+            ("Big hits and critical hits", CounterBook.Situations.BigHits),
+            ("Your attacks missing", CounterBook.Situations.YourMisses),
+            ("Draws (the round limit)", CounterBook.Situations.TimeRanOut),
+            ("Close losses", CounterBook.Situations.CloseLoss),
+            ("Fast losses (burst)", CounterBook.Situations.Burst),
+        };
+        var result = new Dictionary<string, List<CounterOption>>();
+        foreach (var (label, picks) in table)
+        {
+            var list = new List<CounterOption>();
+            foreach (var o in picks)
+            {
+                string name = Canon(o.Talent);
+                if (name.Length == 0 || list.Any(x => x.Talent == name)) continue;
+                var cur = data.Found ? data.FindByName(name) : null;
+                list.Add(new CounterOption { Talent = name, Kind = cur == null ? "talent" : cur.Active ? "active" : "passive", Why = o.Why });
+            }
+            result[label] = list;
+        }
+        return result;
+    }
+
+    /// <summary>Counter-table names that aren't talents in the current project (should be empty).</summary>
+    public List<string> UnknownCounterNames() =>
+        data.Found ? CounterBook.AllNames().Distinct().Where(n => data.FindByName(n) == null).OrderBy(n => n).ToList() : new();
+
+    /// <summary>Two reasons that say nearly the same thing (most of their words shared).</summary>
+    static bool Similar(string a, string b)
+    {
+        var wa = a.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        var wb = b.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        int common = wa.Intersect(wb).Count();
+        return common >= 0.6 * Math.Min(wa.Count, wb.Count);
     }
 
     /// <summary>A talent description cut to its first sentence or two (series line dropped), for a suggestion.</summary>

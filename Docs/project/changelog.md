@@ -24,6 +24,12 @@ and from dated comments in the code. They are not a full record.
   Singapore, redeploys when the tool or talent data changes) and `.dockerignore` (only the tool + talent data go in the
   image). Hosting: `PORT` binding, `/healthz`, CORS for any origin, 30 analyses a minute per visitor, 20 MB request
   cap, sample logs on the page. Link in the main README.
+- **Analyzer counter table** (`Tools/BattleLogAnalyzer/Services/CounterBook.cs`): 90 talents with their counters
+  (221 answers, from the current descriptions, e.g. Regeneration → Rot / Blaze / Greedy / Dispel, Evasion → True Sight /
+  Precision / Charge Strike, weathers → the immune element) and 15 battle situations (higher enemy ATK → Trick Room ATK /
+  Breaker ATK / Grievous Limiter / Vengeance ATK / Hex, draws → Final Countdown...). Suggestions are scored, varied and
+  skip talents you already have; new "How to counter the enemy's talents" section; Talents tab shows "Good against" and
+  "Countered by"; endpoints `/api/counters`, `/api/counters/{talent}`, `/api/counters/situations`.
 
 ### Added (Yin & Yang series, Combo, hoverable keywords: 16 Dec 2026)
 - **Yin & Yang** series (`TalentSeries.YinYang`): Sun's Grace, Shadow's Grip, Equilibrium (passives) and Taiji

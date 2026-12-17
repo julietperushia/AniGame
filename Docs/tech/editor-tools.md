@@ -102,6 +102,8 @@ There are no automated tests: these are the regression checks ([architecture.md]
 Upload a log saved with SAVE BATTLE LOG (1v1 and 3v3 result screens) to see why the battle was won or lost, and
 which talent numbers / rules changed since (it reads the talent assets, script GUIDs, series, `TalentCatalog` and
 `GameBalance.asset` of this project live). Its endpoints are listed on its Swagger page (`/swagger`).
+Its counter suggestions come from `Services/CounterBook.cs`: when a talent's effect changes, update its lines there
+(`/api/status` lists any counter name that is no longer a talent).
 
 **Online:** https://anigame-battle-log-analyzer.onrender.com/ (Swagger: `/swagger`), Render's free plan, deployed
 from `render.yaml` + `.dockerignore` at the repo root and `Tools/BattleLogAnalyzer/Dockerfile`. The image holds only the

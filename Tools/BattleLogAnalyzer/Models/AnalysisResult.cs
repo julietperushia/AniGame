@@ -23,6 +23,8 @@ public class AnalysisResult
     public List<RoundPoint> Timeline { get; set; } = new();
     public TurningPoint? TurningPoint { get; set; }
     public List<Suggestion> Suggestions { get; set; } = new();
+    /// <summary>For each enemy talent that can be countered: the talents (or element) that answer it.</summary>
+    public List<CounterplayEntry> Counterplay { get; set; } = new();
     /// <summary>What changed in the game data (talent numbers, rules) between this battle and now.</summary>
     public DataChanges Changes { get; set; } = new();
     public SeriesReport? Series { get; set; }
@@ -126,6 +128,35 @@ public class Suggestion
     public string Kind { get; set; } = "";
     public string Title { get; set; } = "";
     public string Detail { get; set; } = "";
+    /// <summary>For a talent: its current name.</summary>
+    public string? Talent { get; set; }
+    /// <summary>What it answers: enemy talents and things that happened ("its higher ATK", "Regeneration"...).</summary>
+    public List<string>? Answers { get; set; }
+    /// <summary>For a talent: the start of its current description.</summary>
+    public string? Description { get; set; }
+    /// <summary>For a talent: how strongly it fits this battle (higher = better).</summary>
+    public double? Score { get; set; }
+}
+
+/// <summary>One enemy talent and how to counter it.</summary>
+public class CounterplayEntry
+{
+    public string Talent { get; set; } = "";
+    public string? Series { get; set; }
+    /// <summary>How often it worked in this battle.</summary>
+    public int Triggers { get; set; }
+    public List<CounterOption> Options { get; set; } = new();
+}
+
+/// <summary>A talent (or an element) that answers another talent.</summary>
+public class CounterOption
+{
+    public string Talent { get; set; } = "";
+    /// <summary>"active", "passive" or "element".</summary>
+    public string Kind { get; set; } = "";
+    public string Why { get; set; } = "";
+    /// <summary>In an analysis: true when your side already has it.</summary>
+    public bool YouHave { get; set; }
 }
 
 public class DataChanges
