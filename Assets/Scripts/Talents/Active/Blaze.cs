@@ -12,9 +12,9 @@ public class Blaze : ActiveTalent
     [Tooltip("Healing the burning target receives is reduced by this much (0.75 = -75%).")]
     public float healingCut = 0.75f;
     [Tooltip("Chance (%) a Burn tick misses with one stack. A miss puts the fire out: every stack is removed.")]
-    public int missBase = 15;
+    [LowerIsBetter] public int missBase = 15;
     [Tooltip("Miss chance (%) added for every stack after the first.")]
-    public int missPerStack = 5;
+    [LowerIsBetter] public int missPerStack = 5;
 
     public override string DefaultName => "Blaze";
     public override string DefaultDescription =>

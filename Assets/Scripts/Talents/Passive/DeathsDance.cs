@@ -4,9 +4,9 @@ using UnityEngine;
 public class DeathsDance : PassiveTalent
 {
     [Tooltip("Part of all damage taken that is stored instead (0.2 = 20%).")]
-    public float storeRate = 0.20f;
+    [TradeOff] public float storeRate = 0.20f;
     [Tooltip("The store rate can't go above this, even with rarity bonus (0.6 = 60%).")]
-    public float maxStoreRate = 0.6f;
+    [TradeOff] public float maxStoreRate = 0.6f;
     [Tooltip("Part of the stored damage removed when you evade (0.3 = 30%).")]
     public float evadeClear = 0.3f;
     [Tooltip("Part of the stored damage removed by each of your attacks that hits (0.1 = 10%).")]

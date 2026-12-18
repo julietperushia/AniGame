@@ -15,7 +15,7 @@ public class DeathsElegy : ActiveTalent
     [Tooltip("Part of the damage you take from the enemy's attacks and skills that it takes instead (0.25 = 25%).")]
     public float damageShare = 0.25f;
     [Tooltip("Notes the link consumes each time the enemy heals (it breaks if the Song has fewer).")]
-    public int notesPerEnemyHeal = 3;
+    [LowerIsBetter] public int notesPerEnemyHeal = 3;
     [Tooltip("Notes added to the Song when the Music damages the enemy (if the chance below hits).")]
     public int notesPerMusicHit = 1;
     [Tooltip("Chance that a Music hit adds the Notes (0.5 = 50%).")]

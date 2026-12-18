@@ -8,5 +8,6 @@ Tools/BattleLogAnalyzer/.vs
 !Assets/Scriptable Objects/Talent
 !Assets/Scripts/Talents
 !Assets/Scripts/Card/TalentCatalog.cs
+!Assets/Scripts/Card/Talent.cs
 !Assets/Resources/GameBalance.asset
 !ProjectSettings/ProjectSettings.asset

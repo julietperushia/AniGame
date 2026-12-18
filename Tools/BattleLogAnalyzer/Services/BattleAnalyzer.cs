@@ -13,7 +13,8 @@ namespace BattleLogAnalyzer.Services;
 public class BattleAnalyzer
 {
     readonly GameDataService data;
-    public BattleAnalyzer(GameDataService data) { this.data = data; }
+    readonly TalentMatrix matrix;
+    public BattleAnalyzer(GameDataService data, TalentMatrix matrix) { this.data = data; this.matrix = matrix; }
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     static string F(double v) => v.ToString("#,0", Inv);
@@ -34,6 +35,7 @@ public class BattleAnalyzer
             r.Verdict = "No battle found in this file. Save the log from the game's result screen (SAVE BATTLE LOG) and upload that .txt file.";
             return r;
         }
+        OwnerSides(rec);
         r.You = Side(rec, rec.You);
         r.Enemy = Side(rec, rec.Enemy);
         r.Timeline = Timeline(rec);
@@ -43,6 +45,13 @@ public class BattleAnalyzer
         r.Verdict = Verdict(rec, r);
         r.Suggestions = Suggestions(rec, r);
         r.Counterplay = Counterplay(rec, r);
+        r.Matchups = Matchups(r);
+        r.Replay = rec.Events.Where(e => e.Hp != null && e.Type != "TurnStart").Select(e => new ReplayFrame
+        {
+            R = e.Round, T = e.Type, A = EventSide(e), M = e.Member, N = e.Amount, K = e.Type == "Damage" ? e.Kind : null, C = e.Crit,
+            Src = e.Source ?? e.Skill, Hp = e.Hp!, Sh = e.Shield, Mp = e.Mana, Moon = e.Moon, Bal = e.Balance, Notes = e.Notes, X = e.Text,
+        }).ToList();
+        r.MatrixNote = matrix.Note();
         r.Series = SeriesNotes(rec);
         return r;
     }
@@ -140,7 +149,121 @@ public class BattleAnalyzer
                 Group = t.Group, Owner = t.Owner, Power = t.Power, Description = t.Description, Triggers = triggers,
             });
         }
+        Contributions(rec, rep, me, foe);
+        if (s.Team) CardStats(rec, s, rep, me, foe);
         return rep;
+    }
+
+    /// <summary>Log v2: an event made by a talent belongs to the side that has that talent (when only one side has it):
+    /// weather at the start of a round has no acting side, and a Burst Barrier blast goes off during the enemy's attack.</summary>
+    static void OwnerSides(BattleRecord rec)
+    {
+        var you = rec.You.Talents.Select(t => t.Name).ToHashSet();
+        var foe = rec.Enemy.Talents.Select(t => t.Name).ToHashSet();
+        foreach (var e in rec.Events)
+        {
+            if (e.Source == null || (e.Actor != null && e.Type != "Damage")) continue;
+            bool a = you.Contains(e.Source), b = foe.Contains(e.Source);
+            if (a && !b) e.Actor = "player";
+            else if (b && !a) e.Actor = "enemy";
+        }
+    }
+
+    static bool IsWeather(Ev e) => Source(e) == "field" || (e.Source != null && CounterBook.WeatherImmunity.ContainsKey(e.Source));
+
+    /// <summary>Which side an event belongs to (whose effect it is).</summary>
+    static string? EventSide(Ev e) => e.Type switch
+    {
+        "Damage" => Source(e) switch { "self" => e.Target, "field" => null, var x => x },
+        "Heal" => e.Target,
+        _ => e.Actor,
+    };
+
+    /// <summary>Where this side's damage and healing came from. Log v2: each event names its talent, so it's exact and
+    /// talent triggers are counted from it too; older logs: by damage kind.</summary>
+    void Contributions(BattleRecord rec, SideReport rep, string me, string foe)
+    {
+        var dmg = new Dictionary<string, int>();
+        var heal = new Dictionary<string, int>();
+        var talentNames = new HashSet<string>(rep.Talents.Select(t => t.Name));
+        // an untagged reflect comes from this side's reflecting talent, when it has just one
+        var reflectors = new[] { "Endurance", "Mirror Coat", "Thorns", "Death's Elegy" }.Where(talentNames.Contains).ToList();
+        string reflectName = reflectors.Count == 1 ? reflectors[0] : "Reflected damage";
+        string Name(Ev e)
+        {
+            if (e.Source != null) return e.Source;
+            if (e.Type == "Heal") return rec.HasSources ? "Other healing" : "Healing (talents)";
+            return e.Kind switch
+            {
+                "Normal" or "Critical" or null => "Normal attacks",
+                "Burn" => "Burn", "Poison" => "Poison", "Bleed" => "Bleed", "Reflect" => reflectName,
+                "Skill" => rec.HasSources ? "Other skill damage" : "Skills (talents)",
+                _ => rec.HasSources ? "Other" : "True damage (talents)",
+            };
+        }
+        foreach (var e in rec.Events)
+        {
+            if (e.Type == "Damage" && Source(e) == me && e.Target == foe) { var k = Name(e); dmg[k] = dmg.GetValueOrDefault(k) + e.Amount; }
+            else if (e.Type == "Heal" && e.Target == me) { var k = Name(e); heal[k] = heal.GetValueOrDefault(k) + e.Amount; }
+        }
+        double total = Math.Max(1, rep.DamageDealt);
+        rep.Contributions = dmg.Keys.Union(heal.Keys)
+            .Select(k => new Contribution
+            {
+                Source = k, IsTalent = talentNames.Contains(k), Damage = dmg.GetValueOrDefault(k), Healing = heal.GetValueOrDefault(k),
+                DamageShare = Math.Round(100.0 * dmg.GetValueOrDefault(k) / total, 1),
+            })
+            .OrderByDescending(c => c.Damage + c.Healing).ToList();
+        if (!rec.HasSources) return;
+
+        // log v2: exact talent damage / healing and triggers (a run of events from the same talent = one trigger)
+        var runs = new Dictionary<string, int>();
+        string? prev = null;
+        foreach (var e in rec.Events)
+        {
+            string? src = e.Source != null && EventSide(e) == me ? e.Source : null;
+            if (src != null && src != prev) runs[src] = runs.GetValueOrDefault(src) + 1;
+            prev = src;
+        }
+        foreach (var t in rep.Talents)
+        {
+            t.Damage = dmg.GetValueOrDefault(t.Name);
+            t.Healing = heal.GetValueOrDefault(t.Name);
+            t.Triggers = runs.GetValueOrDefault(t.Name);
+        }
+    }
+
+    /// <summary>3v3: what each card of a team did (the team shares one HP pool, so this is about what they dealt).</summary>
+    static void CardStats(BattleRecord rec, SideInfo s, SideReport rep, string me, string foe)
+    {
+        if (s.Cards.Count == 0 || !rec.Events.Any(e => e.Member != null)) return;
+        var list = s.Cards.Select(c => new CardContribution { Name = c.Name, Element = c.Element, Talents = c.Talents }).ToList();
+        // a talent's effects (its Burn ticks, its Regeneration heals...) belong to the card that has the talent, not to
+        // whichever card happened to be acting; plain attacks belong to the acting card
+        var ownerOf = s.Talents.Where(t => t.Name != null && t.Owner != null).GroupBy(t => t.Name!)
+                               .Where(g => g.Select(t => t.Owner).Distinct().Count() == 1).ToDictionary(g => g.Key, g => g.First().Owner!);
+        CardContribution? Of(Ev e)
+        {
+            string? card = e.Source != null && ownerOf.TryGetValue(e.Source, out var o) ? o : e.Member;
+            return card == null ? null : list.FirstOrDefault(c => c.Name == card);
+        }
+        foreach (var e in rec.Events)
+        {
+            switch (e.Type)
+            {
+                case "Damage" when Source(e) == me && e.Target == foe: if (Of(e) is { } c1) c1.Damage += e.Amount; break;
+                case "Heal" when e.Target == me && (e.Actor == me || e.Source != null): if (Of(e) is { } c2) c2.Healing += e.Amount; break;
+                case "NormalAttack" when e.Actor == me: if (Of(e) is { } c3) { c3.Attacks++; if (e.Crit) c3.Crits++; } break;
+                case "Evaded" when e.Actor == me: if (Of(e) is { } c4) { c4.Attacks++; c4.Dodged++; } break;
+                case "SkillActivated" when e.Actor == me: if (Of(e) is { } c5) c5.Skills++; break;
+                case "TurnSkipped" when e.Actor == me: if (Of(e) is { } c6) c6.TurnsLost++; break;
+            }
+        }
+        double total = Math.Max(1, list.Sum(c => c.Damage));
+        foreach (var c in list) c.DamageShare = Math.Round(100.0 * c.Damage / total, 1);
+        var mvp = list.OrderByDescending(c => c.Damage + c.Healing).FirstOrDefault();
+        if (mvp != null && mvp.Damage + mvp.Healing > 0) mvp.Mvp = true;
+        rep.CardStats = list;
     }
 
     static string SkipReason(string? text)
@@ -277,7 +400,7 @@ public class BattleAnalyzer
         }
 
         // 4. crits and dodges
-        if (you.Attacks >= 3 && foe.Attacks >= 3 && Math.Abs(you.CritRate - foe.CritRate) >= 10)
+        if (you.Attacks >= 3 && foe.Attacks >= 3 && Math.Abs(you.CritRate - foe.CritRate) >= 10 && Math.Abs(you.Crits - foe.Crits) >= 2)
         {
             bool youBetter = you.CritRate > foe.CritRate;
             list.Add(new Reason
@@ -288,7 +411,7 @@ public class BattleAnalyzer
             });
         }
         double yAvoid = you.Attacks > 0 ? 100.0 * you.AttacksAvoided / you.Attacks : 0, fAvoid = foe.Attacks > 0 ? 100.0 * foe.AttacksAvoided / foe.Attacks : 0;
-        if (you.Attacks >= 3 && foe.Attacks >= 3 && Math.Abs(yAvoid - fAvoid) >= 12)
+        if (you.Attacks >= 5 && foe.Attacks >= 5 && Math.Abs(yAvoid - fAvoid) >= 12 && Math.Max(you.AttacksAvoided, foe.AttacksAvoided) >= 2)
         {
             bool youBetter = fAvoid > yAvoid; // more of THEIR attacks missed
             list.Add(new Reason
@@ -358,8 +481,8 @@ public class BattleAnalyzer
                     Detail = $"{F(side.SelfDamage)} self damage (Hypnotize hitting itself, Blood Pact, recoil...).",
                 });
         }
-        int fieldYou = rec.Events.Where(e => e.Type == "Damage" && e.Target == "player" && Source(e) == "field").Sum(e => e.Amount);
-        int fieldFoe = rec.Events.Where(e => e.Type == "Damage" && e.Target == "enemy" && Source(e) == "field").Sum(e => e.Amount);
+        int fieldYou = rec.Events.Where(e => e.Type == "Damage" && e.Target == "player" && IsWeather(e)).Sum(e => e.Amount);
+        int fieldFoe = rec.Events.Where(e => e.Type == "Damage" && e.Target == "enemy" && IsWeather(e)).Sum(e => e.Amount);
         if (fieldYou + fieldFoe > 0 && you.MaxHp > 0 && foe.MaxHp > 0)
         {
             double a = 100.0 * fieldYou / you.MaxHp, b = 100.0 * fieldFoe / foe.MaxHp;
@@ -380,7 +503,28 @@ public class BattleAnalyzer
         else if (rec.Rounds >= enrage)
             list.Add(new Reason { Category = "length", Favors = "none", Weight = 2, Title = $"The fight reached enrage (round {enrage}+)", Detail = $"From round {enrage} both sides gain ATK every round, so long fights end in a burst. It lasted {rec.Rounds} rounds." });
 
-        // 10. talents that worked the most
+        // 10. talent against talent: one side brought a counter to the other's talent (counter table, measured win rate)
+        foreach (var (mineSide, theirSide, fav, whose) in new[] { (you, foe, "enemy", "Their"), (foe, you, "you", "Your") })
+            foreach (var target in mineSide.Talents.Select(t => Canon(t.Name) is { Length: > 0 } c ? c : t.Name).Distinct())
+            {
+                if (!CounterBook.ByEnemyTalent.TryGetValue(target, out var answers)) continue;
+                foreach (var counter in theirSide.Talents.Select(t => Canon(t.Name) is { Length: > 0 } c ? c : t.Name).Distinct())
+                {
+                    var pick = answers.FirstOrDefault(a => Canon(a.Talent) == counter);
+                    if (pick == null) continue;
+                    double? wr = matrix.Reliable ? matrix.WinRate(counter, target) : null;
+                    if (wr is < 45) continue; // the matrix doesn't back it up
+                    string victim = whose == "Their" ? "your" : "their";
+                    list.Add(new Reason
+                    {
+                        Category = "counter", Favors = fav, Weight = wr is double w ? Math.Clamp(2 + 4 * (w - 50) / 50, 1.5, 6) : 2.5,
+                        Title = $"{whose} {counter} counters {victim} {target}",
+                        Detail = char.ToUpper(pick.Why[0]) + pick.Why[1..] + "." + (wr is double m ? $" Measured 1v1: {counter} wins {m:0}% against {target} (each alone)." : ""),
+                    });
+                }
+            }
+
+        // 11. talents that worked the most
         foreach (var (side, label, fav) in new[] { (you, "Your", "you"), (foe, "The enemy's", "enemy") })
         {
             var top = side.Talents.Where(t => t.Triggers > 0).OrderByDescending(t => t.Triggers).Take(2).ToList();
@@ -482,7 +626,7 @@ public class BattleAnalyzer
                 Kind = "talent", Talent = cur?.Name ?? p.Name, Title = $"Try {cur?.Name ?? p.Name}" + (cur != null ? (cur.Active ? " (active)" : " (passive)") : ""),
                 Detail = char.ToUpper(why[0][0]) + why[0][1..] + (why.Count > 1 ? "; " + why[1] : "") + ".",
                 Answers = p.Against, Description = cur?.Description != null ? FirstSentences(cur.Description, 220) : null,
-                Score = Math.Round(p.Score, 2),
+                Score = Math.Round(p.Score, 2), Measured = Measured(p.Name, p.Against),
             });
         }
 
@@ -525,7 +669,7 @@ public class BattleAnalyzer
         bool lost = r.Result != "VICTORY";
         var have = new HashSet<string>(rec.You.Talents.Select(t => Canon(t.Name) is { Length: > 0 } c ? c : t.Name ?? ""), StringComparer.OrdinalIgnoreCase);
         var picks = new Dictionary<string, Pick>(StringComparer.OrdinalIgnoreCase);
-        void Add(IEnumerable<CounterPick> options, double score, string against)
+        void Add(IEnumerable<CounterPick> options, double score, string against, bool vsTalent = false)
         {
             int i = 0;
             foreach (var o in options)
@@ -535,6 +679,9 @@ public class BattleAnalyzer
                 if (name.Length == 0 || have.Contains(name)) continue;
                 if (!picks.TryGetValue(name, out var p)) picks[name] = p = new Pick { Name = name };
                 double s = score * Math.Max(0.4, 1 - 0.12 * (i - 1)); // the first answers in a list are the better ones
+                // measured 1v1 win rate against that talent (only when the matrix has enough battles per pair)
+                if (vsTalent && matrix.Reliable && matrix.WinRate(name, against) is double wr)
+                    s *= 0.35 + 1.3 * wr / 100; // 0% -> x0.35, 50% -> x1, 100% -> x1.65
                 p.Score += s;
                 if (!p.Against.Contains(against)) { p.Against.Add(against); p.Reasons.Add((s, o.Why)); }
             }
@@ -584,8 +731,16 @@ public class BattleAnalyzer
         {
             string tn = Canon(t.Name) is { Length: > 0 } c ? c : t.Name;
             if (!CounterBook.ByEnemyTalent.TryGetValue(tn, out var options)) continue;
-            Add(options, (2 + 0.4 * Math.Min(8, t.Triggers)) * weight, tn);
+            Add(options, (2 + 0.4 * Math.Min(8, t.Triggers)) * weight, tn, vsTalent: true);
         }
+        // measured counters from the 1v1 talent matrix (talents that beat it far more than they beat others)
+        if (matrix.Reliable)
+            foreach (var t in foe.Talents.GroupBy(t => t.Name).Select(g => g.OrderByDescending(x => x.Triggers).First()))
+            {
+                string tn = Canon(t.Name) is { Length: > 0 } c ? c : t.Name;
+                var measured = matrix.BestAgainst(tn).Select(m => new CounterPick(m.Talent, $"wins {m.WinRate:0}% against {tn} in the 1v1 matrix ({m.Edge:+0} points above its usual)"));
+                Add(measured, (2 + 0.4 * Math.Min(8, t.Triggers)) * weight * 0.7, tn, vsTalent: true);
+            }
         return picks.Values.OrderByDescending(p => p.Score).ThenBy(p => p.Name).ToList();
     }
 
@@ -635,15 +790,67 @@ public class BattleAnalyzer
         var list = new List<CounterOption>();
         if (CounterBook.WeatherImmunity.TryGetValue(tn, out var immune))
             list.Add(new CounterOption { Talent = $"{immune} card", Kind = "element", Why = $"{immune} cards are immune to {tn}" });
+        var book = new List<CounterOption>();
         if (CounterBook.ByEnemyTalent.TryGetValue(tn, out var options))
             foreach (var o in options)
             {
                 string name = Canon(o.Talent);
-                if (name.Length == 0 || list.Any(x => x.Talent == name)) continue;
+                if (name.Length == 0 || book.Any(x => x.Talent == name)) continue;
                 var cur = data.Found ? data.FindByName(name) : null;
-                list.Add(new CounterOption { Talent = name, Kind = cur == null ? "talent" : cur.Active ? "active" : "passive", Why = o.Why });
+                book.Add(new CounterOption { Talent = name, Kind = cur == null ? "talent" : cur.Active ? "active" : "passive", Why = o.Why, MatrixWinRate = matrix.WinRate(name, tn) });
+            }
+        // with a reliable matrix: the best-measured answers first, then the talents it found that the table missed
+        if (matrix.Reliable) book = book.OrderByDescending(o => o.MatrixWinRate ?? -1).ToList();
+        list.AddRange(book);
+        if (matrix.Reliable)
+            foreach (var m in matrix.BestAgainst(tn))
+            {
+                if (list.Any(x => x.Talent == m.Talent)) continue;
+                var cur = data.Found ? data.FindByName(m.Talent) : null;
+                list.Add(new CounterOption
+                {
+                    Talent = m.Talent, Kind = cur == null ? "talent" : cur.Active ? "active" : "passive", FromMatrix = true, MatrixWinRate = m.WinRate,
+                    Why = $"measured: wins {m.WinRate:0}% against {tn} in the 1v1 matrix, {m.Edge:0} points above its usual {m.WinRate - m.Edge:0}%",
+                });
             }
         return list;
+    }
+
+    /// <summary>"Measured 1v1: 68% vs Regeneration, 55% vs Evasion" for a counter, from the talent matrix.</summary>
+    string? Measured(string talent, IEnumerable<string> against)
+    {
+        var parts = against.Select(a => (a, wr: matrix.WinRate(talent, a))).Where(x => x.wr.HasValue).Select(x => $"{x.wr:0}% vs {x.a}").ToList();
+        if (parts.Count == 0) return null;
+        return $"Measured 1v1 (talent alone): {string.Join(", ", parts)}" + (matrix.Reliable ? "" : " (few battles, rough)");
+    }
+
+    /// <summary>Your talents against the enemy's, measured in the 1v1 talent matrix (worst first).</summary>
+    List<Matchup> Matchups(AnalysisResult r)
+    {
+        var list = new List<Matchup>();
+        if (!matrix.Found) return list;
+        foreach (var y in r.You.Talents.Select(t => t.Name).Distinct())
+            foreach (var e in r.Enemy.Talents.Select(t => t.Name).Distinct())
+                if (matrix.WinRate(y, e) is double wr) list.Add(new Matchup { You = y, Enemy = e, WinRate = wr });
+        return list.OrderBy(m => m.WinRate).ThenBy(m => m.You).ToList();
+    }
+
+    /// <summary>Every counter in the table with its measured 1v1 win rate (GET /api/counters/check): which entries the
+    /// talent matrix supports (55%+), which look weak (under 45%) and which it hasn't measured.</summary>
+    public List<CounterCheck> CheckCounters()
+    {
+        var list = new List<CounterCheck>();
+        foreach (var (talent, options) in AllCounters())
+            foreach (var o in options.Where(o => o.Kind != "element" && !o.FromMatrix))
+            {
+                double? wr = matrix.WinRate(o.Talent, talent);
+                list.Add(new CounterCheck
+                {
+                    Talent = talent, Counter = o.Talent, Why = o.Why, WinRate = wr,
+                    Verdict = wr == null ? "not measured" : wr >= 55 ? "supported" : wr < 45 ? "weak" : "even",
+                });
+            }
+        return list.OrderBy(c => c.Verdict switch { "weak" => 0, "even" => 1, "supported" => 2, _ => 3 }).ThenBy(c => c.WinRate ?? 999).ToList();
     }
 
     /// <summary>Every talent that has answers, with them (for GET /api/counters).</summary>
@@ -742,7 +949,7 @@ public class BattleAnalyzer
                     if (tr != null) tr.DataStatus = "removed";
                     continue;
                 }
-                var fields = Diff(t.Fields, cur.Fields);
+                var fields = Diff(t.Fields, cur.Fields, Directions(t, cur));
                 bool renamed = !string.Equals(cur.Name, t.Name, StringComparison.Ordinal);
                 string status = renamed ? "renamed" : fields.Count > 0 ? "changed" : "same";
                 if (tr != null) tr.DataStatus = status;
@@ -764,12 +971,16 @@ public class BattleAnalyzer
         ch.Note = changed == 0 && ch.Rules.Count == 0
             ? $"Every talent in this battle still has the same numbers (project game version {data.GameVersion ?? "?"})."
             : $"{changed} talent{(changed == 1 ? "" : "s")} and {ch.Rules.Count} rule{(ch.Rules.Count == 1 ? "" : "s")} changed since this battle (saved {rec.SavedAt}, game {rec.Game ?? "?"}; project now {data.GameVersion ?? "?"}). " +
-              "Buff / nerf is a guess from each number's name.";
+              (ch.Talents.SelectMany(t => t.Fields).Any(f => f.EffectFrom == "guess") ? "Buff / nerf: from the game's field marks where known, otherwise a guess from the number's name." : "Buff / nerf comes from the game's own field marks.");
         return ch;
     }
 
     /// <summary>Numbers that differ between a battle's saved fields and another set (now, or a newer battle).</summary>
-    public static List<FieldChange> Diff(Dictionary<string, JsonElement>? then, Dictionary<string, string> now)
+    /// <param name="then">The battle's saved numbers.</param>
+    /// <param name="now">The numbers to compare with.</param>
+    /// <param name="better">Field → "lower" / "tradeoff" / "higher" from the game's marks, or null when unknown (then the
+    /// field's name is used to guess).</param>
+    public static List<FieldChange> Diff(Dictionary<string, JsonElement>? then, Dictionary<string, string> now, Func<string, string?>? better = null)
     {
         var list = new List<FieldChange>();
         if (then == null) return list;
@@ -777,15 +988,24 @@ public class BattleAnalyzer
         {
             if (!now.TryGetValue(kv.Key, out var nowText)) continue;
             string thenText = kv.Value.ValueKind == JsonValueKind.String ? kv.Value.GetString() ?? "" : kv.Value.ToString();
-            list.AddRange(Compare(kv.Key, thenText, nowText));
+            list.AddRange(Compare(kv.Key, thenText, nowText, better?.Invoke(kv.Key)));
         }
         return list;
     }
 
-    public static List<FieldChange> Diff(Dictionary<string, JsonElement>? then, Dictionary<string, JsonElement>? now) =>
-        Diff(then, now?.ToDictionary(kv => kv.Key, kv => kv.Value.ValueKind == JsonValueKind.String ? kv.Value.GetString() ?? "" : kv.Value.ToString()) ?? new());
+    public static List<FieldChange> Diff(Dictionary<string, JsonElement>? then, Dictionary<string, JsonElement>? now, Func<string, string?>? better = null) =>
+        Diff(then, now?.ToDictionary(kv => kv.Key, kv => kv.Value.ValueKind == JsonValueKind.String ? kv.Value.GetString() ?? "" : kv.Value.ToString()) ?? new(), better);
 
-    static IEnumerable<FieldChange> Compare(string field, string thenText, string nowText)
+    /// <summary>Direction lookup for a talent: the log's marks (v2), else the current code's; every unmarked field is "higher".
+    /// Null when neither is known (old log and no project).</summary>
+    Func<string, string?>? Directions(TalentData? then, CurrentTalent? now)
+    {
+        if (then?.Better != null) return f => then.Better.GetValueOrDefault(f) ?? "higher";
+        if (now != null) return f => now.Better.GetValueOrDefault(f) ?? "higher";
+        return null;
+    }
+
+    static IEnumerable<FieldChange> Compare(string field, string thenText, string nowText, string? better = null)
     {
         thenText = Unbool(thenText); nowText = Unbool(nowText);
         bool a = double.TryParse(thenText, NumberStyles.Float, Inv, out double tv), b = double.TryParse(nowText, NumberStyles.Float, Inv, out double nv);
@@ -793,7 +1013,14 @@ public class BattleAnalyzer
         {
             if (Math.Abs(tv - nv) <= 1e-4 * Math.Max(1, Math.Abs(tv))) yield break;
             string dir = nv > tv ? "higher" : "lower";
-            yield return new FieldChange { Field = field, Then = Num(tv), Now = Num(nv), Direction = dir, Effect = Effect(field, nv > tv) };
+            string effect = better switch
+            {
+                "lower" => nv > tv ? "nerf" : "buff",
+                "tradeoff" => "?",
+                "higher" => nv > tv ? "buff" : "nerf",
+                _ => Effect(field, nv > tv),
+            };
+            yield return new FieldChange { Field = field, Then = Num(tv), Now = Num(nv), Direction = dir, Effect = effect, EffectFrom = better == null ? "guess" : "game" };
         }
         else if (!string.Equals(thenText.Trim(), nowText.Trim(), StringComparison.OrdinalIgnoreCase))
             yield return new FieldChange { Field = field, Then = thenText, Now = nowText, Direction = "changed", Effect = "?" };
@@ -867,7 +1094,7 @@ public class BattleAnalyzer
         {
             var n = newer.FirstOrDefault(x => x.ClassName == t.ClassName);
             if (n == null) continue;
-            var fields = Diff(t.Fields, n.Fields);
+            var fields = Diff(t.Fields, n.Fields, Directions(n.Better != null ? n : t, null));
             bool renamed = n.Name != t.Name;
             if (fields.Count == 0 && !renamed) continue;
             if (res.Talents.Any(x => x.ClassName == t.ClassName)) continue;

@@ -6,7 +6,7 @@ public class Blackhole : PassiveTalent
     [Tooltip("Part of YOUR OWN stat gains you keep (0.5 = half).")]
     public float ownGainKept = 0.5f;
     [Tooltip("Part of the ENEMY's stat gains it keeps (0 = every gain is swallowed).")]
-    public float enemyGainKept = 0f;
+    [LowerIsBetter] public float enemyGainKept = 0f;
     [Tooltip("Part of what is swallowed from the enemy that goes to you (0.3 = 30%).")]
     public float swallowedToYou = 0.3f;
 

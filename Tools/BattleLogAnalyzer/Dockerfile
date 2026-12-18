@@ -15,10 +15,12 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 COPY --from=build /out ./
 # The game data the analyzer reads, at the same paths as in the Unity project (talent assets and scripts for
-# class names / series, the library groups, GameBalance and the game version). Nothing else from the game.
+# class names / series / [LowerIsBetter] marks, the library groups, GameBalance and the game version). Nothing else.
+# The 1v1 talent matrix, when committed, is in this tool's data/ folder (published with the app).
 COPY ["Assets/Scriptable Objects/Talent", "/app/game/Assets/Scriptable Objects/Talent"]
 COPY ["Assets/Scripts/Talents", "/app/game/Assets/Scripts/Talents"]
 COPY ["Assets/Scripts/Card/TalentCatalog.cs", "/app/game/Assets/Scripts/Card/TalentCatalog.cs"]
+COPY ["Assets/Scripts/Card/Talent.cs", "/app/game/Assets/Scripts/Card/Talent.cs"]
 COPY ["Assets/Resources/GameBalance.asset", "/app/game/Assets/Resources/GameBalance.asset"]
 COPY ["ProjectSettings/ProjectSettings.asset", "/app/game/ProjectSettings/ProjectSettings.asset"]
 ENV AniGame__ProjectPath=/app/game \

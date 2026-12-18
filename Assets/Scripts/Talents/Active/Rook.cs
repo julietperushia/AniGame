@@ -8,7 +8,7 @@ using UnityEngine;
 public class Rook : ActiveTalent
 {
     [Tooltip("SPD THIS CARD loses per cast, in % of its current SPD (0.12 = 12%).")]
-    public float speedCut = 0.12f;
+    [TradeOff] public float speedCut = 0.12f;
     [Tooltip("ATK and DEF gained for each SPD point lost.")]
     public float statPerSpeed = 1f;
     [Tooltip("While THIS CARD is the slowest card in the battle, ALLIES take this much less damage (0.08 = 8%).")]

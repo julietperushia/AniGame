@@ -12,6 +12,8 @@ public class BattleRecord
     public string? Headline, Mode, SavedAt, Game;
     public int Rounds;
     public bool HasData;
+    /// <summary>Log v2+: events carry the talent that made them.</summary>
+    public bool HasSources;
     public BattleData? Data;
     public SideInfo You = new() { Key = "player" };
     public SideInfo Enemy = new() { Key = "enemy" };
@@ -45,11 +47,11 @@ public class Ev
 {
     public int Round;
     public string Type = "";
-    public string? Actor, Target, Member, Kind, Skill, Tag, Text;
+    public string? Actor, Target, Member, Kind, Skill, Tag, Text, Source;
     public int Amount;
     public bool Crit, Miss;
     public double? Element;
-    public int[]? Hp;
+    public int[]? Hp, Shield, Mana;
     public int? Moon, Balance;
     public int[]? Notes;
 }
@@ -219,9 +221,10 @@ public static class LogParser
             {
                 Round = e.Round, Type = e.Type ?? "", Actor = e.Actor, Target = e.Target, Member = e.Member, Amount = e.Amount, Kind = e.Kind,
                 Crit = e.Crit, Miss = e.Miss, Skill = e.Skill, Tag = e.Tag, Text = e.Text, Element = e.Element, Hp = e.Hp,
-                Moon = e.Moon, Balance = e.Balance, Notes = e.Notes,
+                Moon = e.Moon, Balance = e.Balance, Notes = e.Notes, Source = e.Source, Shield = e.Shield, Mana = e.Mana,
             });
         if (rec.Rounds == 0 && rec.Events.Count > 0) rec.Rounds = rec.Events.Max(e => e.Round);
+        rec.HasSources = rec.Events.Any(e => e.Source != null);
     }
 
     // ------------------------------------------------------------------ from the text only (older logs)

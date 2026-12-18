@@ -10,9 +10,9 @@ using UnityEngine;
 public class SwordAndShield : PassiveTalent
 {
     [Tooltip("Attacking: +this damage dealt and taken; Defending: -this (0.5 = 50%).")]
-    [BalancerFixed] public float formBoost = 0.5f;
+    [BalancerFixed] [TradeOff] public float formBoost = 0.5f;
     [Tooltip("Chance a hit switches the form first (taken while Attacking, dealt while Defending) (0.2 = 20%).")]
-    public float switchChance = 0.2f;
+    [TradeOff] public float switchChance = 0.2f;
 
     public override string DefaultName => "Sword & Shield";
     public override string DefaultDescription =>

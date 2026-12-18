@@ -8,7 +8,7 @@ using UnityEngine;
 public class DamagedShield : ActiveTalent
 {
     [Tooltip("No barrier: HP sacrificed, in % of the CURRENT HP (0.25 = 25%). Never below 1 HP.")]
-    public float hpCost = 0.25f;
+    [LowerIsBetter] public float hpCost = 0.25f;
     [Tooltip("Barrier gained, in % of the HP sacrificed (1.3 = 130%).")]
     public float shieldPercent = 1.3f;
     [Tooltip("With a barrier: heal this part of the barrier removed (1 = 100%).")]
@@ -16,7 +16,7 @@ public class DamagedShield : ActiveTalent
     [Tooltip("With a barrier: true damage to the enemy, in % of the barrier removed (0.3 = 30%).")]
     public float damagePercent = 0.3f;
     [Tooltip("A barrier smaller than this costs 1 Mana per barrier point instead of the full cost.")]
-    [BalancerFixed] public int cheapBelow = 100;
+    [BalancerFixed] [TradeOff] public int cheapBelow = 100;
 
     public override string DefaultName => "Damaged Shield";
     public override bool ShowManaCost => true;

@@ -9,11 +9,11 @@ using UnityEngine;
 public class Pawn : PassiveTalent
 {
     [Tooltip("THIS CARD deals this much less damage until it promotes (0.5 = -50%).")]
-    public float damageCut = 0.5f;
+    [LowerIsBetter] public float damageCut = 0.5f;
     [Tooltip("Barrier gained from the damage THIS CARD deals until it promotes (1 = 100%).")]
     public float barrierShare = 1f;
     [Tooltip("THIS CARD's own turns before it promotes to a Queen (at the start of the next one).")]
-    public int promoteAfterTurns = 6;
+    [LowerIsBetter] public int promoteAfterTurns = 6;
     [Tooltip("Queen: ATK, DEF, SPD and max HP gained, in % of THIS CARD's base stats (0.5 = +50%).")]
     public float queenBonus = 0.5f;
 

@@ -168,3 +168,78 @@ td.better { font-weight: 700; }
 .ctr.situation { background: var(--soft); font-style: italic; }
 .ctr.have { background: color-mix(in srgb, var(--good) 14%, transparent); border-color: var(--good); }
 @media (max-width: 560px) { .cp { grid-template-columns: 1fr; gap: 4px; } }
+
+/* ---------- sources, cards, matchups */
+.measured { margin-top: 3px; font-size: 12px; color: var(--accent); }
+.src-row { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; gap: 8px; align-items: center; padding: 3px 0; font-size: 13px; }
+.src-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.src-name.tal-name { color: var(--ink); font-weight: 600; }
+.src-bars { display: flex; flex-direction: column; gap: 2px; }
+.src-bars i { display: block; height: 7px; border-radius: 3px; min-width: 2px; }
+.dmg-b.you { background: var(--you); } .dmg-b.enemy { background: var(--foe); }
+.heal-b { background: var(--good); }
+.heal-t { color: var(--good); }
+.src-num { font-size: 12px; white-space: nowrap; }
+.sw.dmg-key { background: var(--muted); margin-left: 8px; } .sw.heal-key { background: var(--good); margin-left: 8px; }
+.scroll-x { overflow-x: auto; }
+.cards-t td, .cards-t th { white-space: nowrap; }
+.cards-t td:first-child { white-space: normal; min-width: 160px; }
+.share { height: 4px; background: var(--soft); border-radius: 2px; margin-top: 3px; overflow: hidden; }
+.share i { display: block; height: 100%; } .share i.you { background: var(--you); } .share i.enemy { background: var(--foe); }
+.mvp { font-size: 10px; font-weight: 800; color: #fff; background: var(--warn); border-radius: 4px; padding: 1px 5px; }
+.mx td, .mx th { text-align: center; }
+.mx td:first-child, .mx th:first-child { text-align: left; }
+.wr { font-weight: 700; border-radius: 6px; }
+.wr.good { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.wr.bad { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.wr.even { color: var(--muted); }
+
+/* ---------- replay */
+.rp-bars { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: end; }
+.rp-name { font-weight: 700; margin-bottom: 4px; }
+.rp-side.enemy { text-align: right; }
+.rp-hp { position: relative; height: 16px; background: var(--soft); border-radius: 8px; overflow: hidden; }
+.rp-hp i { position: absolute; top: 0; bottom: 0; left: 0; transition: width .12s linear; }
+.rp-side.enemy .rp-hp i { left: auto; right: 0; }
+.rp-side.you .rp-hp .hp { background: var(--you); } .rp-side.enemy .rp-hp .hp { background: var(--foe); }
+.rp-hp .sh { background: repeating-linear-gradient(45deg, rgba(255,255,255,.75) 0 4px, rgba(255,255,255,.25) 4px 8px); mix-blend-mode: overlay; }
+.rp-mp { height: 5px; background: var(--soft); border-radius: 3px; margin-top: 3px; overflow: hidden; }
+.rp-mp i { display: block; height: 100%; background: #4dabf7; transition: width .12s linear; }
+.rp-side.enemy .rp-mp i { margin-left: auto; }
+.rp-num { margin-top: 3px; color: var(--muted); }
+.rp-mid { text-align: center; min-width: 120px; }
+.rp-round { font-weight: 800; font-size: 18px; }
+.rp-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0 8px; }
+.rp-btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 5px 10px; font: inherit; cursor: pointer; min-width: 36px; }
+.rp-btn:hover { background: var(--soft); }
+.rp-btn.play { background: var(--accent); color: #fff; border-color: var(--accent); min-width: 44px; }
+.rp-btn.tp-btn { font-size: 12px; color: var(--accent); }
+.rp-slider { flex: 1; min-width: 160px; accent-color: var(--accent); }
+.rp-speed { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 4px; font: inherit; }
+.rp-log { border: 1px solid var(--line); border-radius: 10px; padding: 6px; font-size: 13px; min-height: 9.5em; }
+.rp-line { padding: 3px 6px; border-radius: 6px; cursor: pointer; color: var(--muted); }
+.rp-line:hover { background: var(--soft); }
+.rp-line.now { background: var(--soft); color: var(--ink); font-weight: 600; }
+.rp-line.player { border-left: 3px solid var(--you); } .rp-line.enemy { border-left: 3px solid var(--foe); }
+.rp-r { font-size: 11px; color: var(--muted); margin-right: 6px; }
+.rp-src { font-size: 11px; font-weight: 700; color: var(--accent); margin-right: 6px; }
+.rp-line .chip { margin-right: 6px; }
+@media (max-width: 560px) { .rp-bars { grid-template-columns: 1fr; } .rp-side.enemy { text-align: left; } .rp-side.enemy .rp-hp i { left: 0; right: auto; } .rp-side.enemy .rp-mp i { margin-left: 0; } }
+
+/* ---------- history */
+.hs-kv { grid-template-columns: repeat(4, 1fr); }
+.hs-row { display: grid; grid-template-columns: minmax(100px, 45%) 1fr auto; gap: 8px; align-items: center; font-size: 13px; padding: 2px 0; }
+.hs-bar { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; }
+.hs-bar i { display: block; height: 100%; background: var(--foe); }
+.hist .badge.small-badge { font-size: 11px; padding: 2px 8px; }
+.hist-act { white-space: nowrap; }
+.btn.small-btn { padding: 4px 12px; font-size: 13px; }
+.link-btn { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.link-btn:hover { color: var(--bad); }
+#historyStats { margin: 8px 0 4px; }
+.hist td, .hist th { text-align: left; }
+.hist td:nth-child(4), .hist th:nth-child(4) { text-align: right; }
+.hist td:last-child { text-align: right; }
+.ctr.matrix { border-style: dotted; border-color: var(--accent); }
+.ctr .pct { font-size: 11px; color: var(--muted); font-weight: 700; }
+.ctr .pct.hi { color: var(--good); } .ctr .pct.lo { color: var(--bad); }

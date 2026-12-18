@@ -9,7 +9,7 @@ using UnityEngine;
 public class Knight : PassiveTalent
 {
     [Tooltip("3v3: barrier the enemy gets from each TEAMMATE's normal attack, in % of the damage dealt (0.1 = 10%).")]
-    [BalancerFixed] public float baitShield = 0.1f;
+    [BalancerFixed] [LowerIsBetter] public float baitShield = 0.1f;
 
     public override TalentSeries Series => TalentSeries.ChessPiece;
     public override string DefaultName => "Knight";

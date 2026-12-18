@@ -15,7 +15,7 @@ public class MotherOfNature : PassiveTalent
     [Tooltip("Most trees (seeds included).")]
     [BalancerFixed] public int maxTrees = 5;
     [Tooltip("THIS CARD's turns a seed needs to grow.")]
-    [BalancerFixed] public int growTurns = 2;
+    [BalancerFixed] [LowerIsBetter] public int growTurns = 2;
     [Tooltip("A tree's attack, as a part of a normal attack (0.15 = 15%, -85%).")]
     public float treeAttack = 0.15f;
     [Tooltip("A tree's barrier, in % of max HP (0.02 = 2%).")]

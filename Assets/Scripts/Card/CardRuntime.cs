@@ -81,6 +81,8 @@ public class CardRuntime
     public bool isStunned;
     public int silenceTurns;
     public int regenerationStacks;
+    /// <summary>The talents that put the Burn / Poison / Bleed / Regeneration on this card (saved battle logs only).</summary>
+    public Talent burnSource, poisonSource, bleedSource, regenSource, hypnoSource;
     public bool hasEndurance;
     public int enduranceTurns;
 
@@ -95,6 +97,7 @@ public class CardRuntime
     public int shield;               // Burst Barrier: absorbs damage first
     public int shieldTurns;
     public int shieldBurst;          // true damage dealt to the opponent when the shield breaks
+    public Talent shieldBurstSource, shatterSource; // the talents behind the barrier blast / Shatter Shield heal (saved battle logs only)
     public int debuffImmuneTurns;    // Purify
     public float debuffResistChance; // Gigantify: chance to shrug off each debuff
     public bool frozen;              // Frostbite: skips the next turn
@@ -750,11 +753,14 @@ public class CardRuntime
     {
         if (shatterHeal <= 0f || blocked <= 0 || !IsAlive) return;
         int h = Mathf.Max(1, Mathf.RoundToInt(blocked * shatterHeal));
-        BattleLog.Status(this, $"<color=#FFCC80>[Shatter Shield] {ActorName} turns {blocked} blocked damage into healing</color>");
-        bool was = fullScale;
-        fullScale = true;
-        Heal(h);
-        fullScale = was;
+        BattleLog.From(shatterSource, () =>
+        {
+            BattleLog.Status(this, $"<color=#FFCC80>[Shatter Shield] {ActorName} turns {blocked} blocked damage into healing</color>");
+            bool was = fullScale;
+            fullScale = true;
+            Heal(h);
+            fullScale = was;
+        });
     }
 
     /// <summary>Death's Elegy (was Soul Link): the opponent's healing costs Notes or breaks the link; the linked card's healing also hurts the opponent.</summary>
@@ -822,8 +828,11 @@ public class CardRuntime
     void Explode(int burst)
     {
         if (burst <= 0 || opponent == null || !opponent.IsAlive) return;
-        BattleLog.Status(this, $"<color=#6FD3FF>[Burst Barrier] The barrier explodes!</color>");
-        opponent.TakeTrueDamage(burst, DamageKind.Skill);
+        BattleLog.From(shieldBurstSource, () =>
+        {
+            BattleLog.Status(this, $"<color=#6FD3FF>[Burst Barrier] The barrier explodes!</color>");
+            opponent.TakeTrueDamage(burst, DamageKind.Skill);
+        });
     }
 
     int ApplyHpDamage(int amount, DamageKind kind)

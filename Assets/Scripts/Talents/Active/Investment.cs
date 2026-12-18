@@ -9,9 +9,9 @@ using UnityEngine;
 public class Investment : ActiveTalent
 {
     [Tooltip("Part of the current HP, ATK, DEF and SPD invested (0.15 = 15%). 3v3 team vs team: the HP part is cut like every team talent.")]
-    public float investPercent = 0.15f;
+    [TradeOff] public float investPercent = 0.15f;
     [Tooltip("THIS CARD's turns until the payout.")]
-    [BalancerFixed] public int turns = 3;
+    [BalancerFixed] [LowerIsBetter] public int turns = 3;
     [Tooltip("Payout, as a multiple of what was invested (2 = twice over).")]
     public float returnMultiplier = 2f;
 

@@ -64,7 +64,7 @@ public static class BattleLogFile
         var d = new Dictionary<string, object>
         {
             ["format"] = "anigame-battle-log",
-            ["version"] = 1,
+            ["version"] = 2, // 2 (17 Dec 2026): events carry "src" (the talent), talents carry "better"
             ["savedAt"] = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
             ["game"] = Application.version,
             ["mode"] = mode,
@@ -144,11 +144,24 @@ public static class BattleLogFile
                 ["power"] = Math.Round(power, 4),
                 ["description"] = Talent.PlainText(t.DescriptionFor(power, rt.IsTeam)),
                 ["fields"] = Fields(t, ExcludedTalentFields),
+                ["better"] = Directions(t), // fields where a smaller number is better ("lower") or neither is ("tradeoff")
             };
             talents.Add(td);
         }
         s["talents"] = talents;
         return s;
+    }
+
+    /// <summary>The talent's [LowerIsBetter] / [TradeOff] fields (every other number: bigger is better).</summary>
+    static Dictionary<string, object> Directions(Talent t)
+    {
+        var d = new Dictionary<string, object>();
+        foreach (var f in t.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (f.IsDefined(typeof(LowerIsBetterAttribute), true)) d[f.Name] = "lower";
+            else if (f.IsDefined(typeof(TradeOffAttribute), true)) d[f.Name] = "tradeoff";
+        }
+        return d;
     }
 
     static readonly HashSet<string> ExcludedTalentFields = new HashSet<string> { "talentName", "autoDescription", "description" };
@@ -191,6 +204,8 @@ public static class BattleLogFile
             if (ev.crit) d["c"] = true;
             if (ev.miss) d["miss"] = true;
             if (ev.skill != null) d["s"] = ev.skill.DisplayName;
+            var src = ev.source ?? (ev.type == BattleEventType.SkillActivated ? ev.skill : null);
+            if (src != null) d["src"] = src.DisplayName; // the talent that made this event (null = plain attack / rules)
             if (!string.IsNullOrEmpty(ev.tag)) d["tag"] = ev.tag;
             if (ev.elementMultiplier != 1f) d["el"] = Math.Round(ev.elementMultiplier, 3);
             if (ev.playerShield != 0 || ev.enemyShield != 0) d["sh"] = new List<object> { ev.playerShield, ev.enemyShield };

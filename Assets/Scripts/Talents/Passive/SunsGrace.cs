@@ -9,7 +9,7 @@ public class SunsGrace : PassiveTalent
     [Tooltip("...or this much while the Balance is at YANG +threshold or more (0.05 = 5%).")]
     public float yangHeal = 0.05f;
     [Tooltip("YANG points needed for the bigger heal.")]
-    public int yangThreshold = 3;
+    [LowerIsBetter] public int yangThreshold = 3;
 
     public override TalentSeries Series => TalentSeries.YinYang;
     public override string DefaultName => "Sun's Grace";

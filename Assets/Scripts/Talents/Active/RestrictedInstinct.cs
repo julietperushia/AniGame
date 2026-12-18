@@ -7,7 +7,7 @@ public class RestrictedInstinct : ActiveTalent
     [Tooltip("Turns of Silence.")]
     public int silenceDuration = 3;
     [Tooltip("The silenced enemy's max Mana is cut to this (Mana above it is lost). 3v3: per card.")]
-    public int manaCap = 100;
+    [LowerIsBetter] public int manaCap = 100;
     [Tooltip("Enemy with no active talent: when the Silence ends you heal this part of your max HP per passive talent it has (0.05 = 5%).")]
     public float healPerPassive = 0.05f;
 

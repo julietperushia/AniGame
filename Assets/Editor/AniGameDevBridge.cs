@@ -778,8 +778,19 @@ public static class AniGameDevBridge
                 if (tp.Length > 0 && int.TryParse(tp[0], out int per)) ms.battlesPerPair = per;
                 if (tp.Length > 1 && Enum.TryParse(tp[1], true, out CardRarity mr)) ms.rarity = mr;
                 var mres = TalentMatrix.Run(ms);
-                TalentMatrixWindow.Export(mres, Path.Combine(Path.GetDirectoryName(StatusPath), "TalentMatrix"));
+                string matrixDir = Path.Combine(Path.GetDirectoryName(StatusPath), "TalentMatrix");
+                TalentMatrixWindow.Export(mres, matrixDir);
                 Append(mres.SummaryText(12));
+                // Battle Log Analyzer: its committed copy of the matrix (used online) follows the newest run
+                string analyzerData = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Tools", "BattleLogAnalyzer", "data"));
+                if (Directory.Exists(Path.GetDirectoryName(analyzerData)))
+                {
+                    Directory.CreateDirectory(analyzerData);
+                    File.Copy(Path.Combine(matrixDir, "talent_matrix.csv"), Path.Combine(analyzerData, "talent_matrix.csv"), true);
+                    File.WriteAllText(Path.Combine(analyzerData, "talent_matrix_meta.json"),
+                        $"{{\"battlesPerPair\": {ms.battlesPerPair}, \"rarity\": \"{ms.rarity}\", \"generated\": \"{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}\", \"game\": \"{Application.version}\"}}");
+                    Append("Battle Log Analyzer: matrix copied to Tools/BattleLogAnalyzer/data (commit it to update the online copy)");
+                }
                 break;
             }
             case "hiddentest":

@@ -30,6 +30,27 @@ and from dated comments in the code. They are not a full record.
   Breaker ATK / Grievous Limiter / Vengeance ATK / Hex, draws → Final Countdown...). Suggestions are scored, varied and
   skip talents you already have; new "How to counter the enemy's talents" section; Talents tab shows "Good against" and
   "Countered by"; endpoints `/api/counters`, `/api/counters/{talent}`, `/api/counters/situations`.
+- **Battle logs v2** (17 Dec 2026, saved logs only, nothing changes in battle): every event names the talent that made it
+  (`BattleEvent.source`, `BattleEngine.SourceTalent` set in `Guarded`; DoT / Regeneration ticks via `CardRuntime.burnSource`
+  ... and `BattleLog.From`), and every talent lists its fields where smaller is better: new attributes `[LowerIsBetter]`
+  (49 fields: mana costs, tick miss chances, Pawn's damage cut and promotion delay, Hypnotize's immunity...) and
+  `[TradeOff]` in `Card/Talent.cs`.
+- **ANALYZE IN BROWSER** on the 1v1 and 3v3 result screens (`UI/BattleAnalyzerLink.cs`): sends the log to the online
+  analyzer (`/api/inbox`, kept 1 hour in memory) and opens it in the browser; saves the file instead when offline.
+- **Analyzer:** battle replay, history tab (in the browser), exact damage / healing per talent, 3v3 per-card stats with
+  MVP, buff / nerf from the field marks, 1v1 talent-matrix win rates on counters and matchups (`/api/matrix`,
+  `/api/counters/check`), checks in `Tools/BattleLogAnalyzer.Tests` + GitHub Actions workflow, Render deploys only when
+  they pass. Bridge `talentmatrix` copies its result into `Tools/BattleLogAnalyzer/data`.
+- **Analyzer data (18 Dec 2026):** a 40-battles-per-pair God matrix (310,000 battles) ships in
+  `Tools/BattleLogAnalyzer/data`; counter picks and the "How to counter" lists are sorted by measured win rate, verdicts
+  add "Their X counters your Y" when the matrix backs it, and the samples are now real engine logs (bridge `battlelog`).
+  Counter check against the matrix: 142 counters supported, 50 weak, 21 even (mostly situational ones such as Hex or
+  Trick Room, which equal cards can't show).
+
+### Fixed (battle log attribution: 18 Dec 2026, logs only)
+- Weather hits (`WeatherTalent.TickRound`), Burst Barrier's blast, Shatter Shield's heal and Hypnotize's self-hit now
+  name their talent in saved logs (`CardRuntime.shieldBurstSource`, `shatterSource`, `hypnoSource`), so the analyzer no
+  longer counts them as the acting card's or the enemy's own damage. Battles play exactly the same.
 
 ### Added (Yin & Yang series, Combo, hoverable keywords: 16 Dec 2026)
 - **Yin & Yang** series (`TalentSeries.YinYang`): Sun's Grace, Shadow's Grip, Equilibrium (passives) and Taiji

@@ -63,6 +63,8 @@ public class TalentData
     public double Power { get; set; }
     public string? Description { get; set; }
     public Dictionary<string, JsonElement>? Fields { get; set; }
+    /// <summary>Log v2: fields where a smaller number is better ("lower") or neither is ("tradeoff"); others: bigger is better.</summary>
+    public Dictionary<string, string>? Better { get; set; }
 }
 
 public class EventData
@@ -78,6 +80,8 @@ public class EventData
     [JsonPropertyName("miss")] public bool Miss { get; set; }
     [JsonPropertyName("s")] public string? Skill { get; set; }
     [JsonPropertyName("tag")] public string? Tag { get; set; }
+    /// <summary>Log v2: the talent whose effect made this event (none = a plain attack or the rules).</summary>
+    [JsonPropertyName("src")] public string? Source { get; set; }
     [JsonPropertyName("el")] public double? Element { get; set; }
     [JsonPropertyName("hp")] public int[]? Hp { get; set; }
     [JsonPropertyName("sh")] public int[]? Shield { get; set; }

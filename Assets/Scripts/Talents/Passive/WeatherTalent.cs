@@ -84,14 +84,18 @@ public abstract class WeatherTalent : PassiveTalent
             flash.tag = "weather";
             flash.amount = (int)w.WeatherElement;
             flash.text = $"<color=#90CAF9>[{w.DisplayName}] {ElementSystem.DisplayName(w.WeatherElement)} weather!</color>";
-            foreach (var c in new[] { engine.Player, engine.Enemy })
+            // saved battle logs name this weather as the source of its hits (nothing changes in battle)
+            BattleLog.From(w, () =>
             {
-                if (!c.IsAlive) continue;
-                int dmg = w.DamageTo(c, stacks);
-                if (dmg <= 0) continue;
-                BattleLog.Status(c, $"<color=#90CAF9>[{w.DisplayName}] The weather hits {c.DisplayName} ({stacks} forecast stack{(stacks == 1 ? "" : "s")})</color>");
-                c.TakeWeatherDamage(dmg);
-            }
+                foreach (var c in new[] { engine.Player, engine.Enemy })
+                {
+                    if (!c.IsAlive) continue;
+                    int dmg = w.DamageTo(c, stacks);
+                    if (dmg <= 0) continue;
+                    BattleLog.Status(c, $"<color=#90CAF9>[{w.DisplayName}] The weather hits {c.DisplayName} ({stacks} forecast stack{(stacks == 1 ? "" : "s")})</color>");
+                    c.TakeWeatherDamage(dmg);
+                }
+            });
         }
     }
 

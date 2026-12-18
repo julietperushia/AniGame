@@ -4,9 +4,9 @@ using UnityEngine;
 public class ChargeAttack : PassiveTalent
 {
     [Tooltip("You store attacks while your HP is above this (0.3 = 30%).")]
-    public float hpThreshold = 0.3f;
+    [TradeOff] public float hpThreshold = 0.3f;
     [Tooltip("Most attacks stored before they are released (keeps two charging cards from stalling forever).")]
-    public int maxStored = 4;
+    [TradeOff] public int maxStored = 4;
     [Tooltip("The release adds this much of the stored damage (1.3 = 130%).")]
     public float releaseMultiplier = 1.3f;
 

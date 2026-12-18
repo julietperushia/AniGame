@@ -8,7 +8,7 @@ using UnityEngine;
 public class BloodPact : ActiveTalent
 {
     [Tooltip("HP sacrificed, in % of your CURRENT HP (0.15 = 15%). Never below 1 HP; barriers don't block it.")]
-    public float hpCost = 0.15f;
+    [LowerIsBetter] public float hpCost = 0.15f;
     [Tooltip("ATK bonus (% of base ATK).")]
     public int atkBonus = 25;
     [Tooltip("Lifesteal bonus (% points). 3v3: the casting card's attacks only.")]
@@ -18,7 +18,7 @@ public class BloodPact : ActiveTalent
     [Tooltip("CRESCENT MOON: extra turns the bonus lasts when cast then.")]
     public int crescentExtraTurns = 1;
     [Tooltip("ALLIES' Mana Regeneration cut while the buff is on (0.8 = -80%). It can't be cast again until the buff ends.")]
-    public float manaRegenCut = 0.8f;
+    [LowerIsBetter] public float manaRegenCut = 0.8f;
 
     public override TalentSeries Series => TalentSeries.LunarPhase;
     public override string DefaultName => "Blood Pact";

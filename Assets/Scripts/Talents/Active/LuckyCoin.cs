@@ -5,11 +5,11 @@ using UnityEngine;
 public class LuckyCoin : ActiveTalent
 {
     [Tooltip("Sides of the dice (rolls 1 to this).")]
-    [BalancerFixed] public int diceSides = 20;
+    [BalancerFixed] [TradeOff] public int diceSides = 20;
     [Tooltip("Stat gained per point rolled, in % of that stat's base value (0.012 = 1.2%).")]
     public float percentPerRoll = 0.012f;
     [Tooltip("Rolls from this up are a Jackpot: two different stats rise.")]
-    [BalancerFixed] public int jackpotFrom = 18;
+    [BalancerFixed] [LowerIsBetter] public int jackpotFrom = 18;
     [Tooltip("Rolls up to this refund Mana.")]
     [BalancerFixed] public int refundUpTo = 3;
     [Tooltip("Mana refunded on a low roll.")]

@@ -1,0 +1,60 @@
+# Battle Log Analyzer: build and run its checks on every push / pull request that touches it or the talent data.
+# Render (render.yaml, autoDeployTrigger: checksPass) only deploys a commit after these checks pass.
+name: Battle Log Analyzer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Tools/BattleLogAnalyzer/**"
+      - "Tools/BattleLogAnalyzer.Tests/**"
+      - "Assets/Scriptable Objects/Talent/**"
+      - "Assets/Scripts/Talents/**"
+      - "Assets/Scripts/Card/Talent.cs"
+      - "Assets/Scripts/Card/TalentCatalog.cs"
+      - "Assets/Resources/GameBalance.asset"
+      - "ProjectSettings/ProjectSettings.asset"
+      - "render.yaml"
+      - ".dockerignore"
+      - ".github/workflows/battle-log-analyzer.yml"
+  pull_request:
+    paths:
+      - "Tools/BattleLogAnalyzer/**"
+      - "Tools/BattleLogAnalyzer.Tests/**"
+      - "Assets/Scriptable Objects/Talent/**"
+      - "Assets/Scripts/Talents/**"
+      - "Assets/Scripts/Card/Talent.cs"
+      - "Assets/Scripts/Card/TalentCatalog.cs"
+      - "Assets/Resources/GameBalance.asset"
+      - "ProjectSettings/ProjectSettings.asset"
+      - "render.yaml"
+      - ".dockerignore"
+      - ".github/workflows/battle-log-analyzer.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # only the folders the analyzer reads (not the whole Unity project)
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Tools/
+            Assets/Scriptable Objects/Talent/
+            Assets/Scripts/Talents/
+            Assets/Scripts/Card/
+            Assets/Resources/GameBalance.asset
+            ProjectSettings/ProjectSettings.asset
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build the analyzer
+        run: dotnet build Tools/BattleLogAnalyzer/BattleLogAnalyzer.csproj -c Release
+
+      - name: Run the checks (talent data, counter table, sample logs, inbox)
+        run: dotnet run --project Tools/BattleLogAnalyzer.Tests -c Release -- "$GITHUB_WORKSPACE"

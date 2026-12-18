@@ -11,6 +11,16 @@ public enum TalentSeries { None, WeatherForecast, LunarPhase, ChessPiece, SongAn
 [System.AttributeUsage(System.AttributeTargets.Field)]
 public class SeriesSharedAttribute : System.Attribute { }
 
+/// <summary>Battle Log Analyzer (Dec 2026): a SMALLER number is better for the talent's owner (a cost, a miss chance, a
+/// delay, a penalty on its own side...). Unmarked numbers count as "bigger is better". Saved in battle logs, so the
+/// analyzer can tell a buff from a nerf. Mark new fields when you add them.</summary>
+[System.AttributeUsage(System.AttributeTargets.Field)]
+public class LowerIsBetterAttribute : System.Attribute { }
+
+/// <summary>Battle Log Analyzer: neither direction is clearly better (a trade-off, like Rook's SPD cut for ATK and DEF).</summary>
+[System.AttributeUsage(System.AttributeTargets.Field)]
+public class TradeOffAttribute : System.Attribute { }
+
 /// <summary>
 /// Base class for every talent. Talents are ScriptableObjects shared by many cards,
 /// so NEVER keep per-battle state in fields: use CardRuntime.Get/SetTalentState instead.
@@ -339,7 +349,7 @@ public abstract class ActiveTalent : Talent
     public override bool IsActive => true;
 
     [Tooltip("Mana cost. 1v1: the talent fires when the mana bar is full, so the real cost is max(manaCost, max Mana). 3v3: the team pays exactly this from its shared pool.")]
-    public int manaCost = 100;
+    [LowerIsBetter] public int manaCost = 100;
 
     /// <summary>Anigame rule: an active talent fires when the card's mana bar is full.</summary>
     public virtual int GetManaCost(CardRuntime self) => Mathf.Max(manaCost, self.maxMana);

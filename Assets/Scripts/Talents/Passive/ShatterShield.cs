@@ -20,6 +20,7 @@ public class ShatterShield : PassiveTalent
         self.shatterBonus = Mathf.Max(self.shatterBonus, Scaled(barrierBonus, self));
         self.suppressReflect = true;
         self.shatterHeal = Mathf.Max(self.shatterHeal, blockedHeal);
+        self.shatterSource = this;
         self.shatterOwner = self.Holder(this);
         self.shatterAllyShare = Mathf.Clamp01(allyShare);
     }

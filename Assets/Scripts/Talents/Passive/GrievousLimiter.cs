@@ -6,7 +6,7 @@ public class GrievousLimiter : PassiveTalent
     [Tooltip("Enemy ATK lost when the battle starts, in % of its base ATK.")]
     public int startReduction = 40;
     [Tooltip("ATK the enemy gets back at the start of each of your turns, in % of its base ATK.")]
-    public int recoveryPerTurn = 5;
+    [LowerIsBetter] public int recoveryPerTurn = 5;
 
     const string Key = "GrievousRemaining";
 

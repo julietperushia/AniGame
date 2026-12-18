@@ -9,7 +9,8 @@ services:
     dockerfilePath: ./Tools/BattleLogAnalyzer/Dockerfile
     dockerContext: .
     healthCheckPath: /healthz
-    autoDeployTrigger: commit
+    # deploy only after the GitHub Actions checks pass (.github/workflows/battle-log-analyzer.yml)
+    autoDeployTrigger: checksPass
     # Redeploy only when the analyzer or the talent data changes, not on every Unity commit.
     buildFilter:
       paths:
@@ -17,6 +18,7 @@ services:
         - "Assets/Scriptable Objects/Talent/**"
         - "Assets/Scripts/Talents/**"
         - "Assets/Scripts/Card/TalentCatalog.cs"
+        - "Assets/Scripts/Card/Talent.cs"
         - "Assets/Resources/GameBalance.asset"
         - "ProjectSettings/ProjectSettings.asset"
         - "render.yaml"

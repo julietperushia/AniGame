@@ -82,6 +82,10 @@ public class GameDataService
         }
         var gb = Path.Combine(ProjectPath, "Assets", "Resources", "GameBalance.asset");
         if (File.Exists(gb) && File.GetLastWriteTimeUtc(gb) > latest) latest = File.GetLastWriteTimeUtc(gb);
+        var code = Path.Combine(ProjectPath, "Assets", "Scripts", "Talents"); // series / [LowerIsBetter] marks
+        if (Directory.Exists(code))
+            foreach (var f in Directory.EnumerateFiles(code, "*.cs", SearchOption.AllDirectories))
+                if (File.GetLastWriteTimeUtc(f) > latest) latest = File.GetLastWriteTimeUtc(f);
         return latest;
     }
 
@@ -91,6 +95,7 @@ public class GameDataService
         // script GUID -> class name (the .cs.meta next to every talent class)
         var guidToClass = new Dictionary<string, string>();
         var seriesOf = new Dictionary<string, string>();
+        var betterOf = new Dictionary<string, Dictionary<string, string>>(); // class -> field -> "lower" / "tradeoff"
         var talentScripts = Path.Combine(scripts, "Talents");
         if (Directory.Exists(talentScripts))
         {
@@ -102,11 +107,18 @@ public class GameDataService
             foreach (var cs in Directory.EnumerateFiles(talentScripts, "*.cs", SearchOption.AllDirectories))
             {
                 string code = File.ReadAllText(cs), cls = Path.GetFileNameWithoutExtension(cs);
+                var marks = Marks(code);
+                if (marks.Count > 0) betterOf[cls] = marks;
                 var s = Regex.Match(code, @"Series\s*=>\s*TalentSeries\.(\w+)");
                 if (s.Success) seriesOf[cls] = SeriesName(s.Groups[1].Value);
                 else if (Regex.IsMatch(code, @":\s*WeatherTalent\b")) seriesOf[cls] = "Weather Forecast";
             }
         }
+        // fields marked on the base classes (Card/Talent.cs: ActiveTalent.manaCost)
+        var baseFile = Path.Combine(scripts, "Card", "Talent.cs");
+        var baseMarks = File.Exists(baseFile) ? Marks(File.ReadAllText(baseFile)) : new Dictionary<string, string>();
+        baseMarks.TryAdd("manaCost", "lower"); // every active talent's cost, even without Talent.cs (online copy)
+
         // class -> library group (TalentCatalog.cs)
         var groupOf = new Dictionary<string, string>();
         var catalog = Path.Combine(scripts, "Card", "TalentCatalog.cs");
@@ -128,6 +140,8 @@ public class GameDataService
                 Group = groupOf.TryGetValue(cls, out var g) ? g : "Special",
                 Description = description,
                 Fields = fields,
+                Better = fields.Keys.Select(f => (f, dir: betterOf.TryGetValue(cls, out var m) && m.TryGetValue(f, out var d) ? d : baseMarks.GetValueOrDefault(f)))
+                                    .Where(x => x.dir != null).ToDictionary(x => x.f, x => x.dir!),
             });
         }
         talents = list;
@@ -171,6 +185,15 @@ public class GameDataService
             fields[key] = value;
         }
         return fields;
+    }
+
+    /// <summary>Fields marked [LowerIsBetter] ("lower") or [TradeOff] ("tradeoff") in a C# file.</summary>
+    static Dictionary<string, string> Marks(string code)
+    {
+        var d = new Dictionary<string, string>();
+        foreach (Match m in Regex.Matches(code, @"\[(LowerIsBetter|TradeOff)\]\s*(?:\[[^\]\n]*\]\s*)*public\s+\w+\s+(\w+)"))
+            d[m.Groups[2].Value] = m.Groups[1].Value == "LowerIsBetter" ? "lower" : "tradeoff";
+        return d;
     }
 
     public static string SeriesName(string enumName) => enumName switch

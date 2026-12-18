@@ -15,4 +15,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
+  <!-- data/talent_matrix.csv (+ _meta.json): the 1v1 talent matrix for the online copy (bridge "talentmatrix" writes it) -->
+  <ItemGroup>
+    <None Include="data/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -28,6 +28,12 @@ public class AnalysisResult
     /// <summary>What changed in the game data (talent numbers, rules) between this battle and now.</summary>
     public DataChanges Changes { get; set; } = new();
     public SeriesReport? Series { get; set; }
+    /// <summary>Every step of the battle for the replay: HP, shields, mana, moon / Balance / Notes and the log line.</summary>
+    public List<ReplayFrame> Replay { get; set; } = new();
+    /// <summary>Your talents vs the enemy's, from the 1v1 talent matrix (when present).</summary>
+    public List<Matchup> Matchups { get; set; } = new();
+    /// <summary>About the talent matrix used (date, battles per pair), when present.</summary>
+    public string? MatrixNote { get; set; }
     public List<string> Warnings { get; set; } = new();
 }
 
@@ -69,6 +75,10 @@ public class SideReport
     public Dictionary<string, int> Skills { get; set; } = new();
     public Dictionary<string, int> TurnsSkipped { get; set; } = new();
     public Hit? BiggestHit { get; set; }
+    /// <summary>Where this side's damage and healing came from: each talent, plain attacks (log v2: exact; older logs: estimated).</summary>
+    public List<Contribution> Contributions { get; set; } = new();
+    /// <summary>3v3: what each card of the team did.</summary>
+    public List<CardContribution> CardStats { get; set; } = new();
     /// <summary>Average element multiplier of this side's attacks (1 = neutral, 1.25 = super effective).</summary>
     public double AverageElement { get; set; } = 1;
     public double DamagePerRound { get; set; }
@@ -97,6 +107,71 @@ public class TalentReport
     public int Triggers { get; set; }
     /// <summary>"same", "changed", "renamed", "removed" or "unknown" (no current data).</summary>
     public string DataStatus { get; set; } = "unknown";
+    /// <summary>Damage dealt by this talent's effects (log v2 only).</summary>
+    public int Damage { get; set; }
+    /// <summary>Healing done by this talent's effects (log v2 only).</summary>
+    public int Healing { get; set; }
+}
+
+/// <summary>One source of a side's damage / healing.</summary>
+public class Contribution
+{
+    /// <summary>A talent name, "Normal attacks", or "Other" (rules, unknown).</summary>
+    public string Source { get; set; } = "";
+    public bool IsTalent { get; set; }
+    public int Damage { get; set; }
+    public int Healing { get; set; }
+    /// <summary>% of the side's damage dealt.</summary>
+    public double DamageShare { get; set; }
+}
+
+/// <summary>3v3: one card's part of the team's fight.</summary>
+public class CardContribution
+{
+    public string Name { get; set; } = "";
+    public string? Element { get; set; }
+    public int Damage { get; set; }
+    public double DamageShare { get; set; }
+    public int Healing { get; set; }
+    public int Attacks { get; set; }
+    public int Crits { get; set; }
+    public int Dodged { get; set; }
+    public int Skills { get; set; }
+    public int TurnsLost { get; set; }
+    /// <summary>The team's top card (damage + healing).</summary>
+    public bool Mvp { get; set; }
+    public List<string> Talents { get; set; } = new();
+}
+
+/// <summary>One step of the replay (short names keep big battles small).</summary>
+public class ReplayFrame
+{
+    /// <summary>Round.</summary>
+    public int R { get; set; }
+    /// <summary>Event type (NormalAttack, Damage, Heal, SkillActivated...).</summary>
+    public string T { get; set; } = "";
+    /// <summary>"player" / "enemy": whose action or effect it is.</summary>
+    public string? A { get; set; }
+    /// <summary>3v3: the acting card.</summary>
+    public string? M { get; set; }
+    /// <summary>Amount (damage, heal).</summary>
+    public int N { get; set; }
+    /// <summary>Damage kind.</summary>
+    public string? K { get; set; }
+    public bool C { get; set; }
+    /// <summary>The talent that made it (log v2).</summary>
+    public string? Src { get; set; }
+    /// <summary>[your HP, your max, enemy HP, enemy max].</summary>
+    public int[] Hp { get; set; } = Array.Empty<int>();
+    /// <summary>[your shield, enemy shield].</summary>
+    public int[]? Sh { get; set; }
+    /// <summary>[your mana, your max, enemy mana, enemy max].</summary>
+    public int[]? Mp { get; set; }
+    public int? Moon { get; set; }
+    public int? Bal { get; set; }
+    public int[]? Notes { get; set; }
+    /// <summary>The log line.</summary>
+    public string? X { get; set; }
 }
 
 public class Hit
@@ -136,6 +211,8 @@ public class Suggestion
     public string? Description { get; set; }
     /// <summary>For a talent: how strongly it fits this battle (higher = better).</summary>
     public double? Score { get; set; }
+    /// <summary>For a talent: measured 1v1 win rate against the enemy talents it answers (talent matrix).</summary>
+    public string? Measured { get; set; }
 }
 
 /// <summary>One enemy talent and how to counter it.</summary>
@@ -157,6 +234,19 @@ public class CounterOption
     public string Why { get; set; } = "";
     /// <summary>In an analysis: true when your side already has it.</summary>
     public bool YouHave { get; set; }
+    /// <summary>Measured 1v1 win rate of this talent against the countered one (talent matrix), when known.</summary>
+    public double? MatrixWinRate { get; set; }
+    /// <summary>Found by the talent matrix (it beats this talent far more than it beats others), not from the hand-written table.</summary>
+    public bool FromMatrix { get; set; }
+}
+
+/// <summary>One of your talents against one of the enemy's, measured in the 1v1 talent matrix.</summary>
+public class Matchup
+{
+    public string You { get; set; } = "";
+    public string Enemy { get; set; } = "";
+    /// <summary>Your talent's win rate against theirs (each alone on equal cards).</summary>
+    public double WinRate { get; set; }
 }
 
 public class DataChanges
@@ -187,8 +277,10 @@ public class FieldChange
     public string Now { get; set; } = "";
     /// <summary>"higher", "lower" or "changed".</summary>
     public string Direction { get; set; } = "";
-    /// <summary>"buff", "nerf" or "?" (a guess from the field's name).</summary>
+    /// <summary>"buff", "nerf" or "?".</summary>
     public string Effect { get; set; } = "?";
+    /// <summary>Where buff / nerf comes from: "game" (the field's [LowerIsBetter] / [TradeOff] mark) or "guess" (its name).</summary>
+    public string EffectFrom { get; set; } = "guess";
 }
 
 public class SeriesReport
@@ -218,4 +310,18 @@ public class CurrentTalent
     public string? Group { get; set; }
     public string? Description { get; set; }
     public Dictionary<string, string> Fields { get; set; } = new();
+    /// <summary>Fields marked in the game code: "lower" ([LowerIsBetter]) or "tradeoff" ([TradeOff]).</summary>
+    public Dictionary<string, string> Better { get; set; } = new();
+}
+
+/// <summary>GET /api/counters/check: one counter-table entry against the talent matrix.</summary>
+public class CounterCheck
+{
+    public string Talent { get; set; } = "";
+    public string Counter { get; set; } = "";
+    public string Why { get; set; } = "";
+    /// <summary>The counter's measured 1v1 win rate against the talent (null = not in the matrix).</summary>
+    public double? WinRate { get; set; }
+    /// <summary>"supported" (55%+), "even", "weak" (under 45%) or "not measured".</summary>
+    public string Verdict { get; set; } = "";
 }

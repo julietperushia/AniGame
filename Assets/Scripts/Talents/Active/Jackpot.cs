@@ -17,7 +17,7 @@ public class Jackpot : ActiveTalent
     [Tooltip("Joker chance on the first draw (0.2 = as likely as each of the 4 suits). Every Joker drawn halves it.")]
     [BalancerFixed] public float jokerChance = 0.2f;
     [Tooltip("Jokers needed to win the battle.")]
-    [BalancerFixed] public int jokersToWin = 3;
+    [BalancerFixed] [LowerIsBetter] public int jokersToWin = 3;
     [Tooltip("Against a boss the winning Joker deals this part of its max HP as true damage instead (0.3 = 30%).")]
     public float bossJokerDamage = 0.3f;
 

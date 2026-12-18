@@ -113,7 +113,7 @@ public class BattleScreen : MonoBehaviour
         var data = PlayerProfile.Data;
         SfxSynth.Volume = data.sfxVolume;
         speedIndex = data.battleSpeed > 1 ? 1 : 0;   // saved 1 = x1, 2 = x1.5 (old x2 / x4 saves play at x1.5)
-        if (saveLogButton != null) saveLogButton.onClick.AddListener(SaveBattleLog);
+        if (saveLogButton != null) { saveLogButton.onClick.AddListener(SaveBattleLog); CreateAnalyzeButton(); }
         UpdateSpeedLabel();
 
         if (GameSession.HasPendingNpcBattle && GameSession.PendingNpc != null)
@@ -553,14 +553,49 @@ public class BattleScreen : MonoBehaviour
 
     /// <summary>SAVE BATTLE LOG: the readable log plus the data block for the Battle Log Analyzer (cards, stats, every talent
     /// number at the time of the fight, every event): see <see cref="BattleLogFile"/>.</summary>
+    /// <summary>The whole log file (readable log + data block) and its default file name.</summary>
+    string BuildLogText(out string defaultName)
+    {
+        string result = finalState == BattleState.PlayerWon ? "VICTORY" : finalState == BattleState.EnemyWon ? "DEFEAT" : "DRAW";
+        string stamp = System.DateTime.Now.ToString("yyyy-MM-dd_HHmm");
+        defaultName = $"AniGame_battle_LOC{location}_F{floor}_{result}_{stamp}";
+        return BattleLogFile.Build(npc != null ? "npc 1v1" : "campaign 1v1", $"LOC {location} - Floor {floor} - {result}",
+                                   result, location, floor, fullLog, lastEngine, playerView.Runtime, enemyView.Runtime);
+    }
+
+    Button analyzeButton;
+    bool analyzing;
+
+    /// <summary>ANALYZE IN BROWSER, made at runtime under SAVE BATTLE LOG (so the scene needs no rebuild).</summary>
+    void CreateAnalyzeButton()
+    {
+        if (analyzeButton != null || saveLogButton == null) return;
+        analyzeButton = UIFactory.CreateButton(saveLogButton.transform.parent, "AnalyzeLog", "ANALYZE IN BROWSER", new Color(0.42f, 0.31f, 0.85f), 18);
+        UIFactory.Place((RectTransform)analyzeButton.transform, new Vector2(1f, 1f), new Vector2(-24, -78), new Vector2(220, 46));
+        analyzeButton.onClick.AddListener(AnalyzeInBrowser);
+        TooltipTrigger.Add(analyzeButton.image, BattleAnalyzerLink.Tooltip);
+    }
+
+    /// <summary>Sends the log to the online analyzer and opens it in the browser (no file is saved).</summary>
+    void AnalyzeInBrowser()
+    {
+        if (analyzing) return;
+        if (fullLog.Count == 0) { resultHint.text = "<color=#FF6B6B>The log is empty.</color>"; return; }
+        string text = BuildLogText(out string defaultName);
+        analyzing = true;
+        StartCoroutine(AnalyzeRoutine(text, defaultName));
+    }
+
+    System.Collections.IEnumerator AnalyzeRoutine(string text, string defaultName)
+    {
+        yield return BattleAnalyzerLink.Send(text, defaultName, msg => { if (resultHint != null) resultHint.text = msg; });
+        analyzing = false;
+    }
+
     void SaveBattleLog()
     {
         if (fullLog.Count == 0) { resultHint.text = "<color=#FF6B6B>The log is empty.</color>"; return; }
-        string result = finalState == BattleState.PlayerWon ? "VICTORY" : finalState == BattleState.EnemyWon ? "DEFEAT" : "DRAW";
-        string stamp = System.DateTime.Now.ToString("yyyy-MM-dd_HHmm");
-        string defaultName = $"AniGame_battle_LOC{location}_F{floor}_{result}_{stamp}";
-        var sb = new System.Text.StringBuilder(BattleLogFile.Build(npc != null ? "npc 1v1" : "campaign 1v1", $"LOC {location} - Floor {floor} - {result}",
-                                                                  result, location, floor, fullLog, lastEngine, playerView.Runtime, enemyView.Runtime));
+        var sb = new System.Text.StringBuilder(BuildLogText(out string defaultName));
         string path = FileDialogs.Supported ? FileDialogs.SaveFile("Save battle log", "Text file", "txt", defaultName) : null;
         if (path == null && FileDialogs.Supported) return; // cancelled
         try

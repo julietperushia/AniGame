@@ -4,7 +4,7 @@ using UnityEngine;
 public class FinalGambit : ActiveTalent
 {
     [Tooltip("Part of your CURRENT HP you sacrifice (0.25 = 25%). 3v3 team vs team: x the team talent scale.")]
-    public float hpPercent = 0.25f;
+    [TradeOff] public float hpPercent = 0.25f;
     [Tooltip("True damage = the HP you lost x this.")]
     public float multiplier = 2f;
     [Tooltip("3v3 team vs team: the multiplier instead (the HP price is cut by the team talent scale there, so each point paid hits harder).")]

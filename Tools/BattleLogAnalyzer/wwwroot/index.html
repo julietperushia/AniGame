@@ -13,6 +13,7 @@
     <button class="tab on" data-tab="analyze" role="tab">Analyze</button>
     <button class="tab" data-tab="compare" role="tab">Compare</button>
     <button class="tab" data-tab="talents" role="tab">Talents now</button>
+    <button class="tab" data-tab="history" role="tab">History</button>
   </nav>
   <div class="right">
     <span id="status" class="status" title="The AniGame project this tool reads">checking project…</span>
@@ -30,11 +31,12 @@
       <div class="muted small">The .txt saved by SAVE BATTLE LOG on the battle result screen (1v1, 3v3, boss, traveller).</div>
     </div>
     <div class="samples small muted">No log yet? Try a sample:
-      <a href="#" data-sample="sample_defeat_1v1.txt">1v1 defeat</a> ·
-      <a href="#" data-sample="sample_victory_1v1.txt">1v1 victory</a> ·
-      <a href="#" data-sample="sample_boss_3v3.txt">3v3 boss</a> ·
+      <a href="#" data-sample="sample_1v1.txt">1v1 battle</a> ·
+      <a href="#" data-sample="sample_1v1_weather.txt">1v1 with weather</a> ·
+      <a href="#" data-sample="sample_3v3.txt">3v3 battle</a> ·
+      <a href="#" data-sample="sample_changed_numbers.txt">older talent numbers</a> ·
       <a href="#" data-sample="sample_old_log_text_only.txt">old log (text only)</a>
-      <span class="muted">(made-up battles)</span>
+      <span class="muted" data-tip="The first three are real battles from the game's engine; the last two are made up to show nerf detection and old logs.">(?)</span>
     </div>
     <div id="busy" class="busy" hidden>Analyzing…</div>
     <div id="error" class="error" hidden></div>
@@ -51,6 +53,14 @@
     </div>
     <div id="compareError" class="error" hidden></div>
     <div id="compareOut"></div>
+  </section>
+
+  <!-- ============================================================ HISTORY -->
+  <section id="tab-history" class="panel">
+    <div class="pair" style="justify-content:space-between"><p class="muted" style="margin:0">Every battle you analyze is kept in this browser only (nothing is stored on the server). Open one to see its full analysis again.</p>
+      <button id="historyClear" class="link-btn">Clear history</button></div>
+    <div id="historyStats"></div>
+    <div id="historyList" class="card"></div>
   </section>
 
   <!-- ============================================================ TALENTS -->

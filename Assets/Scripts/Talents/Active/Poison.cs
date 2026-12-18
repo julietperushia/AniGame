@@ -10,9 +10,9 @@ public class Poison : ActiveTalent
     [Tooltip("Flat true damage added to every tick.")]
     public int flatDamage = 5;
     [Tooltip("Chance (%) a Poison tick misses with one stack. A miss cures it: every stack is removed.")]
-    public int missBase = 15;
+    [LowerIsBetter] public int missBase = 15;
     [Tooltip("Miss chance (%) added for every stack after the first.")]
-    public int missPerStack = 5;
+    [LowerIsBetter] public int missPerStack = 5;
 
     public override string DefaultName => "Poison";
     public override string DefaultDescription =>

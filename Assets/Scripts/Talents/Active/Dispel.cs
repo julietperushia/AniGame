@@ -6,11 +6,11 @@ public class Dispel : ActiveTalent
     [Tooltip("True damage per buff removed, in % of your ATK (0.10 = 10%).")]
     public float atkPercentPerStack = 0.10f;
     [Tooltip("Crit rate above this (%) counts as a buff and is removed.")]
-    public int critRateFloor = 5;
+    [LowerIsBetter] public int critRateFloor = 5;
     [Tooltip("Crit damage above this (%) counts as a buff and is removed.")]
-    public int critDamageFloor = 135;
+    [LowerIsBetter] public int critDamageFloor = 135;
     [Tooltip("Evasion rating above this counts as a buff and is removed.")]
-    public int evasionFloor = 5;
+    [LowerIsBetter] public int evasionFloor = 5;
 
     public override string DefaultName => "Dispel";
     public override string DefaultDescription =>

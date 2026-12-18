@@ -4,9 +4,9 @@ using UnityEngine;
 public class GlassCannon : PassiveTalent
 {
     [Tooltip("DEF lost at the start of the battle (0.25 = 25% of base).")]
-    public float defLoss = 0.25f;
+    [LowerIsBetter] public float defLoss = 0.25f;
     [Tooltip("Max HP lost at the start of the battle (0.10 = 10%).")]
-    public float hpLoss = 0.10f;
+    [LowerIsBetter] public float hpLoss = 0.10f;
     [Tooltip("ATK gained at the start of the battle (0.35 = +35% of base).")]
     public float atkGain = 0.35f;
     [Tooltip("Crit chance gained (% points; crit chance can't go above 100%). Was crit damage before 11 Dec 2026.")]

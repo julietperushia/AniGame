@@ -8,9 +8,9 @@ public class Regeneration : ActiveTalent
     [Tooltip("Most Regeneration stacks (uncapped stacks caused most timed-out draws in the balance simulation).")]
     public int maxStacks = 3;
     [Tooltip("Chance (%) a Regeneration tick fails with one stack. A failed tick heals nothing and removes one stack.")]
-    public int missBase = 10;
+    [LowerIsBetter] public int missBase = 10;
     [Tooltip("Fail chance (%) added for every stack after the first.")]
-    public int missPerStack = 10;
+    [LowerIsBetter] public int missPerStack = 10;
 
     public override string DefaultName => "Regeneration";
     public override string DefaultDescription =>
@@ -24,6 +24,7 @@ public class Regeneration : ActiveTalent
         self.regenMissBase = missBase;
         self.regenMissPerStack = missPerStack;
         self.regenerationStacks = Mathf.Min(maxStacks, self.regenerationStacks + 1);
+        self.regenSource = this;
         BattleLog.Status(self, $"<color=#5DFFB0>[Regeneration] {self.DisplayName} gains a Regen stack (x{self.regenerationStacks})</color>");
         self.Heal(Mathf.RoundToInt(self.maxHealth * self.regenPercent));
     }

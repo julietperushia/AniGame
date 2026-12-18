@@ -10,7 +10,7 @@ public class ShadowsGrip : PassiveTalent
     [Tooltip("...or this much while the Balance is at YIN -threshold or less (0.05 = 5%).")]
     public float yinDefLoss = 0.05f;
     [Tooltip("YIN points needed for the bigger loss.")]
-    public int yinThreshold = 3;
+    [LowerIsBetter] public int yinThreshold = 3;
 
     public override TalentSeries Series => TalentSeries.YinYang;
     public override string DefaultName => "Shadow's Grip";

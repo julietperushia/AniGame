@@ -495,16 +495,45 @@ public class TeamBattleScreen : MonoBehaviour
     // ---------------------------------------------------------------- save log
 
     /// <summary>SAVE BATTLE LOG (3v3, boss, travellers): same file as the 1v1 screen's (<see cref="BattleLogFile"/>).</summary>
-    void SaveBattleLog()
+    /// <summary>The whole log file (readable log + data block) and its default file name.</summary>
+    string BuildLogText(out string defaultName)
     {
-        if (lastEngine == null || fullLog.Count == 0) return;
         var st = lastEngine.State;
         string result = st == BattleState.PlayerWon ? "VICTORY" : st == BattleState.EnemyWon ? "DEFEAT" : "DRAW";
         string mode = bossMode ? "boss" : npc != null ? "npc 3v3" : "hidden 3v3";
         string headline = bossMode ? $"BOSS - Gate {bossGate} - {result}" : npc != null ? $"TRAVELLER {npc.name} - 3v3 - {result}" : $"HIDDEN LOC {location} - Floor {floor} - {result}";
         string stamp = System.DateTime.Now.ToString("yyyy-MM-dd_HHmm");
-        string defaultName = bossMode ? $"AniGame_battle_BOSS{bossGate}_{result}_{stamp}" : npc != null ? $"AniGame_battle_NPC_{result}_{stamp}" : $"AniGame_battle_HIDDEN{location}_F{floor}_{result}_{stamp}";
-        string text = BattleLogFile.Build(mode, headline, result, bossMode ? bossGate : location, floor, fullLog, lastEngine, player, enemy);
+        defaultName = bossMode ? $"AniGame_battle_BOSS{bossGate}_{result}_{stamp}" : npc != null ? $"AniGame_battle_NPC_{result}_{stamp}" : $"AniGame_battle_HIDDEN{location}_F{floor}_{result}_{stamp}";
+        return BattleLogFile.Build(mode, headline, result, bossMode ? bossGate : location, floor, fullLog, lastEngine, player, enemy);
+    }
+
+    Button analyzeButton;
+    bool analyzing;
+
+    /// <summary>ANALYZE IN BROWSER: sends the log to the online analyzer and opens it in the browser (no file is saved).</summary>
+    void AnalyzeInBrowser()
+    {
+        if (analyzing || lastEngine == null || fullLog.Count == 0) return;
+        string text = BuildLogText(out string defaultName);
+        analyzing = true;
+        StartCoroutine(AnalyzeRoutine(text, defaultName));
+    }
+
+    System.Collections.IEnumerator AnalyzeRoutine(string text, string defaultName)
+    {
+        var label = UIFactory.ButtonLabel(analyzeButton);
+        yield return BattleAnalyzerLink.Send(text, defaultName, msg =>
+        {
+            if (label != null) label.text = msg.Contains("Opened") ? "OPENED!" : msg.StartsWith("Sending") ? "SENDING..." : "SAVED INSTEAD";
+            if (analyzeButton != null) TooltipTrigger.Add(analyzeButton.image, msg);
+        });
+        analyzing = false;
+    }
+
+    void SaveBattleLog()
+    {
+        if (lastEngine == null || fullLog.Count == 0) return;
+        string text = BuildLogText(out string defaultName);
         string path = FileDialogs.Supported ? FileDialogs.SaveFile("Save battle log", "Text file", "txt", defaultName) : null;
         if (path == null && FileDialogs.Supported) return; // cancelled
         try
@@ -556,9 +585,15 @@ public class TeamBattleScreen : MonoBehaviour
             UIFactory.Place((RectTransform)saveLogButton.transform, new Vector2(1f, 1f), new Vector2(-24, -24), new Vector2(220, 46));
             saveLogButton.onClick.AddListener(SaveBattleLog);
             TooltipTrigger.Add(saveLogButton.image, "<b>Save battle log</b>\nThe whole log plus the data the Battle Log Analyzer reads: both teams' cards, stats and every talent number of this fight.");
+            analyzeButton = UIFactory.CreateButton(panel.transform, "AnalyzeLog", "ANALYZE IN BROWSER", new Color(0.42f, 0.31f, 0.85f), 18);
+            UIFactory.Place((RectTransform)analyzeButton.transform, new Vector2(1f, 1f), new Vector2(-24, -78), new Vector2(220, 46));
+            analyzeButton.onClick.AddListener(AnalyzeInBrowser);
         }
         saveLogButton.gameObject.SetActive(!fatal && lastEngine != null);
         UIFactory.ButtonLabel(saveLogButton).text = "SAVE BATTLE LOG";
+        analyzeButton.gameObject.SetActive(!fatal && lastEngine != null);
+        UIFactory.ButtonLabel(analyzeButton).text = "ANALYZE IN BROWSER";
+        TooltipTrigger.Add(analyzeButton.image, BattleAnalyzerLink.Tooltip);
         resultPanel.SetActive(true);
         resultPanel.transform.SetAsLastSibling();
         resultTitle.text = fatal ? "CAN'T START" : victory ? "VICTORY!" : "DEFEAT";

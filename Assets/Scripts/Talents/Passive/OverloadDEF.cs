@@ -6,7 +6,7 @@ public class OverloadDEF : PassiveTalent
     [Tooltip("DEF bonus when the battle starts, in % of base DEF.")]
     public int startBonus = 60;
     [Tooltip("DEF lost at the start of each of your turns, in % of base DEF. It keeps dropping below base.")]
-    public int decayPerTurn = 8;
+    [LowerIsBetter] public int decayPerTurn = 8;
     [Tooltip("Lowest the decay can take your DEF, in % of base DEF (0 = it can drop all the way to 0).")]
     public int floorPercent = 0;
 

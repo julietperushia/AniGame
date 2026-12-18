@@ -32,6 +32,7 @@ public static class StatusEffects
         target.burnMissPerStack = missPerStack;
         target.burnPercent = target.burnStacks > 0 ? Mathf.Max(target.burnPercent, percentPerStack) : percentPerStack;
         target.burnStacks = Mathf.Min(Mathf.Max(1, maxStacks), target.burnStacks + Mathf.Max(1, stacks));
+        target.burnSource = BattleLog.SourceTalent ?? target.burnSource;
         target.healingReduction = Mathf.Clamp01(healingCut);
         BattleLog.Status(target, $"<color=#FF8A3D>{target.DisplayName} is burning! (x{target.burnStacks})</color>");
     }
@@ -48,6 +49,7 @@ public static class StatusEffects
         target.poisonMissPerStack = missPerStack;
         target.poisonPercent = target.poisonStacks > 0 ? Mathf.Max(target.poisonPercent, percentPerStack) : percentPerStack;
         target.poisonStacks += stacks;
+        target.poisonSource = BattleLog.SourceTalent ?? target.poisonSource;
         BattleLog.Status(target, $"<color=#7CFC6A>{target.DisplayName} is poisoned! (x{target.poisonStacks})</color>");
     }
 
@@ -171,6 +173,7 @@ public static class StatusEffects
         if (target.ResistsDebuff()) return false;
         target.bleedPercent = target.bleedStacks > 0 ? Mathf.Max(target.bleedPercent, percent) : percent;
         target.bleedStacks = Mathf.Min(Mathf.Max(1, maxStacks), target.bleedStacks + Mathf.Max(1, stacks));
+        target.bleedSource = BattleLog.SourceTalent ?? target.bleedSource;
         BattleLog.Status(target, $"<color=#E53935>{target.DisplayName} is bleeding! (x{target.bleedStacks}, {target.bleedPercent * 100f:0.#}% max HP per attack)</color>");
         return true;
     }
@@ -189,6 +192,7 @@ public static class StatusEffects
         target.hypnoSelfDamage = selfDamage;
         target.hypnoImmuneAfter = immuneTurns;
         target.hypnoStacks += Mathf.Max(1, stacks);
+        target.hypnoSource = BattleLog.SourceTalent ?? target.hypnoSource;
         BattleLog.Status(target, $"<color=#BA68C8>{target.DisplayName} is hypnotized (x{target.hypnoStacks}, {chancePerStack * target.hypnoStacks}% to hit itself)</color>");
     }
 
@@ -269,7 +273,7 @@ public static class StatusEffects
             else
             {
                 int healAmount = Mathf.RoundToInt(card.maxHealth * card.regenPercent * card.regenerationStacks);
-                card.Heal(healAmount);
+                BattleLog.From(card.regenSource, () => card.Heal(healAmount));
             }
         }
 
@@ -286,7 +290,7 @@ public static class StatusEffects
             else
             {
                 int burnDamage = Mathf.Max(1, Mathf.RoundToInt(card.maxHealth * card.burnPercent * card.burnStacks));
-                card.TakeTrueDamage(burnDamage, DamageKind.Burn);
+                BattleLog.From(card.burnSource, () => card.TakeTrueDamage(burnDamage, DamageKind.Burn));
             }
         }
 
@@ -303,7 +307,7 @@ public static class StatusEffects
             else
             {
                 int poisonDamage = card.poisonFlat + Mathf.RoundToInt(card.maxHealth * card.poisonPercent * card.poisonStacks);
-                card.TakeTrueDamage(poisonDamage, DamageKind.Poison);
+                BattleLog.From(card.poisonSource, () => card.TakeTrueDamage(poisonDamage, DamageKind.Poison));
                 card.poisonTurns++;
             }
         }

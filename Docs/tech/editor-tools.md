@@ -86,7 +86,7 @@ override, 3v3 test switch, simulators, and the editors for bosses, minigame priz
 | Tool | Where | What |
 |---|---|---|
 | Simulate Balance | Tools menu, bridge `simulate` | Seed 42: card power by rarity, player builds vs campaign cards |
-| 1v1 talent matrix | Tools window, Test Mode, bridge `talentmatrix[:battles][\|Rarity]` | Every talent vs every talent; CSVs in `Logs/AniGameBridge/TalentMatrix` |
+| 1v1 talent matrix | Tools window, Test Mode, bridge `talentmatrix[:battles][\|Rarity]` | Every talent vs every talent; CSVs in `Logs/AniGameBridge/TalentMatrix`. The bridge also copies `talent_matrix.csv` (+ a meta JSON) into `Tools/BattleLogAnalyzer/data` for the online analyzer: commit it |
 | 3v3 simulator | Tools window, Test Mode, bridge `teamsim` | Headless 3v3 batches |
 | Hidden Location sim | Test Mode, bridge `hiddensim[:battlesPerFloor]` | Every Hidden floor vs teams of 3 max-stat God cards |
 | Floor sim | bridge `floorsim[:battles][\|from-to][\|max][\|best]` | Every talent alone vs every campaign floor of a LOC range; `max` = a max-roll God card with every God Orb, `best` = on each floor the card takes the element that counters that enemy best (`FloorSim.BestElement`). Summary lists each talent's climb (every floor ≥ 50%) and climb with retries (until a floor never won); CSVs in `Logs/AniGameBridge/FloorSim` (each run overwrites them: copy a run you want to keep) |
@@ -104,6 +104,15 @@ which talent numbers / rules changed since (it reads the talent assets, script G
 `GameBalance.asset` of this project live). Its endpoints are listed on its Swagger page (`/swagger`).
 Its counter suggestions come from `Services/CounterBook.cs`: when a talent's effect changes, update its lines there
 (`/api/status` lists any counter name that is no longer a talent).
+
+Since 17 Dec 2026 (log format v2) every battle event records the talent that made it (`BattleEvent.source`, set in
+`BattleEngine.Guarded`; Burn / Poison / Bleed / Regeneration ticks remember the talent that applied them through
+`CardRuntime.*Source` and `BattleLog.From`; weather hits, Burst Barrier's blast, Shatter Shield's heal and Hypnotize's
+self-hit are tagged the same way), and every talent lists its `[LowerIsBetter]` / `[TradeOff]` fields, so the
+analyzer shows exact damage / healing per talent and tells buffs from nerfs. None of this shows in the game. The result
+screens' **ANALYZE IN BROWSER** button (`UI/BattleAnalyzerLink.cs`) posts the log to the analyzer's `/api/inbox` (kept 1
+hour in memory) and opens the browser on it; if the analyzer can't be reached it saves the file instead. Checks:
+`Tools/BattleLogAnalyzer.Tests` (run by GitHub Actions; Render deploys only when they pass).
 
 **Online:** https://anigame-battle-log-analyzer.onrender.com/ (Swagger: `/swagger`), Render's free plan, deployed
 from `render.yaml` + `.dockerignore` at the repo root and `Tools/BattleLogAnalyzer/Dockerfile`. The image holds only the

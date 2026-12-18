@@ -4,7 +4,7 @@ using UnityEngine;
 public class Reversion : PassiveTalent
 {
     [Tooltip("Triggers when your HP is below this at the start of your turn (0.2 = 20%).")]
-    public float triggerHp = 0.2f;
+    [TradeOff] public float triggerHp = 0.2f;
     [Tooltip("DEF and SPD gained after the reversion, in % of base.")]
     public int bonusPercent = 12;
 

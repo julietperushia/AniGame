@@ -22,6 +22,8 @@ builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = 2 * Ma
 
 builder.Services.AddSingleton<GameDataService>();
 builder.Services.AddSingleton<BattleAnalyzer>();
+builder.Services.AddSingleton<LogInbox>();      // logs sent by the game (ANALYZE IN BROWSER), 1 hour in memory
+builder.Services.AddSingleton<TalentMatrix>();  // measured 1v1 win rates (data/talent_matrix.csv), when present
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull);
 

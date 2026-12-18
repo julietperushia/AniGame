@@ -35,6 +35,8 @@ public class BattleEngine
 
     /// <summary>Card whose turn is being executed (used to attribute damage events).</summary>
     public CardRuntime CurrentActor { get; private set; }
+    /// <summary>The talent whose hook is running (recorded on events for saved battle logs only).</summary>
+    public Talent SourceTalent { get; internal set; }
 
     /// <summary>The fighter whose active talent is running right now (Mirror Coat, Blind's skill fumble...), or null.</summary>
     public CardRuntime ActiveCaster { get; private set; }
@@ -96,10 +98,12 @@ public class BattleEngine
                 if (guardDepth > 0)
                 {
                     float prev = s.talentPower;
+                    var prevSource = SourceTalent;
                     s.talentPower = s.PowerOf(t);
+                    SourceTalent = t;
                     try { call(t, s, s.opponent); }
                     catch (Exception ex) { Debug.LogException(ex); }
-                    finally { s.talentPower = prev; }
+                    finally { s.talentPower = prev; SourceTalent = prevSource; }
                 }
                 else Guarded(s, t, () => call(t, s, s.opponent));
             }
@@ -697,8 +701,11 @@ public class BattleEngine
         {
             attacker.bleedStacks--;
             int bleed = Mathf.Max(1, Mathf.RoundToInt(attacker.maxHealth * attacker.bleedPercent));
-            BattleLog.Status(attacker, $"<color=#E53935>[Bleed] {attacker.ActorName} bleeds as it attacks ({attacker.bleedStacks} stacks left)</color>");
-            attacker.TakeTrueDamage(bleed, DamageKind.Bleed);
+            BattleLog.From(attacker.bleedSource, () =>
+            {
+                BattleLog.Status(attacker, $"<color=#E53935>[Bleed] {attacker.ActorName} bleeds as it attacks ({attacker.bleedStacks} stacks left)</color>");
+                attacker.TakeTrueDamage(bleed, DamageKind.Bleed);
+            });
             if (!attacker.IsAlive) return;
         }
 
@@ -713,10 +720,13 @@ public class BattleEngine
             int self = Mathf.Max(1, Mathf.RoundToInt(raw * attacker.hypnoSelfDamage));
             attacker.hypnoStacks = Mathf.Max(0, attacker.hypnoStacks - 1);
             attacker.hypnoImmuneTurns = attacker.hypnoImmuneAfter > 0 ? attacker.hypnoImmuneAfter + 1 : 0; // the end of this turn already counts one
-            var hy = Emit(BattleEventType.Info, attacker, attacker);
-            hy.tag = "hypno";
-            hy.text = $"<color=#BA68C8>[Hypnotize] {attacker.ActorName} attacks itself!</color>";
-            attacker.TakeSelfDamage(self, DamageKind.Normal, false);
+            BattleLog.From(attacker.hypnoSource, () => // saved battle logs credit the self-hit to the Hypnotize behind it
+            {
+                var hy = Emit(BattleEventType.Info, attacker, attacker);
+                hy.tag = "hypno";
+                hy.text = $"<color=#BA68C8>[Hypnotize] {attacker.ActorName} attacks itself!</color>";
+                attacker.TakeSelfDamage(self, DamageKind.Normal, false);
+            });
             return;
         }
 
@@ -1053,11 +1063,13 @@ public class BattleEngine
         float prevPower = owner.talentPower;
         owner.talentPower = owner.PowerOf(t);
         var previous = CurrentActor;
+        var previousSource = SourceTalent;
         CurrentActor = owner;
+        SourceTalent = t;
         guardDepth++;
         try { call(); }
         catch (Exception ex) { Debug.LogException(ex); }
-        finally { guardDepth--; }
+        finally { guardDepth--; SourceTalent = previousSource; }
         CurrentActor = previous;
         owner.talentPower = prevPower;
         var swallowed = new List<Swallowed>();
@@ -1208,6 +1220,7 @@ public class BattleEngine
             actor = actor,
             target = target,
             member = actor != null ? actor.currentMember : null,
+            source = SourceTalent,
             round = Round,
             playerHp = Player.health,
             playerMaxHp = Player.maxHealth,

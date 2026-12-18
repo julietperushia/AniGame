@@ -12,7 +12,8 @@ public class GameDataController : ControllerBase
 {
     readonly GameDataService data;
     readonly BattleAnalyzer analyzer;
-    public GameDataController(GameDataService data, BattleAnalyzer analyzer) { this.data = data; this.analyzer = analyzer; }
+    readonly TalentMatrix matrix;
+    public GameDataController(GameDataService data, BattleAnalyzer analyzer, TalentMatrix matrix) { this.data = data; this.analyzer = analyzer; this.matrix = matrix; }
 
     /// <summary>Is the AniGame project found, and how many talents does it have?</summary>
     [HttpGet("status")]
@@ -77,6 +78,29 @@ public class GameDataController : ControllerBase
     [ProducesResponseType(typeof(Dictionary<string, List<CounterOption>>), 200)]
     public Dictionary<string, List<CounterOption>> Situations() => analyzer.SituationCounters();
 
+    /// <summary>Check the counter table against the 1v1 talent matrix: weak entries first.</summary>
+    /// <remarks>Uses the newest talent matrix (bridge <c>talentmatrix</c>); "weak" = the counter wins under 45% against the
+    /// talent when each is alone on equal cards. A counter can still help in a full build even when this is low.</remarks>
+    [HttpGet("counters/check")]
+    [ProducesResponseType(typeof(List<CounterCheck>), 200)]
+    public ActionResult<List<CounterCheck>> Check()
+    {
+        if (!matrix.Found) return Problem("No talent matrix found (run the bridge command talentmatrix, or add data/talent_matrix.csv).", statusCode: 404);
+        return analyzer.CheckCounters();
+    }
+
+    /// <summary>The 1v1 talent matrix in use (date, talents, battles per pair).</summary>
+    [HttpGet("matrix")]
+    [ProducesResponseType(typeof(MatrixInfo), 200)]
+    public MatrixInfo Matrix() => new() { Found = matrix.Found, Note = matrix.Note(), BattlesPerPair = matrix.BattlesPerPair, Talents = matrix.TalentCount, Reliable = matrix.Reliable };
+
+    /// <summary>Measured 1v1 win rate of talent a against talent b (each alone on equal cards).</summary>
+    [HttpGet("matrix/{a}/{b}")]
+    [ProducesResponseType(typeof(double), 200)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public ActionResult<double> MatrixPair(string a, string b) =>
+        matrix.WinRate(a, b) is double wr ? wr : Problem($"No measured win rate for {a} vs {b}.", statusCode: 404);
+
     /// <summary>How to counter one talent.</summary>
     /// <param name="talent">e.g. "Regeneration", "Evasion", "Heatwave" (old names of renamed talents work too).</param>
     [HttpGet("counters/{talent}")]
@@ -116,4 +140,15 @@ public class StatusInfo
     public string Text { get; set; } = "";
     /// <summary>Names in the counter table that aren't talents any more (should be empty; fix Services/CounterBook.cs).</summary>
     public List<string> UnknownCounterNames { get; set; } = new();
+}
+
+/// <summary>GET /api/matrix.</summary>
+public class MatrixInfo
+{
+    public bool Found { get; set; }
+    public string? Note { get; set; }
+    public int? BattlesPerPair { get; set; }
+    public int Talents { get; set; }
+    /// <summary>Enough battles per pair to rank counters with.</summary>
+    public bool Reliable { get; set; }
 }

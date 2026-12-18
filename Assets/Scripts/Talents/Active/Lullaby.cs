@@ -10,7 +10,7 @@ public class Lullaby : ActiveTalent
     [Tooltip("Turns the enemy sleeps. Attacks don't wake it up.")]
     public int turns = 2;
     [Tooltip("Normal attacks on the sleeping enemy deal this much less damage (0.3 = -30%).")]
-    public float attackDamageCut = 0.3f;
+    [LowerIsBetter] public float attackDamageCut = 0.3f;
     [Tooltip("Your Mana Regeneration while the enemy sleeps (0.5 = half), so you can't chain it.")]
     public float manaRegenWhileAsleep = 0.5f;
     [Tooltip("Each Note consumed makes the damage cut this much smaller (0.05 = 5 points).")]

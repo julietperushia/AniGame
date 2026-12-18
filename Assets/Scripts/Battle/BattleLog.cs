@@ -39,6 +39,9 @@ public class BattleEvent
     public int round;
     /// <summary>3v3: the card of the acting team that did this (null in 1v1).</summary>
     public TeamMember member;
+    /// <summary>The talent whose effect made this event (null = a plain attack or the battle rules). Only written to
+    /// saved battle logs (Battle Log Analyzer), not shown in the game.</summary>
+    public Talent source;
 
     public int playerHp, playerMaxHp, playerMana, playerMaxMana;
     /// <summary>Burst Barrier shields at the time of the event (drawn on the HP bars).</summary>
@@ -67,6 +70,20 @@ public static class BattleLog
 
     internal static void Attach(BattleEngine engine) { current = engine; }
     internal static void Detach(BattleEngine engine) { if (current == engine) current = null; }
+
+    /// <summary>The talent whose hook is running now (null outside talents). Saved battle logs only.</summary>
+    public static Talent SourceTalent => current != null ? current.SourceTalent : null;
+
+    /// <summary>Runs <paramref name="action"/> with <paramref name="talent"/> as the source of the events it makes
+    /// (a Burn tick is Blaze's...). Saved battle logs only: nothing changes in the battle.</summary>
+    public static void From(Talent talent, System.Action action)
+    {
+        if (current == null || talent == null) { action(); return; }
+        var prev = current.SourceTalent;
+        current.SourceTalent = talent;
+        try { action(); }
+        finally { current.SourceTalent = prev; }
+    }
 
     public static void Damaged(CardRuntime target, int amount, DamageKind kind)
     {

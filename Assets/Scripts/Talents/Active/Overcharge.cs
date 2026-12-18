@@ -8,7 +8,7 @@ public class Overcharge : ActiveTalent
     [Tooltip("Extra skill damage per Mana drained above the cost, in % of your ATK (0.0015 = 0.15%).")]
     public float perExtraMana = 0.0015f;
     [Tooltip("Mana spent per bonus step.")]
-    [BalancerFixed] public int manaPerStep = 5;
+    [BalancerFixed] [LowerIsBetter] public int manaPerStep = 5;
     [Tooltip("ATK and SPD bonus per step (% of base).")]
     [BalancerFixed] public int bonusPerStep = 1;
     [Tooltip("Most ATK / SPD bonus one cast can give (%).")]

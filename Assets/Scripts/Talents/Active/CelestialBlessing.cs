@@ -13,7 +13,7 @@ public class CelestialBlessing : ActiveTalent
     public float healPerMaxMana = 2f;
     [Tooltip("Off: it fires again as soon as you have its Mana cost, even after your max Mana has grown (the bigger bar only stores extra Mana). " +
              "On: it needs the whole, bigger bar, so every cast takes longer (old behaviour: in short battles it often fired only once).")]
-    public bool needsFullBar = false;
+    [TradeOff] public bool needsFullBar = false;
 
     public override string DefaultName => "Celestial Blessing";
     public override string DefaultDescription =>

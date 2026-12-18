@@ -6,7 +6,7 @@ public class SpellEcho : PassiveTalent
     [Tooltip("Chance (%) an active talent you cast fires again.")]
     public int chance = 25;
     [Tooltip("Every Nth active cast always echoes (0 = never guaranteed).")]
-    [BalancerFixed] public int guaranteedEvery = 3;
+    [BalancerFixed] [LowerIsBetter] public int guaranteedEvery = 3;
     [Tooltip("Power of the echo (0.4 = 40%: every number of the talent that grows with rarity x0.4).")]
     public float echoPower = 0.4f;
 

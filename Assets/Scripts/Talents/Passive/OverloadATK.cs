@@ -6,7 +6,7 @@ public class OverloadATK : PassiveTalent
     [Tooltip("ATK bonus when the battle starts, in % of base ATK.")]
     public int startBonus = 60;
     [Tooltip("ATK lost at the start of each of your turns, in % of base ATK. It keeps dropping below base.")]
-    public int decayPerTurn = 8;
+    [LowerIsBetter] public int decayPerTurn = 8;
     [Tooltip("Lowest the decay can take your ATK, in % of base ATK (0 = it can drop all the way to 0).")]
     public int floorPercent = 0;
 

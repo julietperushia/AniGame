@@ -10,7 +10,7 @@ public class Hypnotize : ActiveTalent
     [Tooltip("Damage of the self-hit, as a part of its normal attack (0.65 = 65%). 3v3: without the team attack scale.")]
     public float selfDamage = 0.65f;
     [Tooltip("Turns the enemy can't be hypnotized after it hit itself.")]
-    public int immuneTurns = 1;
+    [LowerIsBetter] public int immuneTurns = 1;
     [Tooltip("Mana the enemy loses on every cast.")]
     public int manaDrain = 15;
 
