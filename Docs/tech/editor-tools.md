@@ -89,7 +89,7 @@ override, 3v3 test switch, simulators, and the editors for bosses, minigame priz
 | 1v1 talent matrix | Tools window, Test Mode, bridge `talentmatrix[:battles][\|Rarity]` | Every talent vs every talent; CSVs in `Logs/AniGameBridge/TalentMatrix`. The bridge also copies `talent_matrix.csv` (+ a meta JSON) into `Tools/BattleLogAnalyzer/data` for the online analyzer: commit it |
 | 3v3 simulator | Tools window, Test Mode, bridge `teamsim` | Headless 3v3 batches |
 | Hidden Location sim | Test Mode, bridge `hiddensim[:battlesPerFloor]` | Every Hidden floor vs teams of 3 max-stat God cards |
-| Floor sim | bridge `floorsim[:battles][\|from-to][\|max][\|best]` | Every talent alone vs every campaign floor of a LOC range; `max` = a max-roll God card with every God Orb, `best` = on each floor the card takes the element that counters that enemy best (`FloorSim.BestElement`). Summary lists each talent's climb (every floor ≥ 50%) and climb with retries (until a floor never won); CSVs in `Logs/AniGameBridge/FloorSim` (each run overwrites them: copy a run you want to keep) |
+| Floor sim | bridge `floorsim[:battles][\|from-to][\|max][\|best]` | Every talent alone vs every campaign floor of a LOC range; `max` = a max-roll God card with every God Orb, `best` = on each floor the card takes the element that counters that enemy best (`FloorSim.BestElement`). Summary lists each talent's climb (every floor ≥ 50%) and climb with retries (until a floor never won); CSVs in `Logs/AniGameBridge/FloorSim` (each run overwrites them: copy a run you want to keep). A run from LOC 1 is also copied to `Tools/BattleLogAnalyzer/data/floor_sim_*` for the analyzer's floor helper, wiki and ranking: commit it (refresh with `floorsim:6\|1-100`) |
 | Floor check | bridge `floorcheck[:Talents]` | Your slot cards vs every campaign floor (casts, stuck turns) |
 | Boss sim | bridge `bosssim[:battles]` | Every boss gate vs your build slots and vs max God teams |
 
@@ -113,6 +113,12 @@ analyzer shows exact damage / healing per talent and tells buffs from nerfs. Non
 screens' **ANALYZE IN BROWSER** button (`UI/BattleAnalyzerLink.cs`) posts the log to the analyzer's `/api/inbox` (kept 1
 hour in memory) and opens the browser on it; if the analyzer can't be reached it saves the file instead. Checks:
 `Tools/BattleLogAnalyzer.Tests` (run by GitHub Actions; Render deploys only when they pass).
+
+Tabs (21 Dec 2026): Analyze, Compare, History, **Floor helper** (`/api/floors/{loc}/{floor}`: every talent clears the
+floor = any card; 80%+ = any talent, strong stats; otherwise the talents that clear it, counters first), **Talent wiki**
+(`/api/wiki/{talent}`), **Ranking** (`/api/ranking`, tiers S-D from the 1v1 matrix and the floor test) and **1v1 Matrix**
+(`/api/matrix/table`). The same server is the login broker for the game's CLOUD SAVE (`/auth`, Google / Discord; setup
+in [save-format.md](save-format.md#cloud-save)).
 
 **Online:** https://anigame-battle-log-analyzer.onrender.com/ (Swagger: `/swagger`), Render's free plan, deployed
 from `render.yaml` + `.dockerignore` at the repo root and `Tools/BattleLogAnalyzer/Dockerfile`. The image holds only the

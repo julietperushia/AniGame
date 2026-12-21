@@ -23,3 +23,22 @@ services:
         - "ProjectSettings/ProjectSettings.asset"
         - "render.yaml"
         - ".dockerignore"
+    # CLOUD SAVE login with Google / Discord (Tools/BattleLogAnalyzer/Services/LoginBroker.cs). The secrets are set in
+    # the Render dashboard (Environment tab), never in the repo. Left empty, those two logins stay off.
+    envVars:
+      - key: Auth__PublicUrl
+        value: https://anigame-battle-log-analyzer.onrender.com
+      - key: Auth__Google__ClientId
+        sync: false
+      - key: Auth__Google__ClientSecret
+        sync: false
+      - key: Auth__Discord__ClientId
+        sync: false
+      - key: Auth__Discord__ClientSecret
+        sync: false
+      - key: Unity__ServiceAccountKeyId
+        sync: false
+      - key: Unity__ServiceAccountSecret
+        sync: false
+      - key: Unity__EnvironmentId
+        sync: false

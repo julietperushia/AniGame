@@ -12,8 +12,11 @@
   <nav class="tabs" role="tablist">
     <button class="tab on" data-tab="analyze" role="tab">Analyze</button>
     <button class="tab" data-tab="compare" role="tab">Compare</button>
-    <button class="tab" data-tab="talents" role="tab">Talents now</button>
     <button class="tab" data-tab="history" role="tab">History</button>
+    <button class="tab" data-tab="floors" role="tab">Floor helper</button>
+    <button class="tab" data-tab="talents" role="tab">Talent wiki</button>
+    <button class="tab" data-tab="ranking" role="tab">Ranking</button>
+    <button class="tab" data-tab="matrix" role="tab">1v1 Matrix</button>
   </nav>
   <div class="right">
     <span id="status" class="status" title="The AniGame project this tool reads">checking project…</span>
@@ -63,17 +66,70 @@
     <div id="historyList" class="card"></div>
   </section>
 
-  <!-- ============================================================ TALENTS -->
-  <section id="tab-talents" class="panel">
-    <div class="pair">
-      <input id="search" class="search" type="search" placeholder="Search talents, series or groups…">
-      <select id="kind" class="search narrow"><option value="">All</option><option value="true">Active</option><option value="false">Passive</option></select>
+  <!-- ============================================================ FLOOR HELPER -->
+  <section id="tab-floors" class="panel">
+    <p class="muted" style="margin-top:0">Which talent should you use on a campaign floor? Every talent was tested alone on the same card against every floor. If every talent clears it, any card works; if 80% or more clear it, any talent works but your stats matter most; otherwise you get the talents that clear it.</p>
+    <div class="card fh-pickbar">
+      <div class="pair" style="margin:0">
+        <label class="pick">LOC<input id="fhLoc" class="search narrow" type="number" min="1" value="1" inputmode="numeric"></label>
+        <label class="pick">Floor<input id="fhFloor" class="search narrow" type="number" min="1" value="1" inputmode="numeric"></label>
+        <button id="fhGo" class="btn">Show floor</button>
+        <span class="fh-nav"><button id="fhPrev" class="btn ghost" aria-label="Previous floor">◀ Previous</button><button id="fhNext" class="btn ghost" aria-label="Next floor">Next ▶</button></span>
+      </div>
+      <div id="fhStrip" class="fh-strip" aria-label="Floors of this location"></div>
+      <div class="legend fh-legend"><span><i class="sq v-any-card"></i>any card</span><span><i class="sq v-any-talent"></i>any talent, strong stats</span><span><i class="sq v-pick"></i>pick a talent</span><span><i class="sq v-none"></i>no talent clears it alone</span></div>
     </div>
-    <div id="talentList" class="talent-grid"></div>
+    <div id="fhError" class="error" hidden></div>
+    <div id="fhOut"></div>
+    <details class="card fh-all"><summary><b>All locations</b> <span class="muted small">(click one to open it)</span></summary><div id="fhLocs" class="fh-locs"></div></details>
+    <p id="fhNote" class="muted small"></p>
+  </section>
+
+  <!-- ============================================================ TALENT WIKI -->
+  <section id="tab-talents" class="panel">
+    <div class="wiki">
+      <aside class="wiki-side">
+        <input id="search" class="search" type="search" placeholder="Search talents, series or groups…" aria-label="Search talents">
+        <div class="pair" style="margin:8px 0">
+          <select id="kind" class="search narrow" aria-label="Type"><option value="">All types</option><option value="true">Active</option><option value="false">Passive</option></select>
+          <select id="seriesPick" class="search narrow" aria-label="Series"><option value="">All series</option></select>
+        </div>
+        <div id="talentList" class="wiki-list"></div>
+      </aside>
+      <article id="wikiPage" class="wiki-page card"><p class="muted">Pick a talent on the left to see its page: what it does, its numbers, how strong it is in the 1v1 matrix and the campaign, and what counters it.</p></article>
+    </div>
+  </section>
+
+  <!-- ============================================================ RANKING -->
+  <section id="tab-ranking" class="panel">
+    <div class="pair" style="margin-top:0">
+      <input id="rkSearch" class="search" type="search" placeholder="Filter talents…" aria-label="Filter talents">
+      <select id="rkKind" class="search narrow" aria-label="Type"><option value="">All types</option><option value="A">Active</option><option value="P">Passive</option></select>
+      <select id="rkSort" class="search narrow" aria-label="Sort"><option value="score">Overall</option><option value="matrix">1v1 matrix</option><option value="floor">Floor test</option><option value="name">Name</option></select>
+    </div>
+    <p id="rkRule" class="muted small"></p>
+    <div class="card scroll-x" style="margin-top:8px"><table class="rk"><thead><tr><th>#</th><th>Tier</th><th>Talent</th><th class="hide-sm">Series</th><th>1v1 win</th><th>Floors cleared</th><th class="hide-sm">Cleared in a row</th><th class="hide-sm">Score</th></tr></thead><tbody id="rkBody"></tbody></table></div>
+    <p id="rkNotes" class="muted small"></p>
+  </section>
+
+  <!-- ============================================================ 1v1 MATRIX -->
+  <section id="tab-matrix" class="panel">
+    <p id="mxNote" class="muted" style="margin-top:0"></p>
+    <div class="pair">
+      <label class="pick" style="flex:1">Talent<input id="mxA" class="search" list="mxTalents" placeholder="e.g. Blaze" autocomplete="off"></label>
+      <label class="pick" style="flex:1">Against (optional)<input id="mxB" class="search" list="mxTalents" placeholder="e.g. Regeneration" autocomplete="off"></label>
+      <datalist id="mxTalents"></datalist>
+    </div>
+    <div id="mxPair"></div>
+    <div class="card"><h2>Every talent against every talent</h2>
+      <div class="small muted" style="margin-bottom:8px">Rows: the talent; columns: its opponent, strongest first. Green = the row talent usually wins, red = it usually loses. Hover a square for the numbers, click it to open that pair.</div>
+      <div class="mx-wrap"><canvas id="mxCanvas" aria-label="Talent matrix heatmap"></canvas></div>
+    </div>
   </section>
 </main>
 
 <div id="tip" class="tip" hidden></div>
 <script src="app.js"></script>
+<script src="insights.js"></script>
 </body>
 </html>

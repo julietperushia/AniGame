@@ -8,6 +8,21 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Added (cloud save, analyzer tabs: 21 Dec 2026)
+- **CLOUD SAVE (optional)**: Settings > Save data > **CLOUD SAVE / LOG IN** (`UI/CloudSavePanel.cs`, `Data/CloudAccount.cs`).
+  Playing without an account works as before (the save stays on the PC). Logged in (username + password, Google or
+  Discord), the player copies the save **by hand**: SAVE TO CLOUD / LOAD FROM CLOUD (asks to confirm, backs up first).
+  Unity Gaming Services packages `com.unity.services.authentication` 3.5.2 and `com.unity.services.cloudsave` 3.2.2;
+  the cloud copy is the same signed `.anisave` text as EXPORT (`SaveTransfer.BuildExportText / PeekText / ImportText`).
+  Google / Discord go through the analyzer server's login broker (`/auth`, secrets in Render's environment, Unity
+  Custom ID), so no secret is in the game. Needs one-time setup (see `Docs/tech/save-format.md#cloud-save`).
+- **Battle Log Analyzer tabs**: **Floor helper** (which talent to use on a campaign floor: every talent clears it =
+  any card, 80%+ = any talent but strong stats, otherwise the talents that clear it, counters first, plus element and
+  stat tips), **Talent wiki** (replaces "Talents now": numbers, tier, best / worst 1v1 matchups, floor test, counters),
+  **Ranking** (tiers S-D from the 1v1 matrix + floor test) and **1v1 Matrix** (heatmap, pairs). Endpoints
+  `/api/floors[/{loc}[/{floor}]]`, `/api/wiki/{talent}`, `/api/ranking`, `/api/matrix/table`. Bridge `floorsim` from
+  LOC 1 now copies its result to `Tools/BattleLogAnalyzer/data/floor_sim_*` (first copy: the 15 Dec run, 95 talents).
+
 ### Added (Battle Log Analyzer, full battle logs: 17 Dec 2026)
 - **Saved battle logs carry all the data** (`Battle/BattleLogFile.cs`): the readable log, then a JSON DATA block
   (`=== ANIGAME BATTLE DATA v1 ... ===`) with the rules, `GameBalance`, both sides' cards (start and end stats, 3v3

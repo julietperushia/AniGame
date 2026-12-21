@@ -94,6 +94,33 @@ campaign sheet, it is **still accepted**: cards and buffs are kept, its `dataVer
 one, and a warning says floor progress may not match. This is the one way to carry a save across a sheet change
 today.
 
+## Cloud save
+
+Optional, since 21 Dec 2026 (`Data/CloudAccount.cs`, `UI/CloudSavePanel.cs`; Settings > Save data > **CLOUD SAVE /
+LOG IN**). Nothing changes for players who never log in. The local save stays the real save: the cloud copy is only
+made or loaded **by hand** (SAVE TO CLOUD / LOAD FROM CLOUD, each asks to confirm; loading backs up the current
+save first, like an import). Don't add automatic uploads or downloads.
+
+- **Storage:** Unity Cloud Save, per player. Player file `anigame_save` = the signed `.anisave` text (same as
+  EXPORT, `SaveTransfer.BuildExportText`); player data item `save_info` = a small JSON summary shown before loading.
+  Only the signed-in player can read or write them.
+- **Accounts:** Unity Authentication. Username + password directly in the game; Google and Discord through the
+  Battle Log Analyzer server (`/auth`, `Services/LoginBroker.cs`), which keeps the OAuth secrets and a Unity service
+  account, and hands the game Unity tokens for the Custom ID `google-<id>` / `discord-<id>` (browser -> server ->
+  `http://127.0.0.1:<port>/anigame-login` with a one-time code, checked with a PKCE verifier). The last login is
+  remembered (`PlayerPrefs` `AniGame.Cloud*` + Unity's session token) until LOG OUT.
+- **One-time setup** (owner):
+  1. Unity Cloud dashboard, project AniGame: Authentication > Identity providers > add **Username & Password** and
+     **Custom ID**; open Cloud Save once.
+  2. Unity Cloud > Administration > Service accounts: new account with the project role **Player Authentication Token
+     Issuer**, make a key.
+  3. Google Cloud console: OAuth client (Web application), redirect URI
+     `https://anigame-battle-log-analyzer.onrender.com/auth/google/callback`. Discord developer portal: application,
+     OAuth2 redirect `https://anigame-battle-log-analyzer.onrender.com/auth/discord/callback`.
+  4. Render > the analyzer > Environment: `Auth__Google__ClientId/ClientSecret`, `Auth__Discord__ClientId/ClientSecret`,
+     `Unity__ServiceAccountKeyId/ServiceAccountSecret`, optionally `Unity__EnvironmentId` (production's id). Never
+     put these in the repo. `/auth/providers` shows which logins are on.
+
 ## Validation on load
 
 `PlayerProfile.Validate` repairs common problems: null lists, cards without a build (re-rolled), `nextUid`

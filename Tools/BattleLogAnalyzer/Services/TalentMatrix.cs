@@ -65,6 +65,34 @@ public class TalentMatrix
     /// <summary>A talent's average win rate against every other talent (null when not measured).</summary>
     public double? Average(string talent) { Refresh(); return average.TryGetValue(Key(talent), out var v) ? v : null; }
 
+    /// <summary>The whole matrix for the 1v1 Matrix tab: talents strongest first (by average win rate), their averages, and
+    /// cells[row][col] = the row talent's win % against the column talent (null on the diagonal or when not measured).</summary>
+    public (List<string> Names, List<double> Averages, double?[][] Cells) Table()
+    {
+        Refresh();
+        var order = rows.OrderByDescending(r => average.GetValueOrDefault(r, 0)).ThenBy(r => display.GetValueOrDefault(r, r)).ToList();
+        var cells = order.Select(a => order.Select(b => a != b && wins.TryGetValue((a, b), out var v) ? Math.Round(v, 1) : (double?)null).ToArray()).ToArray();
+        return (order.Select(r => display.GetValueOrDefault(r, r)).ToList(), order.Select(r => Math.Round(average.GetValueOrDefault(r, 0), 1)).ToList(), cells);
+    }
+
+    /// <summary>A talent's win % against every other measured talent (current names), strongest result first.</summary>
+    public List<(string Talent, double WinRate)> Row(string talent)
+    {
+        Refresh();
+        string x = Key(talent);
+        return rows.Where(y => y != x && wins.ContainsKey((x, y)))
+                   .Select(y => (Talent: display.GetValueOrDefault(y, y), WinRate: wins[(x, y)]))
+                   .OrderByDescending(t => t.WinRate).ThenBy(t => t.Talent).ToList();
+    }
+
+    /// <summary>The current talents in the matrix, strongest first, with their average win rate.</summary>
+    public List<(string Talent, double Average)> Ranked()
+    {
+        Refresh();
+        return rows.Select(r => (Talent: display.GetValueOrDefault(r, r), Average: average.GetValueOrDefault(r, 0)))
+                   .OrderByDescending(t => t.Average).ThenBy(t => t.Talent).ToList();
+    }
+
     /// <summary>One line about the matrix in use, for the page and the API.</summary>
     public string? Note()
     {
@@ -140,7 +168,7 @@ public class TalentMatrix
     }
 
     /// <summary>Splits one CSV line (quoted cells may hold commas).</summary>
-    static List<string> SplitCsv(string line)
+    internal static List<string> SplitCsv(string line)
     {
         var cells = new List<string>();
         var cur = new System.Text.StringBuilder();

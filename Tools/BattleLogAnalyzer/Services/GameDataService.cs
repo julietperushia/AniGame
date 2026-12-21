@@ -18,7 +18,7 @@ public class GameDataService
     DateTime checkedAt = DateTime.MinValue;
     List<CurrentTalent> talents = new();
     Dictionary<string, string> balance = new();
-    string? gameVersion;
+    string? gameVersion, cloudProjectId;
 
     /// <summary>Old names of renamed talents (15 Dec 2026), like the game's CardDatabase.FindTalent.</summary>
     static readonly Dictionary<string, string> Renamed = new()
@@ -40,6 +40,8 @@ public class GameDataService
     public IReadOnlyList<CurrentTalent> Talents { get { Refresh(); return talents; } }
     public IReadOnlyDictionary<string, string> Balance { get { Refresh(); return balance; } }
     public string? GameVersion { get { Refresh(); return gameVersion; } }
+    /// <summary>The Unity Cloud project the game is linked to (ProjectSettings.asset cloudProjectId): the login broker's default.</summary>
+    public string? CloudProjectId { get { Refresh(); return cloudProjectId; } }
 
     public static string Normalize(string? s) =>
         string.IsNullOrEmpty(s) ? "" : Regex.Replace(s.ToLowerInvariant(), @"[\s_\-'&]", "");
@@ -152,8 +154,11 @@ public class GameDataService
         var ps = Path.Combine(ProjectPath, "ProjectSettings", "ProjectSettings.asset");
         if (File.Exists(ps))
         {
-            var m = Regex.Match(File.ReadAllText(ps), @"bundleVersion: (.+)");
+            string text = File.ReadAllText(ps);
+            var m = Regex.Match(text, @"bundleVersion: (.+)");
             if (m.Success) gameVersion = m.Groups[1].Value.Trim();
+            var c = Regex.Match(text, @"cloudProjectId: ([0-9a-fA-F-]{36})");
+            if (c.Success) cloudProjectId = c.Groups[1].Value;
         }
     }
 

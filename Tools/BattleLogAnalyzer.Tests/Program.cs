@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using BattleLogAnalyzer.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
@@ -94,6 +95,97 @@ if (matrix.Found)
 }
 else Console.WriteLine("  (no data/talent_matrix.csv: skipped)");
 
+// ---- floor test (data/floor_sim_*.csv, written by the bridge's floorsim when it starts at LOC 1)
+Console.WriteLine("Floor test");
+var floors = new FloorData(data, env);
+var insights = new TalentInsights(data, matrix, floors, analyzer);
+Check("floor helper verdicts: 100% = any card, 80%+ = any talent, else pick, none = nothing clears",
+      TalentInsights.Verdict(100, 90) == "any-card" && TalentInsights.Verdict(80, 72) == "any-talent" && TalentInsights.Verdict(79.9, 70) == "pick" && TalentInsights.Verdict(0, 0) == "none");
+if (floors.Found)
+{
+    Check("floor test covers the campaign from LOC 1 (2000+ floors)", floors.Floors.Count >= 2000 && floors.Locs.First() == 1, floors.Floors.Count.ToString());
+    Check("floor test has 80+ talents", floors.Tested.Count >= 80, floors.Tested.Count.ToString());
+    Check("floor test names are current talent names (old names mapped)", floors.Tested.All(t => data.FindByName(t)?.Name == t),
+          string.Join(", ", floors.Tested.Where(t => data.FindByName(t)?.Name != t)));
+    var first = insights.Advice(1, 1);
+    Check("LOC 1 F1: every talent clears it, so any card", first?.Verdict == "any-card" && first.PassPercent == 100, first?.Verdict);
+    var hard = floors.Floors.FirstOrDefault(f => floors.PassPercent(f) < 80 && floors.Passing(f).Count > 0);
+    if (hard != null)
+    {
+        var adv = insights.Advice(hard.Loc, hard.Floor)!;
+        Check($"{hard.Name}: lists the talents that clear it", adv.Verdict == "pick" && adv.Picks.Count == Math.Min(12, adv.Passing) && adv.Picks.All(p => !hard.Lost.ContainsKey(p.Talent)));
+        Check($"{hard.Name}: counters to the enemy's talents come first", adv.Picks.SkipWhile(p => p.Counter).All(p => !p.Counter));
+        Check($"{hard.Name}: the closest misses are sorted by win %", adv.Close.Zip(adv.Close.Skip(1)).All(z => z.First.Win >= z.Second.Win));
+    }
+    var mostly = floors.Floors.FirstOrDefault(f => floors.PassPercent(f) is >= 80 and < 100);
+    if (mostly != null) Check($"{mostly.Name}: 80%+ clear it, so any talent with strong stats", insights.Advice(mostly.Loc, mostly.Floor)?.Verdict == "any-talent");
+    var ov = insights.Overview();
+    Check("overview counts every floor once", ov.Locs.Sum(l => l.Floors) == floors.Floors.Count && ov.Locs.All(l => l.AnyCard + l.AnyTalent + l.Pick + l.None == l.Floors));
+    Check("an unknown floor is null", insights.Advice(999, 1) == null && insights.Loc(999) == null);
+}
+else Console.WriteLine("  (no data/floor_sim_*.csv: skipped)");
+
+// ---- ranking, talent wiki, matrix table
+Console.WriteLine("Ranking and wiki");
+var rank = insights.Ranking();
+Check("ranking lists every talent once", rank.Rows.Count == data.Talents.Count && rank.Rows.Select(r => r.Talent).Distinct().Count() == rank.Rows.Count);
+Check("ranking is sorted by score", rank.Rows.Zip(rank.Rows.Skip(1)).All(z => z.First.Score >= z.Second.Score));
+if (matrix.Found) Check("tiers S to D are used", new[] { "S", "A", "B", "C", "D" }.All(t => rank.Rows.Any(r => r.Tier == t)));
+var regen = insights.Wiki("Regeneration");
+Check("wiki: Regeneration has its numbers and is countered by Rot", regen != null && regen.Talent.Fields.Count > 0 && regen.CounteredBy.Any(o => o.Talent == "Rot"));
+Check("wiki: an old name opens the new page (Thief -> Knight)", insights.Wiki("Thief")?.Talent.Name == "Knight");
+Check("wiki: Rot is good against Regeneration", insights.Wiki("Rot")?.GoodAgainst.Any(g => g.Target == "Regeneration") == true);
+Check("wiki: an unknown talent is null", insights.Wiki("No Such Talent") == null);
+if (matrix.Found)
+{
+    var table = insights.MatrixTable();
+    Check("matrix table is square", table.Cells.Length == table.Talents.Count && table.Cells.All(r => r.Length == table.Talents.Count));
+    Check("matrix table: strongest first", table.Averages.Zip(table.Averages.Skip(1)).All(z => z.First >= z.Second));
+    Check("wiki: best and worst 1v1 matchups", regen?.Matrix?.Best.Count > 0 && regen.Matrix.Worst.Count > 0 && regen.Matrix.Best[0].WinRate >= regen.Matrix.Worst[0].WinRate);
+}
+
+// ---- login broker (the game's CLOUD SAVE: LOG IN WITH GOOGLE / DISCORD)
+Console.WriteLine("Login broker");
+var fake = new FakeHttp();
+var authConfig = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+{
+    ["Auth:Discord:ClientId"] = "123", ["Auth:Discord:ClientSecret"] = "s3cret",
+    ["Unity:ServiceAccountKeyId"] = "key", ["Unity:ServiceAccountSecret"] = "secret", ["Unity:ProjectId"] = "11111111-2222-3333-4444-555555555555",
+}).Build();
+var broker = new LoginBroker(authConfig, data, new HttpClient(fake));
+const string site = "https://example.test", clientState = "clientstate1234567890";
+string verifier = "verifier-" + new string('x', 40);
+Check("Discord is ready, Google isn't (no client id set)", broker.Ready("discord") && !broker.Ready("google"));
+async Task<string?> Login(string v)
+{
+    string authorize = broker.Start("discord", 50123, clientState, LoginBroker.Challenge(v), site);
+    string serverState = Regex.Match(authorize, "state=([^&]+)").Groups[1].Value;
+    return await broker.CallbackAsync("discord", "code-from-discord", serverState, null, site);
+}
+string first0 = broker.Start("discord", 50123, clientState, LoginBroker.Challenge(verifier), site);
+Check("start sends the player to Discord with this server's callback", first0.StartsWith("https://discord.com/oauth2/authorize?client_id=123") && first0.Contains(Uri.EscapeDataString(site + "/auth/discord/callback")));
+string? back = await Login(verifier);
+Check("callback sends the browser to the game's 127.0.0.1 page with a one-time code", back?.StartsWith($"http://127.0.0.1:50123/anigame-login?state={clientState}&code=") == true, back);
+Check("no secret ends up in the browser", back != null && !back.Contains("s3cret") && !back.Contains("secret"));
+Check("an unknown login link is refused", await broker.CallbackAsync("discord", "c", "unknown-state", null, site) == null);
+string code1 = Uri.UnescapeDataString(Regex.Match(back ?? "", "code=([^&]+)").Groups[1].Value);
+bool refused = false;
+try { await broker.RedeemAsync(code1, "another-verifier-" + new string('y', 40)); } catch (LoginException) { refused = true; }
+Check("a code with the wrong verifier is refused (another window)", refused);
+refused = false;
+try { await broker.RedeemAsync(code1, verifier); } catch (LoginException ex) { refused = ex.Status == 410; }
+Check("a refused code can't be used again", refused);
+string code2 = Uri.UnescapeDataString(Regex.Match(await Login(verifier) ?? "", "code=([^&]+)").Groups[1].Value);
+var tokens = await broker.RedeemAsync(code2, verifier);
+Check("redeem gives Unity tokens for the Custom ID discord-<id>", tokens.AccessToken == "id.tok" && tokens.SessionToken == "sess" && tokens.DisplayName == "Lam"
+      && fake.LastCustomIdBody.Contains("\"externalId\":\"discord-42\""), fake.LastCustomIdBody);
+refused = false;
+try { await broker.RedeemAsync(code2, verifier); } catch (LoginException ex) { refused = ex.Status == 410; }
+Check("a code works only once", refused);
+string cancelState = Regex.Match(broker.Start("discord", 50123, clientState, LoginBroker.Challenge(verifier), site), "state=([^&]+)").Groups[1].Value;
+Check("cancelling at Discord goes back to the game with a message", (await broker.CallbackAsync("discord", null, cancelState, "access_denied", site))?.Contains("&error=") == true);
+Check("state and challenge checks", LoginBroker.Safe("abcDEF123-_", 5, 20) && !LoginBroker.Safe("bad value", 1, 20) && !LoginBroker.Safe("abc", 5, 20));
+
 // ---- inbox (ANALYZE IN BROWSER)
 Console.WriteLine("Inbox");
 var inbox = new LogInbox();
@@ -120,4 +212,21 @@ class Env : IWebHostEnvironment
     public IFileProvider ContentRootFileProvider { get; set; }
     public string ContentRootPath { get; set; }
     public string EnvironmentName { get; set; } = "Test";
+}
+
+/// <summary>Stands in for Discord and Unity's servers in the login broker checks.</summary>
+class FakeHttp : HttpMessageHandler
+{
+    public string LastCustomIdBody = "";
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+    {
+        string url = req.RequestUri!.ToString();
+        string body = req.Content != null ? await req.Content.ReadAsStringAsync(ct) : "";
+        if (url.Contains("/authentication/server/custom-id")) LastCustomIdBody = body;
+        string json = url.StartsWith("https://discord.com/api/oauth2/token") ? "{\"access_token\":\"at\"}"
+            : url.StartsWith("https://discord.com/api/users/@me") ? "{\"id\":\"42\",\"global_name\":\"Lam\"}"
+            : url.StartsWith("https://services.api.unity.com/auth/v2/token-exchange") ? "{\"accessToken\":\"stateless\"}"
+            : url.Contains("/authentication/server/custom-id") ? "{\"idToken\":\"id.tok\",\"sessionToken\":\"sess\",\"userId\":\"p1\"}" : "{}";
+        return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(json) };
+    }
 }

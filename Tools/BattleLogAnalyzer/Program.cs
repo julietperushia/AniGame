@@ -24,6 +24,11 @@ builder.Services.AddSingleton<GameDataService>();
 builder.Services.AddSingleton<BattleAnalyzer>();
 builder.Services.AddSingleton<LogInbox>();      // logs sent by the game (ANALYZE IN BROWSER), 1 hour in memory
 builder.Services.AddSingleton<TalentMatrix>();  // measured 1v1 win rates (data/talent_matrix.csv), when present
+builder.Services.AddSingleton<FloorData>();     // campaign floor test (data/floor_sim_*.csv), when present
+builder.Services.AddSingleton<TalentInsights>(); // 1v1 Matrix, Ranking, Talent wiki and Floor helper tabs
+// The game's CLOUD SAVE login with Google / Discord: secrets come from environment variables (Auth__*, Unity__*)
+builder.Services.AddSingleton(sp => new LoginBroker(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<GameDataService>(),
+    new HttpClient { Timeout = TimeSpan.FromSeconds(20) }));
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull);
 
@@ -37,6 +42,9 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("analyze", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 
 // Behind Render's proxy: use the visitor's real IP and https scheme from the X-Forwarded-* headers.

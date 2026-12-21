@@ -14,8 +14,8 @@ const kindColor = k => KIND_COLORS[k] || "#a0a7b5";
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "tab-" + b.dataset.tab));
-  if (b.dataset.tab === "talents") loadTalents();
   if (b.dataset.tab === "history") renderHistory();
+  window.dispatchEvent(new CustomEvent("tabshown", { detail: b.dataset.tab }));
 }));
 function showTab(name) { document.querySelector(`.tab[data-tab="${name}"]`)?.click(); }
 
@@ -282,34 +282,6 @@ $("#compareBtn").addEventListener("click", async () => {
       ${changeRows(c.talents || [])}${c.rules?.length ? `<h3>Rules (GameBalance)</h3>${fieldList(c.rules)}` : ""}</div>`;
   } catch (e) { err.textContent = "Couldn't compare: " + e.message; err.hidden = false; }
 });
-
-// ------------------------------------------------------------------ talents now
-let talentTimer = null, talentsLoaded = false, counterTable = null, situationTable = null;
-function loadTalents() {
-  if (talentsLoaded) return; talentsLoaded = true; queryTalents();
-}
-$("#search").addEventListener("input", () => { clearTimeout(talentTimer); talentTimer = setTimeout(queryTalents, 200); });
-$("#kind").addEventListener("change", queryTalents);
-async function queryTalents() {
-  const q = new URLSearchParams();
-  if ($("#search").value.trim()) q.set("search", $("#search").value.trim());
-  if ($("#kind").value) q.set("active", $("#kind").value);
-  const list = await fetch("/api/talents?" + q).then(r => r.json()).catch(() => []);
-  counterTable = counterTable || await fetch("/api/counters").then(r => r.json()).catch(() => ({}));
-  situationTable = situationTable || await fetch("/api/counters/situations").then(r => r.json()).catch(() => ({}));
-  const ctr = t => (counterTable[t.name] || []).map(o => ctrChip(o, t.name)).join("");
-  // what this talent is good against: enemy talents it answers, then battle situations
-  const good = t => [...Object.entries(counterTable), ...Object.entries(situationTable)]
-    .map(([k, opts]) => [k, opts.find(o => o.talent === t.name)]).filter(([, o]) => o)
-    .map(([k, o]) => `<span class="ctr ${situationTable[k] ? "situation" : ""}" data-tip="${esc(o.why)}">${esc(k)}</span>`).join("");
-  $("#talentList").innerHTML = list.length ? list.map(t => `<div class="card"><b>${esc(t.name)}</b> <span class="muted small">${t.active ? "active" : "passive"} · ${esc(t.className)}${t.group ? " · " + esc(t.group) : ""}</span>
-    ${t.series ? `<div class="small" style="color:var(--accent);font-weight:700">${esc(t.series)}</div>` : ""}
-    <div class="small">${esc(t.description || "")}</div>
-    <div class="fields">${Object.entries(t.fields || {}).map(([k, v]) => `<span class="f">${esc(k)}: ${esc(v)}</span>`).join("")}</div>
-    ${good(t) ? `<div class="cp-o" style="margin-top:6px"><span class="small muted">Good against:</span> ${good(t)}</div>` : ""}
-    ${ctr(t) ? `<div class="cp-o" style="margin-top:6px"><span class="small muted">Countered by:</span> ${ctr(t)}</div>` : ""}</div>`).join("")
-    : `<div class="muted">No talents found${$("#search").value ? " for that search" : " (is the project path right?)"}.</div>`;
-}
 
 // ------------------------------------------------------------------ damage & healing by source (log v2: exact per talent)
 function sourcesCard(a) {

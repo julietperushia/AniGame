@@ -50,7 +50,7 @@ flowchart TD
 |---|---|---|---|
 | **Town** | `Town` | The hub: walkable pixel-art town inside an endless seeded world ([town-and-open-world.md](../design/town-and-open-world.md)) | Walk (WASD / arrows / click), E or click to use; traveller dialogs; minimap; MENU; TUTORIAL |
 | **The Spire** | `Tower` | The 100 LOCs as tower floors, hero on your LOC | Click a floor, GO TO LOC n |
-| **Button screen** | `MainMenu` | Every module as a button, your builds, currencies; save warnings once | Modules (open directly; PLAY teleports to the Tower), CHARACTER, SETTINGS (volume, graphics, full screen, EXPORT / IMPORT SAVE), RESET SAVE (asks twice), QUIT, TEST MODE (editor / dev builds) |
+| **Button screen** | `MainMenu` | Every module as a button, your builds, currencies; save warnings once | Modules (open directly; PLAY teleports to the Tower), CHARACTER, SETTINGS (volume, graphics, full screen, EXPORT / IMPORT SAVE, CLOUD SAVE / LOG IN: optional account, save to / load from the cloud by hand), RESET SAVE (asks twice), QUIT, TEST MODE (editor / dev builds) |
 | **Character** | `Character` | Create (first launch) or edit your character: name (≤20) and picture (PC file / path / URL, or a built-in portrait) | Save; cards preview the change live |
 | **Location Map** | `LocationMap` | Floors of the chosen LOC, the floor's enemy and rewards | Choose a build slot, FIGHT (5 stamina) |
 | **Collection** | `Collection` | Showcase of the selected card, upgrade panel, filterable grid (pages of 60), the 3 build slots | Reroll stats / element / talent (preview), KEEP / DISCARD, PUT IN S1–S3, fuse, auto merge, CLONE, God Orb, dismantle (SELL for clones), lock, materials / exchange; click the name to edit the card |
