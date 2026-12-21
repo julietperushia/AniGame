@@ -50,10 +50,42 @@ public static class FloorCheck
         {
             string folder = FloorSim.Export(r);
             AniGameDevBridge.Append(r.SummaryText(12) + "  CSVs: " + folder);
+            string copied = CopyToAnalyzer(r);
+            if (copied != null) AniGameDevBridge.Append(copied);
             floorJob = null;
             UnityEditor.EditorApplication.update -= StepFloorSim;
         }
         else if (!more) { floorJob = null; UnityEditor.EditorApplication.update -= StepFloorSim; }
+    }
+
+    /// <summary>Battle Log Analyzer (floor helper, talent wiki, ranking): its committed copy of a floor sim that starts at
+    /// LOC 1, in Tools/BattleLogAnalyzer/data: the floors, every floor each talent loses (under 50% wins) and a meta file.</summary>
+    static string CopyToAnalyzer(FloorSimResult r)
+    {
+        if (r == null || r.floors.Count == 0 || r.talents.Count == 0 || r.settings.fromLoc > 1) return null;
+        string data = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Tools", "BattleLogAnalyzer", "data"));
+        if (!System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(data))) return null;
+        System.IO.Directory.CreateDirectory(data);
+        var utf8 = new UTF8Encoding(false);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string Q(string s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
+        string J(string s) => "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+        System.IO.File.WriteAllText(System.IO.Path.Combine(data, "floor_sim_floors.csv"), r.FloorsCsv(), utf8);
+        var lost = new StringBuilder("Talent,LOC,Floor,Win %\n");
+        foreach (var t in r.talents)
+            for (int f = 0; f < r.floors.Count; f++)
+                if (r.FloorRate(t, f) < 0.5f)
+                    lost.Append(Q(t.talent.DisplayName)).Append(',').Append(r.floors[f].loc).Append(',').Append(r.floors[f].floor).Append(',')
+                        .Append((r.FloorRate(t, f) * 100f).ToString("0.#", inv)).Append('\n');
+        System.IO.File.WriteAllText(System.IO.Path.Combine(data, "floor_sim_lost.csv"), lost.ToString(), utf8);
+        var s = r.settings;
+        string meta = "{" +
+            $"\"card\": {J(s.CardText)}, \"cardHp\": {r.cardHp}, \"cardStat\": {r.cardStat}, \"battlesPerFloor\": {s.battlesPerFloor}, " +
+            $"\"fromLoc\": {s.fromLoc}, \"toLoc\": {s.toLoc}, \"floors\": {r.floors.Count}, \"battles\": {r.battles}, " +
+            $"\"generated\": \"{System.DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}\", \"game\": {J(Application.version)}, " +
+            "\"talents\": [" + string.Join(", ", r.talents.Select(t => J(t.talent.DisplayName))) + "]}";
+        System.IO.File.WriteAllText(System.IO.Path.Combine(data, "floor_sim_meta.json"), meta, utf8);
+        return "Battle Log Analyzer: floor sim copied to Tools/BattleLogAnalyzer/data (commit it to update the online copy)";
     }
 
     public static string Run(string arg)

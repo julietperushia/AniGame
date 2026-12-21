@@ -368,6 +368,11 @@ public class MainMenuScreen : MonoBehaviour
         });
         importPathButton.onClick.AddListener(() => AskImport(importPathInput.text));
         openFolderButton.onClick.AddListener(SaveTransfer.OpenSaveFolder);
+
+        // CLOUD SAVE (Dec 2026): optional login to copy the save online by hand. Built at runtime: no scene rebuild needed.
+        var cloudButton = UIFactory.CreateButton(saveCloseButton.transform.parent, "CloudSave", "CLOUD SAVE / LOG IN", new Color(0.36f, 0.3f, 0.78f), 22);
+        UIFactory.Place((RectTransform)cloudButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 34f), new Vector2(400f, 70f));
+        cloudButton.onClick.AddListener(() => CloudSavePanel.Open(savePanel.transform.parent, RefreshSaveInfo));
     }
 
     /// <summary>Settings > EXPORT / IMPORT SAVE.</summary>
@@ -386,7 +391,8 @@ public class MainMenuScreen : MonoBehaviour
         saveInfoText.text =
             $"<b>{PlayerProfile.CharacterName}</b>  |  {d.cards.Count} cards  |  LOC {PlayerProfile.HighestUnlockedLocation}  |  {d.buffs.Count} buffs  |  {d.battlesWon} wins\n" +
             "<color=#9AA4B5>Export writes ONE file with everything: cards and builds, slots, buffs, gold, diamonds, orbs, stamina, LOC progress, stats, settings, " +
-            "your character's name and picture. Copy it to the other PC and import it there to continue exactly where you stopped.</color>\n" +
+            "your character's name and picture. Copy it to the other PC and import it there to continue exactly where you stopped. " +
+            "Or log in with CLOUD SAVE to keep a copy online (optional: without logging in, your save stays on this PC).</color>\n" +
             $"<size=17><color=#6F7890>Save folder: {Application.persistentDataPath}</color></size>";
     }
 

@@ -52,15 +52,16 @@ public static class SaveTransfer
         }
     }
 
-    /// <summary>Writes the save to <paramref name="path"/> (or the Exports folder when null). Returns an error or null.</summary>
-    public static string Export(string path, out string writtenPath)
+    /// <summary>The whole save as signed .anisave text: what EXPORT writes to a file and CLOUD SAVE uploads. Returns an error or null.</summary>
+    public static string BuildExportText(out string text, out SaveExport export)
     {
-        writtenPath = null;
+        text = null;
+        export = null;
         try
         {
             PlayerProfile.Save();
             var d = PlayerProfile.Data;
-            var export = new SaveExport
+            export = new SaveExport
             {
                 saveVersion = PlayerProfile.SaveVersion,
                 gameVersion = Application.version,
@@ -77,15 +78,32 @@ public static class SaveTransfer
             foreach (var b in PlayerProfile.AllBuilds())
                 if (PictureStore.PlayerFileExists(b.picture) && ids.Add(PictureStore.IdOf(b.picture)))
                     export.cardPictures.Add(new SavedPicture { id = PictureStore.IdOf(b.picture), png = Convert.ToBase64String(File.ReadAllBytes(PictureStore.PlayerPath(PictureStore.IdOf(b.picture)))) });
+            export.hash = "";
+            export.hash = PlayerProfile.Hash(JsonUtility.ToJson(export, true));
+            text = JsonUtility.ToJson(export, true);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return ex.Message;
+        }
+    }
+
+    /// <summary>Writes the save to <paramref name="path"/> (or the Exports folder when null). Returns an error or null.</summary>
+    public static string Export(string path, out string writtenPath)
+    {
+        writtenPath = null;
+        string err = BuildExportText(out string text, out _);
+        if (err != null) return "Export failed: " + err;
+        try
+        {
             if (string.IsNullOrEmpty(path))
             {
                 Directory.CreateDirectory(ExportFolder);
                 path = Path.Combine(ExportFolder, DefaultFileName);
             }
             if (!path.EndsWith("." + Extension, StringComparison.OrdinalIgnoreCase)) path += "." + Extension;
-            export.hash = "";
-            export.hash = PlayerProfile.Hash(JsonUtility.ToJson(export, true));
-            File.WriteAllText(path, JsonUtility.ToJson(export, true));
+            File.WriteAllText(path, text);
             writtenPath = path;
             return null;
         }
@@ -102,8 +120,17 @@ public static class SaveTransfer
         path = (path ?? "").Trim().Trim('"');
         if (path.Length == 0) return "No file chosen";
         if (!File.Exists(path)) return "File not found: " + path;
-        string text = null;
-        try { text = File.ReadAllText(path); export = JsonUtility.FromJson<SaveExport>(text); }
+        string text;
+        try { text = File.ReadAllText(path); }
+        catch (Exception ex) { return "Not an AniGame save file (" + ex.Message + ")"; }
+        return PeekText(text, out export);
+    }
+
+    /// <summary>Checks save text (a file's content or the cloud copy) without applying it. Returns an error or null.</summary>
+    public static string PeekText(string text, out SaveExport export)
+    {
+        export = null;
+        try { export = JsonUtility.FromJson<SaveExport>(text); }
         catch (Exception ex) { return "Not an AniGame save file (" + ex.Message + ")"; }
         if (export == null || export.format != Format || export.save == null) return "Not an AniGame save file";
         if (export.formatVersion > FormatVersion) return "This save comes from a newer version of the game. Update the game first";
@@ -133,6 +160,21 @@ public static class SaveTransfer
         warning = null;
         string err = Peek(path, out var export);
         if (err != null) return err;
+        return Apply(export, out warning);
+    }
+
+    /// <summary>Like <see cref="Import"/>, from save text (the cloud copy).</summary>
+    public static string ImportText(string text, out string warning)
+    {
+        warning = null;
+        string err = PeekText(text, out var export);
+        if (err != null) return err;
+        return Apply(export, out warning);
+    }
+
+    static string Apply(SaveExport export, out string warning)
+    {
+        warning = null;
         try
         {
             PlayerProfile.BackupCurrentSave("before_import");
