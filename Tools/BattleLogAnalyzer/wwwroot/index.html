@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battle Log Analyzer</title>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=20261221b">
 </head>
 <body>
 <header class="top">
@@ -103,13 +103,17 @@
   <!-- ============================================================ RANKING -->
   <section id="tab-ranking" class="panel">
     <div class="pair" style="margin-top:0">
-      <input id="rkSearch" class="search" type="search" placeholder="Filter talents…" aria-label="Filter talents">
+      <input id="rkSearch" class="search" type="search" placeholder="Find a talent…" aria-label="Find a talent">
       <select id="rkKind" class="search narrow" aria-label="Type"><option value="">All types</option><option value="A">Active</option><option value="P">Passive</option></select>
-      <select id="rkSort" class="search narrow" aria-label="Sort"><option value="score">Overall</option><option value="matrix">1v1 matrix</option><option value="floor">Floor test</option><option value="name">Name</option></select>
     </div>
-    <p id="rkRule" class="muted small"></p>
-    <div class="card scroll-x" style="margin-top:8px"><table class="rk"><thead><tr><th>#</th><th>Tier</th><th>Talent</th><th class="hide-sm">Series</th><th>1v1 win</th><th>Floors cleared</th><th class="hide-sm">Cleared in a row</th><th class="hide-sm">Score</th></tr></thead><tbody id="rkBody"></tbody></table></div>
-    <p id="rkNotes" class="muted small"></p>
+    <p class="muted small" id="rkRule">Tiers by win chance: <b>S</b> 80%+ · <b>A</b> 60–80% · <b>B</b> 40–60% · <b>C</b> 20–40% · <b>D</b> under 20%. Hover a talent for its description and numbers; click it to open its wiki page.</p>
+    <div class="card"><h2>1v1 tier list</h2><p id="tl1Note" class="muted small"></p><div id="tl1"></div></div>
+    <div class="card"><h2>3v3 tier list</h2><p id="tl3Note" class="muted small"></p><div id="tl3"></div></div>
+    <details class="card"><summary><b>All talents</b> <span class="muted small">(table: sort by 1v1, 3v3 or campaign floors)</span></summary>
+      <div class="pair"><select id="rkSort" class="search narrow" aria-label="Sort"><option value="1v1">Sort by 1v1</option><option value="3v3">Sort by 3v3</option><option value="floor">Sort by floors cleared</option><option value="name">Sort by name</option></select></div>
+      <div class="scroll-x"><table class="rk"><thead><tr><th>Talent</th><th>1v1 win</th><th>3v3 win</th><th class="hide-sm">Floors cleared</th><th class="hide-sm">Cleared in a row</th></tr></thead><tbody id="rkBody"></tbody></table></div>
+      <p id="rkNotes" class="muted small"></p>
+    </details>
   </section>
 
   <!-- ============================================================ 1v1 MATRIX -->
@@ -120,16 +124,20 @@
       <label class="pick" style="flex:1">Against (optional)<input id="mxB" class="search" list="mxTalents" placeholder="e.g. Regeneration" autocomplete="off"></label>
       <datalist id="mxTalents"></datalist>
     </div>
-    <div id="mxPair"></div>
     <div class="card"><h2>Every talent against every talent</h2>
-      <div class="small muted" style="margin-bottom:8px">Rows: the talent; columns: its opponent, strongest first. Green = the row talent usually wins, red = it usually loses. Hover a square for the numbers, click it to open that pair.</div>
-      <div class="mx-wrap"><canvas id="mxCanvas" aria-label="Talent matrix heatmap"></canvas></div>
+      <div class="pair" style="margin:4px 0 8px">
+        <span class="small muted" style="flex:1">Each row is a talent, each column its opponent. The square shows the <b>row talent's</b> win % against the column talent: green = it usually wins, red = it usually loses. Hover a square for both sides, click it to open that pair.</span>
+        <select id="mxOrder" class="search narrow" aria-label="Order"><option value="strength">Strongest first</option><option value="name">A–Z</option></select>
+      </div>
+      <div class="mx-legend small"><span>0%</span><i class="mx-scale"></i><span>50%</span><i class="mx-scale up"></i><span>100%</span></div>
+      <div class="mx-grid" id="mxGrid"><p class="muted">Loading…</p></div>
     </div>
+    <div id="mxPair"></div>
   </section>
 </main>
 
 <div id="tip" class="tip" hidden></div>
-<script src="app.js"></script>
-<script src="insights.js"></script>
+<script src="app.js?v=20261221b"></script>
+<script src="insights.js?v=20261221b"></script>
 </body>
 </html>

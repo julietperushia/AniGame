@@ -17,48 +17,96 @@ public class MatrixTable
     public double?[][] Cells { get; set; } = Array.Empty<double?[]>();
 }
 
-/// <summary>GET /api/ranking.</summary>
+/// <summary>GET /api/ranking: the 1v1 and 3v3 tier lists and every talent's numbers.</summary>
 public class RankingResult
 {
-    public string? MatrixNote { get; set; }
-    public string? FloorNote { get; set; }
+    /// <summary>The tiers by win chance: S 80%+, A 60-80%, B 40-60%, C 20-40%, D under 20%.</summary>
+    public List<TierBand> Tiers { get; set; } = new();
     public string TierRule { get; set; } = "";
+    public TierList OneVsOne { get; set; } = new();
+    public TierList ThreeVsThree { get; set; } = new();
+    /// <summary>Every current talent with its 1v1, 3v3 and floor-test numbers.</summary>
     public List<RankingRow> Rows { get; set; } = new();
+    public string? FloorNote { get; set; }
+}
+
+public class TierBand
+{
+    public string Tier { get; set; } = "";
+    public double Min { get; set; }
+    public double Max { get; set; }
+    public string Label { get; set; } = "";
+}
+
+/// <summary>One tier list (1v1 or 3v3): talents grouped by tier, strongest first.</summary>
+public class TierList
+{
+    public string Mode { get; set; } = "";
+    public bool Found { get; set; }
+    public string? Note { get; set; }
+    public List<TierGroup> Groups { get; set; } = new();
+    /// <summary>Current talents with no measurement in this simulation yet.</summary>
+    public List<string> NotMeasured { get; set; } = new();
+}
+
+public class TierGroup
+{
+    public string Tier { get; set; } = "";
+    public string Label { get; set; } = "";
+    public List<TierEntry> Talents { get; set; } = new();
+}
+
+public class TierEntry
+{
+    public string Talent { get; set; } = "";
+    public double WinRate { get; set; }
+    public int Rank { get; set; }
+    /// <summary>"Tier A in 1v1: wins 72.4% of its battles on average (A = 60-80%)."</summary>
+    public string Why { get; set; } = "";
 }
 
 public class RankingRow
 {
-    public int Rank { get; set; }
     public string Talent { get; set; } = "";
     public bool Active { get; set; }
     public string? Series { get; set; }
-    /// <summary>S, A, B, C, D (or "?" when the talent isn't measured yet).</summary>
-    public string Tier { get; set; } = "?";
-    /// <summary>Average 1v1 win % against every other talent (talent matrix).</summary>
-    public double? MatrixWin { get; set; }
-    public int? MatrixRank { get; set; }
+    public string? Group { get; set; }
+    /// <summary>Average 1v1 win % against every other talent (talent matrix), its tier and place.</summary>
+    public double? Win1v1 { get; set; }
+    public string Tier1v1 { get; set; } = "?";
+    public int? Rank1v1 { get; set; }
+    /// <summary>1v1: the talents it beats most and loses to most.</summary>
+    public List<WinRateItem> Best1v1 { get; set; } = new();
+    public List<WinRateItem> Worst1v1 { get; set; } = new();
+    /// <summary>3v3 win % (Talent Balancer's team simulation), its tier and place.</summary>
+    public double? Win3v3 { get; set; }
+    public string Tier3v3 { get; set; } = "?";
+    public int? Rank3v3 { get; set; }
     /// <summary>% of campaign floors cleared alone on the floor test card.</summary>
     public double? FloorClear { get; set; }
     public int? FloorRank { get; set; }
     public int? ClearedInARow { get; set; }
     public string? FirstLost { get; set; }
-    /// <summary>0-100: the average of its matrix and floor percentiles.</summary>
-    public double Score { get; set; }
 }
 
 /// <summary>GET /api/wiki/{talent}: everything known about one talent.</summary>
 public class TalentWikiPage
 {
     public CurrentTalent Talent { get; set; } = new();
-    public string Tier { get; set; } = "?";
-    public int? OverallRank { get; set; }
-    public int RankedTalents { get; set; }
+    /// <summary>1v1 and 3v3 tiers (S 80%+, A 60-80%, B 40-60%, C 20-40%, D under 20%; "?" = not measured).</summary>
+    public string Tier1v1 { get; set; } = "?";
+    public string Tier3v3 { get; set; } = "?";
+    public double? Win1v1 { get; set; }
+    public double? Win3v3 { get; set; }
+    public int? Rank3v3 { get; set; }
+    public int Measured3v3 { get; set; }
     public List<string> SeriesTalents { get; set; } = new();
     public WikiMatrix? Matrix { get; set; }
     public WikiFloors? Floors { get; set; }
     public List<CounterOption> CounteredBy { get; set; } = new();
     public List<GoodAgainstItem> GoodAgainst { get; set; } = new();
     public string? MatrixNote { get; set; }
+    public string? TeamNote { get; set; }
     public string? FloorNote { get; set; }
 }
 

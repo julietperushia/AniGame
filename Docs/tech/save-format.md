@@ -109,6 +109,15 @@ save first, like an import). Don't add automatic uploads or downloads.
   account, and hands the game Unity tokens for the Custom ID `google-<id>` / `discord-<id>` (browser -> server ->
   `http://127.0.0.1:<port>/anigame-login` with a one-time code, checked with a PKCE verifier). The last login is
   remembered (`PlayerPrefs` `AniGame.Cloud*` + Unity's session token) until LOG OUT.
+- **One account, several logins:** a login that isn't linked to anything yet makes a new account. While logged in,
+  LINK GOOGLE / LINK DISCORD add that login to the current account (the game sends its Unity access token with the
+  one-time code; the server passes it to Unity's Custom ID sign-in, which links instead of creating) and ADD USERNAME
+  adds a username + password (`AddUsernamePasswordAsync`). Any linked login then opens the same cloud save. A Google /
+  Discord account that already has its own AniGame account can't be linked (the panel says so).
+- **Sleeping server:** Render's free plan sleeps after 15 minutes without visitors and answers "Bad Gateway" while it
+  wakes up (up to about a minute). The game pings `/healthz` first (`BattleAnalyzerLink.WakeAsync`) before opening the
+  browser for Google / Discord or uploading a battle log, so players see "Waking up the server..." instead.
+  `GET /auth/check` tests the Unity side of the login server and says what to fix.
 - **One-time setup** (owner):
   1. Unity Cloud dashboard, project AniGame: Authentication > Identity providers > add **Username & Password** and
      **Custom ID**; open Cloud Save once.

@@ -28,7 +28,7 @@ fetch("/api/status").then(r => r.json()).then(s => {
 
 // ------------------------------------------------------------------ tooltip
 const tip = $("#tip");
-function showTip(e, text) { tip.textContent = text; tip.hidden = false; moveTip(e); }
+function showTip(e, text) { tip.classList.remove("rich"); tip.textContent = text; tip.hidden = false; moveTip(e); }
 function moveTip(e) {
   const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
   const y = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8);

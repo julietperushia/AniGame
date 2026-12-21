@@ -41,17 +41,19 @@ public class LoginBroker
     readonly IConfiguration config;
     readonly GameDataService data;
     readonly HttpClient http;
+    readonly ILogger? log;
     readonly ConcurrentDictionary<string, Pending> pending = new();
     readonly ConcurrentDictionary<string, Done> done = new();
     readonly SemaphoreSlim tokenGate = new(1, 1);
     string? stateless;
     DateTime statelessUntil = DateTime.MinValue;
 
-    public LoginBroker(IConfiguration config, GameDataService data, HttpClient http)
+    public LoginBroker(IConfiguration config, GameDataService data, HttpClient http, ILogger? log = null)
     {
         this.config = config;
         this.data = data;
         this.http = http;
+        this.log = log;
     }
 
     string? Setting(string key) => config[key] is { Length: > 0 } v ? v.Trim() : null;
@@ -73,6 +75,14 @@ public class LoginBroker
         var keys = new[] { "Unity:ServiceAccountKeyId", "Unity:ServiceAccountSecret", "Auth:Google:ClientId", "Auth:Google:ClientSecret", "Auth:Discord:ClientId", "Auth:Discord:ClientSecret" };
         var list = keys.Where(k => Setting(k) == null).Select(k => k.Replace(":", "__")).ToList();
         if (ProjectId == null) list.Add("Unity__ProjectId");
+        return list;
+    }
+
+    /// <summary>Settings that are optional but help (shown by /auth/providers).</summary>
+    public List<string> Recommended()
+    {
+        var list = new List<string>();
+        if (Setting("Unity:EnvironmentId") == null) list.Add("Unity__EnvironmentId");
         return list;
     }
 
@@ -133,14 +143,20 @@ public class LoginBroker
 
     public record Tokens(string AccessToken, string SessionToken, string Provider, string DisplayName, string? PlayerId);
 
-    /// <summary>Step 3: the game trades the one-time code (and its verifier) for Unity Authentication tokens.</summary>
-    public async Task<Tokens> RedeemAsync(string code, string verifier)
+    /// <summary>A Unity access token the game sends to link a login to its current account: a JWT, nothing else.</summary>
+    public static bool LooksLikeToken(string? s) =>
+        s != null && s.Length is > 20 and < 8192 && s.Count(c => c == '.') == 2 && s.All(c => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '-' or '_' or '.');
+
+    /// <summary>Step 3: the game trades the one-time code (and its verifier) for Unity Authentication tokens. With
+    /// <paramref name="linkToken"/> (the game's current Unity access token) the Google / Discord login is added to that
+    /// existing account instead, so later either login opens the same account and cloud save.</summary>
+    public async Task<Tokens> RedeemAsync(string code, string verifier, string? linkToken = null)
     {
         Sweep();
         if (!done.TryRemove(code, out var d)) throw new LoginException("This login expired. Try again.", 410);
         if (!CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(Challenge(verifier)), Encoding.ASCII.GetBytes(d.Challenge)))
             throw new LoginException("This login belongs to another game window. Try again.", 400);
-        var (access, session, player) = await UnityCustomIdAsync(d.ExternalId);
+        var (access, session, player) = await UnityCustomIdAsync(d.ExternalId, linkToken, DisplayName(d.Provider));
         return new Tokens(access, session, d.Provider, d.DisplayName, player);
     }
 
@@ -202,24 +218,76 @@ public class LoginBroker
 
     // ------------------------------------------------------------------ Unity Authentication (Custom ID)
 
-    async Task<string> StatelessTokenAsync()
+    /// <summary>A short, safe summary of an error reply from Unity (its status, title and detail: no tokens).</summary>
+    public record UnityError(int Status, string Title, string Detail)
+    {
+        public override string ToString() => $"{Status} {Title}{(Detail.Length > 0 ? ": " + Detail : "")}";
+    }
+
+    static async Task<UnityError> ReadErrorAsync(HttpResponseMessage res)
+    {
+        string title = res.ReasonPhrase ?? "", detail = "";
+        try
+        {
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+            var r = doc.RootElement;
+            if (r.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.String) title = t.GetString() ?? title;
+            if (r.TryGetProperty("detail", out var d) && d.ValueKind == JsonValueKind.String) detail = d.GetString() ?? "";
+            else if (r.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String) detail = m.GetString() ?? "";
+        }
+        catch (Exception) { }
+        if (detail.Length > 300) detail = detail[..300];
+        return new UnityError((int)res.StatusCode, title, detail);
+    }
+
+    /// <summary>Unity's answer when the login already belongs to another player.</summary>
+    public static bool LinkConflict(UnityError e)
+    {
+        string t = (e.Title + " " + e.Detail).ToLowerInvariant();
+        return e.Status == 409 || t.Contains("already linked") || t.Contains("entity_exists") || t.Contains("link_limit") || t.Contains("already exists");
+    }
+
+    /// <summary>What to change when Unity refuses (shown by /auth/check and in the server log).</summary>
+    public static string Hint(string step, UnityError e)
+    {
+        string text = (e.Title + " " + e.Detail).ToLowerInvariant();
+        if (step == "token-exchange")
+            return e.Status is 401 or 403
+                ? "Unity refused the service account key: check Unity__ServiceAccountKeyId (the Key ID, like xxxxxxxx-xxxx-...) and Unity__ServiceAccountSecret (its secret key)."
+                : "Unity couldn't make a token for the service account: check Unity__ProjectId / Unity__EnvironmentId.";
+        if (text.Contains("custom") || text.Contains("provider") || text.Contains("idp"))
+            return "Turn on the Custom ID identity provider: Unity Cloud > Player Authentication > Identity providers > Add > Custom ID.";
+        if (e.Status == 403)
+            return "Give the service account the project role \"Player Authentication Token Issuer\" for this project (Unity Cloud > Administration > Service accounts > your account > project roles).";
+        if (e.Status == 401)
+            return "Unity didn't accept the service account's token here: set Unity__EnvironmentId to the production environment's ID (Unity Cloud > Projects > AniGame > Environments) and check the role \"Player Authentication Token Issuer\".";
+        return "Unity said: " + e;
+    }
+
+    async Task<string> StatelessTokenAsync(bool fresh = false)
     {
         await tokenGate.WaitAsync();
         try
         {
-            if (stateless != null && DateTime.UtcNow < statelessUntil) return stateless;
+            if (!fresh && stateless != null && DateTime.UtcNow < statelessUntil) return stateless;
             string url = $"https://services.api.unity.com/auth/v2/token-exchange?projectId={Uri.EscapeDataString(ProjectId!)}" +
                          (Setting("Unity:EnvironmentId") is { } env ? "&environmentId=" + Uri.EscapeDataString(env) : "");
             using var req = new HttpRequestMessage(HttpMethod.Post, url);
             req.Headers.Authorization = new AuthenticationHeaderValue("Basic",
                 Convert.ToBase64String(Encoding.UTF8.GetBytes($"{Setting("Unity:ServiceAccountKeyId")}:{Setting("Unity:ServiceAccountSecret")}")));
             using var res = await http.SendAsync(req);
+            if (!res.IsSuccessStatusCode)
+            {
+                var e = await ReadErrorAsync(res);
+                log?.LogWarning("Unity token exchange refused: {Error}", e.ToString());
+                throw new UnityRefusedException("token-exchange", e);
+            }
             using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
-            if (!res.IsSuccessStatusCode || !doc.RootElement.TryGetProperty("accessToken", out var t))
-                throw new LoginException("The login server couldn't reach Unity (service account). Try again later.", 502);
+            if (!doc.RootElement.TryGetProperty("accessToken", out var t))
+                throw new UnityRefusedException("token-exchange", new UnityError((int)res.StatusCode, "No token", "the token exchange reply had no accessToken"));
             stateless = t.GetString();
             var until = DateTime.UtcNow.AddMinutes(30);
-            try { if (JwtPayload(stateless!).TryGetProperty("exp", out var exp) && exp.TryGetInt64(out long e)) until = DateTimeOffset.FromUnixTimeSeconds(e).UtcDateTime.AddMinutes(-5); }
+            try { if (JwtPayload(stateless!).TryGetProperty("exp", out var exp) && exp.TryGetInt64(out long e2)) until = DateTimeOffset.FromUnixTimeSeconds(e2).UtcDateTime.AddMinutes(-5); }
             catch (Exception) { }
             statelessUntil = until;
             return stateless!;
@@ -227,26 +295,79 @@ public class LoginBroker
         finally { tokenGate.Release(); }
     }
 
-    async Task<(string Access, string Session, string? Player)> UnityCustomIdAsync(string externalId)
+    /// <summary>Unity's server-side Custom ID sign-in (creates the player the first time unless <paramref name="signInOnly"/>).</summary>
+    async Task<(string Access, string Session, string? Player)> CustomIdAsync(string externalId, bool signInOnly, bool freshToken = false, string? linkToken = null)
     {
-        string token = await StatelessTokenAsync();
+        string token = await StatelessTokenAsync(freshToken);
         using var req = new HttpRequestMessage(HttpMethod.Post,
             $"https://player-auth.services.api.unity.com/v1/projects/{Uri.EscapeDataString(ProjectId!)}/authentication/server/custom-id")
         {
-            Content = new StringContent(JsonSerializer.Serialize(new { externalId, signInOnly = false }), Encoding.UTF8, "application/json"),
+            Content = new StringContent(linkToken == null
+                ? JsonSerializer.Serialize(new { externalId, signInOnly })
+                : JsonSerializer.Serialize(new { externalId, signInOnly, accessToken = linkToken }), Encoding.UTF8, "application/json"),
         };
         req.Headers.Add("UnityEnvironment", EnvironmentName);
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         using var res = await http.SendAsync(req);
+        if (!res.IsSuccessStatusCode)
+        {
+            if ((int)res.StatusCode is 401 or 403) { stateless = null; statelessUntil = DateTime.MinValue; }
+            var e = await ReadErrorAsync(res);
+            log?.LogWarning("Unity Custom ID sign-in refused: {Error}", e.ToString());
+            throw new UnityRefusedException("custom-id", e);
+        }
         using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         var root = doc.RootElement;
-        if (!res.IsSuccessStatusCode || !root.TryGetProperty("idToken", out var id) || !root.TryGetProperty("sessionToken", out var session))
-        {
-            if ((int)res.StatusCode == 401 || (int)res.StatusCode == 403) { stateless = null; statelessUntil = DateTime.MinValue; }
-            throw new LoginException("Unity didn't accept the login. Try again later.", 502);
-        }
+        if (!root.TryGetProperty("idToken", out var id) || !root.TryGetProperty("sessionToken", out var session))
+            throw new UnityRefusedException("custom-id", new UnityError((int)res.StatusCode, "No tokens", "the sign-in reply had no idToken / sessionToken"));
         string? player = root.TryGetProperty("userId", out var u) ? u.GetString()
                        : root.TryGetProperty("user", out var user) && user.TryGetProperty("id", out var uid) ? uid.GetString() : null;
         return (id.GetString()!, session.GetString()!, player);
     }
+
+    async Task<(string Access, string Session, string? Player)> UnityCustomIdAsync(string externalId, string? linkToken, string providerName)
+    {
+        try { return await CustomIdAsync(externalId, signInOnly: false, linkToken: linkToken); }
+        catch (UnityRefusedException ex) when (linkToken != null && ex.Step == "custom-id" && LinkConflict(ex.Error))
+        {
+            throw new LoginException($"This {providerName} account already has its own AniGame account, so it can't be linked to this one. " +
+                                     $"Log out and log in with {providerName} to use that account.", 409);
+        }
+        catch (UnityRefusedException ex)
+        {
+            throw new LoginException($"Unity didn't accept the login ({ex.Error.Status} {ex.Error.Title}). {Hint(ex.Step, ex.Error)}", 502);
+        }
+    }
+
+    /// <summary>GET /auth/check: tries the Unity side with a test id (sign in only, so no player is made) and says
+    /// what to fix. A "player not found" answer means everything works.</summary>
+    public async Task<object> CheckAsync()
+    {
+        if (!UnityReady) return new { ok = false, step = "settings", message = "Missing settings: " + string.Join(", ", Missing()) };
+        try
+        {
+            await CustomIdAsync("anigame-setup-check", signInOnly: true, freshToken: true);
+            return new { ok = true, step = "custom-id", message = "Unity accepts the login server: Google / Discord logins can work." };
+        }
+        catch (UnityRefusedException ex) when (ex.Step == "custom-id" && ex.Error.Status == 404)
+        {
+            return new { ok = true, step = "custom-id", message = "Unity accepts the login server (the test player doesn't exist, as expected): Google / Discord logins can work." };
+        }
+        catch (UnityRefusedException ex)
+        {
+            return new { ok = false, step = ex.Step, status = ex.Error.Status, unity = ex.Error.ToString(), fix = Hint(ex.Step, ex.Error) };
+        }
+        catch (Exception ex)
+        {
+            return new { ok = false, step = "network", message = "Couldn't reach Unity: " + ex.GetType().Name };
+        }
+    }
+}
+
+/// <summary>Unity refused a step of the login (token exchange or Custom ID sign-in).</summary>
+public class UnityRefusedException : Exception
+{
+    public string Step { get; }
+    public LoginBroker.UnityError Error { get; }
+    public UnityRefusedException(string step, LoginBroker.UnityError error) : base($"{step}: {error}") { Step = step; Error = error; }
 }

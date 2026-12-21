@@ -16,12 +16,20 @@ and from dated comments in the code. They are not a full record.
   the cloud copy is the same signed `.anisave` text as EXPORT (`SaveTransfer.BuildExportText / PeekText / ImportText`).
   Google / Discord go through the analyzer server's login broker (`/auth`, secrets in Render's environment, Unity
   Custom ID), so no secret is in the game. Needs one-time setup (see `Docs/tech/save-format.md#cloud-save`).
+  One account can have several logins (LINK GOOGLE / LINK DISCORD / ADD USERNAME while logged in). The game wakes the
+  sleeping free server before opening the browser or uploading a log, so players don't get "Bad Gateway".
 - **Battle Log Analyzer tabs**: **Floor helper** (which talent to use on a campaign floor: every talent clears it =
   any card, 80%+ = any talent but strong stats, otherwise the talents that clear it, counters first, plus element and
   stat tips), **Talent wiki** (replaces "Talents now": numbers, tier, best / worst 1v1 matchups, floor test, counters),
   **Ranking** (tiers S-D from the 1v1 matrix + floor test) and **1v1 Matrix** (heatmap, pairs). Endpoints
   `/api/floors[/{loc}[/{floor}]]`, `/api/wiki/{talent}`, `/api/ranking`, `/api/matrix/table`. Bridge `floorsim` from
   LOC 1 now copies its result to `Tools/BattleLogAnalyzer/data/floor_sim_*` (first copy: the 15 Dec run, 95 talents).
+- **Analyzer Ranking = two tier lists** (21 Dec 2026): 1v1 (talent matrix) and 3v3 (Talent Balancer's team simulation),
+  tiers by win chance: S 80%+, A 60-80%, B 40-60%, C 20-40%, D under 20%. Hovering a talent shows why it's in its tier,
+  its 1v1 / 3v3 / campaign numbers, best and worst matchups and its description. The 1v1 Matrix tab is now a grid
+  (every row and column a talent, coloured squares with the win %). The Tools window's matrix export and finished
+  balancer runs now copy their results to `Tools/BattleLogAnalyzer/data` (`talent_matrix*`, `balance_result*`).
+  The page's files are sent with `Cache-Control: no-cache` (an old cached app.js broke the new tabs).
 
 ### Added (Battle Log Analyzer, full battle logs: 17 Dec 2026)
 - **Saved battle logs carry all the data** (`Battle/BattleLogFile.cs`): the readable log, then a JSON DATA block

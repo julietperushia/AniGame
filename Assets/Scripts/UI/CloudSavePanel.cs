@@ -13,10 +13,13 @@ public class CloudSavePanel : MonoBehaviour
     static readonly Color Green = new Color(0.25f, 0.65f, 0.4f), Blue = new Color(0.22f, 0.5f, 0.85f);
     static readonly Color GoogleRed = new Color(0.82f, 0.29f, 0.24f), DiscordBlue = new Color(0.35f, 0.4f, 0.93f);
 
-    Text statusText, localText, cloudText, messageText;
-    InputField userInput, passInput;
+    Text statusText, localText, cloudText, messageText, hintText;
+    InputField userInput, passInput, addUserInput, addPassInput;
     GameObject loggedOutGroup, loggedInGroup;
     Button loginButton, createButton, googleButton, discordButton, uploadButton, downloadButton, logoutButton, backButton;
+    Button linkGoogleButton, linkDiscordButton, addPasswordButton;
+    CloudAccount.Links links;
+    bool addingPassword;
     Action onClosed;
     bool busy;
     string confirming;
@@ -93,13 +96,29 @@ public class CloudSavePanel : MonoBehaviour
         UIFactory.TopLeft((RectTransform)uploadButton.transform, 44, 316, 560, 90);
         downloadButton = UIFactory.CreateButton(li, "Download", "LOAD FROM CLOUD", Blue, 28);
         UIFactory.TopLeft((RectTransform)downloadButton.transform, 636, 316, 560, 90);
-        var hint = UIFactory.CreateText(li, "Hint",
+        var hint = hintText = UIFactory.CreateText(li, "Hint",
             "Nothing is uploaded by itself: press SAVE TO CLOUD whenever you want an online copy. LOAD FROM CLOUD replaces this PC's save " +
             "(a backup is kept first). EXPORT / IMPORT on the previous screen still work with files on this PC.", 18, UIFactory.TextDim, TextAnchor.UpperLeft);
         UIFactory.TopStrip(hint.rectTransform, 420, 60, 44, 44);
         UIFactory.BestFit(hint, 12);
         logoutButton = UIFactory.CreateButton(li, "LogOut", "LOG OUT", UIFactory.PanelLight, 22);
-        UIFactory.TopLeft((RectTransform)logoutButton.transform, 44, 496, 300, 64);
+        UIFactory.TopLeft((RectTransform)logoutButton.transform, 44, 496, 250, 64);
+        // more ways to log in to this same account (any of them opens the same cloud save)
+        linkGoogleButton = UIFactory.CreateButton(li, "LinkGoogle", "LINK GOOGLE", GoogleRed, 20);
+        UIFactory.TopLeft((RectTransform)linkGoogleButton.transform, 310, 496, 280, 64);
+        linkDiscordButton = UIFactory.CreateButton(li, "LinkDiscord", "LINK DISCORD", DiscordBlue, 20);
+        UIFactory.TopLeft((RectTransform)linkDiscordButton.transform, 606, 496, 280, 64);
+        addPasswordButton = UIFactory.CreateButton(li, "AddPassword", "ADD USERNAME", Blue, 20);
+        UIFactory.TopLeft((RectTransform)addPasswordButton.transform, 902, 496, 294, 64);
+        addUserInput = UIFactory.CreateInputField(li, "AddUsername", "New username (3-20: letters, numbers . - @ _)", 22);
+        UIFactory.TopLeft((RectTransform)addUserInput.transform, 44, 420, 560, 64);
+        addUserInput.characterLimit = 20;
+        addPassInput = UIFactory.CreateInputField(li, "AddPassword", "Password (8-30, upper + lower + number + symbol)", 22);
+        UIFactory.TopLeft((RectTransform)addPassInput.transform, 636, 420, 560, 64);
+        addPassInput.contentType = InputField.ContentType.Password;
+        addPassInput.characterLimit = 30;
+        addUserInput.gameObject.SetActive(false);
+        addPassInput.gameObject.SetActive(false);
 
         messageText = UIFactory.CreateText(p, "Message", "", 21, UIFactory.TextMain, TextAnchor.UpperLeft);
         UIFactory.TopStrip(messageText.rectTransform, 574, 76, 44, 44);
@@ -114,6 +133,9 @@ public class CloudSavePanel : MonoBehaviour
         uploadButton.onClick.AddListener(Upload);
         downloadButton.onClick.AddListener(Download);
         logoutButton.onClick.AddListener(LogOut);
+        linkGoogleButton.onClick.AddListener(() => BrowserLogin("google", true));
+        linkDiscordButton.onClick.AddListener(() => BrowserLogin("discord", true));
+        addPasswordButton.onClick.AddListener(AddPassword);
         backButton.onClick.AddListener(Close);
     }
 
@@ -143,7 +165,10 @@ public class CloudSavePanel : MonoBehaviour
         loggedInGroup.SetActive(signedIn);
         if (signedIn)
         {
-            statusText.text = $"Logged in with {CloudAccount.MethodName(CloudAccount.Method)} as <b>{CloudAccount.DisplayName}</b>.";
+            string ways = links?.Text() ?? "";
+            statusText.text = $"Logged in with {CloudAccount.MethodName(CloudAccount.Method)} as <b>{CloudAccount.DisplayName}</b>.\n" +
+                              (ways.Length > 0 ? $"<color=#9AA4B5>Ways to log in to this account: {ways}. Link more below: any of them opens the same cloud save.</color>"
+                                               : "<color=#9AA4B5>Link more ways to log in below: any of them opens the same cloud save.</color>");
             var d = PlayerProfile.Data;
             localText.text = $"<color=#9AA4B5>This PC:</color>  <b>{PlayerProfile.CharacterName}</b>  |  {d.cards.Count} cards  |  LOC {PlayerProfile.HighestUnlockedLocation}  |  {d.gold:N0} gold, {d.diamonds:N0} diamonds";
             cloudText.text = "<color=#9AA4B5>Cloud:</color>  " + (cloudInfoLoaded ? CloudAccount.Describe(cloudInfo) : "checking...");
@@ -153,8 +178,16 @@ public class CloudSavePanel : MonoBehaviour
             statusText.text = "Not logged in. You can keep playing without an account: your save stays on this PC.\n" +
                               "<color=#9AA4B5>Log in only if you want to keep a copy of your save online and load it on another PC.</color>";
         }
-        foreach (var b in new[] { loginButton, createButton, googleButton, discordButton, uploadButton, downloadButton, logoutButton })
+        foreach (var b in new[] { loginButton, createButton, googleButton, discordButton, uploadButton, downloadButton, logoutButton, linkGoogleButton, linkDiscordButton, addPasswordButton })
             b.interactable = !busy;
+        linkGoogleButton.gameObject.SetActive(links != null && !links.google);
+        linkDiscordButton.gameObject.SetActive(links != null && !links.discord);
+        addPasswordButton.gameObject.SetActive(links != null && string.IsNullOrEmpty(links.username));
+        bool adding = addingPassword && addPasswordButton.gameObject.activeSelf;
+        addUserInput.gameObject.SetActive(adding);
+        addPassInput.gameObject.SetActive(adding);
+        hintText.gameObject.SetActive(!adding);
+        UIFactory.ButtonLabel(addPasswordButton).text = adding ? "SAVE USERNAME" : "ADD USERNAME";
         downloadButton.interactable = !busy && cloudInfo != null;
     }
 
@@ -182,6 +215,7 @@ public class CloudSavePanel : MonoBehaviour
     {
         cloudInfoLoaded = false;
         Refresh();
+        LoadLinks();
         try
         {
             cloudInfo = await CloudAccount.GetInfoAsync();
@@ -194,6 +228,22 @@ public class CloudSavePanel : MonoBehaviour
             cloudInfo = null;
             cloudInfoLoaded = true;
             Fail(ex);
+        }
+        Refresh();
+    }
+
+    async void LoadLinks()
+    {
+        try
+        {
+            var l = await CloudAccount.GetLinksAsync();
+            if (this == null) return;
+            links = l;
+        }
+        catch (Exception)
+        {
+            if (this == null) return;
+            links = new CloudAccount.Links { google = CloudAccount.Method == "google", discord = CloudAccount.Method == "discord", username = CloudAccount.Method == "password" ? CloudAccount.DisplayName : "" };
         }
         Refresh();
     }
@@ -221,7 +271,7 @@ public class CloudSavePanel : MonoBehaviour
         if (CloudAccount.SignedIn) LoadCloudInfo();
     }
 
-    async void BrowserLogin(string provider)
+    async void BrowserLogin(string provider, bool link = false)
     {
         if (busy) return;
         busy = true; Refresh();
@@ -229,9 +279,9 @@ public class CloudSavePanel : MonoBehaviour
         cancel = new CancellationTokenSource();
         try
         {
-            await CloudAccount.SignInWithBrowserAsync(provider, Say, cancel.Token);
+            await CloudAccount.SignInWithBrowserAsync(provider, Say, cancel.Token, link);
             if (this == null) return;
-            Say("<color=#7CFC6A>Logged in.</color>");
+            Say(link ? $"<color=#7CFC6A>{CloudAccount.MethodName(provider)} is linked: it now opens this account too.</color>" : "<color=#7CFC6A>Logged in.</color>");
             SfxSynth.Play("buff", 0.6f);
         }
         catch (Exception ex) { if (this == null) return; Fail(ex); }
@@ -240,10 +290,35 @@ public class CloudSavePanel : MonoBehaviour
         if (CloudAccount.SignedIn) LoadCloudInfo();
     }
 
+    async void AddPassword()
+    {
+        if (busy) return;
+        if (!addingPassword) { addingPassword = true; Refresh(); Say("Pick a username and password for this account, then press SAVE USERNAME."); return; }
+        string user = (addUserInput.text ?? "").Trim(), pass = addPassInput.text ?? "";
+        if (user.Length < 3 || pass.Length < 8) { Say("<color=#FF6B6B>Enter a username (3-20 characters) and a password (8-30 characters).</color>"); return; }
+        busy = true; Refresh();
+        Say("Adding the username...");
+        try
+        {
+            await CloudAccount.AddPasswordAsync(user, pass);
+            if (this == null) return;
+            addingPassword = false;
+            addPassInput.text = "";
+            Say($"<color=#7CFC6A>Username {user} added: you can log in with it too.</color>");
+            SfxSynth.Play("buff", 0.6f);
+        }
+        catch (Exception ex) { if (this == null) return; Fail(ex); }
+        busy = false;
+        Refresh();
+        if (CloudAccount.SignedIn) LoadLinks();
+    }
+
     void LogOut()
     {
         if (busy) return;
         CloudAccount.SignOut();
+        links = null;
+        addingPassword = false;
         cloudInfo = null;
         cloudInfoLoaded = false;
         CancelConfirm();

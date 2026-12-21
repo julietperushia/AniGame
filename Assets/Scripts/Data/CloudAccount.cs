@@ -20,6 +20,9 @@ using UnityEngine.Networking;
 /// <para>Accounts: Unity Authentication with a username + password, or Google / Discord through the login broker on
 /// the Battle Log Analyzer server (<c>/auth</c>: the server holds the OAuth secrets, the game gets Unity tokens for a
 /// Custom ID back through a one-time code on 127.0.0.1, checked with a PKCE verifier).</para>
+/// <para>One account can have several logins: while logged in, LINK GOOGLE / LINK DISCORD (the broker adds the Custom
+/// ID to the current account) and ADD USERNAME (Unity's AddUsernamePasswordAsync). Logging in with a login that isn't
+/// linked yet makes a new account.</para>
 /// <para>The cloud copy is a Cloud Save player file (<see cref="SaveFileKey"/>) holding the same signed .anisave text
 /// as EXPORT SAVE FILE (<see cref="SaveTransfer.BuildExportText"/>), plus a small player data item
 /// (<see cref="InfoKey"/>) with the summary shown before loading. Only the signed-in player can read or write them.</para>
@@ -48,7 +51,22 @@ public static class CloudAccount
         public int bytes;
     }
 
-    [Serializable] class RedeemRequest { public string code; public string verifier; }
+    [Serializable] class RedeemRequest { public string code; public string verifier; public string linkToken; }
+
+    /// <summary>The logins of the signed-in account.</summary>
+    public class Links
+    {
+        public string username;   // empty = no username + password yet
+        public bool google, discord;
+        public string Text()
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrEmpty(username)) parts.Add("username " + username);
+            if (google) parts.Add("Google");
+            if (discord) parts.Add("Discord");
+            return parts.Count == 0 ? "" : string.Join(", ", parts);
+        }
+    }
     [Serializable] class RedeemReply { public string accessToken; public string sessionToken; public string provider; public string displayName; public string detail; public string title; }
 
     public static bool Ready => UnityServices.State == ServicesInitializationState.Initialized;
@@ -95,10 +113,12 @@ public static class CloudAccount
         Remember("password", username.Trim());
     }
 
-    /// <summary>Google or Discord: opens the browser on the login broker and waits for it to hand the login back.</summary>
-    public static async Task SignInWithBrowserAsync(string provider, Action<string> status, CancellationToken cancel)
+    /// <summary>Google or Discord: opens the browser on the login broker and waits for it to hand the login back.
+    /// With <paramref name="link"/> the login is added to the account that is signed in now (it stays signed in).</summary>
+    public static async Task SignInWithBrowserAsync(string provider, Action<string> status, CancellationToken cancel, bool link = false)
     {
         await InitAsync();
+        if (link && !SignedIn) throw new Exception("Log in first, then link.");
         string verifier = RandomUrlSafe(32), state = RandomUrlSafe(16);
         string challenge;
         using (var sha = SHA256.Create()) challenge = UrlSafe(sha.ComputeHash(Encoding.ASCII.GetBytes(verifier)));
@@ -108,11 +128,14 @@ public static class CloudAccount
         try
         {
             int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            status?.Invoke("Connecting to the login server...");
+            await BattleAnalyzerLink.WakeAsync(status, cancel); // the free server sleeps: wake it first, so the browser never gets "Bad Gateway"
             Application.OpenURL($"{Server}/auth/{provider}/start?port={port}&state={state}&challenge={challenge}");
-            status?.Invoke($"Log in with {MethodName(provider)} in your browser, then come back here.\n<color=#9AA4B5>The login server can take up to a minute to wake up.</color>");
+            status?.Invoke($"Log in with {MethodName(provider)} in your browser, then come back here.");
             string code = await Task.Run(() => WaitForCode(listener, state, cancel));
             status?.Invoke("Finishing the login...");
-            var reply = await Redeem(code, verifier);
+            var reply = await Redeem(code, verifier, link ? AuthenticationService.Instance.AccessToken : null);
+            if (link) return; // the same account, now with one more way to log in
             var auth = AuthenticationService.Instance;
             PrepareForNewLogin(auth);
             auth.ProcessAuthenticationTokens(reply.accessToken, reply.sessionToken);
@@ -122,6 +145,30 @@ public static class CloudAccount
         {
             listener.Stop();
         }
+    }
+
+    /// <summary>ADD USERNAME: gives the signed-in account (e.g. made with Discord) a username + password too.</summary>
+    public static async Task AddPasswordAsync(string username, string password)
+    {
+        if (!SignedIn) throw new Exception("Log in first.");
+        await AuthenticationService.Instance.AddUsernamePasswordAsync(username, password);
+    }
+
+    /// <summary>The ways to log in to the signed-in account.</summary>
+    public static async Task<Links> GetLinksAsync()
+    {
+        var info = await AuthenticationService.Instance.GetPlayerInfoAsync();
+        var links = new Links { username = info?.Username ?? "" };
+        if (info?.Identities != null)
+            foreach (var id in info.Identities)
+            {
+                string user = id?.UserId ?? "";
+                if (user.StartsWith("google-", StringComparison.Ordinal)) links.google = true;
+                if (user.StartsWith("discord-", StringComparison.Ordinal)) links.discord = true;
+            }
+        if (Method == "google") links.google = true;
+        if (Method == "discord") links.discord = true;
+        return links;
     }
 
     public static void SignOut()
@@ -188,6 +235,9 @@ public static class CloudAccount
             return "Can't reach the cloud. Check your internet connection and try again.";
         if (low.Contains("wrong_username_password") || low.Contains("invalid username or password") || low.Contains("wrong username"))
             return "Wrong username or password.";
+        if (low.Contains("already has its own anigame account")) return m;
+        if (low.Contains("already has") && low.Contains("username"))
+            return "This account already has a username and password.";
         if (low.Contains("already exists") || low.Contains("username_exists") || low.Contains("conflict"))
             return "That username is taken. Pick another one, or LOG IN if it's yours.";
         if (low.Contains("password") && (low.Contains("invalid") || low.Contains("requirement")))
@@ -323,9 +373,9 @@ public static class CloudAccount
         catch (IOException) { }
     }
 
-    static async Task<RedeemReply> Redeem(string code, string verifier)
+    static async Task<RedeemReply> Redeem(string code, string verifier, string linkToken)
     {
-        byte[] body = Encoding.UTF8.GetBytes(JsonUtility.ToJson(new RedeemRequest { code = code, verifier = verifier }));
+        byte[] body = Encoding.UTF8.GetBytes(JsonUtility.ToJson(new RedeemRequest { code = code, verifier = verifier, linkToken = linkToken ?? "" }));
         using (var request = new UnityWebRequest(Server + "/auth/redeem", UnityWebRequest.kHttpVerbPOST))
         {
             request.uploadHandler = new UploadHandlerRaw(body);

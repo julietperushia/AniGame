@@ -666,6 +666,25 @@ public static class TalentBalancer
         Directory.CreateDirectory(Folder);
         File.WriteAllText(JsonPath, JsonUtility.ToJson(r, true));
         File.WriteAllText(Path.Combine(Folder, "balance_result.csv"), Csv(r), new UTF8Encoding(true));
+        CopyToAnalyzer(r);
+    }
+
+    /// <summary>Battle Log Analyzer (its Ranking's 3v3 tier list and the talent wiki): a copy of a finished run's
+    /// results in Tools/BattleLogAnalyzer/data. Commit it to update the online copy.</summary>
+    static void CopyToAnalyzer(BalancerResult r)
+    {
+        if (r == null || !r.complete) return;
+        try
+        {
+            string data = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Tools", "BattleLogAnalyzer", "data"));
+            if (!Directory.Exists(Path.GetDirectoryName(data))) return;
+            Directory.CreateDirectory(data);
+            File.Copy(Path.Combine(Folder, "balance_result.csv"), Path.Combine(data, "balance_result.csv"), true);
+            var s = r.settings ?? new TalentBalancerSettings();
+            File.WriteAllText(Path.Combine(data, "balance_result_meta.json"),
+                $"{{\"teamBattles\": {s.teamBattles}, \"pairBattles\": {s.pairBattles}, \"finished\": \"{r.finished}\", \"generated\": \"{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}\", \"game\": \"{Application.version}\"}}");
+        }
+        catch (Exception ex) { Debug.LogWarning("[AniGame] Balancer result not copied to the Battle Log Analyzer: " + ex.Message); }
     }
 
     public static BalancerResult Load()

@@ -16,8 +16,27 @@ public class TalentMatrixWindow : EditorWindow
     [MenuItem("Tools/AniGame/1v1 Talent Matrix")]
     static void Open() => GetWindow<TalentMatrixWindow>("1v1 Talent Matrix").minSize = new Vector2(820, 560);
 
-    /// <summary>Writes the matrix, the per-pair records (with first battle logs) and the ranking as CSV files.</summary>
-    public static string Export(TalentMatrixResult r, string folder) => TalentMatrix.Export(r, folder);
+    /// <summary>Writes the matrix, the per-pair records (with first battle logs) and the ranking as CSV files, and copies
+    /// the matrix to the Battle Log Analyzer (Tools/BattleLogAnalyzer/data: its 1v1 Matrix, Ranking and Talent wiki tabs;
+    /// commit it to update the online copy).</summary>
+    public static string Export(TalentMatrixResult r, string folder)
+    {
+        string written = TalentMatrix.Export(r, folder);
+        try
+        {
+            string data = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Tools", "BattleLogAnalyzer", "data"));
+            if (r != null && Directory.Exists(Path.GetDirectoryName(data)))
+            {
+                Directory.CreateDirectory(data);
+                File.Copy(Path.Combine(folder, "talent_matrix.csv"), Path.Combine(data, "talent_matrix.csv"), true);
+                var s = r.settings ?? new TalentMatrixSettings();
+                File.WriteAllText(Path.Combine(data, "talent_matrix_meta.json"),
+                    $"{{\"battlesPerPair\": {s.battlesPerPair}, \"rarity\": \"{s.rarity}\", \"generated\": \"{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}\", \"game\": \"{Application.version}\"}}");
+            }
+        }
+        catch (Exception ex) { Debug.LogWarning("[AniGame] Talent matrix not copied to the Battle Log Analyzer: " + ex.Message); }
+        return written;
+    }
 
     void OnGUI()
     {

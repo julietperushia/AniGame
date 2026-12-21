@@ -20,7 +20,10 @@ public class InsightsController : ControllerBase
     [ProducesResponseType(typeof(MatrixTable), 200)]
     public MatrixTable MatrixTable() => insights.MatrixTable();
 
-    /// <summary>Every talent ranked by the 1v1 matrix and the campaign floor test, with a tier (S to D).</summary>
+    /// <summary>1v1 and 3v3 tier lists by win chance (S 80%+, A 60-80%, B 40-60%, C 20-40%, D under 20%), and every
+    /// talent's 1v1, 3v3 and floor-test numbers.</summary>
+    /// <remarks>1v1 = the talent matrix (each talent alone against every other on equal cards); 3v3 = the Talent
+    /// Balancer's team simulation (the talent's team against random teams).</remarks>
     [HttpGet("ranking")]
     [ProducesResponseType(typeof(RankingResult), 200)]
     public RankingResult Ranking() => insights.Ranking();

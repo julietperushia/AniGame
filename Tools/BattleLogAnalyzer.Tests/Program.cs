@@ -98,7 +98,8 @@ else Console.WriteLine("  (no data/talent_matrix.csv: skipped)");
 // ---- floor test (data/floor_sim_*.csv, written by the bridge's floorsim when it starts at LOC 1)
 Console.WriteLine("Floor test");
 var floors = new FloorData(data, env);
-var insights = new TalentInsights(data, matrix, floors, analyzer);
+var teams = new TeamSimData(data, env);
+var insights = new TalentInsights(data, matrix, floors, teams, analyzer);
 Check("floor helper verdicts: 100% = any card, 80%+ = any talent, else pick, none = nothing clears",
       TalentInsights.Verdict(100, 90) == "any-card" && TalentInsights.Verdict(80, 72) == "any-talent" && TalentInsights.Verdict(79.9, 70) == "pick" && TalentInsights.Verdict(0, 0) == "none");
 if (floors.Found)
@@ -129,8 +130,24 @@ else Console.WriteLine("  (no data/floor_sim_*.csv: skipped)");
 Console.WriteLine("Ranking and wiki");
 var rank = insights.Ranking();
 Check("ranking lists every talent once", rank.Rows.Count == data.Talents.Count && rank.Rows.Select(r => r.Talent).Distinct().Count() == rank.Rows.Count);
-Check("ranking is sorted by score", rank.Rows.Zip(rank.Rows.Skip(1)).All(z => z.First.Score >= z.Second.Score));
-if (matrix.Found) Check("tiers S to D are used", new[] { "S", "A", "B", "C", "D" }.All(t => rank.Rows.Any(r => r.Tier == t)));
+Check("tiers by win chance: S 80%+, A 60-80, B 40-60, C 20-40, D under 20",
+      TalentInsights.TierOf(80) == "S" && TalentInsights.TierOf(79.9) == "A" && TalentInsights.TierOf(60) == "A" && TalentInsights.TierOf(59.9) == "B"
+      && TalentInsights.TierOf(40) == "B" && TalentInsights.TierOf(20) == "C" && TalentInsights.TierOf(19.9) == "D" && TalentInsights.TierOf(null) == "?");
+bool InBands(BattleLogAnalyzer.Models.TierList l) => l.Groups.All(g => g.Talents.All(e => TalentInsights.TierOf(e.WinRate) == g.Tier))
+    && l.Groups.SelectMany(g => g.Talents).Zip(l.Groups.SelectMany(g => g.Talents).Skip(1)).All(z => z.First.WinRate >= z.Second.WinRate);
+if (matrix.Found)
+{
+    Check("1v1 tier list: every talent sits in its band, strongest first", InBands(rank.OneVsOne));
+    Check("1v1 tier list covers every current talent once", rank.OneVsOne.Groups.Sum(g => g.Talents.Count) + rank.OneVsOne.NotMeasured.Count == data.Talents.Count);
+    Check("1v1: each talent says why it's in its tier", rank.OneVsOne.Groups.SelectMany(g => g.Talents).All(e => e.Why.StartsWith("Tier " + TalentInsights.TierOf(e.WinRate))));
+}
+Console.WriteLine(teams.Found ? "  (3v3: " + teams.Note() + ")" : "  (no data/balance_result.csv: 3v3 skipped)");
+if (teams.Found)
+{
+    Check("3v3 tier list (Talent Balancer) covers 100+ talents", rank.ThreeVsThree.Groups.Sum(g => g.Talents.Count) >= 100);
+    Check("3v3 tier list: every talent sits in its band, strongest first", InBands(rank.ThreeVsThree));
+    Check("ranking rows carry both 1v1 and 3v3 numbers", rank.Rows.Count(r => r.Win1v1 != null && r.Win3v3 != null) >= 100);
+}
 var regen = insights.Wiki("Regeneration");
 Check("wiki: Regeneration has its numbers and is countered by Rot", regen != null && regen.Talent.Fields.Count > 0 && regen.CounteredBy.Any(o => o.Talent == "Rot"));
 Check("wiki: an old name opens the new page (Thief -> Knight)", insights.Wiki("Thief")?.Talent.Name == "Knight");
@@ -187,6 +204,34 @@ Check("a code works only once", refused);
 string cancelState = Regex.Match(broker.Start("discord", 50123, clientState, LoginBroker.Challenge(verifier), site), "state=([^&]+)").Groups[1].Value;
 Check("cancelling at Discord goes back to the game with a message", (await broker.CallbackAsync("discord", null, cancelState, "access_denied", site))?.Contains("&error=") == true);
 Check("state and challenge checks", LoginBroker.Safe("abcDEF123-_", 5, 20) && !LoginBroker.Safe("bad value", 1, 20) && !LoginBroker.Safe("abc", 5, 20));
+var okCheck = JsonSerializer.Serialize(await broker.CheckAsync());
+Check("setup check: Unity accepts the login server", okCheck.Contains("\"ok\":true"), okCheck);
+fake.CustomIdStatus = 403;
+fake.CustomIdError = "{\"title\":\"Forbidden\",\"detail\":\"permission denied\",\"status\":403}";
+var badCheck = JsonSerializer.Serialize(await broker.CheckAsync());
+Check("setup check: a missing role is explained", badCheck.Contains("\"ok\":false") && badCheck.Contains("Player Authentication Token Issuer"), badCheck);
+string code3 = Uri.UnescapeDataString(Regex.Match(await Login(verifier) ?? "", "code=([^&]+)").Groups[1].Value);
+string why = "";
+try { await broker.RedeemAsync(code3, verifier); } catch (LoginException ex) { why = ex.Message; }
+Check("a refused Unity sign-in tells the player Unity's status and the fix", why.Contains("403") && why.Contains("Player Authentication Token Issuer"), why);
+Check("hint: a provider problem points to the Custom ID provider",
+      LoginBroker.Hint("custom-id", new LoginBroker.UnityError(400, "Bad Request", "custom id provider is not enabled")).Contains("Custom ID"));
+fake.CustomIdStatus = 200;
+// linking: a Google / Discord login added to the account the game is logged in to
+const string gameToken = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJwMSJ9.c2lnbmF0dXJl";
+Check("only a JWT-shaped token is accepted for linking", LoginBroker.LooksLikeToken(gameToken) && !LoginBroker.LooksLikeToken("not a token") && !LoginBroker.LooksLikeToken("a.b"));
+string code4 = Uri.UnescapeDataString(Regex.Match(await Login(verifier) ?? "", "code=([^&]+)").Groups[1].Value);
+var linked = await broker.RedeemAsync(code4, verifier, gameToken);
+Check("linking sends the game's account token with the Custom ID", fake.LastCustomIdBody.Contains("\"accessToken\":\"" + gameToken + "\"") && fake.LastCustomIdBody.Contains("discord-42"), fake.LastCustomIdBody);
+string code5 = Uri.UnescapeDataString(Regex.Match(await Login(verifier) ?? "", "code=([^&]+)").Groups[1].Value);
+fake.CustomIdStatus = 409;
+fake.CustomIdError = "{\"title\":\"Conflict\",\"detail\":\"external id already linked to another player\",\"status\":409}";
+string conflict = "";
+try { await broker.RedeemAsync(code5, verifier, gameToken); } catch (LoginException ex) { conflict = ex.Status + " " + ex.Message; }
+Check("linking a Discord account that has its own AniGame account says so", conflict.StartsWith("409") && conflict.Contains("already has its own AniGame account"), conflict);
+fake.CustomIdStatus = 200;
+var plain = await broker.RedeemAsync(Uri.UnescapeDataString(Regex.Match(await Login(verifier) ?? "", "code=([^&]+)").Groups[1].Value), verifier);
+Check("a normal login sends no account token (makes or opens the Discord account)", !fake.LastCustomIdBody.Contains("accessToken"), fake.LastCustomIdBody);
 
 // ---- inbox (ANALYZE IN BROWSER)
 Console.WriteLine("Inbox");
@@ -220,11 +265,15 @@ class Env : IWebHostEnvironment
 class FakeHttp : HttpMessageHandler
 {
     public string LastCustomIdBody = "";
+    public int CustomIdStatus = 200;
+    public string CustomIdError = "{}";
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
     {
         string url = req.RequestUri!.ToString();
         string body = req.Content != null ? await req.Content.ReadAsStringAsync(ct) : "";
         if (url.Contains("/authentication/server/custom-id")) LastCustomIdBody = body;
+        if (url.Contains("/authentication/server/custom-id") && CustomIdStatus != 200)
+            return new HttpResponseMessage((System.Net.HttpStatusCode)CustomIdStatus) { Content = new StringContent(CustomIdError) };
         string json = url.StartsWith("https://discord.com/api/oauth2/token") ? "{\"access_token\":\"at\"}"
             : url.StartsWith("https://discord.com/api/users/@me") ? "{\"id\":\"42\",\"global_name\":\"Lam\"}"
             : url.StartsWith("https://services.api.unity.com/auth/v2/token-exchange") ? "{\"accessToken\":\"stateless\"}"

@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -19,6 +21,40 @@ public static class BattleAnalyzerLink
     /// <summary>The free server sleeps when unused and can take about a minute to wake up.</summary>
     const int TimeoutSeconds = 100;
 
+    /// <summary>How long to keep trying while the free server wakes up (Render answers 502 / 503 meanwhile).</summary>
+    const int WakeSeconds = 150;
+
+    /// <summary>
+    /// Wakes the analyzer server before it's used. Render's free plan puts it to sleep after 15 minutes without
+    /// visitors; while it wakes up (up to about a minute) every request gets a "Bad Gateway" / "Application loading"
+    /// page. This pings /healthz until it answers, so neither the browser nor an upload ever lands on that page.
+    /// Throws a TimeoutException when it doesn't wake up in time.
+    /// </summary>
+    public static async Task WakeAsync(Action<string> status, CancellationToken cancel)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(WakeSeconds);
+        bool told = false;
+        while (true)
+        {
+            cancel.ThrowIfCancellationRequested();
+            using (var request = UnityWebRequest.Get(Url + "/healthz"))
+            {
+                request.timeout = 30;
+                var done = new TaskCompletionSource<bool>();
+                request.SendWebRequest().completed += _ => done.TrySetResult(true);
+                await done.Task;
+                if (request.result == UnityWebRequest.Result.Success && request.responseCode == 200) return;
+            }
+            if (DateTime.UtcNow > deadline) throw new TimeoutException("The server didn't wake up. Check your internet connection and try again in a minute.");
+            if (!told)
+            {
+                told = true;
+                status?.Invoke("Waking up the server... it sleeps when nobody uses it, so this can take up to a minute.");
+            }
+            await Task.Delay(3000, cancel);
+        }
+    }
+
     [Serializable] class InboxRequest { public string text; }
     [Serializable] class InboxReply { public string id; public string url; }
 
@@ -27,7 +63,11 @@ public static class BattleAnalyzerLink
     public static IEnumerator Send(string logText, string fallbackName, Action<string> status)
     {
         if (string.IsNullOrEmpty(logText)) { status?.Invoke("<color=#FF6B6B>The log is empty.</color>"); yield break; }
-        status?.Invoke("Sending to the analyzer... (it can take up to a minute to wake up)");
+        status?.Invoke("Connecting to the analyzer...");
+        var wake = WakeAsync(status, CancellationToken.None);
+        while (!wake.IsCompleted) yield return null;
+        if (wake.IsFaulted) { var _ = wake.Exception; } // still try: if it really is down, the log is saved to a file below
+        else status?.Invoke("Sending to the analyzer...");
         byte[] body = Encoding.UTF8.GetBytes(JsonUtility.ToJson(new InboxRequest { text = logText }));
         using (var request = new UnityWebRequest(Url + "/api/inbox", UnityWebRequest.kHttpVerbPOST))
         {

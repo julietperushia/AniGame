@@ -15,16 +15,18 @@ public class TalentInsights
     readonly GameDataService data;
     readonly TalentMatrix matrix;
     readonly FloorData floors;
+    readonly TeamSimData teams;
     readonly BattleAnalyzer analyzer;
     readonly object gate = new();
     RankingResult? ranking;
     DateTime rankedAt = DateTime.MinValue;
 
-    public TalentInsights(GameDataService data, TalentMatrix matrix, FloorData floors, BattleAnalyzer analyzer)
+    public TalentInsights(GameDataService data, TalentMatrix matrix, FloorData floors, TeamSimData teams, BattleAnalyzer analyzer)
     {
         this.data = data;
         this.matrix = matrix;
         this.floors = floors;
+        this.teams = teams;
         this.analyzer = analyzer;
     }
 
@@ -60,21 +62,71 @@ public class TalentInsights
         }
     }
 
+    /// <summary>Tiers by win chance (the user's rule): S 80%+, A 60-80%, B 40-60%, C 20-40%, D under 20%.</summary>
+    public static readonly TierBand[] Bands =
+    {
+        new() { Tier = "S", Min = 80, Max = 100, Label = "80%+" },
+        new() { Tier = "A", Min = 60, Max = 80, Label = "60-80%" },
+        new() { Tier = "B", Min = 40, Max = 60, Label = "40-60%" },
+        new() { Tier = "C", Min = 20, Max = 40, Label = "20-40%" },
+        new() { Tier = "D", Min = 0, Max = 20, Label = "under 20%" },
+    };
+
+    public static string TierOf(double? win) => win is not double w ? "?" : Bands.First(b => w >= b.Min || b.Tier == "D").Tier;
+
+    static string Why(string mode, double win)
+    {
+        var band = Bands.First(b => b.Tier == TierOf(win));
+        string what = mode == "1v1" ? "of its 1v1 battles on average (alone against every other talent, equal cards)" : "of its 3v3 battles (its team against random teams)";
+        return $"Tier {band.Tier} in {mode}: wins {win:0.#}% {what}. {band.Tier} = {band.Label}.";
+    }
+
+    TierList BuildTierList(string mode, bool found, string? note, List<(string Talent, double WinRate)> ranked)
+    {
+        var list = new TierList { Mode = mode, Found = found, Note = note };
+        var current = data.Found ? data.Talents.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase) : null;
+        var entries = ranked.Select(r => (Talent: Canon(r.Talent), r.WinRate))
+                            .Where(r => current == null || current.Contains(r.Talent))
+                            .GroupBy(r => r.Talent).Select(g => g.First()).ToList();
+        int rank = 0;
+        var all = entries.Select(e => new TierEntry { Talent = e.Talent, WinRate = Math.Round(e.WinRate, 1), Rank = ++rank, Why = Why(mode, Math.Round(e.WinRate, 1)) }).ToList();
+        foreach (var b in Bands)
+            list.Groups.Add(new TierGroup { Tier = b.Tier, Label = b.Label, Talents = all.Where(e => TierOf(e.WinRate) == b.Tier).ToList() });
+        if (current != null) list.NotMeasured = current.Where(t => !all.Any(e => e.Talent == t)).OrderBy(t => t).ToList();
+        return list;
+    }
+
     RankingResult BuildRanking()
     {
-        var names = data.Found ? data.Talents.Select(t => t.Name).ToList() : matrix.Ranked().Select(r => r.Talent).ToList();
-        var rows = names.Distinct().Select(n => new RankingRow { Talent = n, Active = Find(n)?.Active ?? false, Series = Find(n)?.Series }).ToList();
-        var byName = rows.ToDictionary(r => r.Talent, StringComparer.OrdinalIgnoreCase);
-
-        if (matrix.Found)
+        var matrixRanked = matrix.Found ? matrix.Ranked() : new();
+        var teamRanked = teams.Found ? teams.Ranked() : new();
+        var result = new RankingResult
         {
-            int rank = 0;
-            foreach (var (talent, avg) in matrix.Ranked())
+            Tiers = Bands.ToList(),
+            TierRule = "Tiers by win chance: S = 80% or more, A = 60-80%, B = 40-60%, C = 20-40%, D = under 20%.",
+            OneVsOne = BuildTierList("1v1", matrix.Found, matrix.Note(), matrixRanked),
+            ThreeVsThree = BuildTierList("3v3", teams.Found, teams.Note(), teamRanked),
+            FloorNote = floors.Note(),
+        };
+
+        var names = data.Found ? data.Talents.Select(t => t.Name).ToList() : matrixRanked.Select(r => r.Talent).ToList();
+        var r1 = result.OneVsOne.Groups.SelectMany(g => g.Talents).ToDictionary(e => e.Talent, StringComparer.OrdinalIgnoreCase);
+        var r3 = result.ThreeVsThree.Groups.SelectMany(g => g.Talents).ToDictionary(e => e.Talent, StringComparer.OrdinalIgnoreCase);
+        var rows = names.Distinct().Select(n =>
+        {
+            var t = Find(n);
+            var row = new RankingRow { Talent = n, Active = t?.Active ?? false, Series = t?.Series, Group = t?.Group };
+            if (r1.TryGetValue(n, out var e1))
             {
-                rank++;
-                if (byName.TryGetValue(Canon(talent), out var row) && row.MatrixRank == null) { row.MatrixWin = Math.Round(avg, 1); row.MatrixRank = rank; }
+                row.Win1v1 = e1.WinRate; row.Tier1v1 = TierOf(e1.WinRate); row.Rank1v1 = e1.Rank;
+                var all = matrix.Row(n);
+                row.Best1v1 = all.Take(3).Select(x => new WinRateItem { Talent = x.Talent, WinRate = Math.Round(x.WinRate, 1) }).ToList();
+                row.Worst1v1 = all.AsEnumerable().Reverse().Take(3).Select(x => new WinRateItem { Talent = x.Talent, WinRate = Math.Round(x.WinRate, 1) }).ToList();
             }
-        }
+            if (r3.TryGetValue(n, out var e3)) { row.Win3v3 = e3.WinRate; row.Tier3v3 = TierOf(e3.WinRate); row.Rank3v3 = e3.Rank; }
+            return row;
+        }).ToList();
+
         if (floors.Found)
         {
             int total = floors.Floors.Count;
@@ -88,30 +140,8 @@ public class TalentInsights
             }).OrderByDescending(r => r.FloorClear).ThenByDescending(r => r.ClearedInARow).ToList();
             for (int i = 0; i < measured.Count; i++) measured[i].FloorRank = i + 1;
         }
-
-        int mCount = rows.Count(r => r.MatrixRank != null), fCount = rows.Count(r => r.FloorRank != null);
-        double Pct(int? rank, int count) => rank == null ? double.NaN : count <= 1 ? 100 : 100.0 * (count - rank.Value) / (count - 1);
-        foreach (var r in rows)
-        {
-            var parts = new[] { Pct(r.MatrixRank, mCount), Pct(r.FloorRank, fCount) }.Where(p => !double.IsNaN(p)).ToList();
-            r.Score = parts.Count == 0 ? -1 : Math.Round(parts.Average(), 1);
-        }
-        var ordered = rows.OrderByDescending(r => r.Score).ThenByDescending(r => r.MatrixWin ?? 0).ThenBy(r => r.Talent).ToList();
-        var scored = ordered.Where(r => r.Score >= 0).ToList();
-        for (int i = 0; i < ordered.Count; i++)
-        {
-            var r = ordered[i];
-            r.Rank = i + 1;
-            if (r.Score < 0) { r.Tier = "?"; continue; }
-            double top = (i + 1.0) / Math.Max(1, scored.Count); // share of ranked talents at or above this one
-            r.Tier = top <= 0.10 ? "S" : top <= 0.30 ? "A" : top <= 0.70 ? "B" : top <= 0.90 ? "C" : "D";
-        }
-        return new RankingResult
-        {
-            MatrixNote = matrix.Note(), FloorNote = floors.Note(), Rows = ordered,
-            TierRule = "Score = the average of the talent's place in the 1v1 matrix (average win rate) and in the floor test (floors cleared), " +
-                       "0-100. Tiers by place: S = top 10%, A = next 20%, B = middle 40%, C = next 20%, D = bottom 10%.",
-        };
+        result.Rows = rows.OrderBy(r => r.Rank1v1 ?? int.MaxValue).ThenBy(r => r.Rank3v3 ?? int.MaxValue).ThenBy(r => r.Talent).ToList();
+        return result;
     }
 
     // ------------------------------------------------------------------ talent wiki
@@ -124,9 +154,10 @@ public class TalentInsights
         var row = rank.Rows.FirstOrDefault(r => r.Talent == t.Name);
         var page = new TalentWikiPage
         {
-            Talent = t, Tier = row?.Tier ?? "?", OverallRank = row?.Score >= 0 ? row.Rank : null, RankedTalents = rank.Rows.Count(r => r.Score >= 0),
+            Talent = t, Tier1v1 = row?.Tier1v1 ?? "?", Tier3v3 = row?.Tier3v3 ?? "?", Win1v1 = row?.Win1v1, Win3v3 = row?.Win3v3,
+            Rank3v3 = row?.Rank3v3, Measured3v3 = rank.Rows.Count(r => r.Rank3v3 != null),
             SeriesTalents = string.IsNullOrEmpty(t.Series) ? new() : data.Talents.Where(x => x.Series == t.Series && x.Name != t.Name).Select(x => x.Name).OrderBy(x => x).ToList(),
-            MatrixNote = matrix.Note(), FloorNote = floors.Note(),
+            MatrixNote = matrix.Note(), TeamNote = teams.Note(), FloorNote = floors.Note(),
             CounteredBy = analyzer.CountersFor(t.Name),
         };
 
@@ -230,7 +261,7 @@ public class TalentInsights
             rank.TryGetValue(talent, out var r);
             return new FloorPick
             {
-                Talent = talent, Active = Find(talent)?.Active ?? false, Win = win, FloorClear = r?.FloorClear, MatrixWin = r?.MatrixWin,
+                Talent = talent, Active = Find(talent)?.Active ?? false, Win = win, FloorClear = r?.FloorClear, MatrixWin = r?.Win1v1,
                 Counter = counterWhy.ContainsKey(talent), Why = counterWhy.GetValueOrDefault(talent),
             };
         }

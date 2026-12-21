@@ -25,10 +25,11 @@ builder.Services.AddSingleton<BattleAnalyzer>();
 builder.Services.AddSingleton<LogInbox>();      // logs sent by the game (ANALYZE IN BROWSER), 1 hour in memory
 builder.Services.AddSingleton<TalentMatrix>();  // measured 1v1 win rates (data/talent_matrix.csv), when present
 builder.Services.AddSingleton<FloorData>();     // campaign floor test (data/floor_sim_*.csv), when present
+builder.Services.AddSingleton<TeamSimData>();   // 3v3 win rates (Talent Balancer: data/balance_result.csv), when present
 builder.Services.AddSingleton<TalentInsights>(); // 1v1 Matrix, Ranking, Talent wiki and Floor helper tabs
 // The game's CLOUD SAVE login with Google / Discord: secrets come from environment variables (Auth__*, Unity__*)
 builder.Services.AddSingleton(sp => new LoginBroker(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<GameDataService>(),
-    new HttpClient { Timeout = TimeSpan.FromSeconds(20) }));
+    new HttpClient { Timeout = TimeSpan.FromSeconds(20) }, sp.GetRequiredService<ILogger<LoginBroker>>()));
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull);
 
@@ -82,7 +83,12 @@ app.UseSwaggerUI(c =>
     c.DocumentTitle = "AniGame Battle Log Analyzer - Swagger";
 });
 app.UseDefaultFiles();   // wwwroot/index.html at "/"
-app.UseStaticFiles();
+// The page's files change with every deploy: browsers must check for a new copy (a cheap 304 when unchanged)
+// instead of keeping an old app.js for days.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache",
+});
 app.MapControllers();
 app.MapGet("/healthz", () => Results.Text("ok")).ExcludeFromDescription(); // host health check
 

@@ -116,8 +116,10 @@ hour in memory) and opens the browser on it; if the analyzer can't be reached it
 
 Tabs (21 Dec 2026): Analyze, Compare, History, **Floor helper** (`/api/floors/{loc}/{floor}`: every talent clears the
 floor = any card; 80%+ = any talent, strong stats; otherwise the talents that clear it, counters first), **Talent wiki**
-(`/api/wiki/{talent}`), **Ranking** (`/api/ranking`, tiers S-D from the 1v1 matrix and the floor test) and **1v1 Matrix**
-(`/api/matrix/table`). The same server is the login broker for the game's CLOUD SAVE (`/auth`, Google / Discord; setup
+(`/api/wiki/{talent}`), **Ranking** (`/api/ranking`: 1v1 and 3v3 tier lists by win chance, S 80%+ / A 60-80% / B 40-60% /
+C 20-40% / D under 20%; 1v1 from the talent matrix, 3v3 from the Talent Balancer) and **1v1 Matrix** (`/api/matrix/table`,
+a grid of every talent against every talent). Data: `Tools/BattleLogAnalyzer/data`, refreshed by the bridge
+`talentmatrix` / `floorsim` (from LOC 1), the 1v1 Talent Matrix window's export and a finished Talent Balancer run. The same server is the login broker for the game's CLOUD SAVE (`/auth`, Google / Discord; setup
 in [save-format.md](save-format.md#cloud-save)).
 
 **Online:** https://anigame-battle-log-analyzer.onrender.com/ (Swagger: `/swagger`), Render's free plan, deployed

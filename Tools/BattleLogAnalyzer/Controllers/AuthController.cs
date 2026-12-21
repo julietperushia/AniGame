@@ -23,7 +23,11 @@ public class AuthController : ControllerBase
 
     /// <summary>Which logins are switched on, and the names of the settings still missing (never their values).</summary>
     [HttpGet("providers")]
-    public object Providers() => new { google = broker.Ready("google"), discord = broker.Ready("discord"), unity = broker.UnityReady, missing = broker.Missing() };
+    public object Providers() => new { google = broker.Ready("google"), discord = broker.Ready("discord"), unity = broker.UnityReady, missing = broker.Missing(), recommended = broker.Recommended() };
+
+    /// <summary>Tries the Unity side of the login with a test id and says what to fix (no secrets in the reply).</summary>
+    [HttpGet("check")]
+    public Task<object> Check() => broker.CheckAsync();
 
     [HttpGet("{provider}/start")]
     public IActionResult Start(string provider, [FromQuery] int port, [FromQuery] string? state, [FromQuery] string? challenge)
@@ -52,6 +56,8 @@ public class AuthController : ControllerBase
     {
         public string? Code { get; set; }
         public string? Verifier { get; set; }
+        /// <summary>Optional: the game's current Unity access token, to link this login to that account.</summary>
+        public string? LinkToken { get; set; }
     }
 
     [HttpPost("redeem")]
@@ -59,9 +65,11 @@ public class AuthController : ControllerBase
     {
         if (!LoginBroker.Safe(body?.Code, 20, 128) || !LoginBroker.Safe(body?.Verifier, 32, 128))
             return Problem("Bad login request. Try again from the game.", statusCode: 400);
+        string? link = string.IsNullOrEmpty(body!.LinkToken) ? null : body.LinkToken;
+        if (link != null && !LoginBroker.LooksLikeToken(link)) return Problem("Bad link request. Log in again in the game.", statusCode: 400);
         try
         {
-            var t = await broker.RedeemAsync(body!.Code!, body.Verifier!);
+            var t = await broker.RedeemAsync(body.Code!, body.Verifier!, link);
             return Ok(new { accessToken = t.AccessToken, sessionToken = t.SessionToken, provider = t.Provider, displayName = t.DisplayName, playerId = t.PlayerId });
         }
         catch (LoginException ex) { return Problem(ex.Message, statusCode: ex.Status); }

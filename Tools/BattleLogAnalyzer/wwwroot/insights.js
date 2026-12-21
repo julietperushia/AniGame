@@ -11,7 +11,8 @@
   };
   const setHash = h => { try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch { /* ignore */ } };
   const tlink = (name, extra = "") => `<a class="tlink" href="#wiki/${enc(name)}" data-wiki="${esc(name)}">${esc(name)}${extra}</a>`;
-  const tierBadge = (t, big) => `<span class="tier t-${esc(t === "?" ? "Q" : t)}${big ? " big" : ""}" data-tip="${t === "?" ? "Not measured yet" : "Tier " + t + " (see the Ranking tab)"}">${esc(t)}</span>`;
+  const BAND = { S: "80%+", A: "60–80%", B: "40–60%", C: "20–40%", D: "under 20%" };
+  const tierBadge = (t, big, mode) => `<span class="tier t-${esc(t === "?" ? "Q" : t)}${big ? " big" : ""}" data-tip="${t === "?" ? (mode ? mode + ": not measured yet" : "Not measured yet") : `${mode ? mode + " " : ""}tier ${t}: wins ${BAND[t]} of its battles (see the Ranking tab)`}">${esc(t)}</span>`;
 
   // ------------------------------------------------------------------ shared data (loaded once)
   let rankingP = null, talentsP = null, matrixP = null;
@@ -173,7 +174,7 @@
     const shown = wiki.list.filter(t => (!q || [t.name, t.className, t.series, t.group, t.description].some(x => (x || "").toLowerCase().includes(q)))
       && (!kind || String(t.active) === kind) && (!series || t.series === series));
     $("#talentList").innerHTML = shown.length ? shown.map(t => `<button class="wl-item${t.name === wiki.name ? " on" : ""}" data-wiki="${esc(t.name)}">
-        ${tierBadge(tiers[t.name]?.tier || "?")}<span class="wl-n"><b>${esc(t.name)}</b><span class="muted small">${t.active ? "active" : "passive"}${t.series ? " · " + esc(t.series) : ""}</span></span></button>`).join("")
+        ${tierBadge(tiers[t.name]?.tier1v1 || "?", false, "1v1")}<span class="wl-n"><b>${esc(t.name)}</b><span class="muted small">${t.active ? "active" : "passive"}${t.series ? " · " + esc(t.series) : ""}</span></span></button>`).join("")
       : `<div class="muted small" style="padding:8px">No talents found.</div>`;
   }
   let wikiTimer = null;
@@ -202,8 +203,8 @@
   function wikiPage(p) {
     const t = p.talent;
     const facts = [];
-    if (p.overallRank) facts.push(`<span class="chip" data-tip="${esc("Overall place: the 1v1 matrix and the floor test together")}">#${p.overallRank} of ${p.rankedTalents} overall</span>`);
-    if (p.matrix) facts.push(`<span class="chip">1v1: ${r1(p.matrix.average)}% average (#${p.matrix.rank} of ${p.matrix.of})</span>`);
+    if (p.matrix) facts.push(`<span class="chip">1v1: ${r1(p.matrix.average)}% average, tier ${esc(p.tier1v1)} (#${p.matrix.rank} of ${p.matrix.of})</span>`);
+    if (p.win3v3 != null) facts.push(`<span class="chip">3v3: ${r1(p.win3v3)}%, tier ${esc(p.tier3v3)} (#${p.rank3v3} of ${p.measured3v3})</span>`);
     if (p.floors) facts.push(`<span class="chip">Campaign: ${r1(p.floors.percent)}% of floors (#${p.floors.rank} of ${p.floors.of})</span>`);
     const better = t.better || {};
     const numbers = Object.entries(t.fields || {}).map(([k, v]) => {
@@ -222,7 +223,7 @@
       : `<h3>Campaign floor test</h3><p class="muted">Not in the floor test yet (it was added after the last test).</p>`;
     const countered = p.counteredBy.length ? p.counteredBy.map(o => `<span class="ctr ${esc(o.kind)} ${o.fromMatrix ? "matrix" : ""}" data-tip="${esc(o.talent + ": " + o.why)}">${o.kind === "element" ? esc(o.talent) : tlink(o.talent)}${o.matrixWinRate != null ? ` <span class="pct ${o.matrixWinRate >= 60 ? "hi" : o.matrixWinRate < 45 ? "lo" : ""}">${Math.round(o.matrixWinRate)}%</span>` : ""}</span>`).join("") : `<span class="muted small">Nothing in the counter table.</span>`;
     const good = p.goodAgainst.length ? p.goodAgainst.map(g => `<span class="ctr ${g.situation ? "situation" : ""}" data-tip="${esc(g.why)}">${g.situation ? esc(g.target) : tlink(g.target)}${g.matrixWinRate != null ? ` <span class="pct ${g.matrixWinRate >= 60 ? "hi" : g.matrixWinRate < 45 ? "lo" : ""}">${Math.round(g.matrixWinRate)}%</span>` : ""}</span>`).join("") : `<span class="muted small">Nothing in the counter table.</span>`;
-    return `<div class="wk-head">${tierBadge(p.tier, true)}<div><h2>${esc(t.name)}</h2>
+    return `<div class="wk-head"><span class="wk-tiers">${tierBadge(p.tier1v1, true, "1v1")}<small>1v1</small></span><span class="wk-tiers">${tierBadge(p.tier3v3, true, "3v3")}<small>3v3</small></span><div><h2>${esc(t.name)}</h2>
         <div class="muted small">${t.active ? "Active" : "Passive"}${t.group ? " · " + esc(t.group) : ""} · class ${esc(t.className)}${t.series ? ` · <span class="series">${esc(t.series)}</span>` : ""}</div></div></div>
       ${t.description ? `<p class="wk-desc">${esc(t.description)}</p>` : ""}
       <div class="meta">${facts.join("")}</div>
@@ -231,49 +232,102 @@
       <h3>Countered by</h3><div class="cp-o">${countered}</div>
       <h3>Good against</h3><div class="cp-o">${good}</div>
       ${p.seriesTalents.length ? `<h3>${esc(t.series)} series</h3><div class="cp-o">${p.seriesTalents.map(s => `<span class="ctr">${tlink(s)}</span>`).join("")}</div>` : ""}
-      <p class="muted small" style="margin-top:14px">${[p.matrixNote, p.floorNote].filter(Boolean).map(esc).join("<br>")}</p>`;
+      <p class="muted small" style="margin-top:14px">${[p.matrixNote, p.teamNote, p.floorNote].filter(Boolean).map(esc).join("<br>")}</p>`;
   }
 
-  // ================================================================== RANKING
-  let rk = { rows: [], sort: "score" };
+  // ================================================================== RANKING (1v1 and 3v3 tier lists)
+  const rk = { data: null, rows: new Map(), talents: new Map() };
   async function initRanking() {
-    const r = await ranking();
-    rk.rows = r.rows || [];
-    $("#rkRule").textContent = r.tierRule || "";
-    $("#rkNotes").innerHTML = ["* = measured in only one of the two tests so far.", r.matrixNote, r.floorNote].filter(Boolean).map(esc).join("<br>");
+    const [r, list] = await Promise.all([ranking(), talents()]);
+    rk.data = r;
+    (r.rows || []).forEach(x => rk.rows.set(x.talent, x));
+    list.forEach(t => rk.talents.set(t.name, t));
+    $("#tl1Note").textContent = r.oneVsOne?.note || "No 1v1 talent matrix yet (Tools > AniGame > 1v1 Talent Matrix, or the bridge command talentmatrix).";
+    $("#tl3Note").textContent = r.threeVsThree?.note || "No 3v3 simulation yet (Tools > AniGame > Talent Balancer).";
+    $("#rkNotes").innerHTML = [r.oneVsOne?.note, r.threeVsThree?.note, r.floorNote].filter(Boolean).map(esc).join("<br>");
     renderRanking();
   }
+
+  function rkVisible(name) {
+    const q = $("#rkSearch").value.trim().toLowerCase(), kind = $("#rkKind").value;
+    const t = rk.talents.get(name), row = rk.rows.get(name);
+    const active = t ? t.active : row?.active;
+    return (!q || name.toLowerCase().includes(q) || (t?.series || "").toLowerCase().includes(q) || (t?.group || "").toLowerCase().includes(q))
+      && (!kind || (kind === "A") === !!active);
+  }
+
+  function tierTable(list, mode) {
+    if (!list?.found) return `<p class="muted">Not measured yet.</p>`;
+    const rows = list.groups.map(g => {
+      const shown = g.talents.filter(e => rkVisible(e.talent));
+      const chips = shown.map(e => `<a class="tl-chip" href="#wiki/${enc(e.talent)}" data-wiki="${esc(e.talent)}" data-rk="${mode}">${esc(e.talent)} <b>${Math.round(e.winRate)}%</b></a>`).join("");
+      return `<tr><th class="tl-tier"><span class="tier big t-${g.tier}">${g.tier}</span><span class="tl-band">${esc(g.label)}<br><span class="muted">${g.talents.length} talent${g.talents.length === 1 ? "" : "s"}</span></span></th>
+        <td class="tl-chips">${chips || `<span class="muted small">${g.talents.length ? "None match the filter." : "None."}</span>`}</td></tr>`;
+    }).join("");
+    const missing = (list.notMeasured || []).filter(rkVisible);
+    return `<table class="tl"><tbody>${rows}</tbody></table>` +
+      (missing.length ? `<p class="muted small">Not measured yet (added after this simulation): ${missing.map(m => tlink(m)).join(", ")}</p>` : "");
+  }
+
   function renderRanking() {
-    const q = $("#rkSearch").value.trim().toLowerCase(), kind = $("#rkKind").value, sort = $("#rkSort").value;
-    let rows = rk.rows.filter(r => (!q || r.talent.toLowerCase().includes(q) || (r.series || "").toLowerCase().includes(q)) && (!kind || (kind === "A") === r.active));
-    const by = { score: r => -r.score, matrix: r => -(r.matrixWin ?? -1), floor: r => -(r.floorClear ?? -1), name: r => r.talent.toLowerCase() };
-    rows = [...rows].sort((a, b) => { const x = by[sort](a), y = by[sort](b); return x < y ? -1 : x > y ? 1 : a.rank - b.rank; });
-    const fl = rk.rows.map(r => r.floorClear).filter(v => v != null), fMin = Math.min(...fl), fMax = Math.max(...fl);
-    const bar = (v, lo, hi) => v == null ? `<span class="muted">–</span>` : `<span class="rk-bar"><i style="width:${Math.max(4, Math.round(100 * (v - lo) / Math.max(0.1, hi - lo)))}%"></i></span><span class="rk-v">${r1(v)}%</span>`;
+    const d = rk.data;
+    if (!d) return;
+    $("#tl1").innerHTML = tierTable(d.oneVsOne, "1v1");
+    $("#tl3").innerHTML = tierTable(d.threeVsThree, "3v3");
+    const sort = $("#rkSort").value;
+    const key = { "1v1": r => -(r.win1v1 ?? -1), "3v3": r => -(r.win3v3 ?? -1), floor: r => -(r.floorClear ?? -1), name: r => r.talent.toLowerCase() }[sort];
+    const rows = [...rk.rows.values()].filter(r => rkVisible(r.talent)).sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : a.talent.localeCompare(b.talent); });
+    const cell = (v, tier, mode) => v == null ? `<span class="muted">–</span>` : `${tierBadge(tier, false, mode)} <span class="rk-v">${r1(v)}%</span>`;
     $("#rkBody").innerHTML = rows.map(r => `<tr>
-      <td>${r.rank}</td><td>${tierBadge(r.tier)}</td>
-      <td>${tlink(r.talent)} <span class="muted small">${r.active ? "A" : "P"}</span></td>
-      <td class="hide-sm muted small">${esc(r.series || "")}</td>
-      <td data-tip="${r.matrixRank ? `#${r.matrixRank} in the 1v1 matrix` : "Not in the matrix"}">${bar(r.matrixWin, 0, 100)}</td>
-      <td data-tip="${r.floorRank ? `#${r.floorRank} in the floor test` : "Not in the floor test"}">${bar(r.floorClear, fMin - 1, fMax)}</td>
-      <td class="hide-sm small">${r.clearedInARow != null ? `${r.clearedInARow.toLocaleString("en-US")} floors${r.firstLost ? ` <a href="#" data-floor="${r.firstLost.replace(/LOC (\d+) F(\d+)/, "$1/$2")}" class="muted">(stops at ${esc(r.firstLost)})</a>` : ""}` : "–"}</td>
-      <td class="hide-sm" ${r.score >= 0 && (r.matrixRank == null || r.floorRank == null) ? `data-tip="${r.floorRank == null ? "From the 1v1 matrix only: not in the floor test yet" : "From the floor test only: not in the matrix yet"}"` : ""}>${r.score >= 0 ? r1(r.score) + (r.matrixRank == null || r.floorRank == null ? "*" : "") : "–"}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No talents.</td></tr>`;
+      <td><a class="tl-chip plain" href="#wiki/${enc(r.talent)}" data-wiki="${esc(r.talent)}" data-rk="row">${esc(r.talent)}</a> <span class="muted small">${r.active ? "A" : "P"}</span></td>
+      <td>${cell(r.win1v1, r.tier1v1, "1v1")}</td><td>${cell(r.win3v3, r.tier3v3, "3v3")}</td>
+      <td class="hide-sm">${r.floorClear != null ? r1(r.floorClear) + "%" : "–"}</td>
+      <td class="hide-sm small">${r.clearedInARow != null ? `${r.clearedInARow.toLocaleString("en-US")} floors${r.firstLost ? ` <a href="#" data-floor="${r.firstLost.replace(/LOC (\d+) F(\d+)/, "$1/$2")}" class="muted">(stops at ${esc(r.firstLost)})</a>` : ""}` : "–"}</td></tr>`).join("")
+      || `<tr><td colspan="5" class="muted">No talents match.</td></tr>`;
   }
   $("#rkSearch").addEventListener("input", renderRanking);
   $("#rkKind").addEventListener("change", renderRanking);
   $("#rkSort").addEventListener("change", renderRanking);
 
-  // ================================================================== 1v1 MATRIX
-  const mx = { data: null, idx: new Map(), cell: 6, hover: null };
+  // Rich tooltip on a talent in the tier lists: everything about it in one place
+  function talentTipHtml(name, mode) {
+    const t = rk.talents.get(name) || {}, r = rk.rows.get(name) || {};
+    const line = (label, v, tier, extra) => v == null ? `<div><b>${label}:</b> not measured yet</div>`
+      : `<div><b>${label}:</b> ${r1(v)}% → tier <span class="tier t-${tier}">${tier}</span> <span class="tip-dim">(${BAND[tier]})</span>${extra || ""}</div>`;
+    const list = xs => (xs || []).map(x => `${esc(x.talent)} ${Math.round(x.winRate)}%`).join(", ");
+    const why = mode === "3v3" ? (r.win3v3 != null ? `Tier ${r.tier3v3} in 3v3 because its team wins ${r1(r.win3v3)}% of 3v3 battles.` : "")
+                               : (r.win1v1 != null ? `Tier ${r.tier1v1} in 1v1 because it wins ${r1(r.win1v1)}% of its 1v1 battles on average.` : "");
+    return `<div class="tip-h"><b>${esc(name)}</b> <span class="tip-dim">${t.active === false ? "passive" : "active"}${t.group ? " · " + esc(t.group) : ""}${t.series ? " · " + esc(t.series) : ""}</span></div>
+      ${why ? `<div class="tip-why">${esc(why)}</div>` : ""}
+      ${line("1v1", r.win1v1, r.tier1v1, r.rank1v1 ? ` <span class="tip-dim">#${r.rank1v1}</span>` : "")}
+      ${r.best1v1?.length ? `<div class="tip-dim">Beats: ${list(r.best1v1)}<br>Loses to: ${list(r.worst1v1)}</div>` : ""}
+      ${line("3v3", r.win3v3, r.tier3v3, r.rank3v3 ? ` <span class="tip-dim">#${r.rank3v3}</span>` : "")}
+      ${r.floorClear != null ? `<div><b>Campaign:</b> clears ${r1(r.floorClear)}% of floors alone${r.firstLost ? ` <span class="tip-dim">(first loss ${esc(r.firstLost)})</span>` : ""}</div>` : ""}
+      ${t.description ? `<div class="tip-desc">${esc(t.description)}</div>` : ""}
+      <div class="tip-dim">Click to open its wiki page.</div>`;
+  }
+  document.addEventListener("mouseover", e => {
+    const c = e.target.closest("[data-rk]");
+    if (!c || !rk.data) return;
+    tip.innerHTML = talentTipHtml(c.dataset.wiki, c.dataset.rk);
+    tip.classList.add("rich");
+    tip.hidden = false;
+    const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
+    tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+  });
+  document.addEventListener("mouseout", e => { if (e.target.closest("[data-rk]")) { tip.hidden = true; tip.classList.remove("rich"); } });
+  document.addEventListener("click", () => { tip.hidden = true; tip.classList.remove("rich"); }, true); // phones: a tap opens the page, don't leave a tooltip behind
+
+  // ================================================================== 1v1 MATRIX (grid: each row and column is a talent)
+  const mx = { data: null, idx: new Map(), order: [], hl: [] };
   async function initMatrix() {
     mx.data = await matrixTable();
-    if (!mx.data.found) { $("#mxNote").textContent = "No 1v1 talent matrix yet. Run the bridge command talentmatrix:40 in Unity."; return; }
+    if (!mx.data.found) { $("#mxNote").textContent = "No 1v1 talent matrix yet. Run Tools > AniGame > 1v1 Talent Matrix (or the bridge command talentmatrix:40)."; $("#mxGrid").innerHTML = ""; return; }
     $("#mxNote").textContent = mx.data.note || "";
     mx.data.talents.forEach((t, i) => mx.idx.set(t.toLowerCase(), i));
     $("#mxTalents").innerHTML = mx.data.talents.map(t => `<option value="${esc(t)}">`).join("");
-    drawMatrix();
-    if (!$("#mxA").value) matrixPick(mx.data.talents[0], "");
-    else renderPair();
+    buildGrid();
+    if ($("#mxA").value) renderPair(); // otherwise the grid comes first; pick a talent (or click a square) for details
   }
   function cssColor(name) {
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -281,44 +335,60 @@
     return m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4), 16)] : [128, 128, 128];
   }
   function heat(v, c) {
-    if (v == null) return `rgb(${c.line.join(",")})`;
     const t = Math.max(0, Math.min(1, v / 100));
     const [a, b, k] = t < 0.5 ? [c.bad, c.mid, t / 0.5] : [c.mid, c.good, (t - 0.5) / 0.5];
     return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(",")})`;
   }
-  function drawMatrix() {
-    const d = mx.data, n = d.talents.length, canvas = $("#mxCanvas");
-    const wrap = canvas.parentElement.clientWidth || 700;
-    mx.cell = Math.max(3, Math.min(9, Math.floor(wrap / n)));
-    const size = mx.cell * n, dpr = window.devicePixelRatio || 1;
-    canvas.width = size * dpr; canvas.height = size * dpr;
-    canvas.style.width = size + "px"; canvas.style.height = size + "px";
-    const g = canvas.getContext("2d");
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const c = { bad: cssColor("--bad"), good: cssColor("--good"), mid: cssColor("--soft"), line: cssColor("--line"), ink: cssColor("--ink") };
-    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) { g.fillStyle = heat(d.cells[r][k], c); g.fillRect(k * mx.cell, r * mx.cell, mx.cell, mx.cell); }
-    const a = mx.idx.get(($("#mxA").value || "").toLowerCase()), b = mx.idx.get(($("#mxB").value || "").toLowerCase());
-    g.strokeStyle = `rgb(${c.ink.join(",")})`; g.lineWidth = 1;
-    if (a != null) g.strokeRect(0.5, a * mx.cell + 0.5, size - 1, mx.cell - 1);
-    if (b != null) g.strokeRect(b * mx.cell + 0.5, 0.5, mx.cell - 1, size - 1);
+  function buildGrid() {
+    const d = mx.data, n = d.talents.length;
+    mx.order = [...Array(n).keys()];
+    if ($("#mxOrder").value === "name") mx.order.sort((a, b) => d.talents[a].localeCompare(d.talents[b]));
+    const c = { bad: cssColor("--bad"), good: cssColor("--good"), mid: cssColor("--soft") };
+    const head = mx.order.map(k => `<th class="mx-ch" data-c="${k}"><span>${esc(d.talents[k])}</span></th>`).join("");
+    const body = mx.order.map(r => {
+      const cells = mx.order.map(k => {
+        if (r === k) return `<td class="mx-self"></td>`;
+        const v = d.cells[r][k];
+        if (v == null) return `<td class="mx-na">·</td>`;
+        return `<td style="background:${heat(v, c)}"${Math.abs(v - 50) > 28 ? ' class="mx-strong"' : ""}>${Math.round(v)}</td>`;
+      }).join("");
+      return `<tr><th class="mx-rh" data-r="${r}"><span class="tier t-${tierOfWin(d.averages[r])}">${tierOfWin(d.averages[r])}</span> ${esc(d.talents[r])}</th>${cells}</tr>`;
+    }).join("");
+    $("#mxGrid").innerHTML = `<table class="mx-t"><thead><tr><th class="mx-corner">Talent ↓ vs →</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
-  function cellAt(e) {
-    const rect = $("#mxCanvas").getBoundingClientRect();
-    const k = Math.floor((e.clientX - rect.left) / mx.cell), r = Math.floor((e.clientY - rect.top) / mx.cell), n = mx.data?.talents.length || 0;
-    return r >= 0 && k >= 0 && r < n && k < n ? [r, k] : null;
+  const tierOfWin = v => v >= 80 ? "S" : v >= 60 ? "A" : v >= 40 ? "B" : v >= 20 ? "C" : "D";
+  function gridCell(e) {
+    const td = e.target.closest("#mxGrid td");
+    if (!td) return null;
+    const r = +td.parentElement.querySelector("th").dataset.r, k = mx.order[td.cellIndex - 1];
+    return [r, k, td];
   }
-  $("#mxCanvas").addEventListener("mousemove", e => {
-    const at = mx.data && cellAt(e);
-    if (!at) { tip.hidden = true; return; }
-    const [r, k] = at, d = mx.data, v = d.cells[r][k], back = d.cells[k][r];
-    showTip(e, r === k ? d.talents[r] : `${d.talents[r]} vs ${d.talents[k]}\n${d.talents[r]} wins ${r1(v)}%` + (back != null ? `\n${d.talents[k]} wins ${r1(back)}% the other way round` : ""));
+  function highlight(r, k) {
+    mx.hl.forEach(el => el.classList.remove("hl"));
+    mx.hl = [document.querySelector(`#mxGrid th[data-r="${r}"]`), document.querySelector(`#mxGrid th[data-c="${k}"]`)].filter(Boolean);
+    mx.hl.forEach(el => el.classList.add("hl"));
+  }
+  $("#mxGrid").addEventListener("mouseover", e => {
+    const at = mx.data && gridCell(e);
+    if (!at) return;
+    const [r, k] = at, d = mx.data;
+    highlight(r, k);
+    if (r === k) { showTip(e, d.talents[r]); return; }
+    const v = d.cells[r][k], back = d.cells[k][r];
+    showTip(e, v == null ? `${d.talents[r]} vs ${d.talents[k]}: not measured` :
+      `${d.talents[r]} vs ${d.talents[k]}\n${d.talents[r]} wins ${r1(v)}%` + (back != null ? `\n${d.talents[k]} wins ${r1(back)}%` : "") + "\nClick to open this pair");
   });
-  $("#mxCanvas").addEventListener("mouseleave", () => { tip.hidden = true; });
-  $("#mxCanvas").addEventListener("click", e => { const at = cellAt(e); if (at) { matrixPick(mx.data.talents[at[0]], at[0] === at[1] ? "" : mx.data.talents[at[1]]); $("#mxPair").scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
+  $("#mxGrid").addEventListener("mouseleave", () => { tip.hidden = true; mx.hl.forEach(el => el.classList.remove("hl")); });
+  $("#mxGrid").addEventListener("click", e => {
+    const at = gridCell(e);
+    if (at && at[0] !== at[1]) { matrixPick(mx.data.talents[at[0]], mx.data.talents[at[1]]); $("#mxPair").scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+    const th = e.target.closest("#mxGrid th[data-r], #mxGrid th[data-c]");
+    if (th) { matrixPick(mx.data.talents[+(th.dataset.r ?? th.dataset.c)], ""); $("#mxPair").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  });
+  $("#mxOrder").addEventListener("change", () => { if (mx.data?.found) buildGrid(); });
   document.addEventListener("click", e => { const m = e.target.closest("[data-mx]"); if (m) { e.preventDefault(); showTab("matrix"); matrixPick(m.dataset.mx, ""); } });
   ["#mxA", "#mxB"].forEach(id => $(id).addEventListener("change", () => renderPair()));
   let pairKey = "";
-  window.addEventListener("resize", () => { if (mx.data?.found && $("#tab-matrix").classList.contains("on")) drawMatrix(); });
 
   async function matrixPick(a, b) {
     $("#mxA").value = a; $("#mxB").value = b;
@@ -332,9 +402,9 @@
     const key = `${ai}|${bi}|${$("#mxA").value}`;
     if (key === pairKey && $("#mxPair").innerHTML) return; // unchanged (a "change" also fires when the box loses focus)
     pairKey = key;
-    drawMatrix();
     if (ai == null) { $("#mxPair").innerHTML = $("#mxA").value ? `<div class="card muted">“${esc($("#mxA").value)}” isn't in the matrix.</div>` : ""; return; }
     const A = d.talents[ai];
+    if (ai != null && bi != null) highlight(ai, bi);
     if ($("#tab-matrix").classList.contains("on")) setHash(`matrix/${enc(A)}${bi != null ? "/" + enc(d.talents[bi]) : ""}`);
     if (bi != null && bi !== ai) {
       const B = d.talents[bi], v = d.cells[ai][bi], w = d.cells[bi][ai];
@@ -346,7 +416,7 @@
     }
     const row = d.talents.map((t, k) => ({ t, v: d.cells[ai][k] })).filter(x => x.t !== A && x.v != null).sort((x, y) => y.v - x.v);
     const line = x => `<li>${tlink(x.t)}<span class="rk-bar"><i style="width:${Math.round(x.v)}%"></i></span><b class="${x.v >= 50 ? "goodc" : "badc"}">${r1(x.v)}%</b></li>`;
-    $("#mxPair").innerHTML = `<div class="card"><h2>${tlink(A)}: ${r1(d.averages[ai])}% average, #${ai + 1} of ${d.talents.length}</h2>
+    $("#mxPair").innerHTML = `<div class="card"><h2>${tlink(A)}: ${r1(d.averages[ai])}% average, tier ${tierOfWin(d.averages[ai])}, #${ai + 1} of ${d.talents.length}</h2>
       <div class="grid2 mx-lists"><div><h3>Beats (${row.filter(x => x.v >= 50).length})</h3><ul class="mx-row">${row.filter(x => x.v >= 50).map(line).join("") || "<li class='muted'>No one</li>"}</ul></div>
       <div><h3>Loses to (${row.filter(x => x.v < 50).length})</h3><ul class="mx-row">${row.filter(x => x.v < 50).reverse().map(line).join("") || "<li class='muted'>No one</li>"}</ul></div></div>
       <div class="muted small">Pick a second talent above (or click a square) to see one pair. <a href="#wiki/${enc(A)}" data-wiki="${esc(A)}">${esc(A)}'s wiki page</a></div></div>`;

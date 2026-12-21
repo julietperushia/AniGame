@@ -6,7 +6,8 @@ namespace BattleLogAnalyzer.Services;
 /// <summary>
 /// The 1v1 talent matrix (bridge <c>talentmatrix</c>): every talent against every talent, each alone on equal cards,
 /// as "row talent's win %" against each column. Used to show measured win rates next to counters and matchups.
-/// Read from whichever is newer: the project's <c>Logs/AniGameBridge/TalentMatrix/talent_matrix.csv</c> (on your PC)
+/// Read from whichever is newer: the project's <c>Logs/AniGameBridge/TalentMatrix/talent_matrix.csv</c> or
+/// <c>Logs/TalentMatrix/talent_matrix.csv</c> (on your PC)
 /// or this tool's <c>data/talent_matrix.csv</c> (committed copy, used online). Battles per pair come from
 /// <c>talent_pairs.csv</c> next to it, or <c>data/talent_matrix_meta.json</c>. Old talent names are mapped to new ones.
 /// </summary>
@@ -35,6 +36,7 @@ public class TalentMatrix
         candidates = new[]
         {
             Path.Combine(data.ProjectPath, "Logs", "AniGameBridge", "TalentMatrix", "talent_matrix.csv"),
+            Path.Combine(data.ProjectPath, "Logs", "TalentMatrix", "talent_matrix.csv"), // Tools > AniGame > 1v1 Talent Matrix > Export
             Path.Combine(AppContext.BaseDirectory, "data", "talent_matrix.csv"),
             Path.Combine(env.ContentRootPath, "data", "talent_matrix.csv"),
         };
