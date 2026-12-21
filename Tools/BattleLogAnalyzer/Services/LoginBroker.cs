@@ -66,6 +66,16 @@ public class LoginBroker
     public bool Ready(string provider) => Providers.Contains(provider) && ClientId(provider) != null && ClientSecret(provider) != null && UnityReady;
     public string? PublicUrl => Setting("Auth:PublicUrl")?.TrimEnd('/');
 
+    /// <summary>The names (never the values) of the settings that are still empty, as Render's environment variables
+    /// spell them. Shown by GET /auth/providers so a missing secret is easy to spot.</summary>
+    public List<string> Missing()
+    {
+        var keys = new[] { "Unity:ServiceAccountKeyId", "Unity:ServiceAccountSecret", "Auth:Google:ClientId", "Auth:Google:ClientSecret", "Auth:Discord:ClientId", "Auth:Discord:ClientSecret" };
+        var list = keys.Where(k => Setting(k) == null).Select(k => k.Replace(":", "__")).ToList();
+        if (ProjectId == null) list.Add("Unity__ProjectId");
+        return list;
+    }
+
     /// <summary>Letters, digits, '-' and '_' only, within a length range (state, challenge, codes).</summary>
     public static bool Safe(string? s, int min, int max) =>
         s != null && s.Length >= min && s.Length <= max && s.All(c => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '-' or '_');

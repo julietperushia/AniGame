@@ -156,6 +156,8 @@ var broker = new LoginBroker(authConfig, data, new HttpClient(fake));
 const string site = "https://example.test", clientState = "clientstate1234567890";
 string verifier = "verifier-" + new string('x', 40);
 Check("Discord is ready, Google isn't (no client id set)", broker.Ready("discord") && !broker.Ready("google"));
+Check("missing settings are listed by name, never by value", broker.Missing().SequenceEqual(new[] { "Auth__Google__ClientId", "Auth__Google__ClientSecret" }),
+      string.Join(", ", broker.Missing()));
 async Task<string?> Login(string v)
 {
     string authorize = broker.Start("discord", 50123, clientState, LoginBroker.Challenge(v), site);

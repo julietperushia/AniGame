@@ -21,9 +21,9 @@ public class AuthController : ControllerBase
 
     string PublicUrl => broker.PublicUrl ?? $"{Request.Scheme}://{Request.Host}";
 
-    /// <summary>Which logins are switched on (the game can hide the others).</summary>
+    /// <summary>Which logins are switched on, and the names of the settings still missing (never their values).</summary>
     [HttpGet("providers")]
-    public object Providers() => new { google = broker.Ready("google"), discord = broker.Ready("discord"), unity = broker.UnityReady };
+    public object Providers() => new { google = broker.Ready("google"), discord = broker.Ready("discord"), unity = broker.UnityReady, missing = broker.Missing() };
 
     [HttpGet("{provider}/start")]
     public IActionResult Start(string provider, [FromQuery] int port, [FromQuery] string? state, [FromQuery] string? challenge)
