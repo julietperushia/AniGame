@@ -32,6 +32,14 @@ Check("old names map to new ones (Thief -> Knight)", data.FindByName("Thief")?.N
 var pawn = data.FindByName("Pawn");
 Check("Pawn.damageCut is marked [LowerIsBetter]", pawn?.Better.GetValueOrDefault("damageCut") == "lower");
 Check("active talents' manaCost counts as lower-is-better", data.Talents.Where(t => t.Active && t.Fields.ContainsKey("manaCost")).All(t => t.Better.GetValueOrDefault("manaCost") == "lower"));
+Check("new series get their names (Four Symbols, Solar System)", GameDataService.SeriesName("FourSymbols") == "Four Symbols" && GameDataService.SeriesName("SolarSystem") == "Solar System");
+var saturn = data.FindByName("Saturn");
+if (saturn != null) // the game data has the Solar System series (21 Dec 2026)
+{
+    Check("Saturn is in the Solar System series", saturn.Series == "Solar System", saturn.Series ?? "none");
+    Check("a planet's orbit is marked [LowerIsBetter] (after [BalancerFixed])", saturn.Better.GetValueOrDefault("orbit") == "lower");
+    Check("Azure Dragon is in the Four Symbols series", data.FindByName("Azure Dragon")?.Series == "Four Symbols");
+}
 
 // ---- counter table
 Console.WriteLine("Counter table");

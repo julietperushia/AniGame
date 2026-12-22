@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad635cd3fc5e1e54b8ed3dadd009ff81, type: 3}
+  m_Name: Mercury
+  m_EditorClassIdentifier: Assembly-CSharp::Mercury
+  talentName: Mercury
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
+    Orbit: 1 round. Each orbit, ALLIES gain 2% (Max 2.4%) SPD (max 10 stacks). At
+    max stacks, ALLIES deal 5% (Max 6%) more damage.'
+  orbit: 1
+  speedPerStack: 0.02
+  maxStacks: 10
+  maxStackDamage: 0.05

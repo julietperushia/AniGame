@@ -65,6 +65,8 @@ public static class CounterBook
         new("Dispel", "strips its raised stats"),
         new("Doppelganger", "you gain 110% of every stat it raises"),
     };
+    /// <summary>Comet against a Solar System planet: the planet's orbit is knocked back.</summary>
+    static CounterPick Comet(string planet) => new("Comet", $"knocks {planet}'s orbit back, so its free casts come later");
     static readonly CounterPick[] AntiBigHit =
     {
         new("Ironclad", "no single hit can take more than 15% of your max HP"),
@@ -125,6 +127,17 @@ public static class CounterBook
         ["Mirror Coat"] = new[] { new CounterPick("Restricted Instinct", "it can't cast Mirror Coat"), new CounterPick("Time Dilation", "Mirror Coat lasts half as long"), new CounterPick("Dispel", "strips its timed buffs") },
         ["Silence"] = new[] { new CounterPick("Poison", "true damage ignores Silence's damage cut"), new CounterPick("Blaze", "true damage ignores Silence's damage cut") },
         ["Equilibrium"] = new[] { new CounterPick("Shadow's Grip", "a DARK card: its hits push the meter out of the balanced zone"), new CounterPick("Sun's Grace", "a LIGHT card: its hits push the meter out of the balanced zone") },
+        // Four Symbols and Solar System (21 Dec 2026): only answers the 1v1 matrix backs (Attacking Shield and White Tiger have none yet)
+        ["Venus"] = new[] { new CounterPick("Knight", "your normal attacks ignore its cloud barrier and steal it (a stolen cloud doesn't burn you)") },
+        ["Saturn"] = new[] { new CounterPick("Knight", "your normal attacks go past its rings") },
+        ["Earth"] = new[] { Comet("Earth"), HealCut[0], HealCut[1] },
+        ["Jupiter"] = new[] { HealCut[0], Comet("Jupiter") },
+        ["Mars"] = new[] { Comet("Mars"), AntiBigHit[0] },
+        ["Mercury"] = new[] { Comet("Mercury"), AntiStatRaise[0] },
+        ["Sun Core"] = new[] { new CounterPick("Comet", "knocks every planet back, so they align less often") },
+        ["Azure Dragon"] = new[] { new CounterPick("Purify", "removes the Dragon's SPD cuts and blocks new ones") },
+        ["Vermilion Bird"] = new[] { HealCut[1], HealCut[0] },
+        ["Black Tortoise"] = new[] { new CounterPick("Piercing Edge", "your attacks ignore part of its raised DEF") },
 
         // ---- barriers and HP floors
         ["Burst Barrier"] = BarrierBreak,

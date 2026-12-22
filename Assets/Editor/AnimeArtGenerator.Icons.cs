@@ -418,6 +418,20 @@ public static partial class AnimeArtGenerator
             case "equilibrium": glyph = "scales"; color = "9E9E9E"; break;
             case "taiji": glyph = "cycle"; color = "BDBDBD"; break;
             case "combo": glyph = "fist"; color = "FF8F00"; break;
+            // Dec 2026 (21st): Attacking Shield, Four Symbols, Solar System
+            case "attackingshield": glyph = "shieldplus"; color = "1E88E5"; break;
+            case "azuredragon": glyph = "fang"; color = "26A69A"; break;
+            case "whitetiger": glyph = "fang"; color = "CFD8DC"; break;
+            case "vermilionbird": glyph = "wing"; color = "F4511E"; break;
+            case "blacktortoise": glyph = "shield"; color = "37474F"; break;
+            case "suncore": glyph = "star"; color = "FF8F00"; break;
+            case "mercury": glyph = "wing"; color = "90A4AE"; break;
+            case "venus": glyph = "heart"; color = "FFAB91"; break;
+            case "earth": glyph = "clover"; color = "26A69A"; break;
+            case "mars": glyph = "swordburst"; color = "D84315"; break;
+            case "jupiter": glyph = "moon"; color = "A1887F"; break;
+            case "saturn": glyph = "halo"; color = "C8B99C"; break;
+            case "comet": glyph = "sparkle"; color = "4FC3F7"; break;
             default: glyph = "star"; color = "7C5CFF"; break;
         }
     }

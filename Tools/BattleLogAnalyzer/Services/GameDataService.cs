@@ -204,7 +204,8 @@ public class GameDataService
     public static string SeriesName(string enumName) => enumName switch
     {
         "WeatherForecast" => "Weather Forecast", "LunarPhase" => "Lunar Phase", "ChessPiece" => "Chess Piece",
-        "SongAndChorus" => "Song & Chorus", "YinYang" => "Yin & Yang", _ => enumName,
+        "SongAndChorus" => "Song & Chorus", "YinYang" => "Yin & Yang", "FourSymbols" => "Four Symbols", "SolarSystem" => "Solar System",
+        _ => enumName,
     };
 
     static string GroupName(string c) => c switch

@@ -8,6 +8,45 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Changed (the new talents tuned: 22 Dec 2026)
+- Attacking Shield `damageCut` 15% -> 80% (user), then the Talent Balancer tuned only the 13 new talents (applied):
+  Venus cloud 8% -> 3.2%, Saturn rings 60% -> 28.5%, Vermilion Bird heal 30% -> 12.7%, Jupiter heal 20% -> 9.7% of
+  missing HP, Earth heal 6% -> 5.1% and DEF 4% -> 1.6%, Black Tortoise DEF 14% -> 33.7%, Comet 10% -> 8.3% of ATK,
+  Azure Dragon SPD 15% -> 24.1%, Attacking Shield 80% -> 79.4%, Mars ATK 30% -> 39% and crit 30% -> 26%. Analyzer
+  data (1v1 matrix, floor test, 3v3) refreshed. See `Docs/design/talents.md` (balance notes).
+
+### Added (Four Symbols, Solar System, Attacking Shield: 21 Dec 2026, evening)
+- **Attacking Shield** (passive, Defense): ALLIES' ATK is converted into DEF (the card shows ATK 0, every ATK gain becomes
+  DEF); their attacks and ATK-based talents use DEF instead, x(1 - `damageCut`, 15%) (`CardRuntime.atkToDef`,
+  `TotalAttack / TotalDefense / ShownAttack`, `DamageCalculator.NormalAttack`).
+- **Four Symbols series** (`TalentSeries.FourSymbols`, `FourSymbols` in `Talents/Series/TalentSeriesRules.cs`): four
+  guardians that awaken once and keep their buff. **Azure Dragon** (TREE; after ALLIES' 3 normal attacks: +15% SPD, the
+  first attack each round can't miss and cuts the ENEMIES' SPD 4% for good), **White Tiger** (LIGHTNING; after 1 crit:
+  +15% crit rate, +20% crit damage, +4% ATK per later crit), **Vermilion Bird** (FIRE; the first drop under 30% HP: heal
+  30% and +10% ATK, then attacks under 30% give a barrier of 30% of the damage), **Black Tortoise** (WATER; after 3
+  normal-attack hits: DEF x1.14 for good and the ENEMIES can't raise DEF). Each card counts as its guardian's element and
+  is weakness-proof. Battle chips show the progress (DRG 2/3, TGR, BRD, TRT; LCK on a DEF-locked side).
+- **Solar System series** (`TalentSeries.SolarSystem`, `SolarSystem`, `IOrbitTalent`): every planet orbits at its own
+  speed (round 1 is the first, so a 2-round orbit completes in rounds 2, 4, 6...). On an orbit an active planet is cast
+  for free, no Mana (`BattleEngine.OrbitFire`); a passive one fires. When 2+ planets of a side complete an orbit in the
+  same round (**Planetary Alignment**) their effects that round are 50% stronger and the side gets +5% ATK, DEF and SPD
+  for that round. **Sun Core** (P: planets 1 round faster, min 1; Alignment +8%), **Mercury** (P, 1 round: +2% SPD per
+  orbit up to 10 stacks, then +5% damage), **Venus** (A, 2: Cloud barrier of 8% max HP, the ENEMIES burn when it
+  breaks), **Earth** (A, 3: heal 6%, THIS CARD +4% DEF for good), **Mars** (A, 4: +30% ATK and crit rate for 1 round,
+  every crit speeds its orbit up), **Jupiter** (A, 5: heal 20% of missing HP, the ENEMIES -5% SPD for good), **Saturn**
+  (A, 6: 2 rings, each takes 60% of one normal attack; a fading ring has a 30% chance to speed the orbit up), **Comet**
+  (A, no orbit: knocks every enemy planet back 1 round, 10% of ATK +5% per planet hit). The Sun and the Comet don't
+  count toward an Alignment.
+- **Orbit badge**: every battle card with a planet shows a round badge at its bottom left: the turns until its planets
+  align (or until its next orbit when nothing can align with it); hovering it says "N more turns to align" and lists
+  every orbit (`CardView.RefreshOrbitBadge`, `SolarSystem.Badge`).
+- 13 talent assets and icons, Library SERIES pages, `TalentCatalog`, `CampaignGenerator.Pack3` (kept out of LOC 1-40).
+  138 talents (63 active / 75 passive). Bridge `seriespreview[:name]` draws the new badge and chips in a preview scene.
+- **Battle Log Analyzer**: both series, counter picks for the new talents (only ones the matrix backs), and the
+  **1v1 Matrix is now a table** that scrolls down and sideways inside its own box (names stay in view, readable column
+  names, "62%" cells, *Jump to a talent*). New data (21 Dec): 1v1 matrix (138 talents, 50 battles per pair), floor
+  test (138 talents, LOC 1-100, 6 battles per floor) and 3v3 balancer measurement (240 battles per talent).
+
 ### Added (cloud save, analyzer tabs: 21 Dec 2026)
 - **CLOUD SAVE (optional)**: Settings > Save data > **CLOUD SAVE / LOG IN** (`UI/CloudSavePanel.cs`, `Data/CloudAccount.cs`).
   Playing without an account works as before (the save stays on the PC). Logged in (username + password, Google or

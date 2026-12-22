@@ -320,6 +320,7 @@ public static class StatusEffects
         {
             card.shield = 0;
             card.shieldBurst = 0;
+            card.cloudBurn = 0; // Venus: a cloud that fades doesn't burn
             BattleLog.Status(card, $"{card.DisplayName}'s barrier fades");
         }
         if (card.debuffImmuneTurns > 0) card.debuffImmuneTurns--;

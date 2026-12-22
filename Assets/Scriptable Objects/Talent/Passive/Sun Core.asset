@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ef2392143a259647a1378308c770c1a, type: 3}
+  m_Name: Sun Core
+  m_EditorClassIdentifier: Assembly-CSharp::SunCore
+  talentName: Sun Core
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
+    All YOUR planets orbit 1 round faster (min 1), and Planetary Alignment gives
+    ALLIES +8% (Max 9.6%) to all stats instead of +5%. The Sun has no orbit: it doesn''t
+    count toward an Alignment.'
+  alignBonus: 0.08

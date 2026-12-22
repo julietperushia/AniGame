@@ -344,17 +344,27 @@
     mx.order = [...Array(n).keys()];
     if ($("#mxOrder").value === "name") mx.order.sort((a, b) => d.talents[a].localeCompare(d.talents[b]));
     const c = { bad: cssColor("--bad"), good: cssColor("--good"), mid: cssColor("--soft") };
-    const head = mx.order.map(k => `<th class="mx-ch" data-c="${k}"><span>${esc(d.talents[k])}</span></th>`).join("");
+    const head = mx.order.map(k => `<th class="mx-ch" data-c="${k}" title="${esc(d.talents[k])}"><span>${esc(d.talents[k])}</span></th>`).join("");
     const body = mx.order.map(r => {
       const cells = mx.order.map(k => {
         if (r === k) return `<td class="mx-self"></td>`;
         const v = d.cells[r][k];
         if (v == null) return `<td class="mx-na">·</td>`;
-        return `<td style="background:${heat(v, c)}"${Math.abs(v - 50) > 28 ? ' class="mx-strong"' : ""}>${Math.round(v)}</td>`;
+        return `<td style="background:${heat(v, c)}"${Math.abs(v - 50) > 28 ? ' class="mx-strong"' : ""}>${Math.round(v)}%</td>`;
       }).join("");
-      return `<tr><th class="mx-rh" data-r="${r}"><span class="tier t-${tierOfWin(d.averages[r])}">${tierOfWin(d.averages[r])}</span> ${esc(d.talents[r])}</th>${cells}</tr>`;
+      return `<tr><th class="mx-rh" data-r="${r}"><span class="tier t-${tierOfWin(d.averages[r])}">${tierOfWin(d.averages[r])}</span> ${esc(d.talents[r])}<small>${r1(d.averages[r])}%</small></th>${cells}</tr>`;
     }).join("");
-    $("#mxGrid").innerHTML = `<table class="mx-t"><thead><tr><th class="mx-corner">Talent ↓ vs →</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    $("#mxGrid").innerHTML = `<table class="mx-t"><thead><tr><th class="mx-corner">Talent ↓ &nbsp;vs&nbsp; opponent →</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    $("#mxCount").textContent = `${n} talents × ${n - 1} opponents`;
+  }
+  /// scrolls the table (not the page) so a talent's row, and its column when given, are in view
+  function scrollToCell(r, k) {
+    const g = $("#mxGrid"), row = g.querySelector(`th[data-r="${r}"]`);
+    if (!row) return;
+    const headH = g.querySelector("thead")?.offsetHeight || 0, nameW = row.offsetWidth;
+    g.scrollTop = Math.max(0, row.parentElement.offsetTop - headH - 8); // the <tr> (the name cell is sticky)
+    if (k != null) { const col = g.querySelector(`th[data-c="${k}"]`); if (col) g.scrollLeft = Math.max(0, col.offsetLeft - nameW - 8); }
+    else g.scrollLeft = 0;
   }
   const tierOfWin = v => v >= 80 ? "S" : v >= 60 ? "A" : v >= 40 ? "B" : v >= 20 ? "C" : "D";
   function gridCell(e) {
@@ -386,6 +396,12 @@
     if (th) { matrixPick(mx.data.talents[+(th.dataset.r ?? th.dataset.c)], ""); $("#mxPair").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
   });
   $("#mxOrder").addEventListener("change", () => { if (mx.data?.found) buildGrid(); });
+  $("#mxJump").addEventListener("change", () => {
+    const i = mx.data && mx.idx.get($("#mxJump").value.trim().toLowerCase());
+    if (i == null) return;
+    scrollToCell(i, null);
+    highlight(i, -1);
+  });
   document.addEventListener("click", e => { const m = e.target.closest("[data-mx]"); if (m) { e.preventDefault(); showTab("matrix"); matrixPick(m.dataset.mx, ""); } });
   ["#mxA", "#mxB"].forEach(id => $(id).addEventListener("change", () => renderPair()));
   let pairKey = "";
@@ -404,7 +420,7 @@
     pairKey = key;
     if (ai == null) { $("#mxPair").innerHTML = $("#mxA").value ? `<div class="card muted">“${esc($("#mxA").value)}” isn't in the matrix.</div>` : ""; return; }
     const A = d.talents[ai];
-    if (ai != null && bi != null) highlight(ai, bi);
+    if (ai != null && bi != null) { highlight(ai, bi); scrollToCell(ai, bi); }
     if ($("#tab-matrix").classList.contains("on")) setHash(`matrix/${enc(A)}${bi != null ? "/" + enc(d.talents[bi]) : ""}`);
     if (bi != null && bi !== ai) {
       const B = d.talents[bi], v = d.cells[ai][bi], w = d.cells[bi][ai];

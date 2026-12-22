@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d8caca2afdd2f546a838296f1f4dd23, type: 3}
+  m_Name: Black Tortoise
+  m_EditorClassIdentifier: Assembly-CSharp::BlackTortoise
+  talentName: Black Tortoise
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#80E27E>FOUR SYMBOLS</color></b> series.
+    THIS CARD always counts as a WATER card, and element weaknesses can''t hurt it.
+    Awakens after YOU are hit by 3 normal attacks: ALLIES'' DEF is 33.74% (Max 40.49%)
+    higher for the rest of the battle (now and after every change), and the ENEMIES
+    can''t increase their DEF.'
+  hitsToAwaken: 3
+  defBonus: 0.3374

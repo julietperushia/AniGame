@@ -5,7 +5,7 @@ using UnityEngine;
 /// Every talent of a series starts its description with the series line, and the numbers marked [SeriesShared] are the same on
 /// every talent of the series: editing one in the Inspector changes them all.
 /// </summary>
-public enum TalentSeries { None, WeatherForecast, LunarPhase, ChessPiece, SongAndChorus, YinYang }
+public enum TalentSeries { None, WeatherForecast, LunarPhase, ChessPiece, SongAndChorus, YinYang, FourSymbols, SolarSystem } // append only (saved as numbers)
 
 /// <summary>A number every talent of the series shares: changing it on one talent asset changes it on all of them (Inspector).</summary>
 [System.AttributeUsage(System.AttributeTargets.Field)]
@@ -68,6 +68,8 @@ public abstract class Talent : ScriptableObject
             case TalentSeries.ChessPiece: return "Chess Piece";
             case TalentSeries.SongAndChorus: return "Song & Chorus";
             case TalentSeries.YinYang: return "Yin & Yang";
+            case TalentSeries.FourSymbols: return "Four Symbols";
+            case TalentSeries.SolarSystem: return "Solar System";
             default: return "";
         }
     }
@@ -82,6 +84,8 @@ public abstract class Talent : ScriptableObject
             case TalentSeries.ChessPiece: return "FFD54F";
             case TalentSeries.SongAndChorus: return "F48FB1";
             case TalentSeries.YinYang: return "E0E0E0";
+            case TalentSeries.FourSymbols: return "80E27E";
+            case TalentSeries.SolarSystem: return "FFA726";
             default: return "FFFFFF";
         }
     }

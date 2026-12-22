@@ -586,6 +586,81 @@ public static class AniGameDevBridge
                 Append($"statuspreview: shown ({rt.StatusSummary()})");
                 break;
             }
+            case "seriespreview":
+            {
+                // seriespreview[:name] - edit mode: two battle cards with the Solar System orbit badge and the Four Symbols / Attacking
+                // Shield chips, drawn in a preview scene (the open scene and the save are not touched) to Logs/AniGameBridge/<name>.png.
+                var pdb = CardDatabase.Instance;
+                var pcard = PlayerProfile.Data.cards.FirstOrDefault();
+                if (pdb == null || pcard == null) { Append("seriespreview: no database or card"); break; }
+                var pscene = EditorSceneManager.NewPreviewScene();
+                var camGoPv = new GameObject("PreviewCamera");
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(camGoPv, pscene);
+                var pcam = camGoPv.AddComponent<Camera>();
+                pcam.scene = pscene;
+                pcam.clearFlags = CameraClearFlags.SolidColor;
+                pcam.backgroundColor = new Color(0.05f, 0.06f, 0.1f, 1f);
+                pcam.orthographic = true;
+                pcam.cullingMask = 1 << 5;
+                camGoPv.transform.position = new Vector3(0, 0, -100);
+                var prt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
+                pcam.targetTexture = prt;
+                var cgo = new GameObject("SeriesPreviewCanvas") { layer = 5 };
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cgo, pscene);
+                var pcanvas = cgo.AddComponent<Canvas>();
+                pcanvas.renderMode = RenderMode.ScreenSpaceCamera;
+                pcanvas.worldCamera = pcam;
+                pcanvas.planeDistance = 50f;
+                var pscaler = cgo.AddComponent<UnityEngine.UI.CanvasScaler>();
+                pscaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                pscaler.referenceResolution = new Vector2(1920, 1080);
+                pscaler.matchWidthOrHeight = 0.5f;
+                var bg = UIFactory.CreateImage(cgo.transform, "Bg", new Color(0.05f, 0.06f, 0.1f, 1f));
+                UIFactory.Stretch(bg.rectTransform);
+                CardRuntime PreviewCard(params string[] names)
+                {
+                    var r = CardRuntime.ForBuild(pcard, pcard.build);
+                    r.talents.Clear();
+                    r.talent = null;
+                    foreach (var nm in names) { var t = pdb.FindTalent(nm); if (t != null) r.AddTalent(t); }
+                    return r;
+                }
+                var a = PreviewCard("Mars", "Mercury", "Saturn", "Azure Dragon");
+                foreach (var t in a.talents) if (t is IOrbitTalent ot) SolarSystem.Register(a, t, ot.OrbitRounds);
+                foreach (var o in a.orbits) o.left = o.talent is Mars ? 2 : o.talent is Saturn ? 4 : 1;
+                a.saturnRings = 2; a.saturnAbsorb = 0.72f; a.mercuryStacks = 3;
+                a.SetTalentState("AzureDragon.attacks", 2);
+                var b = PreviewCard("Attacking Shield", "Black Tortoise", "White Tiger", "Venus");
+                b.atkToDef = true; b.atkToDefCut = 0.15f; b.tortoiseDef = 0.168f;
+                b.SetTalentState("BlackTortoise.awake", true); b.SetTalentState("WhiteTiger.crits", 0);
+                foreach (var t in b.talents) if (t is IOrbitTalent ot) SolarSystem.Register(b, t, ot.OrbitRounds);
+                b.shield = 300; b.cloudBurn = 1;
+                int x = -460;
+                foreach (var r in new[] { a, b })
+                {
+                    var v = CardView.Build(cgo.transform, "Preview" + x);
+                    UIFactory.Place((RectTransform)v.transform, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(CardView.Width, CardView.Height));
+                    v.Bind(r);
+                    x += 920;
+                }
+                Canvas.ForceUpdateCanvases();
+                pcam.Render();
+                var prevActive = RenderTexture.active;
+                RenderTexture.active = prt;
+                var ptex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+                ptex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                ptex.Apply();
+                RenderTexture.active = prevActive;
+                string pfile = Path.Combine(Dir, (string.IsNullOrEmpty(arg) ? "series_preview" : arg) + ".png");
+                File.WriteAllBytes(pfile, ptex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(ptex);
+                pcam.targetTexture = null;
+                prt.Release();
+                UnityEngine.Object.DestroyImmediate(prt);
+                EditorSceneManager.ClosePreviewScene(pscene);
+                Append($"seriespreview: wrote {pfile}; A {SolarSystem.TurnsToAlign(a, null)} turns to align; B ATK {b.ShownAttack} DEF {b.TotalDefense}");
+                break;
+            }
             case "matrixtry":
                 // matrixtry:Talent.field=value;... - talent matrix with numbers changed in memory only (restored after)
                 Append(FloorCheck.MatrixTry(arg));

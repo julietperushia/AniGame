@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9203ca010bf2b2418bab79546eff7bf, type: 3}
+  m_Name: Jupiter
+  m_EditorClassIdentifier: Assembly-CSharp::Jupiter
+  talentName: Jupiter
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
+    Orbit: 5 rounds. Heal 9.73% (Max 11.68%) of missing HP, and Jupiter''s gravity
+    cuts the ENEMIES'' SPD by 5% (Max 6%) for the rest of the battle.'
+  manaCost: 100
+  orbit: 5
+  missingHeal: 0.0973
+  slowPercent: 0.05

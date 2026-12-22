@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a005a2f90e4698942a1205d09bb2098e, type: 3}
+  m_Name: Vermilion Bird
+  m_EditorClassIdentifier: Assembly-CSharp::VermilionBird
+  talentName: Vermilion Bird
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#80E27E>FOUR SYMBOLS</color></b> series.
+    THIS CARD always counts as a FIRE card, and element weaknesses can''t hurt it.
+    Awakens the first time YOUR HP drops under 30%: YOU heal 12.68% (Max 15.22%)
+    of max HP and gain 10% (Max 12%) ATK. After that, every attack YOU make while
+    YOUR HP is under 30% gives YOU a barrier of 30% (Max 36%) of the damage dealt.'
+  hpThreshold: 0.3
+  healPercent: 0.1268
+  atkBonus: 0.1
+  shieldShare: 0.3

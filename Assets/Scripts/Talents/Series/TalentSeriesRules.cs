@@ -319,6 +319,244 @@ public static class ChessBoard
     }
 }
 
+/// <summary>Solar System series (Dec 2026): a planet talent. Its card's side keeps an orbit for it (<see cref="SolarSystem"/>).</summary>
+public interface IOrbitTalent
+{
+    /// <summary>Rounds one orbit takes (1 = every round). Sun Core makes every planet of its side 1 round faster (min 1).</summary>
+    int OrbitRounds { get; }
+    /// <summary>A passive planet's orbit effect (active planets are cast for free instead).</summary>
+    void OnOrbit(CardRuntime self, CardRuntime enemy);
+}
+
+/// <summary>
+/// Solar System series (Dec 2026): each planet talent orbits at its own speed. At the start of every round each orbit moves
+/// one round; a planet that completes its orbit fires (an active is cast for free, no Mana). When 2 or more planets of a side
+/// complete an orbit in the same round (Planetary Alignment), their effects that round are 50% stronger and the side gets
+/// +5% ATK, DEF and SPD for that round (Sun Core: more). Round 1 is the first: a 2-round orbit completes in rounds 2, 4, 6...
+/// </summary>
+public static class SolarSystem
+{
+    /// <summary>Planetary Alignment: +all stats for the round (without a Sun Core).</summary>
+    public const float SeriesAlign = 0.05f;
+    /// <summary>Planetary Alignment: the aligned planets' effects that round.</summary>
+    public const float AlignPower = 1.5f;
+    const string Color = "FFA726";
+
+    /// <summary>One planet of a side: its talent, its card (3v3) and the rounds left until it completes its orbit.</summary>
+    public class Orbit
+    {
+        public Talent talent;
+        public TeamMember owner;
+        public int baseRounds;
+        public int left;        // rounds until the next orbit (0 = not started: the full orbit)
+        public int lastDone = -1;
+    }
+
+    /// <summary>Called by every planet at battle start (and when a planet is learned in battle).</summary>
+    public static void Register(CardRuntime self, Talent t, int rounds)
+    {
+        if (self == null || t == null) return;
+        if (self.orbits == null) self.orbits = new List<Orbit>();
+        foreach (var o in self.orbits) if (o.talent == t) return;
+        self.orbits.Add(new Orbit { talent = t, owner = self.IsTeam ? self.OwnerOf(t) ?? self.currentMember : null, baseRounds = Mathf.Max(1, rounds) });
+    }
+
+    /// <summary>A planet's orbit on its side: Sun Core makes it 1 round faster (min 1).</summary>
+    public static int Period(CardRuntime side, Orbit o) => Mathf.Max(1, o.baseRounds - (side != null && side.sunCore ? 1 : 0));
+
+    /// <summary>Rounds until the planet completes its next orbit (1 = next round).</summary>
+    public static int Left(CardRuntime side, Orbit o) => o.left <= 0 ? Period(side, o) : o.left;
+
+    public static Orbit Find(CardRuntime side, Talent t)
+    {
+        if (side == null || side.orbits == null) return null;
+        foreach (var o in side.orbits) if (o.talent == t) return o;
+        return null;
+    }
+
+    /// <summary>Start of every round: every orbit moves; the planets that complete it fire. True if any planet fired.</summary>
+    public static bool TickRound(BattleEngine e)
+    {
+        if (e == null) return false;
+        bool any = false;
+        foreach (var side in new[] { e.Player, e.Enemy })
+        {
+            side.alignStat = 0f; // the last Alignment's stats were for that round only
+            if (side.orbits == null || side.orbits.Count == 0 || !side.IsAlive) continue;
+            var done = new List<Orbit>();
+            foreach (var o in side.orbits)
+            {
+                int p = Period(side, o);
+                if (o.left <= 0) o.left = p;
+                if (o.left <= 1) { done.Add(o); o.left = p; o.lastDone = e.Round; }
+                else o.left--;
+            }
+            if (done.Count == 0) continue;
+            any = true;
+            bool aligned = done.Count >= 2;
+            if (aligned)
+            {
+                side.alignRound = e.Round;
+                side.alignStat = side.sunCore ? Mathf.Max(SeriesAlign, side.sunAlign) : SeriesAlign;
+                var names = done.ConvertAll(o => o.talent.DisplayName);
+                BattleLog.Status(side, $"<color=#{Color}>[Solar System] PLANETARY ALIGNMENT! {string.Join(", ", names)}: 50% stronger this round, " +
+                                       $"{side.DisplayName} +{side.alignStat * 100f:0.#}% ATK, DEF and SPD this round</color>");
+            }
+            var foe = side.opponent ?? (side == e.Player ? e.Enemy : e.Player);
+            foreach (var o in done)
+            {
+                if (!side.IsAlive || foe == null || !foe.IsAlive) break;
+                e.OrbitFire(side, foe, o, aligned ? AlignPower : 1f, aligned);
+            }
+        }
+        return any;
+    }
+
+    /// <summary>Mars / Saturn: the planet's next orbit comes sooner (it still needs at least 1 more round).</summary>
+    public static void Accelerate(CardRuntime side, Talent t, int rounds, string why)
+    {
+        var o = Find(side, t);
+        if (o == null || rounds <= 0) return;
+        int before = Left(side, o);
+        o.left = Mathf.Max(1, before - rounds);
+        if (o.left < before)
+            BattleLog.Status(side, $"<color=#{Color}>[{t.DisplayName}] {why}: the orbit speeds up ({N(o.left)} to go)</color>");
+    }
+
+    /// <summary>Comet: every planet of a side is knocked back (its orbit takes longer). Returns the number of planets hit.</summary>
+    public static int KnockBack(CardRuntime side, int rounds)
+    {
+        if (side == null || side.orbits == null || rounds <= 0) return 0;
+        foreach (var o in side.orbits) o.left = Left(side, o) + rounds;
+        return side.orbits.Count;
+    }
+
+    static string N(int n) => n == 1 ? "1 round" : $"{n} rounds";
+
+    /// <summary>Rounds until the next Planetary Alignment of a side (with one of <paramref name="member"/>'s planets when given), or -1.</summary>
+    public static int TurnsToAlign(CardRuntime side, TeamMember member)
+    {
+        if (side == null || side.orbits == null || side.orbits.Count < 2) return -1;
+        for (int k = 1; k <= 120; k++)
+        {
+            int count = 0;
+            bool mine = member == null;
+            foreach (var o in side.orbits)
+            {
+                int left = Left(side, o), p = Period(side, o);
+                if (k < left || (k - left) % p != 0) continue;
+                count++;
+                if (o.owner == member) mine = true;
+            }
+            if (count >= 2 && mine) return k;
+        }
+        return -1;
+    }
+
+    /// <summary>Planets a card has (3v3: that card's; 1v1: the side's).</summary>
+    public static List<Orbit> PlanetsOf(CardRuntime side, TeamMember member)
+    {
+        var list = new List<Orbit>();
+        if (side == null || side.orbits == null) return list;
+        foreach (var o in side.orbits) if (member == null || o.owner == member) list.Add(o);
+        return list;
+    }
+
+    /// <summary>The card's orbit badge (bottom left): the turns until its next Alignment, or until its next orbit when it can't align.
+    /// False when the card has no planet.</summary>
+    public static bool Badge(CardRuntime side, TeamMember member, out int number, out bool canAlign, out bool alignedNow, out string tip)
+    {
+        number = 0; canAlign = false; alignedNow = false; tip = "";
+        var mine = PlanetsOf(side, member);
+        if (mine.Count == 0) return false;
+        var e = BattleLog.Current;
+        int round = e != null ? e.Round : 0;
+        int align = TurnsToAlign(side, member);
+        canAlign = align > 0;
+        alignedNow = round > 0 && side.alignRound == round && mine.Exists(o => o.lastDone == round);
+        int next = int.MaxValue;
+        foreach (var o in mine) next = Mathf.Min(next, Left(side, o));
+        number = canAlign ? align : next;
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"<b><color=#{Color}>");
+        sb.Append(canAlign ? (align == 1 ? "1 more turn to align" : $"{align} more turns to align") : (next == 1 ? "1 more turn to orbit" : $"{next} more turns to orbit"));
+        sb.Append("</color></b>");
+        if (alignedNow) sb.Append($"\n<color=#FFE082>ALIGNED this round: +{side.alignStat * 100f:0.#}% ATK, DEF and SPD, planets 50% stronger</color>");
+        if (!canAlign) sb.Append("\n<color=#9AA4B5>An Alignment needs 2 planets of YOUR side completing an orbit in the same round.</color>");
+        foreach (var o in PlanetsOf(side, null))
+        {
+            int l = Left(side, o);
+            bool own = member == null || o.owner == member;
+            sb.Append($"\n{(own ? "" : "<color=#9AA4B5>")}{o.talent.DisplayName}{(o.owner != null && !own ? $" ({o.owner.name})" : "")}: orbit every {N(Period(side, o))}, next in {N(l)}{(own ? "" : "</color>")}");
+        }
+        if (side.sunCore) sb.Append("\n<color=#FFE082>Sun Core: planets orbit 1 round faster.</color>");
+        tip = sb.ToString();
+        return true;
+    }
+
+    /// <summary>Venus: the side's barrier broke while it held a cloud: the ENEMIES burn.</summary>
+    public static void CloudBreaks(CardRuntime card)
+    {
+        int n = card.cloudBurn;
+        card.cloudBurn = 0;
+        var foe = card.opponent;
+        if (n <= 0 || foe == null || !foe.IsAlive) return;
+        BattleLog.From(card.cloudSource, () =>
+        {
+            BattleLog.Status(card, $"<color=#{Color}>[Venus] The cloud breaks and rains fire on {foe.DisplayName}!</color>");
+            StatusEffects.ApplyBurn(foe, n);
+        });
+    }
+
+    /// <summary>Saturn: a ring takes part of a normal attack, then fades; a fading ring may speed Saturn's orbit up.</summary>
+    public static void RingAbsorbs(CardRuntime defender, ref int damage)
+    {
+        if (defender.saturnRings <= 0 || damage <= 0) return;
+        int before = damage;
+        damage = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - Mathf.Clamp(defender.saturnAbsorb, 0f, 0.95f))));
+        int taken = before - damage;
+        defender.saturnRings--;
+        var src = defender.saturnSource;
+        BattleLog.From(src, () =>
+        {
+            BattleLog.Status(defender, $"<color=#{Color}>[Saturn] A ring takes {taken} damage and fades ({defender.saturnRings} left)</color>");
+            if (src != null && BattleRandom.Value < Mathf.Clamp01(defender.saturnAccel)) Accelerate(defender, src, 1, "a fading ring");
+        });
+    }
+
+    /// <summary>A number that grows with rarity but not with the Alignment's 50% (Mercury's damage bonus, which stays for good).</summary>
+    public static float RarityOnly(CardRuntime self, float v) => v * Mathf.Max(0.1f, self.talentPower) / Mathf.Max(0.05f, self.powerMultiplier);
+}
+
+/// <summary>
+/// Four Symbols series (Dec 2026): four guardians. Each awakens once, when its condition is met, and keeps its buff for the rest of
+/// the battle. A guardian's card always counts as its element and element disadvantage can't hurt it.
+/// </summary>
+public static class FourSymbols
+{
+    public const string Color = "80E27E";
+
+    public static void Awakens(CardRuntime self, Talent t, string what) =>
+        BattleLog.Status(self, $"<color=#{Color}>[Four Symbols] {t.DisplayName.ToUpperInvariant()} AWAKENS! {what}</color>");
+
+    /// <summary>After any HP loss: Vermilion Bird awakens the first time its side drops under its threshold.</summary>
+    public static void AfterHpLoss(CardRuntime card)
+    {
+        if (card == null || card.talents.Count == 0 || !card.IsAlive) return;
+        foreach (var t in card.talents)
+            if (t is VermilionBird vb) { vb.Check(card); break; }
+    }
+
+    /// <summary>Azure Dragon: the first attack of the round landed: the ENEMIES lose SPD for good.</summary>
+    public static void DragonSlows(BattleEngine e, CardRuntime attacker, CardRuntime defender)
+    {
+        if (e == null || attacker.dragonSlow <= 0f || attacker.dragonSource == null) return;
+        int cut = Mathf.Max(1, Mathf.RoundToInt(defender.baseSpeed * attacker.dragonSlow));
+        e.ApplyStatChange(attacker, attacker.dragonSource, () => defender.speed = Mathf.Max(1, defender.speed - cut));
+        BattleLog.Status(defender, $"<color=#{Color}>[Azure Dragon] The sure strike slows {defender.DisplayName}: -{cut} SPD for good</color>");
+    }
+}
+
 /// <summary>
 /// The full rules of each talent series (Dec 2026): shown when the series name in a description is hovered (SeriesLinkHover)
 /// and on the Library's SERIES page. Numbers come from the talent assets, so they follow the Inspector.
@@ -389,6 +627,21 @@ public static class SeriesInfo
                        "(a card whose element is already fixed by a weather or another series keeps it). Element disadvantage can't hurt it, weather included.\n" +
                        "\u2022 Normal attacks that land count (Haste and counters too); skill hits don't.\n" +
                        "\u2022 The meter is shown in the battle: black for YIN on the left, white for YANG on the right.";
+            case TalentSeries.FourSymbols:
+                return "Each guardian awakens once, when its condition is met, and keeps its buff for the rest of the battle.\n" +
+                       "\u2022 A Four Symbols talent's card always counts as its guardian's element: Azure Dragon TREE, White Tiger LIGHTNING, " +
+                       "Vermilion Bird FIRE, Black Tortoise WATER (a card whose element is already fixed by a weather or another series keeps it). " +
+                       "Element weaknesses can't hurt it, weather included.\n" +
+                       "\u2022 The card shows the guardian's chip: how close it is to awakening, then AWAKE.";
+            case TalentSeries.SolarSystem:
+                return "Each planet talent orbits at its own speed: it completes an orbit every N rounds (round 1 is the first, so a 2-round orbit " +
+                       "completes in rounds 2, 4, 6...). When it completes an orbit, an active planet is used without spending any Mana, and a passive planet fires its effect.\n" +
+                       $"\u2022 PLANETARY ALIGNMENT: when 2 or more of YOUR planets complete an orbit in the same round, their effects that round are 50% stronger " +
+                       $"and ALLIES get +{SolarSystem.SeriesAlign * 100f:0}% to all stats (ATK, DEF and SPD) for that round.\n" +
+                       "\u2022 The Sun Core and the Comet have no orbit: they don't count toward an Alignment.\n" +
+                       "\u2022 The number at the bottom left of a card shows how many turns are left until its planets align " +
+                       "(or until its next orbit when no other planet can align with it). Hover it for every planet's orbit.\n" +
+                       "\u2022 Active planets can still be cast with Mana as usual.";
             default: return "";
         }
     }

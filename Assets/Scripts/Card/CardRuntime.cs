@@ -270,6 +270,33 @@ public class CardRuntime
     public float requiemPercent;           // ...this part of the caster's ATK...
     public CardRuntime requiemSource;      // ...from this fighter...
     public TeamMember requiemOwner;        // ...(3v3: this card's own ATK and element)
+    // ---- Attacking Shield (Dec 2026): ALLIES' ATK counts as DEF (ATK shows 0); attacks and ATK-based talents use DEF, x(1 - cut)
+    public bool atkToDef;
+    public float atkToDefCut;
+    // ---- Four Symbols (Dec 2026): awakened guardians
+    public bool dragonAwake;               // Azure Dragon: ALLIES' first attack each round can't miss and slows the enemy...
+    public int dragonRound = -1;           // ...the round that first attack was already made
+    public float dragonSlow;               // ...permanent SPD cut on the enemy (part of its base SPD)
+    public Talent dragonSource;
+    public float tortoiseDef;              // Black Tortoise: all DEF x(1 + this), now and later
+    public bool defLocked;                 // Black Tortoise (on the enemy of the awakened card): it can't increase its DEF
+    // ---- Solar System (Dec 2026): planets orbit; 2+ completing in the same round = Planetary Alignment
+    public List<SolarSystem.Orbit> orbits; // this side's planets (null = none)
+    public bool sunCore;                   // Sun Core: planets orbit 1 round faster...
+    public float sunAlign;                 // ...and Alignment gives this instead of the series' bonus
+    public int alignRound = -1;            // the last round this side aligned
+    public float alignStat;                // +all stats (ATK, DEF, SPD) for the aligned round (cleared at the next round)
+    public int mercuryStacks;              // Mercury: SPD stacks...
+    public float mercuryBoost;             // ...at max stacks ALLIES deal this much more damage
+    public int cloudBurn;                  // Venus: Burn stacks the ENEMIES get when the barrier breaks
+    public Talent cloudSource;
+    public int marsCrit;                   // Mars: crit rate for the round it fired...
+    public int marsRound = -1;
+    public TeamMember marsOwner;           // ...(3v3: that card's attacks)
+    public int saturnRings;                // Saturn: each ring cuts one normal attack...
+    public float saturnAbsorb;             // ...by this much...
+    public float saturnAccel;              // ...and a fading ring may speed Saturn's orbit up by 1 round
+    public Talent saturnSource;
 
     /// <summary>Pawn: THIS CARD is the one dealing the damage now (1v1: always).</summary>
     public bool PawnActing => (pawnCut > 0f || pawnBarrier > 0f) && (!IsTeam || pawnOwner == null || currentMember == pawnOwner);
@@ -298,9 +325,25 @@ public class CardRuntime
 
     // Computed properties
     public float healthPercent => maxHealth > 0 ? (float)health / maxHealth : 0f;
-    public int TotalAttack => Mathf.Max(1, attack + bonusAttack);
-    public int TotalDefense => Mathf.Max(1, defense + bonusDefense);
-    public int TotalSpeed => Mathf.Max(1, speed);
+    /// <summary>Planetary Alignment: +all stats for the aligned round.</summary>
+    float AlignMul => alignStat > 0f ? 1f + alignStat : 1f;
+    /// <summary>ATK. Attacking Shield: the DEF stat (ATK included) with its damage cut, so every ATK-based talent uses DEF.</summary>
+    public int TotalAttack => atkToDef
+        ? Mathf.Max(1, Mathf.RoundToInt(TotalDefense * (1f - Mathf.Clamp01(atkToDefCut))))
+        : Mathf.Max(1, alignStat > 0f ? Mathf.RoundToInt((attack + bonusAttack) * AlignMul) : attack + bonusAttack);
+    /// <summary>DEF. Attacking Shield adds the ATK; Black Tortoise x(1 + its bonus); an enemy's awakened Black Tortoise stops every increase.</summary>
+    public int TotalDefense
+    {
+        get
+        {
+            int raw = defense + bonusDefense + (atkToDef ? attack + bonusAttack : 0);
+            if (defLocked || (tortoiseDef <= 0f && alignStat <= 0f)) return Mathf.Max(1, raw);
+            return Mathf.Max(1, Mathf.RoundToInt(raw * (1f + Mathf.Max(0f, tortoiseDef)) * AlignMul));
+        }
+    }
+    /// <summary>ATK as the card shows it (Attacking Shield: always 0).</summary>
+    public int ShownAttack => atkToDef ? 0 : TotalAttack;
+    public int TotalSpeed => Mathf.Max(1, alignStat > 0f ? Mathf.RoundToInt(speed * AlignMul) : speed);
     /// <summary>Lifesteal of normal attacks: permanent + timed (Guts, Blood Pact).</summary>
     public int TotalLifesteal => lifesteal + lifestealTimed;
     public bool IsAlive => health > 0;
@@ -310,7 +353,9 @@ public class CardRuntime
     /// <summary>Crit of the attack being made: in 3v3 the acting card's own crit plus the team's crit buffs.</summary>
     /// <remarks>3v3 (Dec 2026): crit from an active talent (Precision) stays on the card that cast it (<see cref="TeamMember.bonusCrit"/>);
     /// passives and global buffs (team critRate / critDamage) count for every card.</remarks>
-    public int ActingCritRate => currentMember != null ? Mathf.Clamp(currentMember.critRate + currentMember.bonusCrit + (critRate - baseCrit), 0, 100) : critRate;
+    public int ActingCritRate => Mathf.Clamp((currentMember != null ? currentMember.critRate + currentMember.bonusCrit + (critRate - baseCrit) : critRate) + MarsCrit, 0, 100);
+    /// <summary>Mars (Solar System): crit for the round it fired (3v3: that card's attacks).</summary>
+    int MarsCrit => marsCrit > 0 && BattleLog.Current != null && BattleLog.Current.Round == marsRound && (marsOwner == null || currentMember == null || currentMember == marsOwner) ? marsCrit : 0;
     public int ActingCritDamage => currentMember != null ? currentMember.critDamage + currentMember.bonusCritDamage + (critDamage - baseCritDamage) : critDamage;
     /// <summary>Precision's evasion pierce: the team's (passive / 1v1) or the acting card's own (3v3 active).</summary>
     public bool ActingCritIgnoresEvasion => critIgnoresEvasion || (currentMember != null && currentMember.critIgnoresEvasion);
@@ -694,6 +739,7 @@ public class CardRuntime
         if (src.PawnActing && src.pawnCut > 0f) m *= 1f - Mathf.Clamp01(src.pawnCut);                                    // Pawn
         if (!src.IsTeam && src.rhythmPerNote > 0f && src.notes > 0) m *= 1f + src.rhythmPerNote * src.notes;             // Perfect Rhythm (1v1)
         if (src.equilibriumBoost > 0f && YinYang.Within(src.equilibriumRange)) m *= 1f + src.equilibriumBoost;                                // Equilibrium
+        if (src.mercuryBoost > 0f) m *= 1f + src.mercuryBoost;                                                                               // Mercury (max stacks)
         // 3v3 (Dec 2026): talent damage from a team is cut like its normal attacks
         if (src.IsTeam && !src.fullScale && (kind == DamageKind.Skill || kind == DamageKind.True)) m *= DamageCalculator.SkillScale(src);
         m *= 1f + src.VanguardBonus(false);
@@ -813,6 +859,7 @@ public class CardRuntime
                 shieldTurns = 0;
                 burst = shieldBurst;
                 shieldBurst = 0;
+                if (cloudBurn > 0) SolarSystem.CloudBreaks(this); // Venus: the broken cloud burns the ENEMIES
                 BattleLog.Status(this, amount > 0
                     ? $"<color=#6FD3FF>{DisplayName}'s barrier absorbs {absorbed} and breaks! {amount} damage goes through</color>"
                     : $"<color=#6FD3FF>{DisplayName}'s barrier absorbs {absorbed} and breaks!</color>");
@@ -900,6 +947,7 @@ public class CardRuntime
             BattleLog.Status(dealer, $"<color=#BCAAA4>[Pawn] {dealer.ActorName} gains a {b} barrier</color>");
         }
         if (actualDamage > 0) Song.OnDamaged(this, actualDamage); // Requiem
+        if (actualDamage > 0 && health > 0) FourSymbols.AfterHpLoss(this); // Vermilion Bird awakens under 30% HP
         if (damageStoreRate > 0f && health > 0 && storedDamage >= health)
         {
             BattleLog.Status(this, $"<color=#B39DDB>[Death's Dance] The stored damage ({storedDamage}) catches up with {DisplayName}!</color>");
@@ -946,7 +994,8 @@ public class CardRuntime
     {
         bool own = holder != null && IsTeam;
         bonusAttack += (own ? Mathf.Max(1, Mathf.RoundToInt(holder.atk / (float)StatN)) : baseAttack) * atkBonusPercent / 100;
-        bonusDefense += (own ? Mathf.Max(1, Mathf.RoundToInt(holder.def / (float)StatN)) : baseDefense) * defBonusPercent / 100;
+        if (!(defLocked && defBonusPercent > 0)) // Black Tortoise: the enemy can't increase its DEF
+            bonusDefense += (own ? Mathf.Max(1, Mathf.RoundToInt(holder.def / (float)StatN)) : baseDefense) * defBonusPercent / 100;
         buffTurnsLeft = Mathf.Max(buffTurnsLeft, BuffTurns(turns));
     }
 

@@ -159,7 +159,7 @@ public class Catalyst : PassiveTalent
         p.Add(e.shield > 0 && e.shieldTurns > 0, "barrier", () =>
         {
             int copy = Mathf.Max(1, Mathf.RoundToInt(e.shield * self.maxHealth / (float)Mathf.Max(1, e.maxHealth)));
-            if (--e.shieldTurns <= 0) { e.shield = 0; e.shieldBurst = 0; }
+            if (--e.shieldTurns <= 0) { e.shield = 0; e.shieldBurst = 0; e.cloudBurn = 0; }
             self.shield += copy;
             self.shieldTurns = Mathf.Max(self.shieldTurns, 1);
         });

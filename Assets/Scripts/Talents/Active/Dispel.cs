@@ -30,7 +30,7 @@ public class Dispel : ActiveTalent
         if (enemy.evasion > evasionFloor) { enemy.evasion = evasionFloor; n++; }
         if (enemy.regenerationStacks > 0) { n += enemy.regenerationStacks; enemy.regenerationStacks = 0; }
         if (enemy.hasEndurance) { enemy.hasEndurance = false; enemy.enduranceTurns = 0; n++; }
-        if (enemy.shield > 0) { enemy.shield = 0; enemy.shieldTurns = 0; enemy.shieldBurst = 0; n++; }
+        if (enemy.shield > 0) { enemy.shield = 0; enemy.shieldTurns = 0; enemy.shieldBurst = 0; enemy.cloudBurn = 0; n++; }
         if (enemy.lifesteal > 0 || enemy.lifestealTimed > 0) { enemy.lifesteal = 0; enemy.lifestealTimed = 0; enemy.lifestealTurns = 0; n++; }
         if (enemy.IsTeam) // 3v3: buffs an active gave one card (Precision, Blood Pact)
             foreach (var m in enemy.members)

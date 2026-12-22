@@ -456,6 +456,8 @@ public static class CampaignGenerator
         "ElementalReaction", "Werewolf", "MoonPriestess", "Moonblade", "Pawn", "Rook", "Bishop", "King", // Dec 2026 (15th, series)
         "Requiem", "PerfectRhythm",
         "SunsGrace", "ShadowsGrip", "Equilibrium", "Taiji", "Combo", // Dec 2026 (16th)
+        "AttackingShield", "AzureDragon", "WhiteTiger", "VermilionBird", "BlackTortoise", // Dec 2026 (21st)
+        "SunCore", "Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Comet",
     };
 
     /// <summary>The talent pool of a campaign LOC: without the pack 3 talents below <see cref="Pack3FromLoc"/>.</summary>

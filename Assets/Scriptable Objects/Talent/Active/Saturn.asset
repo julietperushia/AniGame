@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1afaf8e3dea2fa4f84f3d15901c0e6a, type: 3}
+  m_Name: Saturn
+  m_EditorClassIdentifier: Assembly-CSharp::Saturn
+  talentName: Saturn
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
+    Orbit: 6 rounds. ALLIES get 2 rings: each takes 28.5% (Max 34.2%) of one normal
+    attack, then fades. Each fading ring has a 30% chance to speed Saturn''s orbit
+    up by 1 round.'
+  manaCost: 100
+  orbit: 6
+  rings: 2
+  absorb: 0.285
+  accelChance: 0.3

@@ -20,6 +20,7 @@ public static class TalentCatalog
         { "EchoOfPain", TalentCategory.Attack }, { "Knight", TalentCategory.Attack },
         { "ElementalReaction", TalentCategory.Attack }, { "Werewolf", TalentCategory.Attack }, { "Moonblade", TalentCategory.Attack },
         { "Requiem", TalentCategory.Attack }, { "Taiji", TalentCategory.Attack }, { "Combo", TalentCategory.Attack },
+        { "WhiteTiger", TalentCategory.Attack }, { "Mars", TalentCategory.Attack }, { "Comet", TalentCategory.Attack },
         // Defense
         { "Endurance", TalentCategory.Defense }, { "Evasion", TalentCategory.Defense }, { "Protector", TalentCategory.Defense },
         { "Reversion", TalentCategory.Defense }, { "BurstBarrier", TalentCategory.Defense }, { "CounterStance", TalentCategory.Defense },
@@ -27,18 +28,21 @@ public static class TalentCatalog
         { "DeathsDance", TalentCategory.Defense }, { "MirrorCoat", TalentCategory.Defense }, { "DamagedShield", TalentCategory.Defense },
         { "SwordAndShield", TalentCategory.Defense }, { "FinalCountdown", TalentCategory.Defense }, { "MechaSuit", TalentCategory.Defense },
         { "Ironclad", TalentCategory.Defense }, { "Pawn", TalentCategory.Defense }, { "Rook", TalentCategory.Defense },
-        { "Equilibrium", TalentCategory.Defense },
+        { "Equilibrium", TalentCategory.Defense }, { "AttackingShield", TalentCategory.Defense }, { "BlackTortoise", TalentCategory.Defense },
+        { "Venus", TalentCategory.Defense }, { "Saturn", TalentCategory.Defense },
         // Healing & drain
         { "Regeneration", TalentCategory.Healing }, { "Bloodthirster", TalentCategory.Healing }, { "BloodSurge", TalentCategory.Healing },
         { "LifeSap", TalentCategory.Healing }, { "Leech", TalentCategory.Healing }, { "Greedy", TalentCategory.Healing },
         { "Cursed", TalentCategory.Healing }, { "DeathsElegy", TalentCategory.Healing }, { "BloodPact", TalentCategory.Healing },
         { "ManaConduit", TalentCategory.Healing }, { "MoonPriestess", TalentCategory.Healing }, { "SunsGrace", TalentCategory.Healing },
+        { "VermilionBird", TalentCategory.Healing }, { "Earth", TalentCategory.Healing }, { "Jupiter", TalentCategory.Healing },
         // Stat boost
         { "AmplifierATK", TalentCategory.StatBoost }, { "AmplifierDEF", TalentCategory.StatBoost }, { "Berserker", TalentCategory.StatBoost },
         { "Dominance", TalentCategory.StatBoost }, { "DivineBlessing", TalentCategory.StatBoost }, { "OverloadATK", TalentCategory.StatBoost },
         { "OverloadDEF", TalentCategory.StatBoost }, { "Precision", TalentCategory.StatBoost }, { "LuckyCoin", TalentCategory.StatBoost },
         { "TrickRoomATK", TalentCategory.StatBoost }, { "TrickRoomDEF", TalentCategory.StatBoost }, { "TrueSight", TalentCategory.StatBoost },
         { "Doppelganger", TalentCategory.StatBoost }, { "Harmony", TalentCategory.StatBoost }, { "Investment", TalentCategory.StatBoost },
+        { "AzureDragon", TalentCategory.StatBoost }, { "Mercury", TalentCategory.StatBoost },
         // Debuff
         { "Blaze", TalentCategory.Debuff }, { "Poison", TalentCategory.Debuff }, { "Paralysis", TalentCategory.Debuff },
         { "BreakerATK", TalentCategory.Debuff }, { "BreakerDEF", TalentCategory.Debuff }, { "GrievousLimiter", TalentCategory.Debuff },
@@ -59,6 +63,7 @@ public static class TalentCatalog
         { "Weatherstorm", TalentCategory.Special }, { "Sandstorm", TalentCategory.Special }, { "Heatwave", TalentCategory.Special },
         { "Tsunami", TalentCategory.Special }, { "Deforestation", TalentCategory.Special }, { "SolarEclipse", TalentCategory.Special },
         { "LunarEclipse", TalentCategory.Special }, { "King", TalentCategory.Special }, { "PerfectRhythm", TalentCategory.Special },
+        { "SunCore", TalentCategory.Special },
     };
 
     public static TalentCategory CategoryOf(Talent t) =>

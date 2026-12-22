@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59e79424e08e8444985ef904a593b52e, type: 3}
+  m_Name: Venus
+  m_EditorClassIdentifier: Assembly-CSharp::Venus
+  talentName: Venus
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
+    Orbit: 2 rounds. ALLIES get a Cloud barrier of 3.2% (Max 3.84%) of max HP. When
+    the barrier breaks, the ENEMIES get 1 Burn stack. Recasting refreshes it and
+    keeps the bigger barrier.'
+  manaCost: 100
+  orbit: 2
+  cloudPercent: 0.032
+  burnStacks: 1

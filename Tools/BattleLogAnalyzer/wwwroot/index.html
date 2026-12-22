@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battle Log Analyzer</title>
-<link rel="stylesheet" href="app.css?v=20261221b">
+<link rel="stylesheet" href="app.css?v=20261221c">
 </head>
 <body>
 <header class="top">
@@ -124,12 +124,15 @@
       <label class="pick" style="flex:1">Against (optional)<input id="mxB" class="search" list="mxTalents" placeholder="e.g. Regeneration" autocomplete="off"></label>
       <datalist id="mxTalents"></datalist>
     </div>
-    <div class="card"><h2>Every talent against every talent</h2>
-      <div class="pair" style="margin:4px 0 8px">
-        <span class="small muted" style="flex:1">Each row is a talent, each column its opponent. The square shows the <b>row talent's</b> win % against the column talent: green = it usually wins, red = it usually loses. Hover a square for both sides, click it to open that pair.</span>
+    <div class="card mx-card"><h2>Every talent against every talent</h2>
+      <p class="small muted" style="margin:4px 0 8px">Each row is a talent, each column its opponent. A cell shows the <b>row talent's</b> win % against the column talent: green = it usually wins, red = it usually loses.
+        The table scrolls down and sideways (Shift + mouse wheel, or drag on a phone); the talent names stay in view. Hover a cell for both sides, click it to open that pair.</p>
+      <div class="mx-tools">
+        <input id="mxJump" class="search" list="mxTalents" placeholder="Jump to a talent…" autocomplete="off" aria-label="Jump to a talent">
         <select id="mxOrder" class="search narrow" aria-label="Order"><option value="strength">Strongest first</option><option value="name">A–Z</option></select>
+        <span class="mx-legend small" style="margin:0"><span>0%</span><i class="mx-scale"></i><span>50%</span><i class="mx-scale up"></i><span>100%</span></span>
+        <span id="mxCount" class="small muted"></span>
       </div>
-      <div class="mx-legend small"><span>0%</span><i class="mx-scale"></i><span>50%</span><i class="mx-scale up"></i><span>100%</span></div>
       <div class="mx-grid" id="mxGrid"><p class="muted">Loading…</p></div>
     </div>
     <div id="mxPair"></div>
@@ -137,7 +140,7 @@
 </main>
 
 <div id="tip" class="tip" hidden></div>
-<script src="app.js?v=20261221b"></script>
-<script src="insights.js?v=20261221b"></script>
+<script src="app.js?v=20261221c"></script>
+<script src="insights.js?v=20261221c"></script>
 </body>
 </html>

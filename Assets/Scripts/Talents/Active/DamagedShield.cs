@@ -49,6 +49,7 @@ public class DamagedShield : ActiveTalent
         self.shield = 0;
         self.shieldTurns = 0;
         self.shieldBurst = 0;
+        if (self.cloudBurn > 0) SolarSystem.CloudBreaks(self); // Venus: a cloud in the barrier burns the ENEMIES
         BattleLog.Info($"<color=#90A4AE>[Damaged Shield] {self.ActorName} breaks its own {s} barrier!</color>");
         self.fullScale = true; // the barrier is already in proportion: no 3v3 talent scale on the heal or the hit
         try

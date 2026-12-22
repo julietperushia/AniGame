@@ -163,6 +163,7 @@ assistant drive the open editor through files:
 | `ui:Type.Method[:arg]`, `click:Button`, `rect:Name`, `menu:Path`, `quality[:i]` | UI testing helpers |
 | `townwarp:x,y`, `npctalk` | Play mode: reload the town at a tile / open the nearest traveller's dialog |
 | `testbattle:A\|B`, `statuspreview[:off]` | Play: fight the next floor with given talents / show a test card with many statuses |
+| `seriespreview[:name]` | Edit mode: draws two battle cards with the Solar System orbit badge and the Four Symbols / Attacking Shield chips in a preview scene → `Logs/AniGameBridge/<name>.png` (the open scene and the save aren't touched) |
 | `cheat`, `newgame`, `buff:all\|none\|id`, `character:Name\|gallery:KEY` | Change the real save (testing) |
 
 Commands that open the Battle scene, open packs or start minigames change the **real save**. `Logs/` is ignored by git.

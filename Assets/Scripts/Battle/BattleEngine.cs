@@ -194,6 +194,7 @@ public class BattleEngine
                 AnnounceHealingFatigue();
                 WeatherTalent.TickRound(this); // Weather talents hit both sides every round
                 YinYang.TickRound(this);       // Sun's Grace / Shadow's Grip (start of every round)
+                if (SolarSystem.TickRound(this)) DetermineTurnOrder(); // planets orbit (Mercury's SPD, Alignment's +SPD count this round)
             }
 
             CardRuntime actor = turnInRound == 0 ? first : second;
@@ -363,6 +364,7 @@ public class BattleEngine
                 AnnounceHealingFatigue();
                 WeatherTalent.TickRound(this); // Weather talents hit both sides every round
                 YinYang.TickRound(this);       // Sun's Grace / Shadow's Grip (start of every round)
+                SolarSystem.TickRound(this);   // planets orbit: free casts, Planetary Alignment
                 next = NextTeamActor(out team);
                 if (next == null) { Finish(BattleState.Draw, "No cards"); return false; }
             }
@@ -648,6 +650,53 @@ public class BattleEngine
         finally { ActiveCaster = prev; caster.powerMultiplier = prevMul; caster.currentMember = member; Echoing = wasEcho; }
     }
 
+    /// <summary>Solar System: a planet completed its orbit. An active planet casts for free (no Mana), a passive one fires its orbit
+    /// effect. power: 1.5 during a Planetary Alignment. 3v3: it acts as the planet's own card.</summary>
+    public void OrbitFire(CardRuntime side, CardRuntime foe, SolarSystem.Orbit o, float power, bool aligned)
+    {
+        if (side == null || foe == null || o == null || o.talent == null || !side.IsAlive || !foe.IsAlive) return;
+        var member = side.currentMember;
+        if (side.IsTeam && o.owner != null) side.currentMember = o.owner;
+        float prevMul = side.powerMultiplier;
+        side.powerMultiplier = prevMul * Mathf.Max(0.05f, power);
+        var prevCaster = ActiveCaster;
+        var prevActor = CurrentActor;
+        try
+        {
+            string boost = aligned ? $" <color=#FFE082>(ALIGNED: {power * 100f:0}% power)</color>" : "";
+            if (o.talent is ActiveTalent a)
+            {
+                if (side.silenceTurns > 0)
+                {
+                    BattleLog.Status(side, $"<color=#FFA726>[Solar System] {a.DisplayName} completes an orbit, but {side.ActorName} is silenced</color>");
+                    return;
+                }
+                bool can = false;
+                try { can = a.CanActivate(side, foe); } catch (Exception ex) { Debug.LogException(ex); }
+                if (!can) return;
+                var e = Emit(BattleEventType.SkillActivated, side, foe);
+                e.text = $"<color=#FFA726>[Orbit] {side.ActorName}'s <b>{a.DisplayName}</b> completes an orbit: free cast!</color>{boost}";
+                e.skill = a;
+                ActiveCaster = side;
+                CurrentActor = side;
+                Guarded(side, a, () => a.Activate(side, foe));
+            }
+            else if (o.talent is IOrbitTalent p)
+            {
+                CurrentActor = side;
+                BattleLog.Passive(side, $"<color=#FFA726>[Orbit] {side.ActorName}'s {o.talent.DisplayName} completes an orbit</color>{boost}");
+                Guarded(side, o.talent, () => p.OnOrbit(side, foe));
+            }
+        }
+        finally
+        {
+            ActiveCaster = prevCaster;
+            CurrentActor = prevActor;
+            side.powerMultiplier = prevMul;
+            side.currentMember = member;
+        }
+    }
+
     /// <summary>Runs a talent that was just added in battle (Mimic, Gamble) as if the battle had started.</summary>
     public void InitTalent(CardRuntime owner, CardRuntime enemy, Talent t)
     {
@@ -756,8 +805,12 @@ public class BattleEngine
             }
         }
 
+        // Azure Dragon (awakened): ALLIES' first attack each round can't miss (no Blind miss, no evasion)
+        bool dragon = plain && attacker.dragonAwake && attacker.dragonRound != Round;
+        if (dragon) attacker.dragonRound = Round;
+
         // Blind: chance to miss
-        if (plain && attacker.blindTurns > 0 && BattleRandom.Chance(attacker.blindMissChance))
+        if (!dragon && plain && attacker.blindTurns > 0 && BattleRandom.Chance(attacker.blindMissChance))
         {
             Missed(attacker, defender, elementMul, $"<color=#B0BEC5>{attacker.DisplayName} is blinded and misses!</color>", true, opt);
             return;
@@ -765,7 +818,7 @@ public class BattleEngine
 
         // Charge Strike: xN and (by default) can't be evaded
         float mult = opt.multiplier;
-        bool unevadable = opt.unevadable;
+        bool unevadable = opt.unevadable || dragon;
         if (plain && attacker.chargeStrikeReady && (attacker.chargeOwner == null || attacker.chargeOwner == attacker.currentMember)) // 3v3: the charging card's attack
         {
             attacker.chargeStrikeReady = false;
@@ -829,6 +882,9 @@ public class BattleEngine
             reflect = Mathf.RoundToInt(enduranceBlocked * defender.enduranceReflect);
         }
 
+        // Saturn: a ring takes part of the attack, then fades (it may speed Saturn's orbit up)
+        if (defender.saturnRings > 0 && !thiefHit) SolarSystem.RingAbsorbs(defender, ref damage);
+
         foreach (var dt in defender.talents.ToArray())
         {
             try { dt.OnTakeDamage(defender, ref damage); }
@@ -865,7 +921,7 @@ public class BattleEngine
         if (thiefHit && defender.shield > 0 && attacker.IsAlive)
         {
             int stolen = defender.shield;
-            defender.shield = 0; defender.shieldTurns = 0; defender.shieldBurst = 0;
+            defender.shield = 0; defender.shieldTurns = 0; defender.shieldBurst = 0; defender.cloudBurn = 0;
             attacker.shield += stolen;
             BattleLog.Status(attacker, $"<color=#FFD54F>[Knight] {attacker.ActorName} steals a {stolen} barrier!</color>");
         }
@@ -920,6 +976,7 @@ public class BattleEngine
 
         if (defender.IsAlive)
             RunTalents(defender, attacker, t => t.OnHitTaken(defender, attacker, dealt, isCrit));
+        if (dragon && defender.IsAlive) FourSymbols.DragonSlows(this, attacker, defender); // Azure Dragon: the sure hit slows the ENEMIES for good
         RunTalents(attacker, defender, t => t.OnAfterAttack(attacker, defender), true);
         AfterAnyAttack(attacker, defender);
     }
@@ -1170,6 +1227,13 @@ public class BattleEngine
             dAtk = K(dAtk); dBonusAtk = K(dBonusAtk); dDef = K(dDef); dBonusDef = K(dBonusDef); dSpd = K(dSpd); dHp = K(dHp);
         }
 
+        // Black Tortoise: the enemy of an awakened Tortoise can't increase its DEF
+        if (card.defLocked && (dDef > 0 || dBonusDef > 0))
+        {
+            dDef = Mathf.Min(0, dDef); dBonusDef = Mathf.Min(0, dBonusDef);
+            BattleLog.Status(card, $"<color=#80E27E>[Black Tortoise] {card.DisplayName} can't raise its DEF</color>");
+        }
+
         int wasHealth = card.health;
         card.attack = before.atk + dAtk;
         card.bonusAttack = before.bonusAtk + dBonusAtk;
@@ -1289,13 +1353,16 @@ public static class DamageCalculator
     public static int NormalAttack(CardRuntime attacker, CardRuntime defender, bool isCrit)
     {
         // 3v3 ATK / DEF are averages (Dec 2026): x card count gives the totals the formula and the team scale were tuned for
-        float baseAtk = Mathf.Max(1, attacker.baseAttack) * attacker.StatN;
-        float currentAtk = attacker.TotalAttack * attacker.StatN * (1f + attacker.momentumPerStack * attacker.momentumStacks); // Momentum
+        // Attacking Shield: the DEF stat (ATK included) takes ATK's place, and the hit is cut
+        bool shieldAtk = attacker.atkToDef;
+        float baseAtk = Mathf.Max(1, shieldAtk ? attacker.baseDefense + attacker.baseAttack : attacker.baseAttack) * attacker.StatN;
+        float currentAtk = (shieldAtk ? attacker.TotalDefense : attacker.TotalAttack) * attacker.StatN * (1f + attacker.momentumPerStack * attacker.momentumStacks); // Momentum
         float def = Mathf.Max(1f, defender.TotalDefense * defender.StatN * (1f - Mathf.Clamp01(attacker.defIgnore)));        // Piercing Edge
 
         float damage = (AtkCoefficient * baseAtk * currentAtk + FlatConstant) / (DefCoefficient * def);
         damage *= ElementMul(attacker, defender);
         damage *= TeamScale(attacker); // 3v3: totals of 3 cards on both sides
+        if (shieldAtk) damage *= 1f - Mathf.Clamp01(attacker.atkToDefCut);
 
         if (isCrit) damage *= Mathf.Max(100, attacker.ActingCritDamage) / 100f;
 

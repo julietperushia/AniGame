@@ -241,8 +241,8 @@ public class CardView : MonoBehaviour
         if (Member != null)
         {
             // 3v3: the card's own share of the stats and its own SPD and crit
-            atkText.text = $"<color=#9AA4B5>ATK</color> {Member.atk}";
-            defText.text = $"<color=#9AA4B5>DEF</color> {Member.def}";
+            atkText.text = Runtime.atkToDef ? "<color=#9AA4B5>ATK</color> <color=#FF6B6B>0</color>" : $"<color=#9AA4B5>ATK</color> {Member.atk}"; // Attacking Shield
+            defText.text = $"<color=#9AA4B5>DEF</color> {(Runtime.atkToDef ? Member.def + Member.atk : Member.def)}";
             int spd = Member.Speed(Runtime);
             spdText.text = StatLabel("SPD", spd, Member.baseSpeed);
             combat = $"<color=#9AA4B5>Crit {Mathf.Clamp(Member.critRate + Runtime.critRate - Runtime.baseCrit, 0, 100)}%   Team evasion {GameRules.EvasionLabel(Runtime.evasion)}</color>";
@@ -256,6 +256,47 @@ public class CardView : MonoBehaviour
         statusText.text = combat + "\n" + (string.IsNullOrEmpty(status) ? "<color=#5A6475>No effects</color>" : status);
         RefreshStatusIcons(Runtime);
         if (hpBar != null) hpBar.SetMarkers(Runtime.mechaParts, Runtime.mechaBroken); // Mecha Suit's part lines
+        RefreshOrbitBadge();
+    }
+
+    // ---------------------------------------------------------------- Solar System: the orbit badge (bottom left)
+    Image orbitBadge;
+    Text orbitNumber, orbitCaption;
+    int orbitShown = int.MinValue;
+
+    /// <summary>Solar System (Dec 2026): turns until this card's planets align (or until its next orbit), at the bottom left of the card.
+    /// Hovering it shows "N more turns to align" and every planet's orbit.</summary>
+    void RefreshOrbitBadge()
+    {
+        if (Runtime == null || !SolarSystem.Badge(Runtime, Member, out int number, out bool canAlign, out bool alignedNow, out string tip))
+        {
+            if (orbitBadge != null) orbitBadge.gameObject.SetActive(false);
+            return;
+        }
+        if (orbitBadge == null)
+        {
+            var theme = UIFactory.Theme;
+            orbitBadge = UIFactory.CreateImage(body, "OrbitBadge", new Color(0.12f, 0.07f, 0.02f, 0.95f), theme != null ? theme.circle : null);
+            var rt = orbitBadge.rectTransform;
+            rt.anchorMin = rt.anchorMax = Vector2.zero;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(74f, 74f);
+            rt.anchoredPosition = new Vector2(12f, 12f); // on the bottom-left corner of the card
+            UIFactory.AddOutline(orbitBadge, new Color(1f, 0.65f, 0.15f, 0.95f), 3f);
+            orbitNumber = UIFactory.CreateText(orbitBadge.transform, "Number", "", 34, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIFactory.Stretch(orbitNumber.rectTransform, 0, 0, 0, 12);
+            UIFactory.AddOutline(orbitNumber, new Color(0f, 0f, 0f, 0.9f), 1.5f);
+            orbitCaption = UIFactory.CreateText(orbitBadge.transform, "Caption", "", 12, new Color(1f, 0.8f, 0.45f), TextAnchor.LowerCenter, FontStyle.Bold);
+            UIFactory.Stretch(orbitCaption.rectTransform, 0, 0, 0, 9);
+            orbitBadge.transform.SetAsLastSibling();
+        }
+        orbitBadge.gameObject.SetActive(true);
+        orbitBadge.color = alignedNow ? new Color(0.45f, 0.25f, 0.02f, 0.97f) : new Color(0.12f, 0.07f, 0.02f, 0.95f);
+        orbitNumber.text = number.ToString();
+        orbitCaption.text = alignedNow ? "ALIGNED" : canAlign ? "ALIGN" : "ORBIT";
+        TooltipTrigger.Add(orbitBadge, tip);
+        if (orbitShown != int.MinValue && number != orbitShown && gameObject.activeInHierarchy) UIFx.PopScale(orbitBadge.rectTransform, 1.2f, 0.22f);
+        orbitShown = number;
     }
 
     // ---------------------------------------------------------------- battle buff / debuff icons
@@ -313,6 +354,35 @@ public class CardView : MonoBehaviour
                      $"<b><color=#FFD54F>King: {names[Mathf.Clamp(p, 0, 4)]}</color></b>\n" + (p == 4 ? "Keeps the Rook, the Bishop and the Knight for good." : "Holds this piece until its next cast."), false);
             }
         }
+        // Four Symbols: how close each guardian is to awakening, then AWAKE
+        foreach (var t in rt.talents)
+        {
+            if (t is AzureDragon dr)
+                addT(true, "Azure Dragon", "DRG", rt.dragonAwake ? "!" : $"{dr.Attacks(rt)}/{dr.attacksToAwaken}",
+                     rt.dragonAwake ? "<b><color=#80E27E>Azure Dragon: AWAKE</color></b>\nALLIES' first attack each round can't miss and slows the ENEMIES for good."
+                                    : $"<b><color=#80E27E>Azure Dragon</color></b>\nAwakens after {dr.attacksToAwaken} normal attacks of ALLIES ({dr.Attacks(rt)} so far).", false);
+            else if (t is WhiteTiger wt)
+                addT(true, "White Tiger", "TGR", wt.Awake(rt) ? "!" : $"{wt.Crits(rt)}/{wt.critsToAwaken}",
+                     wt.Awake(rt) ? "<b><color=#80E27E>White Tiger: AWAKE</color></b>\nALLIES crit more and harder, and every critical hit gives them ATK."
+                                  : $"<b><color=#80E27E>White Tiger</color></b>\nAwakens after ALLIES land {wt.critsToAwaken} critical hit{(wt.critsToAwaken == 1 ? "" : "s")}.", false);
+            else if (t is VermilionBird vb)
+                addT(true, "Vermilion Bird", "BRD", vb.Awake(rt) ? "!" : "",
+                     vb.Awake(rt) ? $"<b><color=#80E27E>Vermilion Bird: AWAKE</color></b>\nUnder {vb.hpThreshold * 100f:0}% HP, every attack gives a barrier."
+                                  : $"<b><color=#80E27E>Vermilion Bird</color></b>\nAwakens the first time HP drops under {vb.hpThreshold * 100f:0}%.", false);
+            else if (t is BlackTortoise bt)
+                addT(true, "Black Tortoise", "TRT", bt.Awake(rt) ? "!" : $"{bt.Hits(rt)}/{bt.hitsToAwaken}",
+                     bt.Awake(rt) ? $"<b><color=#80E27E>Black Tortoise: AWAKE</color></b>\nDEF +{rt.tortoiseDef * 100f:0.#}% for good; the enemy can't raise its DEF."
+                                  : $"<b><color=#80E27E>Black Tortoise</color></b>\nAwakens after {bt.hitsToAwaken} normal attacks hit this side ({bt.Hits(rt)} so far).", false);
+        }
+        addT(rt.defLocked, "Black Tortoise", "LCK", "", "<b><color=#80E27E>DEF locked</color></b>\nThe enemy's Black Tortoise: this side can't increase its DEF.", true);
+        addT(rt.atkToDef, "Attacking Shield", "A>D", "", $"<b><color=#90CAF9>Attacking Shield</color></b>\nATK counts as DEF (ATK 0). Attacks and ATK talents use DEF, -{rt.atkToDefCut * 100f:0}% damage.", false);
+        // Solar System: Saturn's rings, Venus's cloud, Mercury's stacks, Mars's war round
+        addT(rt.saturnRings > 0, "Saturn", "RNG", $"x{rt.saturnRings}",
+             $"<b><color=#FFA726>Saturn's rings x{rt.saturnRings}</color></b>\nEach takes {rt.saturnAbsorb * 100f:0}% of one normal attack, then fades.", false);
+        addT(rt.cloudBurn > 0 && rt.shield > 0, "Venus", "CLD", "", "<b><color=#FFA726>Venus's cloud</color></b>\nWhen the barrier breaks, the ENEMIES burn.", false);
+        addT(rt.mercuryStacks > 0, "Mercury", "MRC", $"x{rt.mercuryStacks}",
+             $"<b><color=#FFA726>Mercury x{rt.mercuryStacks}</color></b>\nSPD stacks." + (rt.mercuryBoost > 0f ? $" Max stacks: +{rt.mercuryBoost * 100f:0.#}% damage." : ""), false);
+        addT(rt.alignStat > 0f, "Sun Core", "ALN", "", $"<b><color=#FFA726>Planetary Alignment</color></b>\n+{rt.alignStat * 100f:0.#}% ATK, DEF and SPD this round.", false);
         addT(rt.pawnCut > 0f || rt.pawnBarrier > 0f, "Pawn", "PWN", "", "<b><color=#BCAAA4>Pawn</color></b>\nDeals less damage but gets a barrier from what it deals, until it promotes.", false);
         addT(rt.hasQueen, "Pawn", "QUE", "", "<b><color=#FFD54F>Queen</color></b>\nA Pawn of this side promoted.", false);
     }
@@ -450,7 +520,7 @@ public class CardView : MonoBehaviour
         AddT(rt.hexTurns > 0, "Hex", "HEX", "", "<b><color=#CE93D8>Hexed</color></b>\nATK and DEF are swapped for good (only another Hex swaps them back).", true);
         AddT(rt.hypnoStacks > 0, "Hypnotize", "HYP", $"x{rt.hypnoStacks}",
             $"<b><color=#BA68C8>Hypnotized x{rt.hypnoStacks}</color></b>\n{rt.hypnoChancePerStack * rt.hypnoStacks}% chance to attack itself.", true);
-        AddT(rt.TotalAttack < rt.baseAttack, "Breaker ATK", "ATK", "", $"<b><color=#FF6B6B>ATK lowered</color></b>\n{rt.TotalAttack} (base {rt.baseAttack}).", true);
+        AddT(!rt.atkToDef && rt.TotalAttack < rt.baseAttack, "Breaker ATK", "ATK", "", $"<b><color=#FF6B6B>ATK lowered</color></b>\n{rt.TotalAttack} (base {rt.baseAttack}).", true);
         AddT(rt.TotalDefense < rt.baseDefense, "Breaker DEF", "DEF", "", $"<b><color=#FF6B6B>DEF lowered</color></b>\n{rt.TotalDefense} (base {rt.baseDefense}).", true);
         AddT(rt.TotalSpeed < rt.baseSpeed, "Frostbite", "SPD", "", $"<b><color=#FF6B6B>SPD lowered</color></b>\n{rt.TotalSpeed} (base {rt.baseSpeed}).", true);
         AddT(rt.healTakenMultiplier < 0.999f, "Rot", "ROT", "", $"<b><color=#9CCC65>Rotting</color></b>\nHealing and lifesteal -{pct(1f - rt.healTakenMultiplier)}%.", true);
@@ -476,7 +546,7 @@ public class CardView : MonoBehaviour
             $"<b><color=#E0F7FA>Immune</color></b>\nCan't get new debuffs ({rt.debuffImmuneTurns} turns left).", false);
         AddT(rt.buffTurnsLeft > 0, "Divine Blessing", "BLS", rt.buffTurnsLeft.ToString(),
             $"<b><color=#FFD54F>Blessed</color></b>\nATK +{rt.bonusAttack}, DEF +{rt.bonusDefense} ({rt.buffTurnsLeft} turns left).", false);
-        AddT(rt.TotalAttack > rt.baseAttack, "Amplifier ATK", "ATK", "", $"<b><color=#7CFC6A>ATK raised</color></b>\n{rt.TotalAttack} (base {rt.baseAttack}).", false);
+        AddT(!rt.atkToDef && rt.TotalAttack > rt.baseAttack, "Amplifier ATK", "ATK", "", $"<b><color=#7CFC6A>ATK raised</color></b>\n{rt.TotalAttack} (base {rt.baseAttack}).", false);
         AddT(rt.TotalDefense > rt.baseDefense, "Amplifier DEF", "DEF", "", $"<b><color=#7CFC6A>DEF raised</color></b>\n{rt.TotalDefense} (base {rt.baseDefense}).", false);
         AddT(rt.TotalSpeed > rt.baseSpeed, "Haste", "SPD", "", $"<b><color=#7CFC6A>SPD raised</color></b>\n{rt.TotalSpeed} (base {rt.baseSpeed}).", false);
         AddT(rt.TotalLifesteal > 0, "Bloodthirster", "LS", $"{rt.TotalLifesteal}%", $"<b><color=#FF6B8B>Lifesteal {rt.TotalLifesteal}%</color></b>\nHeals that much of its normal attack damage." +
@@ -505,7 +575,7 @@ public class CardView : MonoBehaviour
 
     void SetStats(CardRuntime rt)
     {
-        atkText.text = StatLabel("ATK", rt.TotalAttack, rt.baseAttack);
+        atkText.text = StatLabel("ATK", rt.ShownAttack, rt.baseAttack); // Attacking Shield: always 0
         defText.text = StatLabel("DEF", rt.TotalDefense, rt.baseDefense);
         spdText.text = StatLabel("SPD", rt.TotalSpeed, rt.baseSpeed);
     }

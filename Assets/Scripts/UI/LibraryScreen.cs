@@ -237,6 +237,7 @@ public class LibraryScreen : MonoBehaviour
             {
                 { TalentSeries.WeatherForecast, "Weatherstorm" }, { TalentSeries.LunarPhase, "MoonPriestess" },
                 { TalentSeries.ChessPiece, "King" }, { TalentSeries.SongAndChorus, "PerfectRhythm" }, { TalentSeries.YinYang, "Taiji" },
+                { TalentSeries.FourSymbols, "AzureDragon" }, { TalentSeries.SolarSystem, "SunCore" },
             };
             foreach (TalentSeries s in Enum.GetValues(typeof(TalentSeries)))
             {

@@ -70,6 +70,8 @@ each series with its full rules and every talent in it (`LibraryScreen`). Number
 | **Chess Piece** | Pawn, Knight, Rook (A), Bishop (A), King (A) | If YOUR TEAM has a King and a Queen (a Pawn promotes at the start of its 7th own turn), YOUR King gains the 3 Chess Piece talents permanently (Castling). The King's pieces use the Rook, Bishop and Knight talents' numbers; in 1v1 it also has a 10% (Max 12%) chance to castle on each cast |
 | **Yin & Yang** | Sun's Grace, Shadow's Grip, Equilibrium, Taiji (A) | One Balance meter for the whole battle, from **YIN** −5 to **YANG** +5 (0 at the start). Every landed normal attack of a Light card pushes it 1 toward YANG, of a Dark card 1 toward YIN (`BattleEngine.Balance`, `YinYang`). A Yin & Yang talent's card always counts as its talent's element (Sun's Grace LIGHT, Shadow's Grip DARK, Equilibrium and Taiji NEUTRAL) and element disadvantage can't hurt it, weather included (`SeriesElement.Lock`; a card already fixed by a weather or another series keeps its element). The battle shows the meter (black YIN left, white YANG right, value above); the words YIN and YANG are highlighted everywhere (`Talent.YinWord / YangWord`) |
 | **Song & Chorus** | Song of Swiftness (A), Lullaby (A), Harmony, Requiem (A), Death's Elegy (A), Perfect Rhythm | Each side has a **Song**: a bar of Notes with no limit. The talents add Notes on their events and consume them to grow their effect (`Song.Gain / Consume / Pay`) |
+| **Four Symbols** | Azure Dragon, White Tiger, Vermilion Bird, Black Tortoise | Each guardian awakens once, when its condition is met, and keeps its buff for the rest of the battle (`FourSymbols`). Its card always counts as the guardian's element (Azure Dragon TREE, White Tiger LIGHTNING, Vermilion Bird FIRE, Black Tortoise WATER) and element disadvantage can't hurt it (`SeriesElement.Lock`; a card already fixed by a weather or another series keeps its element). Battle chips show how close each guardian is to awakening |
+| **Solar System** | Sun Core, Mercury, Venus (A), Earth (A), Mars (A), Jupiter (A), Saturn (A), Comet (A) | Every planet orbits at its own speed (`SolarSystem.TickRound` at each round start; round 1 is the first). On an orbit an active planet is cast for free, no Mana (`BattleEngine.OrbitFire`); a passive one fires (`IOrbitTalent.OnOrbit`). 2+ planets of a side completing an orbit in the same round = **Planetary Alignment**: their effects that round are 50% stronger (power x1.5) and ALLIES get +5% ATK, DEF and SPD for that round (Sun Core: +8%). The Sun Core and the Comet have no orbit and never count. Every card with a planet shows an orbit badge at its bottom left (turns to align, or to its next orbit; hover: "N more turns to align" and every orbit) |
 
 **Keywords (16 Dec):** a word like **Combo Mark** is coloured and underlined in descriptions (`Talent.KeywordTag`);
 hovering it shows the rule the description hides (`Talent.KeywordInfo`, `Combo.KeywordText`). Legacy UI Text has no
@@ -105,7 +107,7 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
   hit, the coins' d20 / jackpot / refund, Overcharge's 5-Mana step and 3 turns, Spell Echo's every 3rd cast,
   Hemorrhage's 4 stacks, Hypnotize's 1 stack per cast).
 
-## Active talents (57)
+## Active talents (63)
 
 | Talent | Category | Effect (base value, **Max** = God) | Mana |
 |---|---|---|---|
@@ -166,8 +168,14 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Mimic** | Special | Copy one talent per cast: Nothingness first if either side has it, otherwise the active talent of a random enemy card (cast at once), otherwise a passive talent of the strongest enemy card, kept for the battle. Once Mimic has learned a passive, every cast heals ALLIES 10% (Max 12%) of max HP instead. | 100 |
 | **Prism Shift** | Special | For good: THIS CARD and ALLIES take the element that counters the enemy cards best, and every enemy card turns into the element it beats. Then THIS CARD strikes for 8.21% (Max 9.85%) of YOUR ATK as elemental damage. Against only Light and Dark cards it takes a weather's element, or a random one. Weather cards keep their element. | 100 |
 | **Soul Swap** | Special | If YOUR TEAM's HP% is lower than the enemy's, swap HP% with it. Once per battle. ALLIES' Mana bar grows to 225 so THIS CARD can pay for it. | 225 |
+| **Comet** | Attack | Solar System. No orbit. A shockwave knocks every planet of the ENEMIES back by 1 round, dealing damage equal to 8.31% (Max 9.97%) of ATK, +5% (Max 6%) for each planet it hits. | 100 |
+| **Earth** | Healing | Solar System. Orbit: 3 rounds. Heal 5.14% (Max 6.17%) of max HP, and THIS CARD gains 1.6% (Max 1.92%) DEF for the rest of the battle. | 100 |
+| **Jupiter** | Healing | Solar System. Orbit: 5 rounds. Heal 9.73% (Max 11.68%) of missing HP, and Jupiter's gravity cuts the ENEMIES' SPD by 5% (Max 6%) for the rest of the battle. | 100 |
+| **Mars** | Attack | Solar System. Orbit: 4 rounds. THIS CARD gains 39% (Max 47%) ATK and 26% (Max 31%) crit rate for 1 round. Every time THIS CARD lands a critical hit, Mars's orbit speeds up by 1 round. | 100 |
+| **Saturn** | Defense | Solar System. Orbit: 6 rounds. ALLIES get 2 rings: each takes 28.5% (Max 34.2%) of one normal attack, then fades. Each fading ring has a 30% chance to speed Saturn's orbit up by 1 round. | 100 |
+| **Venus** | Defense | Solar System. Orbit: 2 rounds. ALLIES get a Cloud barrier of 3.2% (Max 3.84%) of max HP. When the barrier breaks, the ENEMIES get 1 Burn stack. Recasting refreshes it and keeps the bigger barrier. | 100 |
 
-## Passive talents (68)
+## Passive talents (75)
 
 | Talent | Category | Effect (base value, **Max** = God) |
 |---|---|---|
@@ -239,8 +247,75 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Spell Echo** | Special | When ALLIES cast an active talent, 25% (Max 30%) chance to cast it again at once at 40% power for free; every 3rd cast always echoes. Once per turn. |
 | **Tsunami** | Special | THIS CARD is in WEATHER FORECAST series. Every round both sides take true damage equal to 3% of max HP (3v3: 1% of each card's), +1% for each Weather Forecast stack. Water cards are immune and Fire cards take 50% more. THIS CARD always counts as Water, and element weaknesses can't hurt it. |
 | **Weatherstorm** | Special | THIS CARD is in WEATHER FORECAST series. Every round both sides take true damage equal to 3% of max HP (3v3: 1% of each card's), +1% for each Weather Forecast stack. Lightning cards are immune and Water cards take 50% more. THIS CARD always counts as Lightning, and element weaknesses can't hurt it. |
+| **Attacking Shield** | Defense | ALLIES' ATK is converted into DEF: ATK is always 0, and every ATK they gain becomes DEF. ALLIES' attacks and talents that scale with ATK use DEF instead, but deal 79.43% less damage. |
+| **Azure Dragon** | Stat boost | Four Symbols. THIS CARD always counts as a TREE card, and element weaknesses can't hurt it. Awakens after ALLIES make 3 normal attacks: ALLIES gain 24.09% (Max 28.91%) SPD, and their first attack each round can't miss and cuts the ENEMIES' SPD by 4% (Max 4.8%) for good. |
+| **Black Tortoise** | Defense | Four Symbols. THIS CARD always counts as a WATER card, and element weaknesses can't hurt it. Awakens after YOU are hit by 3 normal attacks: ALLIES' DEF is 33.74% (Max 40.49%) higher for the rest of the battle (now and after every change), and the ENEMIES can't increase their DEF. |
+| **Mercury** | Stat boost | Solar System. Orbit: 1 round. Each orbit, ALLIES gain 2% (Max 2.4%) SPD (max 10 stacks). At max stacks, ALLIES deal 5% (Max 6%) more damage. |
+| **Sun Core** | Special | Solar System. All YOUR planets orbit 1 round faster (min 1), and Planetary Alignment gives ALLIES +8% (Max 9.6%) to all stats instead of +5%. The Sun has no orbit: it doesn't count toward an Alignment. |
+| **Vermilion Bird** | Healing | Four Symbols. THIS CARD always counts as a FIRE card, and element weaknesses can't hurt it. Awakens the first time YOUR HP drops under 30%: YOU heal 12.68% (Max 15.22%) of max HP and gain 10% (Max 12%) ATK. After that, every attack YOU make while YOUR HP is under 30% gives YOU a barrier of 30% (Max 36%) of the damage dealt. |
+| **White Tiger** | Attack | Four Symbols. THIS CARD always counts as a LIGHTNING card, and element weaknesses can't hurt it. Awakens after ALLIES land 1 critical hit: ALLIES gain 15% (Max 18%) crit rate and 20% (Max 24%) crit damage, and 4% (Max 4.8%) ATK for good every time they land a critical hit after that. |
 
 ## Balance notes
+
+### The 13 new talents tuned by the Talent Balancer (2026-12-22)
+
+The user set Attacking Shield's `damageCut` to 80%, then had the Talent Balancer tune only the 13 new talents (the
+other 125 locked; 3 passes, 18 1v1 battles per opponent, 240 3v3 battles per talent; applied). New 1v1 matrix (God,
+50 per pair), the balancer's 3v3 after the change, and floors cleared alone (LOC 1-100):
+
+| Talent | Changed by the balancer | 1v1 | 3v3 | Floors |
+|---|---|---|---|---|
+| Venus | cloudPercent 0.08 -> 0.032 | 80.4% | 75.4% | 66.9% |
+| Earth | healPercent 0.06 -> 0.0514; defPercent 0.04 -> 0.016 | 60.8% | 40.4% | 60.3% |
+| Saturn | absorb 0.6 -> 0.285 | 56.2% | 46.3% | 58.7% |
+| Vermilion Bird | healPercent 0.3 -> 0.1268 | 55.5% | 49.6% | 59.5% |
+| Mars | atkBonus 30 -> 39; critBonus 30 -> 26 | 51.6% | 42.5% | 58.1% |
+| Jupiter | missingHeal 0.2 -> 0.0973 | 51.1% | 43.3% | 58.3% |
+| Attacking Shield | damageCut 0.8 -> 0.7943 | 49.8% | 56.7% | 57.5% |
+| Comet | atkPercent 0.1 -> 0.0831 | 49.4% | 44.2% | 58.6% |
+| Black Tortoise | defBonus 0.14 -> 0.3374 | 45.1% | 56.7% | 57.9% |
+| Azure Dragon | speedBonus 0.15 -> 0.2409 | 32.0% | 46.3% | 55.6% |
+| Mercury | - | 23.9% | 44.6% | 54.7% |
+| White Tiger | - | 19.4% | 47.1% | 54.7% |
+| Sun Core | - | 16.6% | 40.8% | 54.6% |
+
+Still outside 45-55%: **Venus** (its barrier hit the balancer's x0.4 limit; the free cast every 2 rounds is what
+makes it strong), and in 1v1 **Azure Dragon, Mercury, White Tiger, Sun Core** (one talent per card: a planet can't
+align and Sun Core does nothing alone; White Tiger needs a crit first with 5% base crit; the balancer found no number
+that helps). Earth, Black Tortoise and Mars pull 1v1 and 3v3 in opposite directions.
+
+### Four Symbols, Solar System and Attacking Shield (2026-12-21)
+
+All 138 locked, numbers as specified (1v1 matrix God 50 battles per pair / 3v3 Talent Balancer 240 battles per talent /
+floors cleared alone, LOC 1-100):
+
+| Talent | 1v1 | 3v3 | Floors |
+|---|---|---|---|
+| Attacking Shield | 100% | 97.9% | 79.9% |
+| Venus | 94.9% | 87.1% | 69.7% |
+| Saturn | 93.0% | 55.8% | 65.1% |
+| Jupiter | 77.1% | 51.3% | 60.7% |
+| Vermilion Bird | 76.7% | 57.5% | 61.1% |
+| Earth | 75.3% | 41.7% | 61.6% |
+| Comet | 64.2% | 42.9% | 59.2% |
+| Mars | 49.1% | 39.6% | 57.8% |
+| Azure Dragon | 31.4% | 45.8% | 55.6% |
+| Black Tortoise | 29.3% | 47.5% | 56.3% |
+| Mercury | 24.0% | 43.8% | 54.7% |
+| White Tiger | 19.3% | 46.3% | 54.7% |
+| Sun Core | 16.6% | 39.6% | 54.6% |
+
+The 1v1 matrix gives each card one talent, so a planet alone can never align and Sun Core does nothing there.
+**Attacking Shield as written** hits 2.8x as hard (DEF + ATK in both ATK slots of the damage formula) and takes half the
+damage: in-memory trials (`matrixtry`) give 73% 1v1 with `damageCut` 0.75 and 9% with 0.85, so about 0.8 would be even.
+Planets get a free cast every orbit on top of their Mana casts, which is why the active planets measure high.
+
+Choices made while building (21 Dec): only the free orbit cast is 50% stronger in an aligned round (a Mana cast that
+round isn't); Venus refreshes its barrier (keeps the bigger one) instead of stacking, a cloud stolen by Knight or
+removed by Dispel doesn't burn, Damaged Shield breaking its own barrier does; Saturn's rings add up and the newest cast
+sets their %; Mars's crit lasts the round it fired, its ATK is a 1-turn timed buff; Azure Dragon and Black Tortoise
+don't count skill hits; an enemy's awakened Black Tortoise also cancels the locked side's Tortoise / Alignment DEF bonus;
+Vermilion Bird's 30% uses the team's HP in 3v3 and its heal isn't cut by the 3v3 talent scale.
 
 ### Yin & Yang and Combo (2026-12-16)
 
