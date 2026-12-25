@@ -33,6 +33,16 @@ and from dated comments in the code. They are not a full record.
 - Analyzer checks: 166 passed (simulator: every talent class builds, totals, same seed same results, 3v3, v3 round trip,
   exact replays of the two real v3 samples, text-only logs refused). Game self-test 19,120 passed.
 
+### Changed (user changes, 25 Dec 2026, afternoon)
+- **Flurry**: a landed hit now has a 40% chance (`effectChance`, scaled by rarity: 48% at God) to also do Break / Armor Rend /
+  Healing Sprout (was every landed hit). 1v1 matrix 87.4 -> 84.3%, balancer 1v1 88.0 -> 86.4%, 3v3 48.8 -> 51.7% (noise);
+  still the best floor climber (LOC 37 F29). Most of its strength is the 3 hits and their Mana, not the effects.
+- Docs: `Docs/talents.csv` and the talent tables in `Docs/design/talents.md` regenerated from the assets (they were behind
+  the Inspector edits: Adaptation, Attacking Shield, Werewolf, Jupiter, Earth, Comet, Saturn, Azure Dragon, Black Tortoise...).
+- Analyzer data refreshed with all 150 talents: campaign floor test (`floorsim:6|1-100`, 2.1M battles, 725 s; was 138
+  talents from 22 Dec), 1v1 matrix (`talentmatrix:50|God`) and 3v3 (balancer, all locked, rounds=1). Only Flurry moved;
+  every other talent measured the same as this morning's data. Analyzer checks 166 passed; game self-test 19,122 passed.
+
 ### Changed (user changes, 25 Dec 2026)
 - **Prism Shift**: one card changes per cast: THIS CARD first, then each ALLY, then each enemy card (into the element
   THIS CARD beats). The element is chosen on the first cast and kept. 1v1 / 3v3: 88 / 64 -> 68 / 57.

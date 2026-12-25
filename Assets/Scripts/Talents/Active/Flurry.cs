@@ -13,12 +13,14 @@ public class Flurry : ActiveTalent
     public float rendPercent = 0.02f;
     [Tooltip("Healing Sprout: heal per landed hit, in % of your max HP (0.03 = 3%).")]
     public float sproutHeal = 0.03f;
+    [Tooltip("Chance that a landed hit also does one of Break / Armor Rend / Healing Sprout (0.4 = 40%; was always).")]
+    public float effectChance = 0.4f;
     [Tooltip("Mana for this turn per hit, as a part of a no-skill turn's Mana (0.35 = 35% each).")]
     [BalancerFixed] public float manaPerHit = 0.35f;
 
     public override string DefaultName => "Flurry";
     public override string DefaultDescription =>
-        $"THIS CARD strikes {N(hits, "time")} for {PctF(atkPercent)} of a normal attack each. Every hit can crit or be evaded, and a hit that lands also does one at random: " +
+        $"THIS CARD strikes {N(hits, "time")} for {PctF(atkPercent)} of a normal attack each. Every hit can crit or be evaded, and a hit that lands has {PctF(effectChance, 1f)} chance to also do one at random: " +
         $"Break (the enemy loses {P(defBreak)} of its base DEF for good), Armor Rend (+{P(rendPercent)} of its max HP as true damage) or Healing Sprout (ALLIES heal {P(sproutHeal)} of max HP). " +
         $"Each hit gives ALLIES {P(manaPerHit)} of a normal turn's Mana.";
 
@@ -38,6 +40,7 @@ public class Flurry : ActiveTalent
 
     void Bonus(CardRuntime self, CardRuntime enemy)
     {
+        if (BattleRandom.Value >= Mathf.Clamp01(Scaled(effectChance, self))) return; // 25 Dec 2026: was every landed hit
         switch (BattleRandom.Range(0, 3))
         {
             case 0:

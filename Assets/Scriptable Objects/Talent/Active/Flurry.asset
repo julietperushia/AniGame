@@ -15,14 +15,15 @@ MonoBehaviour:
   talentName: Flurry
   autoDescription: 1
   description: 'THIS CARD strikes 3 times for 35% (Max 42%) of a normal attack each.
-    Every hit can crit or be evaded, and a hit that lands also does one at random:
-    Break (the enemy loses 2% of its base DEF for good), Armor Rend (+0.5% of its
-    max HP as true damage) or Healing Sprout (ALLIES heal 1% of max HP). Each hit
-    gives ALLIES 35% of a normal turn''s Mana.'
+    Every hit can crit or be evaded, and a hit that lands has 40% (Max 48%) chance
+    to also do one at random: Break (the enemy loses 2% of its base DEF for good),
+    Armor Rend (+0.5% of its max HP as true damage) or Healing Sprout (ALLIES heal
+    1% of max HP). Each hit gives ALLIES 35% of a normal turn''s Mana.'
   manaCost: 100
   hits: 3
   atkPercent: 0.35
   defBreak: 0.02
   rendPercent: 0.005
   sproutHeal: 0.01
+  effectChance: 0.4
   manaPerHit: 0.35
