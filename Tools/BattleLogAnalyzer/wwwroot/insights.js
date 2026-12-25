@@ -35,7 +35,7 @@
   window.addEventListener("tabshown", e => {
     const t = e.detail;
     if (!started.has(t) && init[t]) { started.add(t); init[t](); }
-    if (!routing) setHash(t === "ranking" ? "ranking" : t === "floors" && fh.loc ? `floor/${fh.loc}/${fh.floor}` : t === "talents" && wiki.name ? "wiki/" + enc(wiki.name) : t === "matrix" ? "matrix" : "");
+    if (!routing) setHash(t === "ranking" ? "ranking" : t === "floors" && fh.loc ? `floor/${fh.loc}/${fh.floor}` : t === "talents" && wiki.name ? "wiki/" + enc(wiki.name) : t === "matrix" ? "matrix" : t === "simulator" ? "simulator" : "");
   });
   document.addEventListener("click", e => {
     const w = e.target.closest("[data-wiki]");
@@ -51,6 +51,7 @@
     if (kind === "floor" && a) openFloor(+a, +b || 1);
     else if (kind === "wiki" && a) openWiki(a);
     else if (kind === "ranking") showTab("ranking");
+    else if (kind === "simulator") showTab("simulator");
     else if (kind === "matrix") { showTab("matrix"); if (a) matrixPick(a, b || ""); }
     else if (init[kind]) showTab(kind);
     routing = false;

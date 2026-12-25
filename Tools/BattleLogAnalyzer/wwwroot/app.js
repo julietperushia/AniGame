@@ -54,6 +54,9 @@ document.querySelectorAll("[data-sample]").forEach(a => a.addEventListener("clic
   analyze(new File([text], name, { type: "text/plain" }));
 }));
 
+/** The log open in Analyze (the Simulator can re-run it). */
+let lastLog = null;
+
 /** Analyzes a log file. opts.history = false skips saving it (re-opened from history); opts.origin labels where it came from. */
 async function analyze(file, opts = {}) {
   showTab("analyze");
@@ -65,6 +68,7 @@ async function analyze(file, opts = {}) {
     if (r.status === 429) throw new Error("too many analyses in a minute, wait a moment and try again");
     const body = await r.json();
     if (!r.ok) throw new Error(body.detail || body.title || r.statusText);
+    if (opts.origin !== "simulator") lastLog = { text, name: file.name, hasData: !!body.hasDataBlock, title: `${body.you?.name ?? "You"} vs ${body.enemy?.name ?? "Enemy"}`, result: body.result };
     render(body, file.name, opts.origin);
     drop.classList.add("compact");
     if (opts.history !== false && (body.rounds > 0 || body.hasDataBlock)) History.add(text, body, file.name, opts.origin).catch(() => {});
@@ -119,8 +123,9 @@ function verdictCard(a, fileName, origin) {
   const dataChip = a.hasDataBlock ? `<span class="chip">exact data</span>` : `<span class="chip warn">text only (older log)</span>`;
   const warns = a.warnings?.length ? `<ul class="warns">${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "";
   const series = a.series?.notes?.length ? `<div class="meta">${a.series.notes.map(s => `<span class="chip">${esc(s)}</span>`).join("")}</div>` : "";
-  return `<div class="card"><div class="verdict"><span class="badge ${esc(a.result)}">${esc(a.result)}</span><p>${esc(a.verdict)}</p></div>
-    <div class="meta">${chips}${dataChip}</div>${series}${warns}</div>`;
+  const simBtn = a.hasDataBlock && origin !== "simulator" ? `<button class="btn ghost small-btn" data-simulate-last data-tip="Fight this battle again many times with the game's battle engine">▶ Simulate this battle</button>` : "";
+  return `<div class="card"><div class="verdict"><span class="badge ${esc(a.result)}">${esc(a.result)}</span><p>${esc(a.verdict)}</p>${simBtn}</div>
+    <div class="meta">${origin === "simulator" ? `<span class="chip warn">simulated battle</span>` : ""}${chips}${dataChip}</div>${series}${warns}</div>`;
 }
 
 function reasonsCard(a) {
@@ -476,7 +481,7 @@ async function renderHistory() {
   box.innerHTML = `<table class="hist"><thead><tr><th>When</th><th>Result</th><th>Battle</th><th>Rounds</th><th></th></tr></thead><tbody>${items.map(i => `<tr>
     <td class="small">${new Date(i.at).toLocaleString()}</td><td><span class="badge small-badge ${esc(i.result)}">${esc(i.result)}</span></td>
     <td><b>${esc(i.you)}</b> vs <b>${esc(i.enemy)}</b><div class="small muted">${esc(i.headline || i.name)}${i.origin === "game" ? " · sent from the game" : ""}</div></td>
-    <td>${i.rounds}</td><td class="hist-act"><button class="btn small-btn" data-open="${i.id}">Open</button> <button class="link-btn" data-del="${i.id}" aria-label="Delete">Delete</button></td></tr>`).join("")}</tbody></table>`;
+    <td>${i.rounds}</td><td class="hist-act"><button class="btn small-btn" data-open="${i.id}">Open</button> ${i.text?.includes("=== ANIGAME BATTLE DATA") ? `<button class="btn ghost small-btn" data-simulate-hist="${i.id}" data-tip="Fight it again many times in the Simulator">Simulate</button> ` : ""}<button class="link-btn" data-del="${i.id}" aria-label="Delete">Delete</button></td></tr>`).join("")}</tbody></table>`;
 }
 document.addEventListener("click", async e => {
   const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");

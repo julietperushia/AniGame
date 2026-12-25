@@ -5,6 +5,15 @@
 Tools/BattleLogAnalyzer/bin
 Tools/BattleLogAnalyzer/obj
 Tools/BattleLogAnalyzer/.vs
+# the Battle Simulator: the game's battle code built as a library (Tools/BattleSim compiles these Assets/Scripts files)
+!Tools/BattleSim
+Tools/BattleSim/bin
+Tools/BattleSim/obj
+!Assets/Scripts/Card
+!Assets/Scripts/Battle
+!Assets/Scripts/Rules
+!Assets/Scripts/Data/CardDatabase.cs
+!Assets/Scripts/Data/CardInstance.cs
 !Assets/Scriptable Objects/Talent
 !Assets/Scripts/Talents
 !Assets/Scripts/Card/TalentCatalog.cs

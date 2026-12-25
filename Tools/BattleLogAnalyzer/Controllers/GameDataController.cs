@@ -23,6 +23,7 @@ public class GameDataController : ControllerBase
         ProjectPath = data.ProjectPath, ProjectFound = data.Found, GameVersion = data.GameVersion,
         Talents = data.Talents.Count, ActiveTalents = data.Talents.Count(t => t.Active), Text = data.StatusText(),
         UnknownCounterNames = analyzer.UnknownCounterNames(),
+        SimulatorTalents = data.Talents.Count(t => AniGameSim.SimWorld.TalentClass(t.ClassName) != null),
     };
 
     /// <summary>All talents now, with every number (optionally filtered).</summary>
@@ -140,6 +141,8 @@ public class StatusInfo
     public string Text { get; set; } = "";
     /// <summary>Names in the counter table that aren't talents any more (should be empty; fix Services/CounterBook.cs).</summary>
     public List<string> UnknownCounterNames { get; set; } = new();
+    /// <summary>Talents the Battle Simulator can build (their class is in the game code it runs); should equal Talents.</summary>
+    public int SimulatorTalents { get; set; }
 }
 
 /// <summary>GET /api/matrix.</summary>

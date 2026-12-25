@@ -6,10 +6,18 @@
 
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
-COPY Tools/BattleLogAnalyzer/BattleLogAnalyzer.csproj ./
-RUN dotnet restore
-COPY Tools/BattleLogAnalyzer/ ./
-RUN dotnet publish -c Release -o /out --no-restore
+# Same layout as the repo: the Battle Simulator (Tools/BattleSim) compiles the game's battle code from Assets/Scripts.
+COPY Tools/BattleLogAnalyzer/BattleLogAnalyzer.csproj Tools/BattleLogAnalyzer/
+COPY Tools/BattleSim/BattleSim.csproj Tools/BattleSim/
+RUN dotnet restore Tools/BattleLogAnalyzer/BattleLogAnalyzer.csproj
+COPY Tools/BattleLogAnalyzer/ Tools/BattleLogAnalyzer/
+COPY Tools/BattleSim/ Tools/BattleSim/
+COPY Assets/Scripts/Card/ Assets/Scripts/Card/
+COPY Assets/Scripts/Talents/ Assets/Scripts/Talents/
+COPY Assets/Scripts/Battle/ Assets/Scripts/Battle/
+COPY Assets/Scripts/Rules/ Assets/Scripts/Rules/
+COPY Assets/Scripts/Data/CardDatabase.cs Assets/Scripts/Data/CardInstance.cs Assets/Scripts/Data/
+RUN dotnet publish Tools/BattleLogAnalyzer/BattleLogAnalyzer.csproj -c Release -o /out --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app

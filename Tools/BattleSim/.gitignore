@@ -1,0 +1,4 @@
+bin/
+obj/
+# Unity's root .gitignore ignores every *.csproj; this one is the Battle Simulator's real project file (the online analyzer builds it)
+!BattleSim.csproj

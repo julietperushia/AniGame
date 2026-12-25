@@ -54,6 +54,8 @@ public class BattleEngine
 
     /// <summary>A campaign LOC floor battle (set by BattleScreen): Aura Farming's instant win only works there.</summary>
     public bool CampaignFloor;
+    /// <summary>The seed of this battle's random numbers (saved battle logs: the web Battle Simulator replays the battle exactly).</summary>
+    public int Seed { get; private set; }
 
     /// <summary>Counts every card turn of the battle (Spell Echo: once per turn).</summary>
     public int TurnIndex { get; private set; }
@@ -124,6 +126,7 @@ public class BattleEngine
         Enemy.isPlayer = false;
         Player.opponent = Enemy;
         Enemy.opponent = Player;
+        Seed = seed;
         BattleRandom.Seed(seed);
         // Round limit and enrage follow the HP multiplier (longer fights when HP is higher)
         MaxRounds = GameRules.MaxRounds;
@@ -152,6 +155,8 @@ public class BattleEngine
                 sh.text = $"<color=#FFD54F>STRONGEST HERO! {Enemy.DisplayName} loses 50% HP</color>";
             }
 
+            RememberStart(Player); // saved battle logs (web Battle Simulator): the talents and stats before battle-start talents
+            RememberStart(Enemy);
             Backfire.Prepare(Player); // before any battle-start talent, so the first debuffs already bounce
             Backfire.Prepare(Enemy);
             TimeDilation.Prepare(Player); // timed buffs given at battle start already follow it
@@ -168,6 +173,24 @@ public class BattleEngine
         {
             BattleLog.Detach(this);
         }
+    }
+
+    static void RememberStart(CardRuntime c)
+    {
+        if (c == null) return;
+        c.startTalents = new List<string>();
+        foreach (var t in c.talents) if (t != null) c.startTalents.Add(t.DisplayName);
+        c.startEvasion = c.evasion;
+        c.startLifesteal = c.lifesteal;
+        c.startCrit = c.critRate;
+        c.startElement = c.element;
+        if (c.IsTeam)
+            foreach (var m in c.members)
+            {
+                m.startTalents = new List<string>();
+                foreach (var t in m.talents) if (t != null) m.startTalents.Add(t.DisplayName);
+                m.startElement = m.element;
+            }
     }
 
     /// <summary>Executes the next card's turn. Returns false if the battle is already over.</summary>

@@ -20,6 +20,10 @@ public class TeamMember
     public Card art;                   // optional (names / pictures)
     /// <summary>Turns per round (a boss fighting a team alone acts 3 times: at full, 2/3 and 1/3 of its SPD).</summary>
     public int actionsPerRound = 1;
+    /// <summary>Talent names when the battle began (saved battle logs: the web Battle Simulator re-runs from them).</summary>
+    public List<string> startTalents;
+    /// <summary>Element when the battle began (Prism Shift and weather can change it during the battle).</summary>
+    public CardElement? startElement;
     public Sprite portrait;            // optional picture when there is no Card (bosses)
     internal int nextActive;
 

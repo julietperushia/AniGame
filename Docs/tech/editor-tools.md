@@ -118,14 +118,18 @@ Tabs (21 Dec 2026): Analyze, Compare, History, **Floor helper** (`/api/floors/{l
 floor = any card; 80%+ = any talent, strong stats; otherwise the talents that clear it, counters first), **Talent wiki**
 (`/api/wiki/{talent}`), **Ranking** (`/api/ranking`: 1v1 and 3v3 tier lists by win chance, S 80%+ / A 60-80% / B 40-60% /
 C 20-40% / D under 20%; 1v1 from the talent matrix, 3v3 from the Talent Balancer) and **1v1 Matrix** (`/api/matrix/table`,
-a grid of every talent against every talent). Data: `Tools/BattleLogAnalyzer/data`, refreshed by the bridge
+a grid of every talent against every talent) and **Simulator** (25 Dec 2026, `/api/simulate`: re-runs a saved battle many
+times with the game's own battle engine, built from `Assets/Scripts` by `Tools/BattleSim`; today's numbers, the log's
+numbers or both; log format v3 saves the start talents, buffs and boss actions it needs). Data: `Tools/BattleLogAnalyzer/data`, refreshed by the bridge
 `talentmatrix` / `floorsim` (from LOC 1), the 1v1 Talent Matrix window's export and a finished Talent Balancer run. The same server is the login broker for the game's CLOUD SAVE (`/auth`, Google / Discord; setup
 in [save-format.md](save-format.md#cloud-save)).
 
 **Online:** https://anigame-battle-log-analyzer.onrender.com/ (Swagger: `/swagger`), Render's free plan, deployed
 from `render.yaml` + `.dockerignore` at the repo root and `Tools/BattleLogAnalyzer/Dockerfile`. The image holds only the
 tool and the talent data (`Assets/Scriptable Objects/Talent`, `Assets/Scripts/Talents`, `TalentCatalog.cs`,
-`GameBalance.asset`, `ProjectSettings.asset`); a push to `main` that changes any of them redeploys it.
+`GameBalance.asset`, `ProjectSettings.asset`) plus the battle code the simulator compiles (`Tools/BattleSim`,
+`Assets/Scripts/Card`, `Battle`, `Rules`, `Data/CardDatabase.cs`, `Data/CardInstance.cs`); a push to `main` that changes
+any of them redeploys it.
 
 ## Dev Bridge
 

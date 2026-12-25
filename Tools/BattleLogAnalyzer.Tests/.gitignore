@@ -1,0 +1,4 @@
+bin/
+obj/
+# Unity's root .gitignore ignores every *.csproj; this one is the checks' real project file (GitHub Actions builds it)
+!BattleLogAnalyzer.Tests.csproj

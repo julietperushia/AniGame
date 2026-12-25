@@ -64,7 +64,7 @@ public static class BattleLogFile
         var d = new Dictionary<string, object>
         {
             ["format"] = "anigame-battle-log",
-            ["version"] = 2, // 2 (17 Dec 2026): events carry "src" (the talent), talents carry "better"
+            ["version"] = 3, // 2 (17 Dec 2026): events carry "src" (the talent), talents carry "better"; 3 (25 Dec 2026): seed, start talents, element, evasion, buffs, boss actions
             ["savedAt"] = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
             ["game"] = Application.version,
             ["mode"] = mode,
@@ -73,6 +73,8 @@ public static class BattleLogFile
             ["floor"] = floor,
             ["rounds"] = e != null ? e.Round : 0,
             ["state"] = e != null ? e.State.ToString() : "",
+            ["seed"] = e != null ? e.Seed : 0,                     // v3: the same seed and numbers replay this battle exactly
+            ["campaignFloor"] = e != null && e.CampaignFloor,
             ["rules"] = new Dictionary<string, object>
             {
                 ["hpMultiplier"] = GameRules.HpMultiplier,
@@ -100,11 +102,16 @@ public static class BattleLogFile
         s["rarity"] = CardStats.RarityName(rt.rarity);
         s["tier"] = rt.Tier;
         s["element"] = ElementSystem.DisplayName(rt.element);
+        if (rt.startElement.HasValue) s["startElement"] = ElementSystem.DisplayName(rt.startElement.Value); // v3: before Prism Shift / Sun's Grace...
         s["start"] = new Dictionary<string, object>
         {
             ["maxHp"] = rt.baseMaxHealth, ["atk"] = rt.baseAttack, ["def"] = rt.baseDefense, ["spd"] = rt.baseSpeed,
             ["critRate"] = rt.baseCrit, ["critDamage"] = rt.baseCritDamage, ["maxMana"] = rt.maxMana,
+            ["evasion"] = rt.startEvasion >= 0 ? rt.startEvasion : rt.evasion, ["lifesteal"] = rt.startLifesteal,
+            ["critNow"] = rt.startCrit >= 0 ? rt.startCrit : rt.critRate, // v3: crit chance when the battle began (Head Hunter adds to baseCrit)
         };
+        if (rt.startTalents != null) s["startTalents"] = new List<object>(rt.startTalents); // before Gamble / Mimic added any
+        s["buffs"] = new Dictionary<string, object> { ["secondWind"] = Math.Round(rt.secondWindChance, 4), ["strongestHero"] = Math.Round(rt.strongestHeroChance, 4) };
         s["end"] = new Dictionary<string, object>
         {
             ["hp"] = rt.health, ["maxHp"] = rt.maxHealth, ["atk"] = rt.TotalAttack, ["def"] = rt.TotalDefense, ["spd"] = rt.TotalSpeed,
@@ -123,6 +130,9 @@ public static class BattleLogFile
                     ["name"] = m.name, ["rarity"] = CardStats.RarityName(m.rarity), ["element"] = ElementSystem.DisplayName(m.element),
                     ["hp"] = m.hp, ["atk"] = m.atk, ["def"] = m.def, ["spd"] = m.baseSpeed, ["critRate"] = m.critRate,
                     ["critDamage"] = m.critDamage, ["evasion"] = m.evasion, ["talents"] = names,
+                    ["actionsPerRound"] = m.actionsPerRound,
+                    ["startElement"] = ElementSystem.DisplayName(m.startElement ?? m.element),
+                    ["startTalents"] = m.startTalents != null ? new List<object>(m.startTalents) : names,
                 });
             }
             s["cards"] = cards;

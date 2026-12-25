@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using BattleLogAnalyzer.Models;
 using BattleLogAnalyzer.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
@@ -254,6 +255,72 @@ Check("ids are long and random", id.Length == 32 && id != inbox.Add("AniGame bat
 Console.WriteLine("Element chart");
 Check("Water beats Fire (x1.25)", Math.Abs(ElementChart.Multiplier("Water", "Fire") - 1.25) < 1e-9);
 Check("Fire vs Water is weak (x0.75)", Math.Abs(ElementChart.Multiplier("Fire", "Water") - 0.75) < 1e-9);
+
+// ---- battle simulator (the game's battle engine, Tools/BattleSim)
+var sim = new SimulatorService(data);
+Check("simulator: engine ready", sim.Ready);
+Check("simulator: every talent class is in the game code", data.Talents.All(t => AniGameSim.SimWorld.TalentClass(t.ClassName) != null),
+      string.Join(", ", data.Talents.Where(t => AniGameSim.SimWorld.TalentClass(t.ClassName) == null).Select(t => t.ClassName)));
+string s1 = File.ReadAllText(Path.Combine(samples, "sample_1v1.txt"));
+var r1 = sim.Simulate(s1, 60, "both", 7);
+Check("simulator: elements read by name", AniGameSim.SimWorld.Element("Neutral") == CardElement.Neutral && AniGameSim.SimWorld.Element("Non-Neutral") == CardElement.NonNeutral
+      && AniGameSim.SimWorld.Element("water") == CardElement.Water && r1.You.Cards[0].Element == "Neutral", r1.You.Cards[0].Element);
+Check("simulator 1v1: two runs", r1.Runs.Count == 2, string.Join(",", r1.Runs.Select(r => r.Numbers)));
+Check("simulator 1v1: not a team", !r1.Team);
+foreach (var run in r1.Runs)
+{
+    Check($"simulator 1v1 ({run.Numbers}): every battle ran", run.Battles == 60, run.Battles.ToString());
+    Check($"simulator 1v1 ({run.Numbers}): totals add up", run.Wins + run.Losses + run.Draws == run.Battles);
+    Check($"simulator 1v1 ({run.Numbers}): rates add up", Math.Abs(run.WinRate + run.LossRate + run.DrawRate - 100) < 0.5, $"{run.WinRate}/{run.LossRate}/{run.DrawRate}");
+    Check($"simulator 1v1 ({run.Numbers}): rounds", run.AvgRounds >= 1 && run.MinRounds >= 1 && run.MaxRounds >= run.MinRounds, $"{run.AvgRounds} {run.MinRounds}-{run.MaxRounds}");
+    Check($"simulator 1v1 ({run.Numbers}): damage by source", run.YouDamage.Count > 0 && run.EnemyDamage.Count > 0);
+}
+Check("simulator 1v1: talents rebuilt", r1.You.Talents.Select(t => t.Name).SequenceEqual(new[] { "Lullaby", "Pawn" }) && r1.Enemy.Talents.Count == 2,
+      string.Join("+", r1.You.Talents.Select(t => t.Name)) + " vs " + string.Join("+", r1.Enemy.Talents.Select(t => t.Name)));
+Check("simulator 1v1: no engine errors", !r1.Notes.Any(n => n.StartsWith("The engine") || n.StartsWith("A battle failed")), string.Join(" | ", r1.Notes));
+var r1b = sim.Simulate(s1, 60, "both", 7);
+Check("simulator: same seed, same results", r1.Runs.Zip(r1b.Runs).All(p => p.First.Wins == p.Second.Wins && p.First.AvgRounds == p.Second.AvgRounds));
+Check("simulator: a sample battle log", !string.IsNullOrEmpty(r1.SampleLog));
+if (!string.IsNullOrEmpty(r1.SampleLog))
+{
+    var simBack = analyzer.Analyze(r1.SampleLog);
+    Check("simulator: the sample log reads back with its data", simBack.HasDataBlock && (simBack.Result is "VICTORY" or "DEFEAT" or "DRAW"), simBack.Result);
+}
+if (!string.IsNullOrEmpty(r1.SampleLog))
+{
+    Check("simulator: logs it writes are v3 (start talents, buffs)", r1.SampleLog.Contains("\"startTalents\"") && r1.SampleLog.Contains("\"buffs\""));
+    var again = sim.Simulate(r1.SampleLog, 40, "both", 2);
+    Check("simulator: a v3 log re-runs without the older-log note", again.Runs.Count == 2 && again.Runs.All(r => r.Battles == 40) && !again.Notes.Any(n => n.Contains("older than")), string.Join(" | ", again.Notes));
+    Check("simulator: v3 start talents used", again.You.Talents.Select(t => t.Name).SequenceEqual(r1.You.Talents.Select(t => t.Name)));
+}
+var r3 = sim.Simulate(File.ReadAllText(Path.Combine(samples, "sample_3v3.txt")), 30, "now", 3);
+if (!string.IsNullOrEmpty(r3.SampleLog))
+{
+    var team3 = sim.Simulate(r3.SampleLog, 20, "now", 4);
+    Check("simulator 3v3: its own v3 log re-runs (cards, actions per round)", team3.Team && team3.Runs[0].Battles == 20 && team3.You.Cards.Count == 3 && team3.Enemy.Cards.Count == 3);
+}
+Check("simulator 3v3: a team battle", r3.Team && r3.Runs.Count == 1 && r3.Runs[0].Battles == 30, $"{r3.Team} {r3.Runs.Count}");
+Check("simulator 3v3: cards rebuilt", r3.You.Cards.Count + r3.Enemy.Cards.Count >= 2, $"{r3.You.Cards.Count}+{r3.Enemy.Cards.Count}");
+Check("simulator 3v3: no engine errors", !r3.Notes.Any(n => n.StartsWith("The engine") || n.StartsWith("A battle failed")), string.Join(" | ", r3.Notes));
+Check("simulator: old logs get a note", r3.Notes.Any(n => n.Contains("older than 25 Dec")));
+Check("simulator: all listed talents kept when nothing adds talents", r3.You.Talents.Count == 6 && r3.Enemy.Talents.Count == 6, $"{r3.You.Talents.Count}+{r3.Enemy.Talents.Count}");
+var rw = sim.Simulate(File.ReadAllText(Path.Combine(samples, "sample_1v1_weather.txt")), 40, "log", 1);
+Check("simulator weather: ran", rw.Runs.Count == 1 && rw.Runs[0].Battles == 40 && !rw.Notes.Any(n => n.StartsWith("A battle failed")), string.Join(" | ", rw.Notes));
+var rc = sim.Simulate(File.ReadAllText(Path.Combine(samples, "sample_changed_numbers.txt")), 40, "both", 1);
+Check("simulator changed numbers: changes listed", rc.You.Talents.Concat(rc.Enemy.Talents).Any(t => t.Changes.Count > 0));
+try { sim.Simulate(File.ReadAllText(Path.Combine(samples, "sample_old_log_text_only.txt")), 10, null, null); Check("simulator: text-only logs refused", false); }
+catch (SimulationException) { Check("simulator: text-only logs refused", true); }
+foreach (var real in new[] { "sample_v3_1v1_gamble.txt", "sample_v3_3v3_new_series.txt" })
+{
+    // real battles saved by the game (bridge battlelog) in format v3: with their seed and numbers they replay exactly
+    var rv = sim.Simulate(File.ReadAllText(Path.Combine(samples, real)), 20, "log", 1);
+    Check($"simulator: {real} replays exactly (same winner, rounds and HP)", rv.Replay is { Identical: true },
+          rv.Replay == null ? "no replay" : $"{rv.Replay.Result} r{rv.Replay.Rounds} hp {rv.Replay.YouHp}/{rv.Replay.OriginalYouHp} vs {rv.Replay.EnemyHp}/{rv.Replay.OriginalEnemyHp}");
+    Check($"simulator: {real} has no older-log note", !rv.Notes.Any(n => n.Contains("older than")), string.Join(" | ", rv.Notes));
+}
+Check("simulator: v2 logs have no replay (no seed saved)", r3.Replay == null);
+var big = sim.Simulate(s1, 100000, "now", 1);
+Check("simulator: battles capped", big.Runs[0].Battles <= SimulatorService.MaxSolo && big.Notes.Any(n => n.Contains("limited")), big.Runs[0].Battles.ToString());
 
 Console.WriteLine($"\n{passed} passed, {failed} failed");
 return failed == 0 ? 0 : 1;

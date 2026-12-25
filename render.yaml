@@ -11,14 +11,18 @@ services:
     healthCheckPath: /healthz
     # deploy only after the GitHub Actions checks pass (.github/workflows/battle-log-analyzer.yml)
     autoDeployTrigger: checksPass
-    # Redeploy only when the analyzer or the talent data changes, not on every Unity commit.
+    # Redeploy only when the analyzer, the talent data or the battle code (Battle Simulator) changes, not on every Unity commit.
     buildFilter:
       paths:
         - "Tools/BattleLogAnalyzer/**"
+        - "Tools/BattleSim/**"
         - "Assets/Scriptable Objects/Talent/**"
         - "Assets/Scripts/Talents/**"
-        - "Assets/Scripts/Card/TalentCatalog.cs"
-        - "Assets/Scripts/Card/Talent.cs"
+        - "Assets/Scripts/Card/**"
+        - "Assets/Scripts/Battle/**"
+        - "Assets/Scripts/Rules/**"
+        - "Assets/Scripts/Data/CardDatabase.cs"
+        - "Assets/Scripts/Data/CardInstance.cs"
         - "Assets/Resources/GameBalance.asset"
         - "ProjectSettings/ProjectSettings.asset"
         - "render.yaml"

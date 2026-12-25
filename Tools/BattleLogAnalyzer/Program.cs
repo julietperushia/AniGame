@@ -27,6 +27,7 @@ builder.Services.AddSingleton<TalentMatrix>();  // measured 1v1 win rates (data/
 builder.Services.AddSingleton<FloorData>();     // campaign floor test (data/floor_sim_*.csv), when present
 builder.Services.AddSingleton<TeamSimData>();   // 3v3 win rates (Talent Balancer: data/balance_result.csv), when present
 builder.Services.AddSingleton<TalentInsights>(); // 1v1 Matrix, Ranking, Talent wiki and Floor helper tabs
+builder.Services.AddSingleton<SimulatorService>(); // Battle Simulator: re-runs a saved battle with the game's battle engine
 // The game's CLOUD SAVE login with Google / Discord: secrets come from environment variables (Auth__*, Unity__*)
 builder.Services.AddSingleton(sp => new LoginBroker(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<GameDataService>(),
     new HttpClient { Timeout = TimeSpan.FromSeconds(20) }, sp.GetRequiredService<ILogger<LoginBroker>>()));
@@ -43,6 +44,10 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("analyze", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    // the Battle Simulator runs up to 500 battles per request: 6 runs a minute per visitor
+    o.AddPolicy("simulate", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 6, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));

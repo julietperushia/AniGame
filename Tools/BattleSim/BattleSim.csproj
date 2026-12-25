@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- AniGame Battle Simulator (Dec 2026): the GAME'S OWN battle code (Assets/Scripts: cards, talents, the battle engine,
+       the rules) built as a plain .NET library, so the Battle Log Analyzer can re-run saved battles on the server with the
+       real engine. UnityShim.cs stands in for the few UnityEngine pieces the battle code uses (Mathf, Debug, ScriptableObject...).
+       If a battle file starts using another Unity API, add it to UnityShim.cs (the analyzer checks fail until then). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RollForward>Major</RollForward>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- the game's own warnings (unused fields kept for the Inspector, obsolete APIs...) -->
+    <NoWarn>$(NoWarn);CS0414;CS0649;CS0169;CS0067;CS0618;CS8632;CS0162;CS0108;CS0219;CS1998</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="UnityShim.cs;SimStubs.cs;SimWorld.cs" />
+    <Compile Include="../../Assets/Scripts/Card/*.cs" Link="Game/Card/%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/Scripts/Talents/**/*.cs" Link="Game/Talents/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/Scripts/Battle/BattleEngine.cs;../../Assets/Scripts/Battle/BattleLog.cs;../../Assets/Scripts/Battle/ElementSystem.cs;../../Assets/Scripts/Battle/StatusEffects.cs;../../Assets/Scripts/Battle/BattleLogFile.cs" Link="Game/Battle/%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/Scripts/Rules/GameRules.cs;../../Assets/Scripts/Rules/GameBalance.cs;../../Assets/Scripts/Rules/Buffs.cs" Link="Game/Rules/%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/Scripts/Data/CardDatabase.cs;../../Assets/Scripts/Data/CardInstance.cs" Link="Game/Data/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

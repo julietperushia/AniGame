@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battle Log Analyzer</title>
-<link rel="stylesheet" href="app.css?v=20261221c">
+<link rel="stylesheet" href="app.css?v=20261225a">
 </head>
 <body>
 <header class="top">
@@ -13,6 +13,7 @@
     <button class="tab on" data-tab="analyze" role="tab">Analyze</button>
     <button class="tab" data-tab="compare" role="tab">Compare</button>
     <button class="tab" data-tab="history" role="tab">History</button>
+    <button class="tab" data-tab="simulator" role="tab">Simulator</button>
     <button class="tab" data-tab="floors" role="tab">Floor helper</button>
     <button class="tab" data-tab="talents" role="tab">Talent wiki</button>
     <button class="tab" data-tab="ranking" role="tab">Ranking</button>
@@ -37,9 +38,11 @@
       <a href="#" data-sample="sample_1v1.txt">1v1 battle</a> ·
       <a href="#" data-sample="sample_1v1_weather.txt">1v1 with weather</a> ·
       <a href="#" data-sample="sample_3v3.txt">3v3 battle</a> ·
+      <a href="#" data-sample="sample_v3_1v1_gamble.txt">1v1 with Gamble (new format)</a> ·
+      <a href="#" data-sample="sample_v3_3v3_new_series.txt">3v3 Alchemy &amp; Poker Hand</a> ·
       <a href="#" data-sample="sample_changed_numbers.txt">older talent numbers</a> ·
       <a href="#" data-sample="sample_old_log_text_only.txt">old log (text only)</a>
-      <span class="muted" data-tip="The first three are real battles from the game's engine; the last two are made up to show nerf detection and old logs.">(?)</span>
+      <span class="muted" data-tip="The first five are real battles from the game's engine (the two in the new format replay exactly in the Simulator); the last two are made up to show nerf detection and old logs.">(?)</span>
     </div>
     <div id="busy" class="busy" hidden>Analyzing…</div>
     <div id="error" class="error" hidden></div>
@@ -64,6 +67,31 @@
       <button id="historyClear" class="link-btn">Clear history</button></div>
     <div id="historyStats"></div>
     <div id="historyList" class="card"></div>
+  </section>
+
+  <!-- ============================================================ BATTLE SIMULATOR -->
+  <section id="tab-simulator" class="panel">
+    <p class="muted" style="margin-top:0">Fight a saved battle again, many times, with the game's own battle engine: the same cards, stats and talents.
+      See how often it goes your way, with today's talent numbers or with the numbers of the day you played it. The log needs the data block (saved since 17 Dec 2026).</p>
+    <div class="card sim-src">
+      <div class="pair" style="margin:0">
+        <label class="pick sim-grow">Battle log
+          <select id="simPick" class="search" aria-label="Battle log to simulate"></select></label>
+        <label class="pick">Battles<select id="simCount" class="search narrow" aria-label="How many battles">
+          <option value="50">50</option><option value="100">100</option><option value="200" selected>200</option><option value="500">500 (1v1 only)</option></select></label>
+        <label class="pick">Numbers<select id="simNumbers" class="search narrow" aria-label="Which numbers">
+          <option value="both" selected>Today and then (both)</option><option value="now">Today's numbers</option><option value="log">The battle's numbers</option></select></label>
+        <label class="pick">Seed<input id="simSeed" class="search narrow" type="number" placeholder="random" inputmode="numeric" aria-label="Seed (optional)"></label>
+        <button id="simGo" class="btn">Simulate</button>
+      </div>
+      <div class="small muted sim-or">Or <a href="#" id="simFileLink">choose a log file</a> · <a href="#" id="simPasteLink">paste a log</a>
+        <input id="simFile" type="file" accept=".txt,.log,text/plain" hidden>
+        <span class="muted" data-tip="The same seed gives the same results, so you can share a run. 1v1 runs up to 500 battles, 3v3 up to 200. Each visitor can run 6 simulations a minute.">(?)</span></div>
+      <textarea id="simPaste" class="search sim-paste" rows="6" placeholder="Paste the whole battle log here (the .txt the game saves)…" hidden></textarea>
+    </div>
+    <div id="simBusy" class="busy" hidden>Simulating…</div>
+    <div id="simError" class="error" hidden></div>
+    <div id="simOut"></div>
   </section>
 
   <!-- ============================================================ FLOOR HELPER -->
@@ -140,7 +168,8 @@
 </main>
 
 <div id="tip" class="tip" hidden></div>
-<script src="app.js?v=20261221c"></script>
-<script src="insights.js?v=20261221c"></script>
+<script src="app.js?v=20261225a"></script>
+<script src="insights.js?v=20261225a"></script>
+<script src="simulator.js?v=20261225a"></script>
 </body>
 </html>

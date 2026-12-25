@@ -8,10 +8,14 @@ on:
     paths:
       - "Tools/BattleLogAnalyzer/**"
       - "Tools/BattleLogAnalyzer.Tests/**"
+      - "Tools/BattleSim/**"
       - "Assets/Scriptable Objects/Talent/**"
       - "Assets/Scripts/Talents/**"
-      - "Assets/Scripts/Card/Talent.cs"
-      - "Assets/Scripts/Card/TalentCatalog.cs"
+      - "Assets/Scripts/Card/**"
+      - "Assets/Scripts/Battle/**"
+      - "Assets/Scripts/Rules/**"
+      - "Assets/Scripts/Data/CardDatabase.cs"
+      - "Assets/Scripts/Data/CardInstance.cs"
       - "Assets/Resources/GameBalance.asset"
       - "ProjectSettings/ProjectSettings.asset"
       - "render.yaml"
@@ -21,10 +25,14 @@ on:
     paths:
       - "Tools/BattleLogAnalyzer/**"
       - "Tools/BattleLogAnalyzer.Tests/**"
+      - "Tools/BattleSim/**"
       - "Assets/Scriptable Objects/Talent/**"
       - "Assets/Scripts/Talents/**"
-      - "Assets/Scripts/Card/Talent.cs"
-      - "Assets/Scripts/Card/TalentCatalog.cs"
+      - "Assets/Scripts/Card/**"
+      - "Assets/Scripts/Battle/**"
+      - "Assets/Scripts/Rules/**"
+      - "Assets/Scripts/Data/CardDatabase.cs"
+      - "Assets/Scripts/Data/CardInstance.cs"
       - "Assets/Resources/GameBalance.asset"
       - "ProjectSettings/ProjectSettings.asset"
       - "render.yaml"
@@ -37,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # only the folders the analyzer reads (not the whole Unity project)
+      # only the folders the analyzer reads and the battle code the simulator compiles (not the whole Unity project)
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
@@ -45,6 +53,10 @@ jobs:
             Assets/Scriptable Objects/Talent/
             Assets/Scripts/Talents/
             Assets/Scripts/Card/
+            Assets/Scripts/Battle/
+            Assets/Scripts/Rules/
+            Assets/Scripts/Data/CardDatabase.cs
+            Assets/Scripts/Data/CardInstance.cs
             Assets/Resources/GameBalance.asset
             ProjectSettings/ProjectSettings.asset
           sparse-checkout-cone-mode: false
@@ -56,5 +68,5 @@ jobs:
       - name: Build the analyzer
         run: dotnet build Tools/BattleLogAnalyzer/BattleLogAnalyzer.csproj -c Release
 
-      - name: Run the checks (talent data, counter table, sample logs, inbox)
+      - name: Run the checks (talent data, counter table, sample logs, inbox, battle simulator)
         run: dotnet run --project Tools/BattleLogAnalyzer.Tests -c Release -- "$GITHUB_WORKSPACE"

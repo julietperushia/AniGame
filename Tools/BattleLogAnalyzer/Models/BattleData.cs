@@ -17,6 +17,10 @@ public class BattleData
     public int Floor { get; set; }
     public int Rounds { get; set; }
     public string? State { get; set; }
+    /// <summary>v3 (25 Dec 2026): the battle's random seed (0: not saved). With the log's numbers it replays the battle exactly.</summary>
+    public int? Seed { get; set; }
+    /// <summary>v3: a campaign floor battle (Aura Farming's instant win works only there).</summary>
+    public bool? CampaignFloor { get; set; }
     public Dictionary<string, double>? Rules { get; set; }
     public Dictionary<string, JsonElement>? Balance { get; set; }
     public List<SideData> Sides { get; set; } = new();
@@ -35,6 +39,12 @@ public class SideData
     public Dictionary<string, double>? End { get; set; }
     public List<CardData>? Cards { get; set; }
     public List<TalentData> Talents { get; set; } = new();
+    /// <summary>v3 (25 Dec 2026): the element when the battle began (Element is the one at the end).</summary>
+    public string? StartElement { get; set; }
+    /// <summary>v3 (25 Dec 2026): the talent names when the battle began (Gamble and Mimic add more during it).</summary>
+    public List<string>? StartTalents { get; set; }
+    /// <summary>v3: the player's battle buffs ("secondWind", "strongestHero" chances).</summary>
+    public Dictionary<string, double>? Buffs { get; set; }
 }
 
 public class CardData
@@ -50,6 +60,12 @@ public class CardData
     public int CritDamage { get; set; }
     public int Evasion { get; set; }
     public List<string> Talents { get; set; } = new();
+    /// <summary>v3: turns per round (a boss alone against a team acts 3 times).</summary>
+    public int? ActionsPerRound { get; set; }
+    /// <summary>v3: this card's element when the battle began (Prism Shift and weather can change it).</summary>
+    public string? StartElement { get; set; }
+    /// <summary>v3: this card's talent names when the battle began.</summary>
+    public List<string>? StartTalents { get; set; }
 }
 
 public class TalentData

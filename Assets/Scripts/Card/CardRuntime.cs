@@ -330,6 +330,11 @@ public class CardRuntime
     public bool PawnActing => (pawnCut > 0f || pawnBarrier > 0f) && (!IsTeam || pawnOwner == null || currentMember == pawnOwner);
     int damageRound = -1, damageThisRound, damageLastRound; // Echo of Pain: HP lost this round and the round before
 
+    // Battle Log Analyzer (Dec 2026): what the fighter had when the battle began (saved logs, the web Battle Simulator)
+    public List<string> startTalents;      // talent names before any battle-start talent ran (Gamble and Mimic add more later)
+    public int startEvasion = -1, startLifesteal, startCrit = -1; // startCrit: with Head Hunter's +crit (baseCrit is without)
+    public CardElement? startElement;     // element when the battle began (Prism Shift, Sun's Grace... change it)
+
     // Player buffs (set by PlayerProfile.ApplyCombatBuffs)
     public float secondWindChance;   // revive with 1 HP once
     public bool secondWindUsed;

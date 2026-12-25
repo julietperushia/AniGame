@@ -15,6 +15,11 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
+  <!-- Battle Simulator: the game's own battle code (Assets/Scripts) built as a .NET library (Tools/BattleSim) -->
+  <ItemGroup>
+    <ProjectReference Include="../BattleSim/BattleSim.csproj" />
+  </ItemGroup>
+
   <!-- data/talent_matrix.csv (+ _meta.json): the 1v1 talent matrix for the online copy (bridge "talentmatrix" writes it) -->
   <ItemGroup>
     <None Include="data/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

@@ -8,6 +8,31 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Added (Battle Simulator on the analyzer website: 25 Dec 2026)
+- **Battle Simulator** (Battle Log Analyzer, new **Simulator** tab; **Simulate this battle** on an analysis and
+  **Simulate** in History): re-runs a saved battle many times with the game's own battle engine, 1v1 and 3v3, with
+  today's talent numbers and rules, the numbers saved in the log, or both side by side. Shows win / loss / draw rates,
+  rounds, HP left, damage per battle by source, which talent numbers changed since, and one simulated battle as a full
+  log to open in Analyze. `POST /api/simulate` (6 runs a minute per visitor; 1v1 up to 500 battles, 3v3 up to 200;
+  same seed, same results).
+- `Tools/BattleSim`: the game's battle code (`Scripts/Card`, `Talents`, the battle engine, the rules) built as a .NET
+  library with a UnityEngine stand-in (`UnityShim.cs`). The Dockerfile, `.dockerignore`, `render.yaml` and the workflow
+  include it. New rule in `CLAUDE.md`: battle files may use only the Unity APIs the shim has.
+- Battle log format **v3**: the battle's random `seed` and `campaignFloor`; each side saves its `startTalents` (before
+  Gamble / Mimic add more), `startElement`, start evasion, lifesteal and crit (`critNow`, with Head Hunter), its battle
+  buffs (Second Wind, Strongest Hero), and 3v3 cards their actions per round and start element
+  (`CardRuntime.start*`, `BattleEngine.RememberStart`, `BattleEngine.Seed`).
+- **Exact replay**: a v3 log fought again with its own seed and the battle's numbers ends exactly the same (same winner,
+  rounds and HP); the Simulator shows it as "Your battle, replayed" and can open the replay in Analyze. Checked on four
+  real battles from the bridge `battlelog` (1v1 Gamble / Mimic, 1v1 Prism Shift / Venus, two 3v3 incl. Alchemy, Poker
+  Hand, King, Gamble, Ricochet). The simulator's talent pool keeps the game's CardDatabase order (by name) so Gamble draws
+  the same talents. Two of them are new samples (`sample_v3_1v1_gamble.txt`, `sample_v3_3v3_new_series.txt`).
+- `/api/status` reports `simulatorTalents` (talents the simulator can build; should equal `talents`).
+- Fixed: `Tools/BattleLogAnalyzer.Tests/BattleLogAnalyzer.Tests.csproj` was never on GitHub (Unity's root `.gitignore`
+  ignores `*.csproj`); its folder now has a `.gitignore` that keeps it, like `Tools/BattleSim`.
+- Analyzer checks: 166 passed (simulator: every talent class builds, totals, same seed same results, 3v3, v3 round trip,
+  exact replays of the two real v3 samples, text-only logs refused). Game self-test 19,120 passed.
+
 ### Changed (user changes, 25 Dec 2026)
 - **Prism Shift**: one card changes per cast: THIS CARD first, then each ALLY, then each enemy card (into the element
   THIS CARD beats). The element is chosen on the first cast and kept. 1v1 / 3v3: 88 / 64 -> 68 / 57.
