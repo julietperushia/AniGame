@@ -164,6 +164,10 @@ assistant drive the open editor through files:
 | `townwarp:x,y`, `npctalk` | Play mode: reload the town at a tile / open the nearest traveller's dialog |
 | `testbattle:A\|B`, `statuspreview[:off]` | Play: fight the next floor with given talents / show a test card with many statuses |
 | `seriespreview[:name]` | Edit mode: draws two battle cards with the Solar System orbit badge and the Four Symbols / Attacking Shield chips in a preview scene → `Logs/AniGameBridge/<name>.png` (the open scene and the save aren't touched) |
+| `fxpreview[:a\|b\|c[\|time]]` | Edit mode: draws battle cards with the on-card buff / debuff effects at a given time (pages a, b; c = worst cases: everything at once, dead card, sideways Attacking Shield) → `Logs/AniGameBridge/fx_<page>.png`, and lists the effects shown per card |
+| `rerollpreview` | Edit mode: the Collection's reroll window for a God card (Venus + Overload ATK) with the TALENT REROLL dropdown → `Logs/AniGameBridge/reroll_preview.png`; the options are listed in the log (nothing saved) |
+| `traypreview[:1v1\|3v3]` | Edit mode: the battle layout with Alchemy's pouch and Poker Hand's cards (sample contents and banners) next to the cards and mock HUD boxes → `Logs/AniGameBridge/tray_<mode>.png` |
+| `selftest[:quick]` | Edit mode: the release self-test (data, descriptions, every talent's battles checked turn by turn, on-card effects, defense mode, save text). Headless, nothing saved → `Logs/AniGameBridge/selftest.txt`. Also Tools › AniGame › Run Self-Test |
 | `cheat`, `newgame`, `buff:all\|none\|id`, `character:Name\|gallery:KEY` | Change the real save (testing) |
 
 Commands that open the Battle scene, open packs or start minigames change the **real save**. `Logs/` is ignored by git.

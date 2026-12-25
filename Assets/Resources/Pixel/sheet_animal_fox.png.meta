@@ -322,7 +322,15 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      sheet_animal_fox_0: 593390558357863765
+      sheet_animal_fox_1: 2770406120460522475
+      sheet_animal_fox_2: -4492085248322165917
+      sheet_animal_fox_3: -3128740560455916437
+      sheet_animal_fox_4: -5506220898738495160
+      sheet_animal_fox_5: -5261127157286093213
+      sheet_animal_fox_6: 6593146004050013839
+      sheet_animal_fox_7: -402635678526164739
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PrismShift
   talentName: Prism Shift
   autoDescription: 1
-  description: 'For good: THIS CARD and ALLIES take the element that counters the
-    enemy cards best, and every enemy card turns into the element it beats. Then
-    THIS CARD strikes for 8.21% (Max 9.85%) of YOUR ATK as elemental damage. Against
-    only Light and Dark cards it takes a weather''s element, or a random one. Weather
-    cards keep their element.'
+  description: 'For good, one card per cast: THIS CARD takes the element that counters
+    the enemy cards best; once it has it, the next cast gives it to an ALLY, and
+    once every ALLY has it, an enemy card turns into the element it beats (one per
+    cast). Then THIS CARD strikes for 8% (Max 9.6%) of YOUR ATK as elemental damage.
+    Against only Light and Dark cards it takes a weather''s element, or a random
+    one. Weather cards keep their element.'
   manaCost: 100
-  atkPercent: 0.0821
+  atkPercent: 0.08

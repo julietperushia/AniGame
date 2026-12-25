@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d848579307f4ce34e85d9dd963ab690c, type: 3}
+  m_Name: Minerals
+  m_EditorClassIdentifier: Assembly-CSharp::Minerals
+  talentName: Minerals
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#4DD0A8>ALCHEMY</color></b> series. Each
+    time ALLIES are hit by a normal attack, YOUR TEAM has a 30% (Max 36%) chance
+    to get 1 Minerals. Minerals Potion: the next normal attack of ALLIES that lands
+    deals 10% (Max 12%) / 20% (Max 24%) / 40% (Max 48%) more damage and inflicts
+    0 / 1 / 2 Burn stacks like Blaze (brewed from 1 / 2 / 3 Minerals).'
+  gainChance: 0.3
+  boost1: 0.1
+  boost2: 0.2
+  boost3: 0.4
+  burn1: 0
+  burn2: 1
+  burn3: 2
+  elixirHeal: 0.15

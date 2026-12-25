@@ -23,14 +23,14 @@ public class WhiteTiger : PassiveTalent
     const string Key = "WhiteTiger.crits";
     const string AwakeKey = "WhiteTiger.awake";
     public int Crits(CardRuntime rt) => rt.GetTalentState(Key, 0);
-    public bool Awake(CardRuntime rt) => rt.GetTalentState(AwakeKey, false);
+    public bool IsAwake(CardRuntime rt) => rt.GetTalentState(AwakeKey, false);
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) => SeriesElement.Lock(self, this, CardElement.Lightning);
 
     public override void OnAnyAttack(CardRuntime self, CardRuntime enemy, CardRuntime attacker)
     {
         if (attacker != self || !self.IsAlive || !self.lastAttackLanded || !self.lastAttackWasCrit) return;
-        if (Awake(self))
+        if (IsAwake(self))
         {
             int gain = Mathf.Max(1, Mathf.RoundToInt(self.baseAttack * Scaled(atkPerCrit, self)));
             self.attack += gain;

@@ -205,6 +205,7 @@ public class GameDataService
     {
         "WeatherForecast" => "Weather Forecast", "LunarPhase" => "Lunar Phase", "ChessPiece" => "Chess Piece",
         "SongAndChorus" => "Song & Chorus", "YinYang" => "Yin & Yang", "FourSymbols" => "Four Symbols", "SolarSystem" => "Solar System",
+        "Alchemy" => "Alchemy", "PokerHand" => "Poker Hand", // 24 Dec 2026
         _ => enumName,
     };
 

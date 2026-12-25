@@ -501,6 +501,11 @@ public static class SolarSystem
         card.cloudBurn = 0;
         var foe = card.opponent;
         if (n <= 0 || foe == null || !foe.IsAlive) return;
+        if (BattleRandom.Value >= card.cloudBurnChance) // Venus (25 Dec 2026): only a chance to burn
+        {
+            BattleLog.Status(card, $"<color=#{Color}>[Venus] The cloud breaks, but no fire falls</color>");
+            return;
+        }
         BattleLog.From(card.cloudSource, () =>
         {
             BattleLog.Status(card, $"<color=#{Color}>[Venus] The cloud breaks and rains fire on {foe.DisplayName}!</color>");
@@ -642,6 +647,21 @@ public static class SeriesInfo
                        "\u2022 The number at the bottom left of a card shows how many turns are left until its planets align " +
                        "(or until its next orbit when no other planet can align with it). Hover it for every planet's orbit.\n" +
                        "\u2022 Active planets can still be cast with Mana as usual.";
+            case TalentSeries.Alchemy:
+                return "YOUR TEAM carries a pouch of up to 3 ingredients: Metalloids, Minerals and Pigments (each Alchemy talent says how ALLIES get its own). " +
+                       "When the pouch holds 3, they are brewed into potions at once, for free:\n" +
+                       "\u2022 3 of the same: that ingredient's strong potion (its 3-ingredient value).\n" +
+                       "\u2022 2 + 1: the potion of the 2 (its 2-ingredient value) and a weak potion of the odd one (its 1-ingredient value).\n" +
+                       $"\u2022 3 different: an ELIXIR: ALLIES heal {P(Alchemy.ElixirHeal(null))} of max HP and lose every debuff.\n" +
+                       "\u2022 The pouch is shown next to YOUR TEAM in the battle. A potion whose talent YOUR TEAM doesn't have (made by the Philosopher's Stone) uses that talent's numbers.";
+            case TalentSeries.PokerHand:
+                return "YOUR TEAM holds a hand of playing cards (a normal 52-card deck: no card twice in a hand). Every normal attack of ALLIES that lands deals a card; " +
+                       "at 5 cards the hand is played and scored:\n" +
+                       "\u2022 HIGH CARD 1.5, ONE PAIR 2, TWO PAIR 3, THREE OF A KIND 4, STRAIGHT 5, FLUSH 6, FULL HOUSE 7, FOUR OF A KIND 8, STRAIGHT FLUSH 9, " +
+                       "ROYAL FLUSH 10, FIVE OF A KIND 15 (only with the Joker).\n" +
+                       $"\u2022 The next normal attack of a Poker Hand card that lands deals {P(PokerHand.BonusPerScore(null))} x Score more damage " +
+                       "(FOUR OF A KIND: 1000 damage becomes 5000).\n" +
+                       "\u2022 A new hand played while a bonus waits keeps the bigger bonus. The hand is shown as small cards next to YOUR TEAM in the battle.";
             default: return "";
         }
     }

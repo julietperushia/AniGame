@@ -458,6 +458,8 @@ public static class CampaignGenerator
         "SunsGrace", "ShadowsGrip", "Equilibrium", "Taiji", "Combo", // Dec 2026 (16th)
         "AttackingShield", "AzureDragon", "WhiteTiger", "VermilionBird", "BlackTortoise", // Dec 2026 (21st)
         "SunCore", "Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Comet",
+        "Metalloids", "Minerals", "Pigments", "PhilosophersStone", "Dealer", "Joker", "AllIn", "CardShark", // Dec 2026 (24th)
+        "Overflow", "Underdog", "Adaptation", "Ricochet",
     };
 
     /// <summary>The talent pool of a campaign LOC: without the pack 3 talents below <see cref="Pack3FromLoc"/>.</summary>

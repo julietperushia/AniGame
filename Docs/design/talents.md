@@ -72,6 +72,8 @@ each series with its full rules and every talent in it (`LibraryScreen`). Number
 | **Song & Chorus** | Song of Swiftness (A), Lullaby (A), Harmony, Requiem (A), Death's Elegy (A), Perfect Rhythm | Each side has a **Song**: a bar of Notes with no limit. The talents add Notes on their events and consume them to grow their effect (`Song.Gain / Consume / Pay`) |
 | **Four Symbols** | Azure Dragon, White Tiger, Vermilion Bird, Black Tortoise | Each guardian awakens once, when its condition is met, and keeps its buff for the rest of the battle (`FourSymbols`). Its card always counts as the guardian's element (Azure Dragon TREE, White Tiger LIGHTNING, Vermilion Bird FIRE, Black Tortoise WATER) and element disadvantage can't hurt it (`SeriesElement.Lock`; a card already fixed by a weather or another series keeps its element). Battle chips show how close each guardian is to awakening |
 | **Solar System** | Sun Core, Mercury, Venus (A), Earth (A), Mars (A), Jupiter (A), Saturn (A), Comet (A) | Every planet orbits at its own speed (`SolarSystem.TickRound` at each round start; round 1 is the first). On an orbit an active planet is cast for free, no Mana (`BattleEngine.OrbitFire`); a passive one fires (`IOrbitTalent.OnOrbit`). 2+ planets of a side completing an orbit in the same round = **Planetary Alignment**: their effects that round are 50% stronger (power x1.5) and ALLIES get +5% ATK, DEF and SPD for that round (Sun Core: +8%). The Sun Core and the Comet have no orbit and never count. Every card with a planet shows an orbit badge at its bottom left (turns to align, or to its next orbit; hover: "N more turns to align" and every orbit) |
+| **Alchemy** | Metalloids, Minerals, Pigments, Philosopher's Stone (A) | YOUR TEAM carries a pouch of up to 3 ingredients (`Alchemy`, `CardRuntime.pouch`). Metalloids come when ALLIES are hit by a skill (one per cast, `BattleEngine.CastId`) or a crit; Minerals 30% per normal attack taken; Pigments 30% per normal attack of ALLIES (x2 for the Pigments card's own). At 3 they brew at once, for free: 3 same = that potion at its 3-ingredient value; 2 + 1 = the main potion at its 2-ingredient value AND the odd one at its 1-ingredient value; 3 different = ELIXIR (heal 15% max HP, `[SeriesShared] elixirHeal`, + every debuff removed). Potions: Metalloids barrier 3/6/12%, Minerals next normal attack +10/20/40% and 0/1/2 Burn (Blaze's Burn numbers), Pigments 1/2/4 attacks at once at 30% damage (on-hit effects, only 15% Pigments chance; made right after the attack or skill that brewed, `Alchemy.RunPending`). Pigments attacks and Ricochet follow-ups don't use the Minerals / Poker boosts. HUD: 3 flask slots under the card (1v1) / team (3v3) with the potion's name on a brew (`UI/SeriesTray.cs`) |
+| **Poker Hand** | Dealer (A), Joker, All In (A), Card Shark | YOUR TEAM holds a hand (`PokerHand`, `CardRuntime.pokerHand`; 52-card deck, no card twice in a hand). Every normal attack of ALLIES that lands deals a card; at 5 the hand is played: HIGH CARD 1.5, ONE PAIR 2, TWO PAIR 3, THREE 4, STRAIGHT 5, FLUSH 6, FULL HOUSE 7, FOUR 8, STRAIGHT FLUSH 9, ROYAL FLUSH 10, FIVE OF A KIND 15 (Joker only). The next normal attack of a Poker Hand card that lands deals x(1 + 50% x Score) (`[SeriesShared] bonusPerScore`; Four of a Kind: 1000 -> 5000). A new hand while a bonus waits keeps the bigger one. HUD: 5 mini cards, the waiting bonus and the hand's name when played |
 
 **Keywords (16 Dec):** a word like **Combo Mark** is coloured and underlined in descriptions (`Talent.KeywordTag`);
 hovering it shows the rule the description hides (`Talent.KeywordInfo`, `Combo.KeywordText`). Legacy UI Text has no
@@ -107,7 +109,7 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
   hit, the coins' d20 / jackpot / refund, Overcharge's 5-Mana step and 3 turns, Spell Echo's every 3rd cast,
   Hemorrhage's 4 stacks, Hypnotize's 1 stack per cast).
 
-## Active talents (63)
+## Active talents (66)
 
 | Talent | Category | Effect (base value, **Max** = God) | Mana |
 |---|---|---|---|
@@ -166,21 +168,24 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Jackpot** | Special | Draw a card: Heart heals ALLIES 5% (Max 6%) of max HP; Diamond deals true damage equal to 5% (Max 6%) of the enemy's max HP; Spade casts a random active talent; Club gives the enemy a random debuff; Joker does all four. Each Joker halves the Joker chance. 3 Jokers win the battle (a boss takes 30% of its max HP instead). | 50 |
 | **King** | Special | THIS CARD is in CHESS PIECE series. THIS CARD becomes a random piece until its next cast (each 1/3): ROOK (casts Rook at once and keeps Rook's guard), BISHOP (casts Bishop at once) or KNIGHT (gains Knight). 3v3: No random Castling. 1v1: 1% (Max 1.2%) chance to castle on each cast. If YOUR TEAM has a King and a Queen (a promoted Pawn), YOUR King castles: it gains the 3 Chess Piece talents permanently (Knight always on, and every cast casts Rook and Bishop together). | 100 |
 | **Mimic** | Special | Copy one talent per cast: Nothingness first if either side has it, otherwise the active talent of a random enemy card (cast at once), otherwise a passive talent of the strongest enemy card, kept for the battle. Once Mimic has learned a passive, every cast heals ALLIES 10% (Max 12%) of max HP instead. | 100 |
-| **Prism Shift** | Special | For good: THIS CARD and ALLIES take the element that counters the enemy cards best, and every enemy card turns into the element it beats. Then THIS CARD strikes for 8.21% (Max 9.85%) of YOUR ATK as elemental damage. Against only Light and Dark cards it takes a weather's element, or a random one. Weather cards keep their element. | 100 |
+| **Prism Shift** | Special | For good, one card per cast: THIS CARD takes the element that counters the enemy cards best; once it has it, the next cast gives it to an ALLY, and once every ALLY has it, an enemy card turns into the element it beats (one per cast). Then THIS CARD strikes for 8% (Max 9.6%) of YOUR ATK as elemental damage. Against only Light and Dark cards it takes a weather's element, or a random one. Weather cards keep their element. | 100 |
 | **Soul Swap** | Special | If YOUR TEAM's HP% is lower than the enemy's, swap HP% with it. Once per battle. ALLIES' Mana bar grows to 225 so THIS CARD can pay for it. | 225 |
 | **Comet** | Attack | Solar System. No orbit. A shockwave knocks every planet of the ENEMIES back by 1 round, dealing damage equal to 8.31% (Max 9.97%) of ATK, +5% (Max 6%) for each planet it hits. | 100 |
 | **Earth** | Healing | Solar System. Orbit: 3 rounds. Heal 5.14% (Max 6.17%) of max HP, and THIS CARD gains 1.6% (Max 1.92%) DEF for the rest of the battle. | 100 |
 | **Jupiter** | Healing | Solar System. Orbit: 5 rounds. Heal 9.73% (Max 11.68%) of missing HP, and Jupiter's gravity cuts the ENEMIES' SPD by 5% (Max 6%) for the rest of the battle. | 100 |
 | **Mars** | Attack | Solar System. Orbit: 4 rounds. THIS CARD gains 39% (Max 47%) ATK and 26% (Max 31%) crit rate for 1 round. Every time THIS CARD lands a critical hit, Mars's orbit speeds up by 1 round. | 100 |
 | **Saturn** | Defense | Solar System. Orbit: 6 rounds. ALLIES get 2 rings: each takes 28.5% (Max 34.2%) of one normal attack, then fades. Each fading ring has a 30% chance to speed Saturn's orbit up by 1 round. | 100 |
-| **Venus** | Defense | Solar System. Orbit: 2 rounds. ALLIES get a Cloud barrier of 3.2% (Max 3.84%) of max HP. When the barrier breaks, the ENEMIES get 1 Burn stack. Recasting refreshes it and keeps the bigger barrier. | 100 |
+| **Venus** | Defense | Solar System. Orbit: 2 rounds. ALLIES get a Cloud barrier of 3% (Max 3.6%) of max HP. When the barrier breaks, 40% (Max 48%) chance that the ENEMIES get 1 Burn stack. Recasting refreshes it and keeps the bigger barrier. | 100 |
+| **Philosopher's Stone** | Special | Alchemy. Acts on YOUR TEAM's ingredients: with 1 or none, add 2 of the same random ingredient; with 2 of the same, add a third one of it; with 2 different ones, add the missing kind (an Elixir). | 100 |
+| **Dealer** | Special | Poker Hand. Draw 2 cards into YOUR TEAM's hand. With more than 5 cards, the 5 that make the best hand stay and the others are thrown away. | 100 |
+| **All In** | Attack | Poker Hand. Play YOUR TEAM's hand now, even with fewer than 5 cards. It counts as at least ONE PAIR. | 100 |
 
-## Passive talents (75)
+## Passive talents (84)
 
 | Talent | Category | Effect (base value, **Max** = God) |
 |---|---|---|
 | **Charge Attack** | Attack | While YOUR TEAM's HP is above 30%, ALLIES' normal attacks are stored instead of hitting (up to 4). At 4 stored, or at 30% HP or lower, the next attack releases them: +130% of all stored damage. |
-| **Elemental Fury** | Attack | THIS CARD's hits with element advantage add an effect of its element. Fire: Burn of 2% (Max 2.4%) max HP. Water: the enemy's healing -80% for 2 turns. Tree: ALLIES heal 2% (Max 2.4%) of max HP. Lightning: 20% (Max 24%) chance to stun. Rock: the enemy loses 3% (Max 3.6%) of its base DEF for good. Light / Dark: Blind for 1 turn. Neutral / Non-Neutral: a random stat of THIS CARD +2% (Max 2.4%). |
+| **Elemental Fury** | Attack | THIS CARD's hits with element advantage add an effect of its element. Fire: Burn of 2% (Max 2.4%) max HP. Water: the enemy's healing -80% for 2 turns. Tree: ALLIES heal 2% (Max 2.4%) of max HP. Lightning: 20% (Max 24%) chance to stun. Rock: the enemy loses 3% (Max 3.6%) of its base DEF for good. Light / Dark: Blind for 1 turn. Neutral / Non-Neutral: a random stat of THIS CARD +2% (Max 2.4%). In 3v3, ALLIES' hits with element advantage add the effect of their own element at 50% strength; when the same effect is already on, the stronger one counts (the weaker keeps working until a stronger one comes). |
 | **Elemental Reaction** | Attack | ALLIES' normal attacks leave an element mark (the attacker's element; Neutral and Non-Neutral cards leave none) on the ENEMIES. When a new mark replaces a different one, it reacts: the ENEMIES take true damage equal to 4% (Max 4.8%) of their max HP and ALLIES heal 50% of the damage dealt. THIS CARD always leaves a random element mark, different from the one already there. |
 | **Glass Cannon** | Attack | ALLIES start with -25% DEF and -10% max HP, but +45% (Max 54%) ATK and +20% (Max 24%) crit chance. |
 | **Haste** | Attack | THIS CARD gains +15% (Max 18%) SPD. While it is faster than the enemy, each of its turns has a 20% (Max 24%) chance to attack again. |
@@ -254,8 +259,58 @@ Tree, Lightning, Rock, Light, Dark) different from the one there, so its hits re
 | **Sun Core** | Special | Solar System. All YOUR planets orbit 1 round faster (min 1), and Planetary Alignment gives ALLIES +8% (Max 9.6%) to all stats instead of +5%. The Sun has no orbit: it doesn't count toward an Alignment. |
 | **Vermilion Bird** | Healing | Four Symbols. THIS CARD always counts as a FIRE card, and element weaknesses can't hurt it. Awakens the first time YOUR HP drops under 30%: YOU heal 12.68% (Max 15.22%) of max HP and gain 10% (Max 12%) ATK. After that, every attack YOU make while YOUR HP is under 30% gives YOU a barrier of 30% (Max 36%) of the damage dealt. |
 | **White Tiger** | Attack | Four Symbols. THIS CARD always counts as a LIGHTNING card, and element weaknesses can't hurt it. Awakens after ALLIES land 1 critical hit: ALLIES gain 15% (Max 18%) crit rate and 20% (Max 24%) crit damage, and 4% (Max 4.8%) ATK for good every time they land a critical hit after that. |
+| **Metalloids** | Defense | Alchemy. Each time ALLIES are hit by a skill or a critical hit, YOUR TEAM gets 1 Metalloids. Metalloids Potion: ALLIES get a barrier of 3% (Max 3.6%) / 6% (Max 7.2%) / 12% (Max 14.4%) of max HP (brewed from 1 / 2 / 3 Metalloids). |
+| **Minerals** | Attack | Alchemy. Each time ALLIES are hit by a normal attack, YOUR TEAM has a 30% (Max 36%) chance to get 1 Minerals. Minerals Potion: the next normal attack of ALLIES that lands deals 10% (Max 12%) / 20% (Max 24%) / 40% (Max 48%) more damage and inflicts 0 / 1 / 2 Burn stacks like Blaze (brewed from 1 / 2 / 3 Minerals). |
+| **Pigments** | Attack | Alchemy. Each normal attack of ALLIES has a 30% (Max 36%) chance to give YOUR TEAM 1 Pigments (2x the chance for THIS CARD's own attacks). Pigments Potion: ALLIES attack 1 / 2 / 4 times at once (brewed from 1 / 2 / 3 Pigments), each a normal attack for 30% (Max 36%) of its damage with every on-hit effect; these attacks give Pigments only 15% (Max 18%) of the time. |
+| **Joker** | Special | Poker Hand. YOUR TEAM's hand always holds a Joker: a wild card that counts as any card, so only 4 cards are drawn and FIVE OF A KIND (Score 15) is possible. |
+| **Card Shark** | Control | Poker Hand. When ALLIES attack or are attacked, 30% (Max 36%) chance to draw 1 card. When YOUR TEAM plays THREE OF A KIND or better, the ENEMIES lose 30 (Max 36) Mana. |
+| **Overflow** | Healing | Healing above ALLIES' max HP becomes a barrier: 80% (Max 96%) of the extra healing, up to a barrier of 20% (Max 24%) of max HP. ALLIES' lifesteal +10% (Max 12%). |
+| **Underdog** | Stat boost | If the ENEMIES have more ATK or more DEF than ALLIES, ALLIES gain 30% (Max 36%) of the bigger lead: a DEF lead gives ATK, an ATK lead gives DEF (only the bigger one counts). It follows the stats at the start of every round. |
+| **Adaptation** | Defense | Each hit on ALLIES gives a stack of the attacker's element (max 5 per element): ALLIES take 8% (Max 9.6%) less damage from that element per stack. Each normal attack of ALLIES has a 30% (Max 36%) chance to add a stack of a random element. |
+| **Ricochet** | Attack | Whenever ANY attack misses (ALLIES' or the ENEMIES'), THIS CARD makes a follow-up attack for 30% (Max 36%) of its damage. The follow-up can't ricochet again. |
 
 ## Balance notes
+
+### Prism Shift, Elemental Fury, Venus (user changes, 2026-12-25)
+
+Prism Shift changes one card per cast (THIS CARD, then each ALLY, then each enemy card; the element is chosen on the first
+cast and kept). Elemental Fury: in 3v3 ALLIES' advantage hits add their own element's effect at 50%; the stronger lasting
+effect counts. Venus: the broken cloud burns only 40% of the time. Measured (all 150 locked; 1v1 matrix / Talent Balancer
+1v1 / 3v3): Prism Shift 74.4 / 68.4 / 56.9 (was 88 / 64 in 3v3), Elemental Fury 16.2 / 20.5 / 48.8 (3v3 was 43), Venus
+65.4 / 60.4 / 61.7 (was 78 / 76).
+
+### Alchemy, Poker Hand and four single talents (2026-12-24)
+
+Added as the user specified (numbers as given). Choices the user made when asked: Poker bonus = 50% x Score (as in the
+examples, 1000 -> 5000 for Four of a Kind); a 2 + 1 brew makes BOTH potions (the main one at its 2-ingredient value,
+the odd one at its 1-ingredient value); Ricochet fires on ANY miss, either side's, and its follow-up can't ricochet;
+Poker cards and the Minerals boost count normal attacks only (skills don't). My choices: Metalloids from a skill = one
+per cast (a 5-hit Flurry gives 1); Minerals' Burn is Blaze's Burn (its damage, max stacks, healing cut, miss chances);
+Pigments Potion attacks are free strikes (can't be countered, no Opportunist) made right after the attack or skill
+that brewed, and they and Ricochet follow-ups don't use up the Minerals / Poker boosts; a weaker hand keeps a bigger
+waiting bonus; Card Shark's Mana is lost by the ENEMIES (not gained); Underdog compares the stats without any Underdog
+bonus, at battle start and every round start, and Black Tortoise's DEF lock blocks its DEF; Adaptation's random stack
+can be any of the 9 elements.
+
+Measured with all 150 locked (1v1 matrix God, 50 battles per pair / 3v3 Talent Balancer 240 team battles per talent):
+
+| Talent | 1v1 | 3v3 | Note |
+|---|---|---|---|
+| Adaptation | 74.3 | 68.3 | strong: one element (every matrix card is Neutral) stacks to -40% fast |
+| All In | 70.4 | 47.5 | a free x2 (at least One Pair) on every cast in 1v1 |
+| Pigments | 59.6 | 54.2 | |
+| Joker | 52.9 | 51.9 | |
+| Card Shark | 48.0 | 53.3 | |
+| Dealer | 45.7 | 44.2 | |
+| Philosopher's Stone | 43.2 | 50.2 | alone it brews only its own random ingredients |
+| Overflow | 31.4 | 44.6 | needs healing to spill over |
+| Minerals | 26.6 | 57.9 | alone: slow (30% when hit) |
+| Ricochet | 20.2 | 38.5 | misses are rare (Evasion ~5%) |
+| Underdog | 17.2 | 50.4 | equal cards in the matrix: no lead, nothing to gain; for stronger enemies (floors, bosses) |
+| Metalloids | 16.1 | 47.5 | alone: only skill / crit hits fill the pouch |
+
+Not tuned (the user decides). The floor test (`floorsim`) wasn't rerun, so the analyzer's Floor Helper doesn't know the 12
+new talents yet.
 
 ### The 13 new talents tuned by the Talent Balancer (2026-12-22)
 

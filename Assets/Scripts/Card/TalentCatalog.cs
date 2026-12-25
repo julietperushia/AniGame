@@ -21,6 +21,7 @@ public static class TalentCatalog
         { "ElementalReaction", TalentCategory.Attack }, { "Werewolf", TalentCategory.Attack }, { "Moonblade", TalentCategory.Attack },
         { "Requiem", TalentCategory.Attack }, { "Taiji", TalentCategory.Attack }, { "Combo", TalentCategory.Attack },
         { "WhiteTiger", TalentCategory.Attack }, { "Mars", TalentCategory.Attack }, { "Comet", TalentCategory.Attack },
+        { "Minerals", TalentCategory.Attack }, { "Pigments", TalentCategory.Attack }, { "AllIn", TalentCategory.Attack }, { "Ricochet", TalentCategory.Attack }, // Dec 2026 (24th)
         // Defense
         { "Endurance", TalentCategory.Defense }, { "Evasion", TalentCategory.Defense }, { "Protector", TalentCategory.Defense },
         { "Reversion", TalentCategory.Defense }, { "BurstBarrier", TalentCategory.Defense }, { "CounterStance", TalentCategory.Defense },
@@ -30,19 +31,21 @@ public static class TalentCatalog
         { "Ironclad", TalentCategory.Defense }, { "Pawn", TalentCategory.Defense }, { "Rook", TalentCategory.Defense },
         { "Equilibrium", TalentCategory.Defense }, { "AttackingShield", TalentCategory.Defense }, { "BlackTortoise", TalentCategory.Defense },
         { "Venus", TalentCategory.Defense }, { "Saturn", TalentCategory.Defense },
+        { "Metalloids", TalentCategory.Defense }, { "Adaptation", TalentCategory.Defense },
         // Healing & drain
         { "Regeneration", TalentCategory.Healing }, { "Bloodthirster", TalentCategory.Healing }, { "BloodSurge", TalentCategory.Healing },
         { "LifeSap", TalentCategory.Healing }, { "Leech", TalentCategory.Healing }, { "Greedy", TalentCategory.Healing },
         { "Cursed", TalentCategory.Healing }, { "DeathsElegy", TalentCategory.Healing }, { "BloodPact", TalentCategory.Healing },
         { "ManaConduit", TalentCategory.Healing }, { "MoonPriestess", TalentCategory.Healing }, { "SunsGrace", TalentCategory.Healing },
         { "VermilionBird", TalentCategory.Healing }, { "Earth", TalentCategory.Healing }, { "Jupiter", TalentCategory.Healing },
+        { "Overflow", TalentCategory.Healing },
         // Stat boost
         { "AmplifierATK", TalentCategory.StatBoost }, { "AmplifierDEF", TalentCategory.StatBoost }, { "Berserker", TalentCategory.StatBoost },
         { "Dominance", TalentCategory.StatBoost }, { "DivineBlessing", TalentCategory.StatBoost }, { "OverloadATK", TalentCategory.StatBoost },
         { "OverloadDEF", TalentCategory.StatBoost }, { "Precision", TalentCategory.StatBoost }, { "LuckyCoin", TalentCategory.StatBoost },
         { "TrickRoomATK", TalentCategory.StatBoost }, { "TrickRoomDEF", TalentCategory.StatBoost }, { "TrueSight", TalentCategory.StatBoost },
         { "Doppelganger", TalentCategory.StatBoost }, { "Harmony", TalentCategory.StatBoost }, { "Investment", TalentCategory.StatBoost },
-        { "AzureDragon", TalentCategory.StatBoost }, { "Mercury", TalentCategory.StatBoost },
+        { "AzureDragon", TalentCategory.StatBoost }, { "Mercury", TalentCategory.StatBoost }, { "Underdog", TalentCategory.StatBoost },
         // Debuff
         { "Blaze", TalentCategory.Debuff }, { "Poison", TalentCategory.Debuff }, { "Paralysis", TalentCategory.Debuff },
         { "BreakerATK", TalentCategory.Debuff }, { "BreakerDEF", TalentCategory.Debuff }, { "GrievousLimiter", TalentCategory.Debuff },
@@ -54,10 +57,12 @@ public static class TalentCatalog
         { "RestrictedInstinct", TalentCategory.Control }, { "SilenceTalent", TalentCategory.Control }, { "CelestialBlessing", TalentCategory.Control },
         { "CelestialInfluence", TalentCategory.Control }, { "ManaReaver", TalentCategory.Control }, { "Purify", TalentCategory.Control },
         { "Dispel", TalentCategory.Control }, { "TaxCollector", TalentCategory.Control }, { "TimeDilation", TalentCategory.Control },
+        { "CardShark", TalentCategory.Control },
         // Special
         { "Blackhole", TalentCategory.Special }, { "Chaotic", TalentCategory.Special }, { "Gamble", TalentCategory.Special },
         { "Mimic", TalentCategory.Special }, { "Nothingness", TalentCategory.Special }, { "SoulSwap", TalentCategory.Special },
         { "PrismShift", TalentCategory.Special }, { "SpellEcho", TalentCategory.Special }, { "Jackpot", TalentCategory.Special },
+        { "PhilosophersStone", TalentCategory.Special }, { "Dealer", TalentCategory.Special }, { "Joker", TalentCategory.Special },
         { "Backfire", TalentCategory.Special }, { "AuraFarming", TalentCategory.Special }, { "MotherOfNature", TalentCategory.Special },
         // weather (Dec 2026)
         { "Weatherstorm", TalentCategory.Special }, { "Sandstorm", TalentCategory.Special }, { "Heatwave", TalentCategory.Special },

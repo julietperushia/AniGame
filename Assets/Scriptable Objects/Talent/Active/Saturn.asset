@@ -15,11 +15,11 @@ MonoBehaviour:
   talentName: Saturn
   autoDescription: 1
   description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
-    Orbit: 6 rounds. ALLIES get 2 rings: each takes 28.5% (Max 34.2%) of one normal
+    Orbit: 6 rounds. ALLIES get 2 rings: each takes 28% (Max 33.6%) of one normal
     attack, then fades. Each fading ring has a 30% chance to speed Saturn''s orbit
     up by 1 round.'
   manaCost: 100
   orbit: 6
   rings: 2
-  absorb: 0.285
+  absorb: 0.28
   accelChance: 0.3

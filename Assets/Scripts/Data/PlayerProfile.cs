@@ -6,6 +6,18 @@ using UnityEngine;
 
 public enum OrbType { Fusion, Element, Talent, God, Clone }
 
+/// <summary>Talent Orb rerolls (Dec 2026): First = the card's talent (God: its active), Second = a God card's passive.</summary>
+public enum TalentRerollMode { Random, KeepFirst, KeepSecond, SeriesFirst, SeriesSecond, SpeciesFirst, SpeciesSecond }
+
+/// <summary>One talent reroll a card can use: its mode, the dropdown text and its price in Talent Orbs.</summary>
+public struct TalentRerollOption
+{
+    public TalentRerollMode mode;
+    public string label;
+    public int orbs;
+    public TalentRerollOption(TalentRerollMode mode, string label, int orbs) { this.mode = mode; this.label = label; this.orbs = orbs; }
+}
+
 /// <summary>Everything saved to disk (JSON in Application.persistentDataPath).</summary>
 [Serializable]
 public class SaveData
@@ -1088,23 +1100,120 @@ public static partial class PlayerProfile
         return null;
     }
 
-    public static string RerollTalent(CardInstance card, BuildData from, out BuildData result)
+    public static string RerollTalent(CardInstance card, BuildData from, out BuildData result) => RerollTalent(card, from, TalentRerollMode.Random, out result);
+
+    /// <summary>Talent reroll with a mode (Dec 2026, user): Random (1 orb; a God card rerolls both), and for 2 orbs: a God card keeps
+    /// one talent and rerolls the other, or one talent becomes a random OTHER talent of its series or its species
+    /// (Overload ATK / Overload DEF...). Each orb missing is paid with its gold price.</summary>
+    public static string RerollTalent(CardInstance card, BuildData from, TalentRerollMode mode, out BuildData result)
     {
         result = null;
         if (card == null || from == null) return "No card selected";
         if (card.clone) return "Clones can't be rerolled";
-        if (CardDatabase.Instance == null || CardDatabase.Instance.RandomTalent() == null) return "No talents in the database";
-        string err = PayOrbOrGold(OrbType.Talent);
+        var db = CardDatabase.Instance;
+        if (db == null || db.RandomTalent() == null) return "No talents in the database";
+        var option = TalentRerollOptions(card, from).Find(o => o.mode == mode);
+        if (option.mode != mode || option.label == null) return "This reroll isn't possible for this card";
+        string err = PayOrbsOrGold(OrbType.Talent, option.orbs);
         if (err != null) return err;
         result = from.Clone();
-        if (card.Tier >= GameRules.MaxTier)
+        bool god = card.Tier >= GameRules.MaxTier;
+        var first = db.FindTalent(from.talent);
+        var second = god ? db.FindTalent(from.talent2) : null;
+        switch (mode)
         {
-            // God: one reroll gives a new active AND a new passive
-            result.talent = CardDatabase.Instance.RandomActive(true)?.DisplayName ?? result.talent;
-            result.talent2 = CardDatabase.Instance.RandomPassive(true)?.DisplayName ?? result.talent2;
+            case TalentRerollMode.Random:
+                if (god)
+                {
+                    // God: one reroll gives a new active AND a new passive
+                    result.talent = db.RandomActive(true)?.DisplayName ?? result.talent;
+                    result.talent2 = db.RandomPassive(true)?.DisplayName ?? result.talent2;
+                }
+                else result.talent = db.RandomTalent(true).DisplayName; // rerolls can give reroll-only talents (Aura Farming)
+                break;
+            case TalentRerollMode.KeepFirst: result.talent2 = PickOther(db, second, t => !t.IsActive)?.DisplayName ?? result.talent2; break;
+            case TalentRerollMode.KeepSecond: result.talent = PickOther(db, first, t => t.IsActive)?.DisplayName ?? result.talent; break;
+            case TalentRerollMode.SeriesFirst: result.talent = PickFrom(SeriesPool(db, first, god))?.DisplayName ?? result.talent; break;
+            case TalentRerollMode.SeriesSecond: result.talent2 = PickFrom(SeriesPool(db, second, god))?.DisplayName ?? result.talent2; break;
+            case TalentRerollMode.SpeciesFirst: result.talent = PickFrom(SpeciesPool(db, first, god))?.DisplayName ?? result.talent; break;
+            case TalentRerollMode.SpeciesSecond: result.talent2 = PickFrom(SpeciesPool(db, second, god))?.DisplayName ?? result.talent2; break;
         }
-        else result.talent = CardDatabase.Instance.RandomTalent(true).DisplayName; // rerolls can give reroll-only talents (Aura Farming)
         Save();
+        return null;
+    }
+
+    /// <summary>The talent rerolls this card can use, cheapest first (the Random one always).</summary>
+    public static List<TalentRerollOption> TalentRerollOptions(CardInstance card, BuildData build)
+    {
+        var list = new List<TalentRerollOption>();
+        var db = CardDatabase.Instance;
+        if (card == null || build == null || db == null) return list;
+        bool god = card.Tier >= GameRules.MaxTier;
+        var first = db.FindTalent(build.talent);
+        var second = god ? db.FindTalent(build.talent2) : null;
+        list.Add(new TalentRerollOption(TalentRerollMode.Random, god ? "Reroll both talents" : "Random talent", 1));
+        if (god && first != null && second != null)
+        {
+            list.Add(new TalentRerollOption(TalentRerollMode.KeepFirst, $"Keep {first.DisplayName}, reroll {second.DisplayName}", 2));
+            list.Add(new TalentRerollOption(TalentRerollMode.KeepSecond, $"Keep {second.DisplayName}, reroll {first.DisplayName}", 2));
+        }
+        if (SeriesPool(db, first, god).Count > 0)
+            list.Add(new TalentRerollOption(TalentRerollMode.SeriesFirst, $"{first.DisplayName} > random {Talent.SeriesName(first.Series)} talent", 2));
+        if (SeriesPool(db, second, god).Count > 0)
+            list.Add(new TalentRerollOption(TalentRerollMode.SeriesSecond, $"{second.DisplayName} > random {Talent.SeriesName(second.Series)} talent", 2));
+        var sp1 = SpeciesPool(db, first, god);
+        if (sp1.Count > 0) list.Add(new TalentRerollOption(TalentRerollMode.SpeciesFirst, $"{first.DisplayName} > " + (sp1.Count == 1 ? sp1[0].DisplayName : $"random {TalentSpecies(first)} talent"), 2));
+        var sp2 = SpeciesPool(db, second, god);
+        if (sp2.Count > 0) list.Add(new TalentRerollOption(TalentRerollMode.SpeciesSecond, $"{second.DisplayName} > " + (sp2.Count == 1 ? sp2[0].DisplayName : $"random {TalentSpecies(second)} talent"), 2));
+        return list;
+    }
+
+    /// <summary>A talent's species (Dec 2026): talents that differ only by ATK / DEF ("Overload ATK" and "Overload DEF" = "Overload"). Null = none.</summary>
+    public static string TalentSpecies(Talent t)
+    {
+        if (t == null) return null;
+        string n = t.DisplayName ?? "";
+        if (n.EndsWith(" ATK") || n.EndsWith(" DEF")) return n.Substring(0, n.Length - 4);
+        return null;
+    }
+
+    /// <summary>The other talents of a talent's series (a God card: the same kind, active or passive, so it keeps one of each).</summary>
+    public static List<Talent> SeriesPool(CardDatabase db, Talent t, bool sameKind)
+    {
+        var list = new List<Talent>();
+        if (db == null || t == null || t.Series == TalentSeries.None) return list;
+        foreach (var o in db.talents)
+            if (o != null && o != t && o.Series == t.Series && (!sameKind || o.IsActive == t.IsActive) && !list.Contains(o)) list.Add(o);
+        return list;
+    }
+
+    /// <summary>The other talents of a talent's species (a God card: the same kind).</summary>
+    public static List<Talent> SpeciesPool(CardDatabase db, Talent t, bool sameKind)
+    {
+        var list = new List<Talent>();
+        string sp = TalentSpecies(t);
+        if (db == null || sp == null) return list;
+        foreach (var o in db.talents)
+            if (o != null && o != t && TalentSpecies(o) == sp && (!sameKind || o.IsActive == t.IsActive) && !list.Contains(o)) list.Add(o);
+        return list;
+    }
+
+    static Talent PickFrom(List<Talent> pool) => pool != null && pool.Count > 0 ? pool[UnityEngine.Random.Range(0, pool.Count)] : null;
+
+    /// <summary>A random talent of a kind other than the current one (a God card's kept-one reroll never gives the same talent back).</summary>
+    static Talent PickOther(CardDatabase db, Talent current, System.Predicate<Talent> kind) =>
+        PickFrom(db.talents.FindAll(t => t != null && t != current && kind(t)));
+
+    /// <summary>Pays n orbs: each orb you have is used, each one missing costs its gold price. Nothing is paid if it can't all be paid.</summary>
+    static string PayOrbsOrGold(OrbType type, int n)
+    {
+        n = Mathf.Max(1, n);
+        if (n == 1) return PayOrbOrGold(type);
+        int have = Mathf.Min(n, GetOrbs(type));
+        int gold = (n - have) * OrbRerollGoldPrice(type);
+        if (Data.gold < gold) return have > 0 ? $"Needs {n} {OrbName(type)}s (or {OrbRerollGoldPrice(type):N0} gold for each missing one: {gold:N0} gold)" : $"Needs {n} {OrbName(type)}s or {gold:N0} gold";
+        if (have > 0) AddOrbs(type, -have);
+        if (gold > 0) SpendGold(gold);
         return null;
     }
 

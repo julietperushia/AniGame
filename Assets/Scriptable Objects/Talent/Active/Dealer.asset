@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e058d2f4c8f25a41b73a5fb531e0cf0, type: 3}
+  m_Name: Dealer
+  m_EditorClassIdentifier: Assembly-CSharp::Dealer
+  talentName: Dealer
+  autoDescription: 1
+  description: THIS CARD is in <b><color=#EF5350>POKER HAND</color></b> series. Draw
+    2 cards into YOUR TEAM's hand. With more than 5 cards, the 5 that make the best
+    hand stay and the others are thrown away.
+  manaCost: 100
+  cards: 2
+  bonusPerScore: 0.5

@@ -19,7 +19,9 @@ MonoBehaviour:
     Tree: ALLIES heal 2% (Max 2.4%) of max HP. Lightning: 20% (Max 24%) chance to
     stun. Rock: the enemy loses 3% (Max 3.6%) of its base DEF for good. Light / Dark:
     Blind for 1 turn. Neutral / Non-Neutral: a random stat of THIS CARD +2% (Max
-    2.4%).'
+    2.4%). In 3v3, ALLIES'' hits with element advantage add the effect of their own
+    element at 50% strength; when the same effect is already on, the stronger one
+    counts (the weaker keeps working until a stronger one comes).'
   burnPercent: 0.02
   healCut: 0.8
   healCutTurns: 2
@@ -28,3 +30,4 @@ MonoBehaviour:
   defBreak: 0.03
   blindTurns: 1
   statGain: 0.02
+  allyStrength: 0.5

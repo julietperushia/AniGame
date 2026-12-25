@@ -63,6 +63,7 @@ public class CardView : MonoBehaviour
         ApplyIdentity(rt.baseCard, card.rarity, build.element, rt.talent, $"POWER {CardStats.Power(card, build)}", rt.talents.Count > 1 ? rt.talents[1] : null);
         nameText.text = PlayerProfile.CardName(card, build);
         ClearStatusIcons();
+        ClearBattleFx();
         hpBar.Set(rt.maxHealth, rt.maxHealth, true);
         manaBar.Set(0, rt.maxMana, true);
         SetStats(rt);
@@ -81,6 +82,7 @@ public class CardView : MonoBehaviour
         var rt = new CardRuntime(card);
         ApplyIdentity(card, card.rarity, card.element, card.talent, $"POWER {CardStats.EnemyPower(card)}", card.talent2);
         ClearStatusIcons();
+        ClearBattleFx();
         hpBar.Set(rt.maxHealth, rt.maxHealth, true);
         manaBar.Set(rt.mana, rt.maxMana, true);
         SetStats(rt);
@@ -257,6 +259,140 @@ public class CardView : MonoBehaviour
         RefreshStatusIcons(Runtime);
         if (hpBar != null) hpBar.SetMarkers(Runtime.mechaParts, Runtime.mechaBroken); // Mecha Suit's part lines
         RefreshOrbitBadge();
+        RefreshBattleFx();
+    }
+
+    // ---------------------------------------------------------------- battle effects drawn on the card (Dec 2026)
+    CardStatusFx statusFx;
+
+    /// <summary>Buffs and debuffs drawn on the card (<see cref="CardStatusFx"/>) and Attacking Shield's defense mode.</summary>
+    void RefreshBattleFx()
+    {
+        if (Runtime == null || body == null) { ClearBattleFx(); return; }
+        if (statusFx == null) statusFx = CardStatusFx.For(this);
+        if (statusFx != null) statusFx.Apply(Runtime, Member, !statusIconsHidden);
+        SetDefenseMode(InDefenseMode(Runtime, Member), Application.isPlaying);
+    }
+
+    /// <summary>Attacking Shield: the card that has it (1v1: the fighter) lies sideways while ATK is turned into DEF.</summary>
+    public static bool InDefenseMode(CardRuntime rt, TeamMember member)
+    {
+        if (rt == null || !rt.atkToDef) return false;
+        if (member == null || !rt.IsTeam) return true;
+        foreach (var t in rt.talents)
+            if (t is AttackingShield) { var o = rt.OwnerOf(t); return o == null || o == member; }
+        return false;
+    }
+
+    void ClearBattleFx()
+    {
+        if (statusFx != null) statusFx.Clear();
+        SetDefenseMode(false, false);
+    }
+
+    /// <summary>Tests and previews: the card's effect overlay (null before the first battle refresh).</summary>
+    public CardStatusFx StatusFx => statusFx;
+
+    // ---------------------------------------------------------------- Attacking Shield: defense mode (the card lies sideways)
+    /// <summary>Size of the card while it lies sideways (1v1 0.66; the 3v3 screen sets its own).</summary>
+    [System.NonSerialized] public float defenseScale = 0.66f;
+    bool defenseMode;
+    float restScale = 1f, restTilt;
+    Coroutine turnRoutine;
+    struct SavedRect { public RectTransform rt; public Vector2 aMin, aMax, pivot, oMin, oMax; public bool active; }
+    System.Collections.Generic.List<SavedRect> portraitLayout;
+    Vector2 portraitSize;
+
+    public bool DefenseMode => defenseMode;
+
+    /// <summary>Turns the card sideways (defense mode) or back upright. animate: a quarter turn, then the content is laid out sideways.</summary>
+    public void SetDefenseMode(bool on, bool animate)
+    {
+        if (on == defenseMode) return;
+        defenseMode = on;
+        if (turnRoutine != null) { StopCoroutine(turnRoutine); turnRoutine = null; }
+        if (animate && isActiveAndEnabled) turnRoutine = StartCoroutine(TurnRoutine(on));
+        else { ApplyDefenseLayout(on); restTilt = 0f; restScale = on ? defenseScale : 1f; ApplyPose(); }
+    }
+
+    float TurnDirection
+    {
+        get
+        {
+            var rt = (RectTransform)transform;
+            return rt.anchoredPosition.x < 0f ? -90f : 90f; // the card's top ends up facing the enemy
+        }
+    }
+
+    IEnumerator TurnRoutine(bool on)
+    {
+        float d = 0.38f, t = 0f, dir = TurnDirection;
+        float fromScale = restScale, toScale = on ? defenseScale : 1f;
+        if (!on) { ApplyDefenseLayout(false); restTilt = dir; }
+        float fromTilt = restTilt, toTilt = on ? dir : 0f;
+        SfxSynth.Play("card_play", 0.6f);
+        while (t < d)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / d);
+            float e = 1f - (1f - k) * (1f - k) * (1f - k);
+            restTilt = Mathf.Lerp(fromTilt, toTilt, e);
+            restScale = Mathf.Lerp(fromScale, toScale, e);
+            yield return null;
+        }
+        if (on) ApplyDefenseLayout(true);
+        restTilt = 0f;
+        restScale = toScale;
+        turnRoutine = null;
+    }
+
+    /// <summary>Sideways layout (620 x 400): the picture on the left, name, bars, stats and status text on the right.</summary>
+    void ApplyDefenseLayout(bool on)
+    {
+        var root = (RectTransform)transform;
+        var statsRt = atkText != null ? (RectTransform)atkText.transform.parent : null;
+        var moved = new RectTransform[] { artBackground != null ? artBackground.rectTransform : null, nameText != null ? nameText.rectTransform : null,
+                                          hpBar != null ? (RectTransform)hpBar.transform : null, manaBar != null ? (RectTransform)manaBar.transform : null,
+                                          statsRt, statusText != null ? statusText.rectTransform : null };
+        if (portraitLayout == null)
+        {
+            portraitLayout = new System.Collections.Generic.List<SavedRect>();
+            foreach (var r in moved)
+                if (r != null) portraitLayout.Add(new SavedRect { rt = r, aMin = r.anchorMin, aMax = r.anchorMax, pivot = r.pivot, oMin = r.offsetMin, oMax = r.offsetMax });
+            if (animeChip != null) portraitLayout.Add(new SavedRect { rt = animeChip.rectTransform, active = animeChip.gameObject.activeSelf, aMin = new Vector2(-1f, -1f) });
+            portraitSize = root.sizeDelta;
+        }
+        if (!on)
+        {
+            foreach (var s in portraitLayout)
+            {
+                if (s.rt == null) continue;
+                if (s.aMin.x < 0f) { s.rt.gameObject.SetActive(s.active && animeText != null && !string.IsNullOrEmpty(animeText.text)); continue; }
+                s.rt.anchorMin = s.aMin; s.rt.anchorMax = s.aMax; s.rt.pivot = s.pivot; s.rt.offsetMin = s.oMin; s.rt.offsetMax = s.oMax;
+            }
+            root.sizeDelta = portraitSize;
+            return;
+        }
+        root.sizeDelta = new Vector2(Height, Width);
+        if (artBackground != null)
+        {
+            var a = artBackground.rectTransform;
+            a.anchorMin = new Vector2(0f, 0f); a.anchorMax = new Vector2(0f, 1f); a.pivot = new Vector2(0f, 0.5f);
+            a.offsetMin = new Vector2(8f, 8f); a.offsetMax = new Vector2(8f + 284f, -8f);
+        }
+        void Right(RectTransform r, float top, float h, float left, float right)
+        {
+            if (r == null) return;
+            UIFactory.TopStrip(r, top, h, left, right);
+        }
+        Right(nameText != null ? nameText.rectTransform : null, 14f, 44f, 304f, 10f);
+        float y = 66f; // 3v3 cards hide their bars (HP and mana are the team's), so the rows below move up
+        if (hpBar != null && hpBar.gameObject.activeSelf) { Right((RectTransform)hpBar.transform, y, 32f, 308f, 16f); y += 38f; }
+        if (manaBar != null && manaBar.gameObject.activeSelf) { Right((RectTransform)manaBar.transform, y, 20f, 308f, 16f); y += 30f; }
+        Right(statsRt, y, 34f, 302f, 10f);
+        y += 40f;
+        Right(statusText != null ? statusText.rectTransform : null, y, 364f - y, 308f, 16f);
+        if (animeChip != null) animeChip.gameObject.SetActive(false); // no room beside the POWER chip on the narrow picture
     }
 
     // ---------------------------------------------------------------- Solar System: the orbit badge (bottom left)
@@ -362,16 +498,16 @@ public class CardView : MonoBehaviour
                      rt.dragonAwake ? "<b><color=#80E27E>Azure Dragon: AWAKE</color></b>\nALLIES' first attack each round can't miss and slows the ENEMIES for good."
                                     : $"<b><color=#80E27E>Azure Dragon</color></b>\nAwakens after {dr.attacksToAwaken} normal attacks of ALLIES ({dr.Attacks(rt)} so far).", false);
             else if (t is WhiteTiger wt)
-                addT(true, "White Tiger", "TGR", wt.Awake(rt) ? "!" : $"{wt.Crits(rt)}/{wt.critsToAwaken}",
-                     wt.Awake(rt) ? "<b><color=#80E27E>White Tiger: AWAKE</color></b>\nALLIES crit more and harder, and every critical hit gives them ATK."
+                addT(true, "White Tiger", "TGR", wt.IsAwake(rt) ? "!" : $"{wt.Crits(rt)}/{wt.critsToAwaken}",
+                     wt.IsAwake(rt) ? "<b><color=#80E27E>White Tiger: AWAKE</color></b>\nALLIES crit more and harder, and every critical hit gives them ATK."
                                   : $"<b><color=#80E27E>White Tiger</color></b>\nAwakens after ALLIES land {wt.critsToAwaken} critical hit{(wt.critsToAwaken == 1 ? "" : "s")}.", false);
             else if (t is VermilionBird vb)
-                addT(true, "Vermilion Bird", "BRD", vb.Awake(rt) ? "!" : "",
-                     vb.Awake(rt) ? $"<b><color=#80E27E>Vermilion Bird: AWAKE</color></b>\nUnder {vb.hpThreshold * 100f:0}% HP, every attack gives a barrier."
+                addT(true, "Vermilion Bird", "BRD", vb.IsAwake(rt) ? "!" : "",
+                     vb.IsAwake(rt) ? $"<b><color=#80E27E>Vermilion Bird: AWAKE</color></b>\nUnder {vb.hpThreshold * 100f:0}% HP, every attack gives a barrier."
                                   : $"<b><color=#80E27E>Vermilion Bird</color></b>\nAwakens the first time HP drops under {vb.hpThreshold * 100f:0}%.", false);
             else if (t is BlackTortoise bt)
-                addT(true, "Black Tortoise", "TRT", bt.Awake(rt) ? "!" : $"{bt.Hits(rt)}/{bt.hitsToAwaken}",
-                     bt.Awake(rt) ? $"<b><color=#80E27E>Black Tortoise: AWAKE</color></b>\nDEF +{rt.tortoiseDef * 100f:0.#}% for good; the enemy can't raise its DEF."
+                addT(true, "Black Tortoise", "TRT", bt.IsAwake(rt) ? "!" : $"{bt.Hits(rt)}/{bt.hitsToAwaken}",
+                     bt.IsAwake(rt) ? $"<b><color=#80E27E>Black Tortoise: AWAKE</color></b>\nDEF +{rt.tortoiseDef * 100f:0.#}% for good; the enemy can't raise its DEF."
                                   : $"<b><color=#80E27E>Black Tortoise</color></b>\nAwakens after {bt.hitsToAwaken} normal attacks hit this side ({bt.Hits(rt)} so far).", false);
         }
         addT(rt.defLocked, "Black Tortoise", "LCK", "", "<b><color=#80E27E>DEF locked</color></b>\nThe enemy's Black Tortoise: this side can't increase its DEF.", true);
@@ -379,9 +515,24 @@ public class CardView : MonoBehaviour
         // Solar System: Saturn's rings, Venus's cloud, Mercury's stacks, Mars's war round
         addT(rt.saturnRings > 0, "Saturn", "RNG", $"x{rt.saturnRings}",
              $"<b><color=#FFA726>Saturn's rings x{rt.saturnRings}</color></b>\nEach takes {rt.saturnAbsorb * 100f:0}% of one normal attack, then fades.", false);
-        addT(rt.cloudBurn > 0 && rt.shield > 0, "Venus", "CLD", "", "<b><color=#FFA726>Venus's cloud</color></b>\nWhen the barrier breaks, the ENEMIES burn.", false);
+        addT(rt.cloudBurn > 0 && rt.shield > 0, "Venus", "CLD", "", $"<b><color=#FFA726>Venus's cloud</color></b>\nWhen the barrier breaks, {rt.cloudBurnChance * 100f:0}% chance that the ENEMIES burn.", false);
         addT(rt.mercuryStacks > 0, "Mercury", "MRC", $"x{rt.mercuryStacks}",
              $"<b><color=#FFA726>Mercury x{rt.mercuryStacks}</color></b>\nSPD stacks." + (rt.mercuryBoost > 0f ? $" Max stacks: +{rt.mercuryBoost * 100f:0.#}% damage." : ""), false);
+        // Dec 2026 (24th): what waits for the next attack (Minerals Potion, the played Poker Hand), Adaptation, Underdog
+        addT(rt.mineralsBoost > 0f || rt.mineralsBurn > 0, "Minerals", "MIN", $"+{rt.mineralsBoost * 100f:0}%",
+             $"<b><color=#FF8A50>Minerals Potion</color></b>\nThe next normal attack that lands: +{rt.mineralsBoost * 100f:0.#}% damage" + (rt.mineralsBurn > 0 ? $" and {rt.mineralsBurn} Burn." : "."), false);
+        addT(rt.pokerBonus > 0f, "Dealer", "PKR", $"+{rt.pokerBonus * 100f:0}%",
+             $"<b><color=#EF5350>Poker Hand: {rt.pokerBonusHand ?? "hand"}</color></b>\nThe next normal attack of a Poker Hand card that lands: +{rt.pokerBonus * 100f:0}% damage.", false);
+        int adaptEl = Adaptation.Strongest(rt, out int adaptTop);
+        if (adaptEl >= 0)
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < rt.adaptStacks.Length; i++)
+                if (rt.adaptStacks[i] > 0) sb.Append($"\n{(CardElement)i}: x{rt.adaptStacks[i]} (-{rt.adaptPer * rt.adaptStacks[i] * 100f:0.#}%)");
+            addT(true, "Adaptation", "ADP", $"x{adaptTop}", $"<b><color=#4DB6AC>Adaptation</color></b>\nLess damage from these elements:{sb}", false);
+        }
+        addT(rt.underdogAtk > 0 || rt.underdogDef > 0, "Underdog", "UDG", rt.underdogAtk > 0 ? $"+{rt.underdogAtk}" : $"+{rt.underdogDef}",
+             $"<b><color=#BCAAA4>Underdog</color></b>\n" + (rt.underdogAtk > 0 ? $"+{rt.underdogAtk} ATK (the ENEMIES have more DEF)." : $"+{rt.underdogDef} DEF (the ENEMIES have more ATK).") + " Updated every round.", false);
         addT(rt.alignStat > 0f, "Sun Core", "ALN", "", $"<b><color=#FFA726>Planetary Alignment</color></b>\n+{rt.alignStat * 100f:0.#}% ATK, DEF and SPD this round.", false);
         addT(rt.pawnCut > 0f || rt.pawnBarrier > 0f, "Pawn", "PWN", "", "<b><color=#BCAAA4>Pawn</color></b>\nDeals less damage but gets a barrier from what it deals, until it promotes.", false);
         addT(rt.hasQueen, "Pawn", "QUE", "", "<b><color=#FFD54F>Queen</color></b>\nA Pawn of this side promoted.", false);
@@ -617,8 +768,15 @@ public class CardView : MonoBehaviour
         if (body == null) return;
         Vector2 bob = idle && !knockedOut ? new Vector2(0f, Mathf.Sin(Time.unscaledTime * 1.8f + idlePhase) * 6f) : Vector2.zero;
         body.anchoredPosition = moveOffset + shakeOffset + bob;
-        body.localRotation = Quaternion.Euler(0f, 0f, tilt);
-        body.localScale = new Vector3(squash.x * pulseScale, squash.y * pulseScale, 1f);
+        ApplyPose();
+    }
+
+    /// <summary>Rotation and scale of the body: the move layers plus defense mode's rest pose.</summary>
+    void ApplyPose()
+    {
+        if (body == null) return;
+        body.localRotation = Quaternion.Euler(0f, 0f, tilt + restTilt);
+        body.localScale = new Vector3(squash.x * pulseScale * restScale, squash.y * pulseScale * restScale, 1f);
     }
 
     /// <summary>Stops every move and puts the card back in its resting pose.</summary>
@@ -636,8 +794,7 @@ public class CardView : MonoBehaviour
         if (body != null)
         {
             body.anchoredPosition = Vector2.zero;
-            body.localRotation = Quaternion.identity;
-            body.localScale = Vector3.one;
+            ApplyPose(); // keeps defense mode's sideways pose
         }
     }
 

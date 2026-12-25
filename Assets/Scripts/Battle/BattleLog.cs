@@ -50,6 +50,11 @@ public class BattleEvent
     /// <summary>Talent series (Dec 2026): the moon's step (-1 = no moon in this battle) and each side's Song Notes.</summary>
     public int moonStep = -1;
     public int playerNotes, enemyNotes;
+    /// <summary>Alchemy (Dec 2026): each side's pouch, packed (-1 = no Alchemy talent; see Alchemy.Pack).</summary>
+    public int playerPouch = -1, enemyPouch = -1;
+    /// <summary>Poker Hand (Dec 2026): each side's hand, packed (-1 = no Poker Hand talent; see PokerHand.Pack), and its waiting bonus (%).</summary>
+    public long playerHand = -1, enemyHand = -1;
+    public int playerPokerBonus, enemyPokerBonus;
     /// <summary>Yin &amp; Yang: the Balance meter (-5 YIN .. +5 YANG), when it is in the battle.</summary>
     public bool balanceOn;
     public int balance;

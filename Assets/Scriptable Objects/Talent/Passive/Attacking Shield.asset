@@ -16,5 +16,5 @@ MonoBehaviour:
   autoDescription: 1
   description: 'ALLIES'' ATK is converted into DEF: ATK is always 0, and every ATK
     they gain becomes DEF. ALLIES'' attacks and talents that scale with ATK use DEF
-    instead, but deal 79.43% less damage.'
-  damageCut: 0.7943
+    instead, but deal 75% less damage.'
+  damageCut: 0.75

@@ -276,6 +276,17 @@ public static partial class AnimeArtGenerator
                 shape = q => Union(SdCircle(q, new Vector2(64f, 86f), 18f), SdCircle(q, new Vector2(42f, 64f), 18f), SdCircle(q, new Vector2(86f, 64f), 18f), SdCircle(q, new Vector2(64f, 46f), 18f),
                                    SdSegment(q, new Vector2(64f, 46f), new Vector2(80f, 16f), 4f));
                 break;
+            case "cards": // Dec 2026: two playing cards, a diamond on the front one
+            {
+                var bc = new Vector2(54f, 62f);
+                var fc = new Vector2(74f, 66f);
+                Func<Vector2, float> back = q => SdRoundBox(Rotate(q, bc, -16f), bc, new Vector2(21f, 29f), 5f);
+                Func<Vector2, float> front = q => SdRoundBox(Rotate(q, fc, 10f), fc, new Vector2(21f, 29f), 5f);
+                var dia = new[] { new Vector2(74f, 80f), new Vector2(83f, 66f), new Vector2(74f, 52f), new Vector2(65f, 66f) };
+                shape = q => Mathf.Min(back(q), front(q));
+                detail = q => Union(Band(front(q), 0f, 3f), SdPolygon(Rotate(q, fc, 10f), dia));
+                break;
+            }
             case "gem":
             {
                 var gem = new[] { new Vector2(28f, 78f), new Vector2(44f, 98f), new Vector2(84f, 98f), new Vector2(100f, 78f), new Vector2(64f, 24f) };
@@ -432,6 +443,19 @@ public static partial class AnimeArtGenerator
             case "jupiter": glyph = "moon"; color = "A1887F"; break;
             case "saturn": glyph = "halo"; color = "C8B99C"; break;
             case "comet": glyph = "sparkle"; color = "4FC3F7"; break;
+            // Dec 2026 (24th): Alchemy, Poker Hand, Overflow, Underdog, Adaptation, Ricochet
+            case "metalloids": glyph = "cube"; color = "90A4AE"; break;
+            case "minerals": glyph = "gem"; color = "F4511E"; break;
+            case "pigments": glyph = "drop"; color = "AB47BC"; break;
+            case "philosophersstone": glyph = "gem"; color = "C62828"; break;
+            case "dealer": glyph = "cards"; color = "2E7D32"; break;
+            case "joker": glyph = "cards"; color = "7B1FA2"; break;
+            case "allin": glyph = "coin"; color = "FFB300"; break;
+            case "cardshark": glyph = "fang"; color = "1565C0"; break;
+            case "overflow": glyph = "heartplus"; color = "29B6F6"; break;
+            case "underdog": glyph = "arrowsup"; color = "8D6E63"; break;
+            case "adaptation": glyph = "elements"; color = "00897B"; break;
+            case "ricochet": glyph = "crosshair"; color = "607D8B"; break;
             default: glyph = "star"; color = "7C5CFF"; break;
         }
     }

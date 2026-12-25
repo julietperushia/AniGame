@@ -15,7 +15,7 @@ MonoBehaviour:
   talentName: Silence
   autoDescription: 1
   description: Whenever the enemy uses its active talent, it gets no Mana Regeneration
-    for that turn and its next 4 turns. Meanwhile ALLIES take 22.1% (Max 26.52%)
-    less damage (not true damage).
-  regenBlockTurns: 4
-  incomingCut: 0.221
+    for that turn and its next 2 turns. Meanwhile ALLIES take 22% (Max 26.4%) less
+    damage (not true damage).
+  regenBlockTurns: 2
+  incomingCut: 0.22

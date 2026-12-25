@@ -322,7 +322,15 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      sheet_animal_boar_0: 4515923037989699492
+      sheet_animal_boar_1: 1631745911669992690
+      sheet_animal_boar_2: 3997859320636289218
+      sheet_animal_boar_3: -6158513211753056267
+      sheet_animal_boar_4: 2813581233993357665
+      sheet_animal_boar_5: 4062689295339255357
+      sheet_animal_boar_6: 7329382832505110524
+      sheet_animal_boar_7: 7829339330970889119
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

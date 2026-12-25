@@ -15,9 +15,9 @@ MonoBehaviour:
   talentName: Earth
   autoDescription: 1
   description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
-    Orbit: 3 rounds. Heal 5.14% (Max 6.17%) of max HP, and THIS CARD gains 1.6% (Max
-    1.92%) DEF for the rest of the battle.'
+    Orbit: 3 rounds. Heal 5% (Max 6%) of max HP, and THIS CARD gains 2% (Max 2.4%)
+    DEF for the rest of the battle.'
   manaCost: 100
   orbit: 3
-  healPercent: 0.0514
-  defPercent: 0.016
+  healPercent: 0.05
+  defPercent: 0.02

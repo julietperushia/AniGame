@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51bae0f00cb32894891fa5e5e11b0acd, type: 3}
+  m_Name: Ricochet
+  m_EditorClassIdentifier: Assembly-CSharp::Ricochet
+  talentName: Ricochet
+  autoDescription: 1
+  description: Whenever ANY attack misses (ALLIES' or the ENEMIES'), THIS CARD makes
+    a follow-up attack for 30% (Max 36%) of its damage. The follow-up can't ricochet
+    again.
+  damage: 0.3

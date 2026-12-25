@@ -117,7 +117,7 @@ public static class StatusEffects
     {
         target = Aim(target); // Backfire
         if (target.ResistsDebuff()) return false;
-        target.blindMissChance = missChance;
+        target.blindMissChance = target.blindTurns > 0 ? Mathf.Max(target.blindMissChance, missChance) : missChance; // the stronger Blind counts while it lasts
         target.blindTurns = Mathf.Max(target.blindTurns, turns);
         BattleLog.Status(target, $"<color=#B0BEC5>{target.DisplayName} is blinded for {turns} turns!</color>");
         return true;

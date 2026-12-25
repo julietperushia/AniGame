@@ -258,6 +258,8 @@ public class BattleScreen : MonoBehaviour
         seriesHud = SeriesHud.Build(canvasRt, mid, new Vector2(0f, 300f), 100f,
                                     mid, new Vector2(-(edge + 90f), hpY), new Vector2(edge + 90f, hpY), new Vector2(160f, 84f));
         seriesHud.AddBalance(canvasRt, mid, new Vector2(0f, -372f), 500f); // Yin & Yang: under the battle log
+        float bottom = ((RectTransform)playerView.transform).anchoredPosition.y - CardView.Height * 0.5f;      // -274: the cards' bottom edge
+        seriesHud.AddTrays(canvasRt, mid, new Vector2(cardX, bottom - 56f), new Vector2(-cardX, bottom - 56f), 0.85f); // Alchemy / Poker Hand: under each card
     }
 
     IEnumerator RunBattle(CardRuntime player)
@@ -485,11 +487,7 @@ public class BattleScreen : MonoBehaviour
                 Log(e.text);
                 ApplySnapshot(e, false);
                 if (EventFx(e, actorView, targetView)) { yield return Wait(0.35f); break; }
-                if (e.text != null && e.text.Contains("stunned"))
-                {
-                    SfxSynth.Play("stun");
-                    if (targetView != null) StunStars(targetView);
-                }
+                if (e.text != null && e.text.Contains("stunned")) SfxSynth.Play("stun"); // the stars circle above the card (CardStatusFx)
                 yield return Wait(0.3f);
                 break;
 
@@ -497,7 +495,7 @@ public class BattleScreen : MonoBehaviour
                 Log(e.text);
                 string why = e.text != null && e.text.Contains("frozen") ? "FROZEN" : e.text != null && e.text.Contains("asleep") ? "ZZZ..." : "STUNNED";
                 Popup(actorView, why, why == "FROZEN" ? new Color(0.6f, 0.9f, 1f) : why == "ZZZ..." ? new Color(0.7f, 0.75f, 1f) : new Color(1f, 0.88f, 0.3f), 44);
-                if (actorView != null) { StunStars(actorView); actorView.Shake(0.3f, 6f); }
+                if (actorView != null) { if (why == "STUNNED") StunStars(actorView); actorView.Shake(0.3f, 6f); }
                 SfxSynth.Play("stun");
                 yield return Wait(0.5f);
                 break;
@@ -668,7 +666,8 @@ public class BattleScreen : MonoBehaviour
         if (skipping) yield break;
         playerView.EnterFrom(-1f);
         enemyView.EnterFrom(1f);
-        SfxSynth.Play("whoosh", 0.8f);
+        SfxSynth.Play("card_play", 0.8f);
+        SfxSynth.Play("whoosh", 0.5f);
         yield return Wait(0.42f);
         UIFx.Shake(arena, 0.22f, 9f);
         if (vsText != null)
@@ -846,7 +845,8 @@ public class BattleScreen : MonoBehaviour
             string absorbed = num.Success ? num.Groups[1].Value : "";
             // Only a hit the barrier fully holds says BLOCKED; a broken barrier lets the rest through to the HP
             Popup(who, broke ? $"SHIELD -{absorbed}  BROKEN!" : $"BLOCKED {absorbed}", new Color(0.5f, 0.9f, 1f), 38);
-            if (broke) who.Shake(0.25f, 8f);
+            SfxSynth.Play(broke ? "shield_break" : "block", broke ? 0.8f : 0.6f, Random.Range(0.95f, 1.05f));
+            if (broke) { who.Shake(0.25f, 8f); UIFx.Sparks(popupLayer, at, new Color(0.7f, 0.92f, 1f), 22, 900f, 26f, 0.55f, 500f); }
             return true;
         }
         if (t.Contains("barrier explodes"))
@@ -878,24 +878,10 @@ public class BattleScreen : MonoBehaviour
             who.Flash(new Color(0.6f, 0.9f, 1f, 0.55f), 0.5f);
             return true;
         }
-        if (t.Contains("falls asleep"))
-        {
-            UIFx.Rise(popupLayer, at, new Color(0.7f, 0.75f, 1f, 0.9f), 8, 220f, 34f, 1f);
-            Popup(who, "ZZZ", new Color(0.7f, 0.75f, 1f), 44);
-            return true;
-        }
-        if (t.Contains("blinded"))
-        {
-            who.Flash(new Color(0.9f, 0.9f, 0.9f, 0.6f), 0.4f);
-            Popup(who, "BLIND", new Color(0.8f, 0.85f, 0.9f), 40);
-            return true;
-        }
-        if (t.Contains("hexed"))
-        {
-            UIFx.Ring(popupLayer, at, new Color(0.8f, 0.5f, 0.85f, 0.9f), 80f, 480f, 0.45f);
-            Popup(who, "HEX: ATK <> DEF", new Color(0.85f, 0.6f, 0.9f), 36);
-            return true;
-        }
+        // Sleep, Blind and Hex show on the card itself (Z's, dark mist, runes: CardStatusFx); the moment they land is a short flash
+        if (t.Contains("falls asleep")) { who.Flash(new Color(0.55f, 0.6f, 1f, 0.45f), 0.4f); return true; }
+        if (t.Contains("blinded")) { who.Flash(new Color(0.15f, 0.15f, 0.2f, 0.55f), 0.4f); return true; }
+        if (t.Contains("hexed")) { who.Flash(new Color(0.75f, 0.45f, 1f, 0.5f), 0.4f); return true; }
         if (t.Contains("[Mimic]"))
         {
             var src = actor ?? who;

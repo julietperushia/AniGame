@@ -322,7 +322,15 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      sheet_animal_deer_0: 4550763622047215613
+      sheet_animal_deer_1: -2078073634359927441
+      sheet_animal_deer_2: 8253483976377886901
+      sheet_animal_deer_3: -6993993630801410874
+      sheet_animal_deer_4: 5515028496906177351
+      sheet_animal_deer_5: 5214224969520757546
+      sheet_animal_deer_6: 4354922401908827280
+      sheet_animal_deer_7: 3425756848101798790
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

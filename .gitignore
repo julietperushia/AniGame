@@ -109,3 +109,7 @@ CLAUDE.local.md
 # ---- Local tool output (Visual Studio / Rider builds, a stray empty repo)
 /[Bb]in/
 /anigame-simulation/
+
+# Alchemy & Card Game SFX (Margaritana): the license forbids sharing the sound files, so they stay out of the public repo (game builds still include them)
+/Assets/Art/SoundSFX/Margaritana/
+/Assets/Art/SoundSFX/Margaritana.meta

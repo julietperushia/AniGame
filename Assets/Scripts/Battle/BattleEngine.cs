@@ -40,6 +40,8 @@ public class BattleEngine
 
     /// <summary>The fighter whose active talent is running right now (Mirror Coat, Blind's skill fumble...), or null.</summary>
     public CardRuntime ActiveCaster { get; private set; }
+    /// <summary>Dec 2026: counts every skill cast (Alchemy's Metalloids: one ingredient per skill, however many hits).</summary>
+    public int CastId { get; private set; }
 
     /// <summary>True while the stat rules (Purify, Chaotic, Blackhole...) rewrite the stats of a talent call.</summary>
     public bool InStatRules { get; private set; }
@@ -158,6 +160,7 @@ public class BattleEngine
             BalanceOn = YinYang.InBattle(this);                                           // the Balance meter
             if (runPlayerStart) BattleStartTalents(Player, Enemy);
             if (runEnemyStart) BattleStartTalents(Enemy, Player);
+            Underdog.TickRound(this);
             CurrentActor = null;
             CheckBattleEnd();
         }
@@ -195,6 +198,7 @@ public class BattleEngine
                 WeatherTalent.TickRound(this); // Weather talents hit both sides every round
                 YinYang.TickRound(this);       // Sun's Grace / Shadow's Grip (start of every round)
                 if (SolarSystem.TickRound(this)) DetermineTurnOrder(); // planets orbit (Mercury's SPD, Alignment's +SPD count this round)
+                Underdog.TickRound(this);      // Underdog follows the ENEMIES' lead every round
             }
 
             CardRuntime actor = turnInRound == 0 ? first : second;
@@ -365,6 +369,7 @@ public class BattleEngine
                 WeatherTalent.TickRound(this); // Weather talents hit both sides every round
                 YinYang.TickRound(this);       // Sun's Grace / Shadow's Grip (start of every round)
                 SolarSystem.TickRound(this);   // planets orbit: free casts, Planetary Alignment
+                Underdog.TickRound(this);      // Underdog follows the ENEMIES' lead every round
                 next = NextTeamActor(out team);
                 if (next == null) { Finish(BattleState.Draw, "No cards"); return false; }
             }
@@ -527,6 +532,8 @@ public class BattleEngine
         public bool unevadable;
         public bool bonus;       // Opportunist's free strike: can't be countered and doesn't trigger Opportunist again
         public bool noCrit;      // Opportunist's free strike can't crit
+        public bool potion;      // Alchemy: a Pigments Potion attack (a lower chance to give Pigments)
+        public bool ricochet;    // Ricochet's follow-up: its miss doesn't ricochet again
         public static AttackOptions Normal => new AttackOptions();
     }
 
@@ -621,9 +628,13 @@ public class BattleEngine
     {
         var prev = ActiveCaster;
         ActiveCaster = caster;
+        CastId++;
         var member = caster.currentMember;
         try { Guarded(caster, active, () => active.Activate(caster, foe)); }
         finally { ActiveCaster = prev; }
+        caster.currentMember = member;
+        Alchemy.RunPending(caster); // a Pigments Potion brewed by the skill (Philosopher's Stone) or its hits
+        Alchemy.RunPending(foe);
         caster.currentMember = member;
         if (caster.IsAlive && foe.IsAlive) RunTalents(caster, foe, t => t.OnOwnSkill(caster, foe, active));
         caster.currentMember = member;
@@ -643,11 +654,15 @@ public class BattleEngine
         caster.powerMultiplier = prevMul * Mathf.Max(0.05f, power);
         var prev = ActiveCaster;
         ActiveCaster = caster;
+        CastId++;
         var member = caster.currentMember;
         bool wasEcho = Echoing;
         Echoing = true;
         try { Guarded(caster, active, () => active.Activate(caster, foe)); }
         finally { ActiveCaster = prev; caster.powerMultiplier = prevMul; caster.currentMember = member; Echoing = wasEcho; }
+        Alchemy.RunPending(caster);
+        Alchemy.RunPending(foe);
+        caster.currentMember = member;
     }
 
     /// <summary>Solar System: a planet completed its orbit. An active planet casts for free (no Mana), a passive one fires its orbit
@@ -678,6 +693,7 @@ public class BattleEngine
                 e.text = $"<color=#FFA726>[Orbit] {side.ActorName}'s <b>{a.DisplayName}</b> completes an orbit: free cast!</color>{boost}";
                 e.skill = a;
                 ActiveCaster = side;
+                CastId++;
                 CurrentActor = side;
                 Guarded(side, a, () => a.Activate(side, foe));
             }
@@ -695,6 +711,9 @@ public class BattleEngine
             side.powerMultiplier = prevMul;
             side.currentMember = member;
         }
+        Alchemy.RunPending(side);
+        Alchemy.RunPending(foe);
+        side.currentMember = member;
     }
 
     /// <summary>Runs a talent that was just added in battle (Mimic, Gamble) as if the battle had started.</summary>
@@ -861,6 +880,15 @@ public class BattleEngine
             BattleLog.Status(attacker, $"<color=#F48FB1>[Perfect Rhythm] {attacker.ActorName} strikes on the beat: +{attacker.rhythmNextBoost * 100f:0.#}% damage</color>");
             attacker.rhythmNextBoost = 0f;
         }
+        // Alchemy's Minerals Potion and Poker Hand's played hand: the next normal attack that lands hits harder
+        // (not a Pigments Potion attack or a Ricochet follow-up: those small hits would waste it)
+        int mineralsBurn = 0;
+        float mineralsPower = 1f;
+        if (!opt.skillHit && !opt.potion && !opt.ricochet)
+        {
+            boost += Alchemy.TakeMineralsBoost(attacker, out mineralsBurn, out mineralsPower);
+            boost += PokerHand.TakeBonus(attacker);
+        }
         if (boost > 0f) damage = Mathf.RoundToInt(damage * (1f + boost));
 
         // Sleep: attacks don't wake the target, but hitting a sleeping card deals less damage
@@ -972,6 +1000,12 @@ public class BattleEngine
 
         // Defender gains mana when hit
         defender.GainMana(5);
+        if (mineralsBurn > 0 && defender.IsAlive) Alchemy.MineralsBurn(attacker, defender, mineralsBurn, mineralsPower);
+        if (!opt.skillHit)
+        {
+            if (attacker.pokerHand != null && attacker.IsAlive) PokerHand.Deal(attacker, 1, "a hit lands");   // Poker Hand: every hit that lands deals a card
+            if (defender.pouch != null && defender.IsAlive) Alchemy.OnNormalHitTaken(defender);              // Minerals
+        }
         if (opt.counter) { } // the riposte gives the attacker no mana (mana is only gained per turn anyway)
 
         if (defender.IsAlive)
@@ -995,6 +1029,39 @@ public class BattleEngine
         if (defender.IsAlive && attacker.IsAlive && (opt == null || (!opt.bonus && !opt.counter)))
             RunTalents(defender, attacker, t => t.OnEnemyWhiff(defender, attacker));
         AfterAnyAttack(attacker, defender);
+        // Ricochet (Dec 2026): ANY missed attack (either side's) lets a Ricochet card follow up; the follow-up can't ricochet again
+        if (opt == null || !opt.ricochet)
+        {
+            RicochetFrom(attacker, defender);
+            RicochetFrom(defender, attacker);
+        }
+    }
+
+    /// <summary>Ricochet: the side's Ricochet card attacks the other side at once, for a share of the damage.</summary>
+    void RicochetFrom(CardRuntime side, CardRuntime foe)
+    {
+        if (side == null || foe == null || side.ricochetMul <= 0f || !side.IsAlive || !foe.IsAlive) return;
+        var prevSide = side.currentMember;
+        var prevFoe = foe.currentMember;
+        if (side.IsTeam && side.ricochetOwner != null) side.currentMember = side.ricochetOwner;
+        var r = Emit(BattleEventType.Info, side, foe);
+        r.tag = "ricochet";
+        r.text = $"<color=#90A4AE>[Ricochet] {side.ActorName} follows up the miss!</color>";
+        NormalAttack(side, foe, new AttackOptions { bonus = true, ricochet = true, multiplier = side.ricochetMul });
+        side.currentMember = prevSide;
+        foe.currentMember = prevFoe;
+    }
+
+    /// <summary>Alchemy's Pigments Potion: the side attacks at once (normal attacks, on-hit effects included).</summary>
+    public void PotionAttack(CardRuntime side, CardRuntime foe, TeamMember by, float multiplier)
+    {
+        if (side == null || foe == null || !side.IsAlive || !foe.IsAlive) return;
+        var prevSide = side.currentMember;
+        var prevFoe = foe.currentMember;
+        if (side.IsTeam) side.currentMember = by ?? side.currentMember ?? side.members[BattleRandom.Range(0, side.members.Count)];
+        NormalAttack(side, foe, new AttackOptions { bonus = true, potion = true, multiplier = multiplier });
+        side.currentMember = prevSide;
+        foe.currentMember = prevFoe;
     }
 
     /// <summary>Blind: a blinded card that misses (blind miss or evaded) loses Mana, feeds its opponent and takes true damage.</summary>
@@ -1016,7 +1083,12 @@ public class BattleEngine
         {
             LunarCycle.AfterAttack(this, attacker); // a Lunar Phase card's attack moves the moon
             Song.OnNormalAttack(this, attacker);     // Song of Swiftness, Perfect Rhythm (1v1)
+            Adaptation.OnAttack(attacker);           // Adaptation: a random element stack
+            PokerHand.OnAnyAttack(attacker, defender); // Card Shark: a card when ALLIES attack or are attacked
+            Alchemy.OnAttack(this, attacker, CurrentAttack != null && CurrentAttack.potion); // Pigments
         }
+        Alchemy.RunPending(attacker); // a Pigments Potion brewed during this attack: its attacks come now
+        Alchemy.RunPending(defender);
         foreach (var card in new[] { Player, Enemy })
         {
             if (!card.IsAlive || card.opponent == null) continue;
@@ -1300,7 +1372,13 @@ public class BattleEngine
             balanceOn = BalanceOn,
             balance = Balance,
             playerNotes = Player.notes,
-            enemyNotes = Enemy.notes
+            enemyNotes = Enemy.notes,
+            playerPouch = Alchemy.Pack(Player),
+            enemyPouch = Alchemy.Pack(Enemy),
+            playerHand = PokerHand.Pack(Player),
+            enemyHand = PokerHand.Pack(Enemy),
+            playerPokerBonus = Mathf.RoundToInt(Player.pokerBonus * 100f),
+            enemyPokerBonus = Mathf.RoundToInt(Enemy.pokerBonus * 100f)
         };
         Events.Add(e);
         return e;

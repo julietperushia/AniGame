@@ -16,8 +16,8 @@ MonoBehaviour:
   autoDescription: 1
   description: 'ALLIES'' normal attacks leave an element mark (the attacker''s element;
     Neutral and Non-Neutral cards leave none) on the ENEMIES. When a new mark replaces
-    a different one, it reacts: the ENEMIES take true damage equal to 4% (Max 4.8%)
-    of their max HP and ALLIES heal 50% of the damage dealt. THIS CARD always leaves
+    a different one, it reacts: the ENEMIES take true damage equal to 3% (Max 3.6%)
+    of their max HP and ALLIES heal 45% of the damage dealt. THIS CARD always leaves
     a random element mark, different from the one already there.'
-  reactionDamage: 0.04
-  healShare: 0.5
+  reactionDamage: 0.03
+  healShare: 0.45

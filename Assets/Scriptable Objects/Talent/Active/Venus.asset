@@ -15,10 +15,11 @@ MonoBehaviour:
   talentName: Venus
   autoDescription: 1
   description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
-    Orbit: 2 rounds. ALLIES get a Cloud barrier of 3.2% (Max 3.84%) of max HP. When
-    the barrier breaks, the ENEMIES get 1 Burn stack. Recasting refreshes it and
-    keeps the bigger barrier.'
+    Orbit: 2 rounds. ALLIES get a Cloud barrier of 3% (Max 3.6%) of max HP. When
+    the barrier breaks, 40% (Max 48%) chance that the ENEMIES get 1 Burn stack. Recasting
+    refreshes it and keeps the bigger barrier.'
   manaCost: 100
   orbit: 2
-  cloudPercent: 0.032
+  cloudPercent: 0.03
   burnStacks: 1
+  burnChance: 0.4

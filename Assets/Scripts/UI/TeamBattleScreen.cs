@@ -165,6 +165,7 @@ public class TeamBattleScreen : MonoBehaviour
         seriesHud = SeriesHud.Build(root, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), 110f,
                                     top, new Vector2(-870f, -248f), new Vector2(870f, -248f), new Vector2(140f, 72f));
         seriesHud.AddBalance(root, new Vector2(0.5f, 0.5f), new Vector2(0f, -255f), 600f); // Yin & Yang: under the cards
+        seriesHud.AddTrays(root, new Vector2(0.5f, 0.5f), new Vector2(-520f, -262f), new Vector2(520f, -262f), 0.85f); // Alchemy / Poker Hand: under each team's cards
         playerStatusArea = SideStatusArea.Build(root, "PlayerStatusIcons", top, new Vector2(-430, -300), new Vector2(720, 46), true, false, 44f, 1);
         enemyStatusArea = SideStatusArea.Build(root, "EnemyStatusIcons", top, new Vector2(430, -300), new Vector2(720, 46), false, false, 44f, 1);
         var pl = UIFactory.CreateText(root, "PlayerLabel", "YOUR TEAM", 24, new Color(0.55f, 0.85f, 1f), TextAnchor.MiddleLeft, FontStyle.Bold);
@@ -211,6 +212,7 @@ public class TeamBattleScreen : MonoBehaviour
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             bool solo = team.members.Count == 1;                   // a boss: one big card in the middle of its side
             rt.localScale = Vector3.one * (solo ? 0.8f : 0.6f);
+            view.defenseScale = 0.75f; // Attacking Shield's sideways card keeps the row's width
             float x = (isPlayer ? -480f : 480f) + (solo ? 0f : (i - 1) * 272f);
             rt.anchoredPosition = new Vector2(x, 0f);
             view.ShowMember(m, team);
@@ -480,6 +482,8 @@ public class TeamBattleScreen : MonoBehaviour
             default:
                 Log(e.text);
                 if (e.type == BattleEventType.Status || e.type == BattleEventType.PassiveTriggered) RefreshTeams();
+                if (!skipping && e.text != null && e.text.Contains("barrier absorbs")) // a barrier holds the hit, or breaks
+                    SfxSynth.Play(e.text.Contains("breaks") ? "shield_break" : "block", e.text.Contains("breaks") ? 0.75f : 0.55f, Random.Range(0.95f, 1.05f));
                 if (e.tag == "weather" && !skipping) // the weather's element flashes in the middle of the screen
                 {
                     WeatherFlash.Show(fxLayer, (CardElement)e.amount);

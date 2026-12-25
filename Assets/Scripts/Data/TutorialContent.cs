@@ -236,7 +236,9 @@ public static class TutorialContent
             S("ShowcaseCard/Name", "Name and picture", "Click the card's name to give this card its own name and picture (from the anime gallery or your PC). Clones are frozen and keep theirs."),
             S("RerollStats", "Reroll stats", "Rerolls all 4 Rolls (HP, ATK, DEF, SPD) for gold. The new roll shows as a preview: keep rolling until you like it."),
             S("RerollElement", "Reroll element", $"Rolls a new element. Uses an Element Orb if you have one, otherwise {GameRules.ElementOrbPrice:N0} gold."),
-            S("RerollTalent", "Reroll talent", $"Rolls a new talent. Uses a Talent Orb if you have one, otherwise {GameRules.TalentOrbPrice:N0} gold. On a God card it rerolls both talents."),
+            S("RerollTalent", "Reroll talent", $"Rolls a new talent. Uses a Talent Orb if you have one, otherwise {GameRules.TalentOrbPrice:N0} gold. On a God card it rerolls both talents. " +
+              "In the reroll window, TALENT REROLL offers more for 2 orbs: a God card can keep one talent and reroll the other, and a talent of a series (Solar System, Alchemy...) " +
+              "or a species (Overload ATK / Overload DEF) can become a random other talent of it."),
             S("SaveSlot1", "Put in a slot", "One card = one build, in one slot. PUT IN S1/S2/S3 moves the card there. A reroll is only a preview until you KEEP it (the card's slot follows) or DISCARD it; KEEP > S# keeps it and puts the card in that slot."),
             S("Showcase/Lock", "Lock", "Locked cards can't be used as fodder or dismantled. Cards in a build slot are locked automatically."),
             S("Fusion", "Fusion", "Main card + 2 cards of the same rarity + Fusion Orbs = one rarity higher. The main card keeps its Rolls, element and talent. A failed fusion loses the 2 fodder cards and the orbs, never the main card."),

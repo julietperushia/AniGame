@@ -16,10 +16,10 @@ MonoBehaviour:
   autoDescription: 1
   description: 'THIS CARD is in <b><color=#80E27E>FOUR SYMBOLS</color></b> series.
     THIS CARD always counts as a FIRE card, and element weaknesses can''t hurt it.
-    Awakens the first time YOUR HP drops under 30%: YOU heal 12.68% (Max 15.22%)
-    of max HP and gain 10% (Max 12%) ATK. After that, every attack YOU make while
-    YOUR HP is under 30% gives YOU a barrier of 30% (Max 36%) of the damage dealt.'
+    Awakens the first time YOUR HP drops under 30%: YOU heal 13% (Max 15.6%) of max
+    HP and gain 10% (Max 12%) ATK. After that, every attack YOU make while YOUR HP
+    is under 30% gives YOU a barrier of 30% (Max 36%) of the damage dealt.'
   hpThreshold: 0.3
-  healPercent: 0.1268
+  healPercent: 0.13
   atkBonus: 0.1
   shieldShare: 0.3

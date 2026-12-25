@@ -142,6 +142,60 @@ public class CollectionScreen : MonoBehaviour
 
     BuildData ShownBuild => pendingBuild ?? viewBuild;
 
+    // ---- Talent reroll modes (Dec 2026): a dropdown in the reroll pop-up, made at runtime (no scene rebuild)
+    Dropdown rrTalentMode;
+    readonly List<TalentRerollOption> talentOptions = new List<TalentRerollOption>();
+    TalentRerollMode talentMode = TalentRerollMode.Random;
+    bool fillingTalentModes;
+
+    /// <summary>The dropdown above the reroll buttons (the compare box gets a little shorter to make room).</summary>
+    void BuildTalentModeDropdown()
+    {
+        if (rrTalentMode != null || rerollPanel == null || rerollCompare == null) return;
+        var panel = rerollCompare.transform.parent;
+        var box = panel.Find("CompareBox") as RectTransform;
+        if (box != null) box.sizeDelta = new Vector2(box.sizeDelta.x, box.sizeDelta.y - 62f);
+        var crt = rerollCompare.rectTransform;
+        crt.sizeDelta = new Vector2(crt.sizeDelta.x, crt.sizeDelta.y - 62f);
+        var label = UIFactory.CreateText(panel, "TalentModeLabel", "TALENT REROLL", 18, UIFactory.TextDim, TextAnchor.MiddleLeft, FontStyle.Bold);
+        UIFactory.TopLeft(label.rectTransform, 840, 496, 190, 50);
+        rrTalentMode = UIFactory.CreateDropdown(panel, "TalentMode", 20, 360f);
+        UIFactory.TopLeft((RectTransform)rrTalentMode.transform, 1030, 496, 710, 50);
+        TooltipTrigger.Add(rrTalentMode.targetGraphic, "<b>How to reroll the talent</b>\nRandom: 1 Talent Orb (a God card rerolls both talents).\n" +
+                           "2 Talent Orbs: a God card keeps one talent and rerolls the other, or one talent becomes a random OTHER talent of its series " +
+                           "(Solar System, Alchemy...) or of its species (Overload ATK <> Overload DEF). A missing orb costs its gold price.");
+        rrTalentMode.onValueChanged.AddListener(v =>
+        {
+            if (fillingTalentModes || v < 0 || v >= talentOptions.Count) return;
+            talentMode = talentOptions[v].mode;
+            RefreshReroll();
+        });
+    }
+
+    /// <summary>Fills the dropdown with the rerolls the shown build can use (keeps the chosen one when it still exists).</summary>
+    void FillTalentModes()
+    {
+        if (rrTalentMode == null) return;
+        talentOptions.Clear();
+        if (selected != null && ShownBuild != null) talentOptions.AddRange(PlayerProfile.TalentRerollOptions(selected, ShownBuild));
+        int index = Mathf.Max(0, talentOptions.FindIndex(o => o.mode == talentMode));
+        if (talentOptions.Count == 0 || talentOptions[index].mode != talentMode) talentMode = TalentRerollMode.Random;
+        fillingTalentModes = true;
+        try
+        {
+            rrTalentMode.ClearOptions();
+            var opts = new List<Dropdown.OptionData>();
+            foreach (var o in talentOptions) opts.Add(new Dropdown.OptionData($"{o.label}  <color=#FFD54F>({o.orbs} orb{(o.orbs == 1 ? "" : "s")})</color>"));
+            rrTalentMode.AddOptions(opts);
+            rrTalentMode.value = index;
+            rrTalentMode.RefreshShownValue();
+        }
+        finally { fillingTalentModes = false; }
+        rrTalentMode.interactable = talentOptions.Count > 1;
+    }
+
+    int TalentModeOrbs => Mathf.Max(1, talentOptions.Find(o => o.mode == talentMode).orbs);
+
     // ---------------------------------------------------------------- lifecycle
 
     void Start()
@@ -199,6 +253,7 @@ public class CollectionScreen : MonoBehaviour
             rrStatsButton.onClick.AddListener(() => Reroll(0));
             rrElementButton.onClick.AddListener(() => Reroll(1));
             rrTalentButton.onClick.AddListener(() => Reroll(2));
+            BuildTalentModeDropdown();
             rrGodOrbButton.onClick.AddListener(UseGodOrb);
             for (int i = 0; i < rrSaveButtons.Length; i++)
             {
@@ -703,7 +758,7 @@ public class CollectionScreen : MonoBehaviour
         BuildData result;
         string err = kind == 0 ? PlayerProfile.RerollStats(selected, ShownBuild, out result)
                    : kind == 1 ? PlayerProfile.RerollElement(selected, ShownBuild, out result)
-                   : PlayerProfile.RerollTalent(selected, ShownBuild, out result);
+                   : PlayerProfile.RerollTalent(selected, ShownBuild, rerollPanel != null && rerollPanel.activeSelf ? talentMode : TalentRerollMode.Random, out result);
         if (err != null)
         {
             Message($"<color=#FF6B6B>{err}.</color>");
@@ -874,7 +929,14 @@ public class CollectionScreen : MonoBehaviour
         rerollPanel.transform.SetAsLastSibling();
         if (unsavedPanel != null) unsavedPanel.transform.SetAsLastSibling();
         UIFx.PopIn((RectTransform)rerollPanel.transform.GetChild(0), 0f, 0.25f, 0.85f);
+        if (kind == 2) talentMode = TalentRerollMode.Random;
         RefreshReroll();
+        // a card with more talent rerolls (keep one, series, species) waits for the player to choose before spending an orb
+        if (kind == 2 && talentOptions.Count > 1)
+        {
+            rrMessage.text = "<color=#FFD54F>Choose how to reroll the talent (TALENT REROLL), then press REROLL TALENT.</color>";
+            return;
+        }
         Reroll(kind);
     }
 
@@ -910,9 +972,11 @@ public class CollectionScreen : MonoBehaviour
         SetCost(rrStatsIcon, rrStatsCost, ItemKind.Gold, $"{PlayerProfile.StatRerollPrice(tier):N0}");
         if (d.elementOrbs > 0) SetCost(rrElementIcon, rrElementCost, ItemKind.ElementOrb, $"1 / {d.elementOrbs}");
         else SetCost(rrElementIcon, rrElementCost, ItemKind.Gold, $"{PlayerProfile.OrbRerollGoldPrice(OrbType.Element):N0}");
-        if (d.talentOrbs > 0) SetCost(rrTalentIcon, rrTalentCost, ItemKind.TalentOrb, $"1 / {d.talentOrbs}");
-        else SetCost(rrTalentIcon, rrTalentCost, ItemKind.Gold, $"{PlayerProfile.OrbRerollGoldPrice(OrbType.Talent):N0}");
-        UIFactory.ButtonLabel(rrTalentButton).text = god ? "REROLL BOTH TALENTS" : "REROLL TALENT";
+        FillTalentModes();
+        int need = TalentModeOrbs;
+        if (d.talentOrbs >= need) SetCost(rrTalentIcon, rrTalentCost, ItemKind.TalentOrb, $"{need} / {d.talentOrbs}");
+        else SetCost(rrTalentIcon, rrTalentCost, ItemKind.Gold, $"{(need - d.talentOrbs) * PlayerProfile.OrbRerollGoldPrice(OrbType.Talent):N0}" + (d.talentOrbs > 0 ? $" +{d.talentOrbs} orb" : ""));
+        UIFactory.ButtonLabel(rrTalentButton).text = talentMode != TalentRerollMode.Random ? "REROLL TALENT  <size=15>2 orbs</size>" : god ? "REROLL BOTH TALENTS" : "REROLL TALENT";
         rrGodOrbButton.interactable = PlayerProfile.CanUseGodOrb(selected) == null;
         SetCost(rrGodOrbIcon, rrGodOrbCost, ItemKind.GodOrb, $"1 / {d.godOrbs}");
         UIFactory.ButtonLabel(rrGodOrbButton).text = god ? "GOD ORB" : "GOD ORB  <size=14>God only</size>";

@@ -16,8 +16,8 @@ MonoBehaviour:
   autoDescription: 1
   description: THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
     No orbit. A shockwave knocks every planet of the ENEMIES back by 1 round, dealing
-    damage equal to 8.31% (Max 9.97%) of ATK, +5% (Max 6%) for each planet it hits.
+    damage equal to 8% (Max 9.6%) of ATK, +5% (Max 6%) for each planet it hits.
   manaCost: 100
-  atkPercent: 0.0831
+  atkPercent: 0.08
   perPlanet: 0.05
   knockBack: 1

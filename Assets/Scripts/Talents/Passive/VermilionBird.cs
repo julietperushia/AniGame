@@ -22,14 +22,14 @@ public class VermilionBird : PassiveTalent
         $"gives YOU a barrier of {PctF(shieldShare)} of the damage dealt.";
 
     const string Key = "VermilionBird.awake";
-    public bool Awake(CardRuntime rt) => rt.GetTalentState(Key, false);
+    public bool IsAwake(CardRuntime rt) => rt.GetTalentState(Key, false);
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) => SeriesElement.Lock(self, this, CardElement.Fire);
 
     /// <summary>After any HP loss (<see cref="FourSymbols.AfterHpLoss"/>): the first drop under the threshold awakens the Bird.</summary>
     public void Check(CardRuntime self)
     {
-        if (Awake(self) || !self.IsAlive || self.health >= self.maxHealth * Mathf.Clamp01(hpThreshold)) return;
+        if (IsAwake(self) || !self.IsAlive || self.health >= self.maxHealth * Mathf.Clamp01(hpThreshold)) return;
         self.SetTalentState(Key, true);
         float pw = self.PowerOf(this); // called from the damage step, not from this talent's own call
         BattleLog.From(this, () =>
@@ -50,7 +50,7 @@ public class VermilionBird : PassiveTalent
 
     public override void OnAfterAttack(CardRuntime self, CardRuntime enemy)
     {
-        if (!Awake(self) || !self.IsAlive || !self.lastAttackLanded || self.lastDamageDealt <= 0) return;
+        if (!IsAwake(self) || !self.IsAlive || !self.lastAttackLanded || self.lastDamageDealt <= 0) return;
         if (self.health >= self.maxHealth * Mathf.Clamp01(hpThreshold)) return;
         int b = Mathf.Max(1, Mathf.RoundToInt(self.lastDamageDealt * Scaled(shieldShare, self)));
         self.shield += b;

@@ -322,7 +322,15 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      sheet_animal_stag_0: 2728306868796145543
+      sheet_animal_stag_1: 5578117323461416495
+      sheet_animal_stag_2: 7282377542173598922
+      sheet_animal_stag_3: 4436660624604964792
+      sheet_animal_stag_4: 6149305102022334424
+      sheet_animal_stag_5: -8517294573696276370
+      sheet_animal_stag_6: -7356155774537926936
+      sheet_animal_stag_7: 8750300647479358828
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

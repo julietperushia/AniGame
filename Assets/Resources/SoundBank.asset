@@ -81,3 +81,58 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 59bea25c19a9eaa45906c9f3c35c06b9, type: 3}
     - {fileID: 8300000, guid: 683cf7212339ad146ae43f46214cc296, type: 3}
     volume: 0.9
+  - id: buff_gain
+    clips:
+    - {fileID: 8300000, guid: 82d3848dbf9a8074b827852ade76575a, type: 3}
+    volume: 0.7
+  - id: debuff
+    clips:
+    - {fileID: 8300000, guid: 02a624c800dd3e042a1df238c7ad80a1, type: 3}
+    volume: 0.7
+  - id: block
+    clips:
+    - {fileID: 8300000, guid: 43ab6485c507d854da9dfc5f23f308b0, type: 3}
+    - {fileID: 8300000, guid: 43e0c3094a2579642b9d58d39d8c474f, type: 3}
+    - {fileID: 8300000, guid: 673893c2950e3414a86acbea0d06bbac, type: 3}
+    - {fileID: 8300000, guid: 87383b7907f9f4a49b35c84734b70084, type: 3}
+    volume: 0.6
+  - id: shield_break
+    clips:
+    - {fileID: 8300000, guid: b6745aa5980936b42a3cd4f729a02fbb, type: 3}
+    - {fileID: 8300000, guid: 6490a0f4305008f4dbde6ca92e591f34, type: 3}
+    - {fileID: 8300000, guid: a71c539f14df7af4f93fd07ce466cd9c, type: 3}
+    - {fileID: 8300000, guid: 655c554a80a29a147a94d3679852d506, type: 3}
+    - {fileID: 8300000, guid: b550ea015201427469a9e3670335618e, type: 3}
+    volume: 0.75
+  - id: heal
+    clips:
+    - {fileID: 8300000, guid: 2e035f2e5fc64a645b4c3484ef592b3c, type: 3}
+    - {fileID: 8300000, guid: c01c744da41953e49887a98042c1a199, type: 3}
+    - {fileID: 8300000, guid: 55ece17deac6777478b9d0b6650c8332, type: 3}
+    - {fileID: 8300000, guid: cc1440acbbea42b4ebf507f0581f207f, type: 3}
+    volume: 0.7
+  - id: skill
+    clips:
+    - {fileID: 8300000, guid: 811c48e90eda40440899668dcacd876a, type: 3}
+    - {fileID: 8300000, guid: 8c010e87d4f2ce84ba611bfd5ded698c, type: 3}
+    - {fileID: 8300000, guid: 924b367c343e9dd4a83119a43c2fe738, type: 3}
+    volume: 0.55
+  - id: awaken
+    clips:
+    - {fileID: 8300000, guid: fe00c30d6375f5647869dde219154f33, type: 3}
+    - {fileID: 8300000, guid: c24357be4fdd4b24484b9b5fb47e2755, type: 3}
+    - {fileID: 8300000, guid: f8f64c6b364209d44a86d6102aa5c6d5, type: 3}
+    volume: 0.7
+  - id: chains
+    clips:
+    - {fileID: 8300000, guid: c314a9be3814e5e4d9e6b6abd96407c4, type: 3}
+    - {fileID: 8300000, guid: 6e67c8b67569d4a43b623c236bb78b78, type: 3}
+    - {fileID: 8300000, guid: bb70705055312ba4a91ab809c71ad6ac, type: 3}
+    volume: 0.6
+  - id: card_play
+    clips:
+    - {fileID: 8300000, guid: f7e0626f0c890e84792ee86d469ec6a1, type: 3}
+    - {fileID: 8300000, guid: a699b1b168b752c48aed49008da302d4, type: 3}
+    - {fileID: 8300000, guid: cf5b71e58070c8d47895396cddd7cb54, type: 3}
+    - {fileID: 8300000, guid: 19b71c96701c0f341828879f4e262945, type: 3}
+    volume: 0.8

@@ -288,7 +288,8 @@ public class CardRuntime
     public float alignStat;                // +all stats (ATK, DEF, SPD) for the aligned round (cleared at the next round)
     public int mercuryStacks;              // Mercury: SPD stacks...
     public float mercuryBoost;             // ...at max stacks ALLIES deal this much more damage
-    public int cloudBurn;                  // Venus: Burn stacks the ENEMIES get when the barrier breaks
+    public int cloudBurn;                  // Venus: Burn stacks the ENEMIES get when the barrier breaks...
+    public float cloudBurnChance = 1f;     // ...with this chance (40%)
     public Talent cloudSource;
     public int marsCrit;                   // Mars: crit rate for the round it fired...
     public int marsRound = -1;
@@ -297,6 +298,33 @@ public class CardRuntime
     public float saturnAbsorb;             // ...by this much...
     public float saturnAccel;              // ...and a fading ring may speed Saturn's orbit up by 1 round
     public Talent saturnSource;
+
+    // ---- Alchemy (Dec 2026): the side's pouch of ingredients (null = no Alchemy talent), brewed at 3
+    public List<int> pouch;                // Ingredient values, in the order they came
+    public float mineralsBoost;            // Minerals Potion: the next normal attack that lands deals this much more...
+    public int mineralsBurn;               // ...and inflicts this many Burn stacks (like Blaze)
+    public float mineralsBurnPower = 1f;   // rarity strength of that Burn
+    public int pigmentAttacks;             // Pigments Potion: attacks still to make
+    public bool pigmentBusy;               // ...while they are being made
+    public int metalloidCast = -1;         // the skill cast that last gave Metalloids (one per skill)
+
+    // ---- Poker Hand (Dec 2026): the side's hand of playing cards (null = no Poker Hand talent)
+    public List<int> pokerHand;            // cards 0..51 (rank = c % 13, 2..A; suit = c / 13)
+    public bool pokerJoker;                // Joker: a wild card that stays in the hand
+    public float pokerBonus;               // the next normal attack of a Poker Hand card deals this much more (0.5 x Score)
+    public string pokerBonusHand;          // ...and the hand that gave it
+
+    // ---- Overflow / Underdog / Adaptation / Ricochet (Dec 2026)
+    public float overflowShare;            // Overflow: this much of the healing above max HP becomes a barrier...
+    public float overflowCap;              // ...up to this much of max HP
+    public float underdogShare;            // Underdog: share of the ENEMIES' bigger ATK or DEF lead gained...
+    public int underdogAtk, underdogDef;   // ...as ATK (their DEF leads) or DEF (their ATK leads), updated every round
+    public float adaptPer;                 // Adaptation: less damage per stack of the attacking element...
+    public int adaptMax;                   // ...up to this many stacks per element...
+    public float adaptChance;              // ...and each own attack may add a stack of a random element
+    public int[] adaptStacks;
+    public float ricochetMul;              // Ricochet: any missed attack -> a follow-up attack at this much damage
+    public TeamMember ricochetOwner;
 
     /// <summary>Pawn: THIS CARD is the one dealing the damage now (1v1: always).</summary>
     public bool PawnActing => (pawnCut > 0f || pawnBarrier > 0f) && (!IsTeam || pawnOwner == null || currentMember == pawnOwner);
@@ -330,15 +358,16 @@ public class CardRuntime
     /// <summary>ATK. Attacking Shield: the DEF stat (ATK included) with its damage cut, so every ATK-based talent uses DEF.</summary>
     public int TotalAttack => atkToDef
         ? Mathf.Max(1, Mathf.RoundToInt(TotalDefense * (1f - Mathf.Clamp01(atkToDefCut))))
-        : Mathf.Max(1, alignStat > 0f ? Mathf.RoundToInt((attack + bonusAttack) * AlignMul) : attack + bonusAttack);
+        : Mathf.Max(1, (alignStat > 0f ? Mathf.RoundToInt((attack + bonusAttack) * AlignMul) : attack + bonusAttack) + underdogAtk);
     /// <summary>DEF. Attacking Shield adds the ATK; Black Tortoise x(1 + its bonus); an enemy's awakened Black Tortoise stops every increase.</summary>
     public int TotalDefense
     {
         get
         {
             int raw = defense + bonusDefense + (atkToDef ? attack + bonusAttack : 0);
-            if (defLocked || (tortoiseDef <= 0f && alignStat <= 0f)) return Mathf.Max(1, raw);
-            return Mathf.Max(1, Mathf.RoundToInt(raw * (1f + Mathf.Max(0f, tortoiseDef)) * AlignMul));
+            int underdog = defLocked ? 0 : underdogDef + (atkToDef ? underdogAtk : 0); // Underdog (an increase: Black Tortoise's lock stops it)
+            if (defLocked || (tortoiseDef <= 0f && alignStat <= 0f)) return Mathf.Max(1, raw + underdog);
+            return Mathf.Max(1, Mathf.RoundToInt(raw * (1f + Mathf.Max(0f, tortoiseDef)) * AlignMul) + underdog);
         }
     }
     /// <summary>ATK as the card shows it (Attacking Shield: always 0).</summary>
@@ -644,6 +673,7 @@ public class CardRuntime
         int before = health;
         health = Mathf.Min(maxHealth, health + actualHeal);
         BattleLog.Healed(this, health - before);
+        if (overflowShare > 0f && actualHeal > 0 && before + actualHeal > maxHealth) Overflow.Spill(this, before + actualHeal - maxHealth); // healing above max HP
         SoulLinkOnHeal(health - before);
         // Rot: part of the healing it stopped becomes ATK for the Rot card (only healing that could have landed counts)
         if (rotSource != null && rotAtkShare > 0f && healTakenMultiplier < 1f && engine != null && rotSource.IsAlive)
@@ -683,7 +713,19 @@ public class CardRuntime
         scaled *= DamageMultiplier(kind);
         int actualDamage = Mathf.Max(1, Mathf.RoundToInt(scaled) - Mathf.RoundToInt(damageReduction * reductionScale));
         actualDamage = MirrorAndLink(actualDamage, kind);
-        return ApplyDamage(actualDamage, kind);
+        int taken = ApplyDamage(actualDamage, kind);
+        AfterHit(kind);
+        return taken;
+    }
+
+    /// <summary>Dec 2026: an attack or a skill of the opponent hit this card (barrier included): Adaptation's stack, Alchemy's Metalloids.</summary>
+    void AfterHit(DamageKind kind)
+    {
+        if (adaptPer <= 0f && pouch == null) return;
+        var src = DamageSource(kind);
+        if (src == null) return;
+        if (adaptPer > 0f) Adaptation.AddStack(this, src.Element, $"{src.ActorName}'s hit");
+        if (pouch != null) Alchemy.OnHitTaken(this, src, kind);
     }
 
     /// <summary>Damage this card does to itself (Hypnotize, Nothingness): no attacker bonuses, no Mirror Coat or Soul Link.</summary>
@@ -736,6 +778,7 @@ public class CardRuntime
         }
         var src = DamageSource(kind);
         if (src == null) return m;
+        if (adaptPer > 0f && adaptStacks != null) m *= 1f - Mathf.Clamp01(adaptPer * adaptStacks[(int)src.Element]);    // Adaptation
         if (src.PawnActing && src.pawnCut > 0f) m *= 1f - Mathf.Clamp01(src.pawnCut);                                    // Pawn
         if (!src.IsTeam && src.rhythmPerNote > 0f && src.notes > 0) m *= 1f + src.rhythmPerNote * src.notes;             // Perfect Rhythm (1v1)
         if (src.equilibriumBoost > 0f && YinYang.Within(src.equilibriumRange)) m *= 1f + src.equilibriumBoost;                                // Equilibrium

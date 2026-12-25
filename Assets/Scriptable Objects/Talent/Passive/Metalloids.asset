@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da5f04451fec2334c90229c442c161ec, type: 3}
+  m_Name: Metalloids
+  m_EditorClassIdentifier: Assembly-CSharp::Metalloids
+  talentName: Metalloids
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#4DD0A8>ALCHEMY</color></b> series. Each
+    time ALLIES are hit by a skill or a critical hit, YOUR TEAM gets 1 Metalloids.
+    Metalloids Potion: ALLIES get a barrier of 3% (Max 3.6%) / 10% (Max 12%) / 20%
+    (Max 24%) of max HP (brewed from 1 / 2 / 3 Metalloids).'
+  shield1: 0.03
+  shield2: 0.1
+  shield3: 0.2
+  elixirHeal: 0.15

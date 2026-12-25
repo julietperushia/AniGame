@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f093f0da4f0b1b74a92fb019210f387a, type: 3}
+  m_Name: Overflow
+  m_EditorClassIdentifier: Assembly-CSharp::Overflow
+  talentName: Overflow
+  autoDescription: 1
+  description: 'Healing above ALLIES'' max HP becomes a barrier: 80% (Max 96%) of
+    the extra healing, up to a barrier of 20% (Max 24%) of max HP. ALLIES'' lifesteal
+    +10% (Max 12%).'
+  share: 0.8
+  shieldCap: 0.2
+  lifesteal: 10

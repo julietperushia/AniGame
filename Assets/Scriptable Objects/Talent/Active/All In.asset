@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b4a98c33feba2940960effa15df801b, type: 3}
+  m_Name: All In
+  m_EditorClassIdentifier: Assembly-CSharp::AllIn
+  talentName: All In
+  autoDescription: 1
+  description: THIS CARD is in <b><color=#EF5350>POKER HAND</color></b> series. Play
+    YOUR TEAM's hand now, even with fewer than 5 cards. It counts as at least ONE
+    PAIR.
+  manaCost: 100
+  bonusPerScore: 0.5

@@ -4,9 +4,10 @@ using UnityEngine;
 
 /// <summary>
 /// Prism Shift (Dec 2026 rework, permanent): picks the element that counters the enemy cards best (most advantage minus
-/// disadvantage over every enemy card; a tie goes to an element the enemies have). THIS CARD and its allies take it, and
-/// every enemy card turns into the element it beats. Against only Light / Dark cards it takes the element of a weather in
-/// the battle, or a random one. Weather cards keep their element. Then THIS CARD strikes.
+/// disadvantage over every enemy card; a tie goes to an element the enemies have). One card changes per cast (user change,
+/// 25 Dec 2026): THIS CARD first, then its allies one by one, then the enemy cards one by one (each into the element it
+/// beats). Against only Light / Dark cards it takes the element of a weather in the battle, or a random one. Weather (and
+/// other element-locked) cards keep their element. Then THIS CARD strikes.
 /// </summary>
 [CreateAssetMenu(menuName = "Talents/Active/PrismShift")]
 public class PrismShift : ActiveTalent
@@ -21,7 +22,8 @@ public class PrismShift : ActiveTalent
 
     public override string DefaultName => "Prism Shift";
     public override string DefaultDescription =>
-        "For good: THIS CARD and ALLIES take the element that counters the enemy cards best, and every enemy card turns into the element it beats. " +
+        "For good, one card per cast: THIS CARD takes the element that counters the enemy cards best; once it has it, the next cast gives it to an ALLY, " +
+        "and once every ALLY has it, an enemy card turns into the element it beats (one per cast). " +
         $"Then THIS CARD strikes for {PctF(atkPercent)} of YOUR ATK as elemental damage. Against only Light and Dark cards it takes a weather's element, " +
         "or a random one. Weather cards keep their element.";
 
@@ -29,30 +31,39 @@ public class PrismShift : ActiveTalent
     {
         var holder = self.Holder(this);
         bool selfLocked = holder != null ? holder.elementLocked : self.elementLocked;
-        var e = selfLocked ? self.Element : Pick(self, enemy);
+        // the element is chosen on the first cast and kept, so the cards changed one by one all get the same one
+        int kept = self.GetTalentState("PrismShift.element", -1);
+        var e = selfLocked ? self.Element : kept >= 0 ? (CardElement)kept : Pick(self, enemy);
+        if (!selfLocked) self.SetTalentState("PrismShift.element", (int)e);
         var victim = ElementSystem.Beats(e) ?? e;
 
-        // THIS CARD and its allies
-        var changed = new List<string>();
-        if (self.IsTeam)
-        {
-            foreach (var m in self.members) if (!m.elementLocked && m.element != e) { m.element = e; changed.Add(m.name); }
-        }
-        else if (!self.elementLocked && self.element != e) { self.element = e; changed.Add(self.DisplayName); }
+        // one card per cast: THIS CARD, then its allies, then the enemy cards
+        string changed = ShiftOne(self, holder, e, enemy, victim, out bool enemyCard);
         BattleLog.Info($"<color=#E1BEE7>[Prism Shift] {self.ActorName} declares {ElementSystem.DisplayName(e)}" +
-                       (changed.Count > 0 ? $": {string.Join(", ", changed)} turn {ElementSystem.DisplayName(e)}" : "") + "</color>");
-
-        // every enemy card turns into the element it beats
-        var twisted = new List<string>();
-        if (enemy.IsTeam)
-        {
-            foreach (var m in enemy.members) if (!m.elementLocked && m.element != victim) { m.element = victim; twisted.Add(m.name); }
-        }
-        else if (!enemy.elementLocked && enemy.element != victim) { enemy.element = victim; twisted.Add(enemy.DisplayName); }
-        if (twisted.Count > 0) BattleLog.Info($"<color=#E1BEE7>[Prism Shift] {string.Join(", ", twisted)} turn {ElementSystem.DisplayName(victim)}</color>");
+                       (changed != null ? $": {changed} turns {ElementSystem.DisplayName(enemyCard ? victim : e)}" : ": every card already has its element") + "</color>");
 
         int dmg = DamageCalculator.WithElement(DamageCalculator.FromStat(self.SumAttack, Scaled(atkPercent, self)), self, enemy);
         enemy.TakeDamage(dmg, DamageKind.Skill);
+    }
+
+    /// <summary>Changes the first card that still needs it: THIS CARD, then each ally, then each enemy card. Returns its name (null: none).</summary>
+    public static string ShiftOne(CardRuntime self, TeamMember holder, CardElement e, CardRuntime enemy, CardElement victim, out bool enemyCard)
+    {
+        enemyCard = false;
+        if (self.IsTeam)
+        {
+            var me = holder ?? self.currentMember;
+            if (me != null && !me.elementLocked && me.element != e) { me.element = e; return me.name; }
+            foreach (var m in self.members) if (m != me && !m.elementLocked && m.element != e) { m.element = e; return m.name; }
+        }
+        else if (!self.elementLocked && self.element != e) { self.element = e; return self.DisplayName; }
+        enemyCard = true;
+        if (enemy.IsTeam)
+        {
+            foreach (var m in enemy.members) if (!m.elementLocked && m.element != victim) { m.element = victim; return m.name; }
+        }
+        else if (!enemy.elementLocked && enemy.element != victim) { enemy.element = victim; return enemy.DisplayName; }
+        return null;
     }
 
     static List<CardElement> ElementsOf(CardRuntime c) =>

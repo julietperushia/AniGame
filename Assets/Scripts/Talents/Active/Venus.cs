@@ -8,13 +8,15 @@ public class Venus : ActiveTalent, IOrbitTalent
     [BalancerFixed] [LowerIsBetter] public int orbit = 2;
     [Tooltip("Cloud barrier in % of max HP (0.08 = 8%).")]
     public float cloudPercent = 0.08f;
-    [Tooltip("Burn stacks the ENEMIES get when the barrier breaks.")]
+    [Tooltip("Burn stacks the ENEMIES get when the barrier breaks...")]
     [BalancerFixed] public int burnStacks = 1;
+    [Tooltip("...with this chance (0.4 = 40%; user change 25 Dec 2026: was always).")]
+    public float burnChance = 0.4f;
 
     public override TalentSeries Series => TalentSeries.SolarSystem;
     public override string DefaultName => "Venus";
     public override string DefaultDescription =>
-        $"Orbit: {N(orbit, "round")}. ALLIES get a Cloud barrier of {PctF(cloudPercent)} of max HP. When the barrier breaks, the ENEMIES get {N(burnStacks, "Burn stack")}. " +
+        $"Orbit: {N(orbit, "round")}. ALLIES get a Cloud barrier of {PctF(cloudPercent)} of max HP. When the barrier breaks, {PctF(burnChance, 1f)} chance that the ENEMIES get {N(burnStacks, "Burn stack")}. " +
         "Recasting refreshes it and keeps the bigger barrier.";
 
     public int OrbitRounds => orbit;
@@ -27,6 +29,7 @@ public class Venus : ActiveTalent, IOrbitTalent
         int b = Mathf.Max(1, Mathf.RoundToInt(self.maxHealth * Scaled(cloudPercent, self)));
         self.shield = Mathf.Max(self.shield, b); // like Burst Barrier: a new cloud doesn't stack on the old barrier
         self.cloudBurn = Mathf.Max(self.cloudBurn, Mathf.Max(1, burnStacks));
+        self.cloudBurnChance = Mathf.Clamp01(Scaled(burnChance, self));
         self.cloudSource = this;
         BattleLog.Info($"<color=#FFA726>[Venus] Clouds wrap {self.DisplayName}: a {self.shield} barrier</color>");
     }

@@ -19,13 +19,13 @@ public class BlackTortoise : PassiveTalent
     const string Key = "BlackTortoise.hits";
     const string AwakeKey = "BlackTortoise.awake";
     public int Hits(CardRuntime rt) => rt.GetTalentState(Key, 0);
-    public bool Awake(CardRuntime rt) => rt.GetTalentState(AwakeKey, false);
+    public bool IsAwake(CardRuntime rt) => rt.GetTalentState(AwakeKey, false);
 
     public override void OnBattleStart(CardRuntime self, CardRuntime enemy) => SeriesElement.Lock(self, this, CardElement.Water);
 
     public override void OnHitTaken(CardRuntime self, CardRuntime attacker, int damage, bool crit)
     {
-        if (Awake(self) || !self.IsAlive) return;
+        if (IsAwake(self) || !self.IsAlive) return;
         var e = BattleLog.Current;
         if (e != null && e.CurrentAttack != null && e.CurrentAttack.skillHit) return; // skill hits (Flurry...) don't count
         int n = Hits(self) + 1;

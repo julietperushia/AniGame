@@ -38,6 +38,16 @@ public static class SoundBankBuilder
         new Rule("sword_hit", false, 0.9f, "sword_hit"),
         new Rule("sword_hit", false, 1.2f, "sword_crit"),
         new Rule("sword_miss", false, 0.9f, "sword_miss"),
+        // Alchemy & Card Game SFX by Margaritana (Dec 2026, files renamed mg_*): kept out of the public repo by its license
+        new Rule("mg_buffup", false, 0.7f, "buff_gain"),
+        new Rule("mg_debuff", false, 0.7f, "debuff"),
+        new Rule("mg_block", false, 0.6f, "block"),
+        new Rule("mg_shatter", false, 0.75f, "shield_break"),
+        new Rule("mg_potion", false, 0.7f, "heal"),
+        new Rule("mg_skill", false, 0.55f, "skill"),
+        new Rule("mg_awaken", false, 0.7f, "awaken"),
+        new Rule("mg_chains", false, 0.6f, "chains"),
+        new Rule("mg_cardplay", false, 0.8f, "card_play"),
     };
 
     static SoundBankBuilder()

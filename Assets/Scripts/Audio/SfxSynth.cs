@@ -90,6 +90,14 @@ public class SfxSynth : MonoBehaviour
             case "charge_up": return "charge";
             case "hurt": return "impact";
             case "pack": return "buff";
+            // Alchemy & Card Game pack sounds (Dec 2026): stand-ins when the pack isn't in the project (it isn't in the public repo)
+            case "debuff": return "stun";
+            case "buff_gain": return "buff";
+            case "block": return "hit";
+            case "shield_break": return "impact";
+            case "awaken": return "sparkle";
+            case "chains": return "stun";
+            case "card_play": return "whoosh";
             default: return id;
         }
     }

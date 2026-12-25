@@ -14,6 +14,40 @@ public class SeriesHud
     NotesBadge playerNotes, enemyNotes;
     BalanceMeter balance;
     bool playerSong, enemySong;
+    AlchemyPouchWidget playerPouch, enemyPouch;   // Alchemy (Dec 2026)
+    PokerHandWidget playerHand, enemyHand;        // Poker Hand (Dec 2026)
+    CardRuntime player, enemy;
+    Vector2 playerTray, enemyTray;
+    float trayScale = 1f;
+
+    /// <summary>Alchemy's pouch and Poker Hand's cards for each side (shown only for a side with that series), centred on
+    /// playerCenter / enemyCenter: side by side when a side has both (the pouch on the outer side), alone in the middle otherwise.</summary>
+    public void AddTrays(RectTransform parent, Vector2 anchor, Vector2 playerCenter, Vector2 enemyCenter, float scale)
+    {
+        if (playerPouch != null) return;
+        playerTray = playerCenter;
+        enemyTray = enemyCenter;
+        trayScale = scale;
+        playerPouch = AlchemyPouchWidget.Build(parent, "PlayerPouch", anchor, playerCenter, scale);
+        enemyPouch = AlchemyPouchWidget.Build(parent, "EnemyPouch", anchor, enemyCenter, scale);
+        playerHand = PokerHandWidget.Build(parent, "PlayerHand", anchor, playerCenter, scale);
+        enemyHand = PokerHandWidget.Build(parent, "EnemyHand", anchor, enemyCenter, scale);
+        foreach (var g in new Component[] { playerPouch, enemyPouch, playerHand, enemyHand }) g.gameObject.SetActive(false);
+    }
+
+    /// <summary>Places a side's pouch and hand: both side by side (pouch outside), or the one shown in the middle.</summary>
+    void LayoutTray(AlchemyPouchWidget pouch, PokerHandWidget hand, Vector2 center, bool leftSide)
+    {
+        bool both = pouch.gameObject.activeSelf && hand.gameObject.activeSelf;
+        const float pouchW = 212f, handW = 276f, gap = 12f;
+        float total = (pouchW + handW + gap) * trayScale;
+        float outer = leftSide ? -1f : 1f;
+        var p = (RectTransform)pouch.transform;
+        var h = (RectTransform)hand.transform;
+        if (!both) { p.anchoredPosition = center; h.anchoredPosition = center; return; }
+        p.anchoredPosition = center + new Vector2(outer * (total * 0.5f - pouchW * trayScale * 0.5f), 0f);
+        h.anchoredPosition = center - new Vector2(outer * (total * 0.5f - handW * trayScale * 0.5f), 0f);
+    }
 
     /// <summary>Yin &amp; Yang: the Balance meter (shown only when a Yin &amp; Yang talent is in the battle).</summary>
     public void AddBalance(RectTransform parent, Vector2 anchor, Vector2 pos, float width)
@@ -39,11 +73,27 @@ public class SeriesHud
         if (moon != null) moon.gameObject.SetActive(false);
         if (playerNotes != null) playerNotes.gameObject.SetActive(false);
         if (enemyNotes != null) enemyNotes.gameObject.SetActive(false);
+        foreach (var g in new Component[] { playerPouch, enemyPouch, playerHand, enemyHand }) if (g != null) g.gameObject.SetActive(false);
     }
 
     /// <summary>Which pieces this battle needs (call after the runtimes exist, before the replay).</summary>
     public void Setup(CardRuntime player, CardRuntime enemy)
     {
+        this.player = player;
+        this.enemy = enemy;
+        if (playerPouch != null)
+        {
+            playerPouch.gameObject.SetActive(HasSeries(player, TalentSeries.Alchemy));
+            enemyPouch.gameObject.SetActive(HasSeries(enemy, TalentSeries.Alchemy));
+            playerHand.gameObject.SetActive(HasSeries(player, TalentSeries.PokerHand));
+            enemyHand.gameObject.SetActive(HasSeries(enemy, TalentSeries.PokerHand));
+            LayoutTray(playerPouch, playerHand, playerTray, true);
+            LayoutTray(enemyPouch, enemyHand, enemyTray, false);
+            playerPouch.Set(0, true);
+            enemyPouch.Set(0, true);
+            playerHand.Set(player != null && player.pokerJoker ? 8L : 0L, 0, true);
+            enemyHand.Set(enemy != null && enemy.pokerJoker ? 8L : 0L, 0, true);
+        }
         playerSong = HasSeries(player, TalentSeries.SongAndChorus);
         enemySong = HasSeries(enemy, TalentSeries.SongAndChorus);
         bool lunar = HasSeries(player, TalentSeries.LunarPhase) || HasSeries(enemy, TalentSeries.LunarPhase);
@@ -75,6 +125,16 @@ public class SeriesHud
         {
             if (!balance.gameObject.activeSelf) balance.gameObject.SetActive(true);
             balance.SetValue(e.balance, instant);
+        }
+        if (playerPouch != null)
+        {
+            if (e.playerPouch >= 0) { if (!playerPouch.gameObject.activeSelf) playerPouch.gameObject.SetActive(true); playerPouch.Set(e.playerPouch, instant); }
+            if (e.enemyPouch >= 0) { if (!enemyPouch.gameObject.activeSelf) enemyPouch.gameObject.SetActive(true); enemyPouch.Set(e.enemyPouch, instant); }
+            if (e.playerHand >= 0) { if (!playerHand.gameObject.activeSelf) playerHand.gameObject.SetActive(true); playerHand.Set(e.playerHand, e.playerPokerBonus, instant); }
+            if (e.enemyHand >= 0) { if (!enemyHand.gameObject.activeSelf) enemyHand.gameObject.SetActive(true); enemyHand.Set(e.enemyHand, e.enemyPokerBonus, instant); }
+            bool mine = e.actor != null && e.actor == player;
+            if (e.tag == "brew") (mine ? playerPouch : enemyPouch).Brewed(e.amount, instant);
+            else if (e.tag == "poker") (mine ? playerHand : enemyHand).Played((PokerRank)e.amount, instant);
         }
         if (playerSong || e.playerNotes > 0) { playerNotes.gameObject.SetActive(true); playerNotes.SetCount(e.playerNotes, instant); }
         if (enemySong || e.enemyNotes > 0) { enemyNotes.gameObject.SetActive(true); enemyNotes.SetCount(e.enemyNotes, instant); }

@@ -15,9 +15,9 @@ MonoBehaviour:
   talentName: Mercury
   autoDescription: 1
   description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
-    Orbit: 1 round. Each orbit, ALLIES gain 2% (Max 2.4%) SPD (max 10 stacks). At
+    Orbit: 1 round. Each orbit, ALLIES gain 3% (Max 3.6%) SPD (max 15 stacks). At
     max stacks, ALLIES deal 5% (Max 6%) more damage.'
   orbit: 1
-  speedPerStack: 0.02
-  maxStacks: 10
+  speedPerStack: 0.03
+  maxStacks: 15
   maxStackDamage: 0.05

@@ -16,8 +16,8 @@ MonoBehaviour:
   autoDescription: 1
   description: 'THIS CARD is in <b><color=#80E27E>FOUR SYMBOLS</color></b> series.
     THIS CARD always counts as a WATER card, and element weaknesses can''t hurt it.
-    Awakens after YOU are hit by 3 normal attacks: ALLIES'' DEF is 33.74% (Max 40.49%)
+    Awakens after YOU are hit by 3 normal attacks: ALLIES'' DEF is 35% (Max 42%)
     higher for the rest of the battle (now and after every change), and the ENEMIES
     can''t increase their DEF.'
   hitsToAwaken: 3
-  defBonus: 0.3374
+  defBonus: 0.35

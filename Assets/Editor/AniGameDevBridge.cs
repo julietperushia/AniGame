@@ -286,6 +286,152 @@ public static class AniGameDevBridge
         return $"battlelog: {result} after {engine.Round} rounds, {engine.Events.Count} events -> {path} ({text.Length / 1024} KB)";
     }
 
+    // ---------------------------------------------------------------- edit-mode card previews (preview scene, nothing saved)
+
+    /// <summary>Draws a temporary canvas in a preview scene and writes it to a PNG: the open scene and the save are not touched.</summary>
+    static void RenderPreview(string file, int w, int h, Action<RectTransform> build)
+    {
+        var pscene = EditorSceneManager.NewPreviewScene();
+        var camGoPv = new GameObject("PreviewCamera");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(camGoPv, pscene);
+        var pcam = camGoPv.AddComponent<Camera>();
+        pcam.scene = pscene;
+        pcam.clearFlags = CameraClearFlags.SolidColor;
+        pcam.backgroundColor = new Color(0.05f, 0.06f, 0.1f, 1f);
+        pcam.orthographic = true;
+        pcam.cullingMask = 1 << 5;
+        camGoPv.transform.position = new Vector3(0, 0, -100);
+        var prt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+        pcam.targetTexture = prt;
+        try
+        {
+            var cgo = new GameObject("PreviewCanvas") { layer = 5 };
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cgo, pscene);
+            var pcanvas = cgo.AddComponent<Canvas>();
+            pcanvas.renderMode = RenderMode.ScreenSpaceCamera;
+            pcanvas.worldCamera = pcam;
+            pcanvas.planeDistance = 50f;
+            var pscaler = cgo.AddComponent<UnityEngine.UI.CanvasScaler>();
+            pscaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            pscaler.referenceResolution = new Vector2(1920, 1080);
+            pscaler.matchWidthOrHeight = 0.5f;
+            var bg = UIFactory.CreateImage(cgo.transform, "Bg", new Color(0.05f, 0.06f, 0.1f, 1f));
+            UIFactory.Stretch(bg.rectTransform);
+            build((RectTransform)cgo.transform);
+            Canvas.ForceUpdateCanvases();
+            pcam.Render();
+            var prevActive = RenderTexture.active;
+            RenderTexture.active = prt;
+            var ptex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            ptex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            ptex.Apply();
+            RenderTexture.active = prevActive;
+            File.WriteAllBytes(file, ptex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(ptex);
+        }
+        finally
+        {
+            pcam.targetTexture = null;
+            prt.Release();
+            UnityEngine.Object.DestroyImmediate(prt);
+            EditorSceneManager.ClosePreviewScene(pscene);
+        }
+    }
+
+    static CardRuntime PreviewRuntime(CardDatabase db, CardInstance card, params string[] names)
+    {
+        var r = CardRuntime.ForBuild(card, card.build);
+        r.talents.Clear();
+        r.talent = null;
+        foreach (var nm in names) { var t = db.FindTalent(nm); if (t != null) r.AddTalent(t); }
+        return r;
+    }
+
+    /// <summary>A battle card bound to a fighter, with its effects drawn as they look at time t.</summary>
+    static CardView PreviewCard(RectTransform parent, CardRuntime rt, Vector2 pos, float scale, string label, float t, bool defense)
+    {
+        var holder = UIFactory.CreateRect("Card" + pos, parent);
+        UIFactory.Place(holder, new Vector2(0.5f, 0.5f), pos, new Vector2(CardView.Width, CardView.Height));
+        holder.localScale = Vector3.one * scale;
+        var v = CardView.Build(holder, "View");
+        // fixed size like the battle screens (defense mode swaps it); the sign of x says which way it turns sideways
+        UIFactory.Place((RectTransform)v.transform, new Vector2(0.5f, 0.5f), new Vector2(pos.x < 0 ? -0.01f : 0.01f, 0f), new Vector2(CardView.Width, CardView.Height));
+        v.statusIconsHidden = true; // the side icons aren't part of this picture
+        v.Bind(rt);
+        if (v.StatusFx != null) { v.StatusFx.Apply(rt, null, false, true); v.StatusFx.Tick(t); }
+        if (defense) v.SetDefenseMode(true, false);
+        if (!string.IsNullOrEmpty(label))
+        {
+            var txt = UIFactory.CreateText(parent, "Label", label, 22, Color.white, TextAnchor.UpperCenter, FontStyle.Bold);
+            UIFactory.Place(txt.rectTransform, new Vector2(0.5f, 0.5f), pos + new Vector2(0f, -CardView.Height * scale * 0.5f - 22f), new Vector2(310f, 40f));
+        }
+        return v;
+    }
+
+    struct FxCase { public string label; public CardRuntime rt; public float scale; public bool defense; }
+
+    /// <summary>The buff / debuff picture cases: page a and b one effect per card, page c the worst cases.</summary>
+    static List<FxCase> FxCases(string page, CardDatabase db, CardInstance card)
+    {
+        var list = new List<FxCase>();
+        void Add(string label, Action<CardRuntime> set, params string[] talents)
+        {
+            var r = PreviewRuntime(db, card, talents);
+            set(r);
+            list.Add(new FxCase { label = label, rt = r, scale = 0.62f });
+        }
+        if (page == "a")
+        {
+            Add("Endurance", r => { r.hasEndurance = true; r.enduranceTurns = 2; });
+            Add("Barrier", r => r.shield = 400);
+            Add("Venus cloud", r => { r.shield = 300; r.cloudBurn = 1; });
+            Add("Burn x1", r => r.burnStacks = 1);
+            Add("Burn x4", r => r.burnStacks = 4);
+            Add("Poison x2", r => r.poisonStacks = 2);
+            Add("Bleed x3", r => r.bleedStacks = 3);
+            Add("Frozen", r => r.frozen = true);
+            Add("Stunned", r => r.isStunned = true);
+            Add("Asleep", r => r.sleepTurns = 2);
+            Add("Silenced", r => r.silenceTurns = 2);
+            Add("Blinded", r => r.blindTurns = 2);
+        }
+        else if (page == "b")
+        {
+            Add("Regeneration", r => r.regenerationStacks = 2);
+            Add("Hypnotized", r => r.hypnoStacks = 2);
+            Add("Hexed", r => r.hexTurns = 1);
+            Add("Marked (True Sight)", r => r.markedTurns = 2);
+            Add("Mirror Coat", r => r.mirrorCoatTurns = 2);
+            Add("Charged", r => r.chargeStrikeReady = true);
+            Add("Immune (Purify)", r => r.debuffImmuneTurns = 2);
+            Add("Saturn rings", r => r.saturnRings = 2, "Saturn");
+            Add("Azure Dragon awake", r => r.dragonAwake = true, "Azure Dragon");
+            Add("White Tiger awake", r => r.SetTalentState("WhiteTiger.awake", true), "White Tiger");
+            Add("Vermilion Bird awake", r => r.SetTalentState("VermilionBird.awake", true), "Vermilion Bird");
+            Add("Black Tortoise awake", r => r.SetTalentState("BlackTortoise.awake", true), "Black Tortoise");
+        }
+        else
+        {
+            Add("Nothing (clean card)", r => { });
+            Add("Every debuff", r => { r.burnStacks = 4; r.poisonStacks = 4; r.bleedStacks = 8; r.frozen = true; r.isStunned = true; r.sleepTurns = 3; r.silenceTurns = 3; r.blindTurns = 3; r.hypnoStacks = 3; r.hexTurns = 1; r.markedTurns = 3; });
+            Add("Every buff", r => { r.hasEndurance = true; r.shield = 999; r.cloudBurn = 1; r.regenerationStacks = 3; r.mirrorCoatTurns = 2; r.chargeStrikeReady = true; r.debuffImmuneTurns = 2; r.saturnRings = 4; r.dragonAwake = true; }, "Saturn", "Azure Dragon");
+            Add("Burn + Poison + Bleed", r => { r.burnStacks = 3; r.poisonStacks = 2; r.bleedStacks = 5; });
+            Add("Defense mode", r => { r.atkToDef = true; r.atkToDefCut = 0.8f; }, "Attacking Shield");
+            Add("Defense + Endurance + Burn", r => { r.atkToDef = true; r.atkToDefCut = 0.8f; r.hasEndurance = true; r.burnStacks = 2; r.shield = 200; }, "Attacking Shield");
+            list[4] = new FxCase { label = list[4].label, rt = list[4].rt, scale = 0.62f, defense = true };
+            list[5] = new FxCase { label = list[5].label, rt = list[5].rt, scale = 0.62f, defense = true };
+            Add("3v3 size: Frozen + Stun", r => { r.frozen = true; r.isStunned = true; });
+            list[6] = new FxCase { label = list[6].label, rt = list[6].rt, scale = 0.6f * 0.62f / 0.62f * 0.62f };
+            Add("3v3 size: defense", r => { r.atkToDef = true; }, "Attacking Shield");
+            list[7] = new FxCase { label = list[7].label, rt = list[7].rt, scale = 0.6f * 0.62f, defense = true };
+            Add("Barrier at 1 HP", r => { r.shield = 1; r.health = 1; });
+            Add("Burn x99 (bad data)", r => r.burnStacks = 99);
+            Add("Dead card", r => { r.health = 0; r.burnStacks = 2; r.isStunned = true; });
+            Add("Long name", r => { r.nameOverride = "Supercalifragilistic Overlord of the Endless Night"; r.sleepTurns = 2; r.hasEndurance = true; });
+        }
+        return list;
+    }
+
     static string TalentTest(string spec)
     {
         var db = CardDatabase.Instance;
@@ -530,6 +676,12 @@ public static class AniGameDevBridge
             case "talenttest":
                 Append(TalentTest(arg));
                 break;
+            case "selftest":
+                // selftest[:quick] - release self-test: data, descriptions, every talent's battles (1v1, pairs, 3v3, boss, extremes) checked
+                // turn by turn, the buffs / debuffs drawn on cards, the save text. Headless, nothing saved. Report in Logs/AniGameBridge/selftest.txt
+                if (playing) { Append("Stop play mode first."); break; }
+                Append(SelfTest.Run(arg));
+                break;
             case "battlelog":
                 Append(BattleLogSample(arg));
                 break;
@@ -593,72 +745,139 @@ public static class AniGameDevBridge
                 var pdb = CardDatabase.Instance;
                 var pcard = PlayerProfile.Data.cards.FirstOrDefault();
                 if (pdb == null || pcard == null) { Append("seriespreview: no database or card"); break; }
-                var pscene = EditorSceneManager.NewPreviewScene();
-                var camGoPv = new GameObject("PreviewCamera");
-                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(camGoPv, pscene);
-                var pcam = camGoPv.AddComponent<Camera>();
-                pcam.scene = pscene;
-                pcam.clearFlags = CameraClearFlags.SolidColor;
-                pcam.backgroundColor = new Color(0.05f, 0.06f, 0.1f, 1f);
-                pcam.orthographic = true;
-                pcam.cullingMask = 1 << 5;
-                camGoPv.transform.position = new Vector3(0, 0, -100);
-                var prt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
-                pcam.targetTexture = prt;
-                var cgo = new GameObject("SeriesPreviewCanvas") { layer = 5 };
-                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cgo, pscene);
-                var pcanvas = cgo.AddComponent<Canvas>();
-                pcanvas.renderMode = RenderMode.ScreenSpaceCamera;
-                pcanvas.worldCamera = pcam;
-                pcanvas.planeDistance = 50f;
-                var pscaler = cgo.AddComponent<UnityEngine.UI.CanvasScaler>();
-                pscaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                pscaler.referenceResolution = new Vector2(1920, 1080);
-                pscaler.matchWidthOrHeight = 0.5f;
-                var bg = UIFactory.CreateImage(cgo.transform, "Bg", new Color(0.05f, 0.06f, 0.1f, 1f));
-                UIFactory.Stretch(bg.rectTransform);
-                CardRuntime PreviewCard(params string[] names)
-                {
-                    var r = CardRuntime.ForBuild(pcard, pcard.build);
-                    r.talents.Clear();
-                    r.talent = null;
-                    foreach (var nm in names) { var t = pdb.FindTalent(nm); if (t != null) r.AddTalent(t); }
-                    return r;
-                }
-                var a = PreviewCard("Mars", "Mercury", "Saturn", "Azure Dragon");
-                foreach (var t in a.talents) if (t is IOrbitTalent ot) SolarSystem.Register(a, t, ot.OrbitRounds);
-                foreach (var o in a.orbits) o.left = o.talent is Mars ? 2 : o.talent is Saturn ? 4 : 1;
-                a.saturnRings = 2; a.saturnAbsorb = 0.72f; a.mercuryStacks = 3;
-                a.SetTalentState("AzureDragon.attacks", 2);
-                var b = PreviewCard("Attacking Shield", "Black Tortoise", "White Tiger", "Venus");
-                b.atkToDef = true; b.atkToDefCut = 0.15f; b.tortoiseDef = 0.168f;
-                b.SetTalentState("BlackTortoise.awake", true); b.SetTalentState("WhiteTiger.crits", 0);
-                foreach (var t in b.talents) if (t is IOrbitTalent ot) SolarSystem.Register(b, t, ot.OrbitRounds);
-                b.shield = 300; b.cloudBurn = 1;
-                int x = -460;
-                foreach (var r in new[] { a, b })
-                {
-                    var v = CardView.Build(cgo.transform, "Preview" + x);
-                    UIFactory.Place((RectTransform)v.transform, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(CardView.Width, CardView.Height));
-                    v.Bind(r);
-                    x += 920;
-                }
-                Canvas.ForceUpdateCanvases();
-                pcam.Render();
-                var prevActive = RenderTexture.active;
-                RenderTexture.active = prt;
-                var ptex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-                ptex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-                ptex.Apply();
-                RenderTexture.active = prevActive;
                 string pfile = Path.Combine(Dir, (string.IsNullOrEmpty(arg) ? "series_preview" : arg) + ".png");
-                File.WriteAllBytes(pfile, ptex.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(ptex);
-                pcam.targetTexture = null;
-                prt.Release();
-                UnityEngine.Object.DestroyImmediate(prt);
-                EditorSceneManager.ClosePreviewScene(pscene);
-                Append($"seriespreview: wrote {pfile}; A {SolarSystem.TurnsToAlign(a, null)} turns to align; B ATK {b.ShownAttack} DEF {b.TotalDefense}");
+                string note = "";
+                RenderPreview(pfile, 1920, 1080, canvasRt =>
+                {
+                    var a = PreviewRuntime(pdb, pcard, "Mars", "Mercury", "Saturn", "Azure Dragon");
+                    foreach (var t in a.talents) if (t is IOrbitTalent ot) SolarSystem.Register(a, t, ot.OrbitRounds);
+                    foreach (var o in a.orbits) o.left = o.talent is Mars ? 2 : o.talent is Saturn ? 4 : 1;
+                    a.saturnRings = 2; a.saturnAbsorb = 0.72f; a.mercuryStacks = 3;
+                    a.SetTalentState("AzureDragon.attacks", 2);
+                    var b = PreviewRuntime(pdb, pcard, "Attacking Shield", "Black Tortoise", "White Tiger", "Venus");
+                    b.atkToDef = true; b.atkToDefCut = 0.15f; b.tortoiseDef = 0.168f;
+                    b.SetTalentState("BlackTortoise.awake", true); b.SetTalentState("WhiteTiger.crits", 0);
+                    foreach (var t in b.talents) if (t is IOrbitTalent ot) SolarSystem.Register(b, t, ot.OrbitRounds);
+                    b.shield = 300; b.cloudBurn = 1;
+                    PreviewCard(canvasRt, a, new Vector2(-460, 0), 1f, "", 0f, false);
+                    PreviewCard(canvasRt, b, new Vector2(460, 0), 1f, "", 0f, false);
+                    note = $"A {SolarSystem.TurnsToAlign(a, null)} turns to align; B ATK {b.ShownAttack} DEF {b.TotalDefense}";
+                });
+                Append($"seriespreview: wrote {pfile}; {note}");
+                break;
+            }
+            case "rerollpreview":
+            {
+                // rerollpreview - edit mode: the Collection's reroll pop-up for a God card (Venus + Overload ATK) with the TALENT REROLL
+                // dropdown (closed; the options are listed in the log), to Logs/AniGameBridge/reroll_preview.png. Nothing is saved.
+                string rfile = Path.Combine(Dir, "reroll_preview.png");
+                var lines = new List<string>();
+                RenderPreview(rfile, 1920, 1080, canvasRt =>
+                {
+                    var screen = CollectionScreen.BuildLayout(canvasRt);
+                    var card = new CardInstance { uid = 999999, rarity = CardRarity.God, build = new BuildData { talent = "Venus", talent2 = "Overload ATK", element = CardElement.Water, hp = 20, atk = 20, def = 20, spd = 20 } };
+                    var ct = typeof(CollectionScreen);
+                    var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+                    ct.GetField("selected", bf)?.SetValue(screen, card);
+                    ct.GetField("viewBuild", bf)?.SetValue(screen, card.build);
+                    ct.GetMethod("BuildTalentModeDropdown", bf)?.Invoke(screen, null);
+                    screen.rerollPanel.SetActive(true);
+                    screen.rerollPanel.transform.SetAsLastSibling();
+                    ct.GetMethod("RefreshReroll", bf)?.Invoke(screen, null);
+                    foreach (var o in PlayerProfile.TalentRerollOptions(card, card.build)) lines.Add($"  {o.label} ({o.orbs} orb{(o.orbs == 1 ? "" : "s")})");
+                });
+                Append($"rerollpreview: wrote {rfile}\n" + string.Join("\n", lines));
+                break;
+            }
+            case "traypreview":
+            {
+                // traypreview[:1v1|3v3] - edit mode: the battle layout with Alchemy's pouch and Poker Hand's cards (sample contents and
+                // banners) next to the cards, the log and the other HUD pieces, to Logs/AniGameBridge/tray_<mode>.png
+                var pdb = CardDatabase.Instance;
+                var pcard = PlayerProfile.Data.cards.FirstOrDefault();
+                if (pdb == null || pcard == null) { Append("traypreview: no database or card"); break; }
+                bool team = (arg ?? "").Trim() == "3v3";
+                string tfile = Path.Combine(Dir, team ? "tray_3v3.png" : "tray_1v1.png");
+                RenderPreview(tfile, 1920, 1080, canvasRt =>
+                {
+                    var mid = new Vector2(0.5f, 0.5f);
+                    void Box(string n, Vector2 pos, Vector2 size, Color c) { var b = UIFactory.CreateImage(canvasRt, n, c, null); UIFactory.Place(b.rectTransform, mid, pos, size); }
+                    var a = PreviewRuntime(pdb, pcard, "Metalloids", "Pigments", "Dealer", "Joker");
+                    var b = PreviewRuntime(pdb, pcard, "Card Shark", "All In", "Song of Swiftness");
+                    a.pouch = new List<int> { (int)Ingredient.Metalloids, (int)Ingredient.Pigments };
+                    a.pokerHand = new List<int> { 12, 13 + 12, 26 + 3 }; a.pokerJoker = true; a.pokerBonus = 4f; a.pokerBonusHand = "FOUR OF A KIND";
+                    b.pokerHand = new List<int> { 0, 14, 28, 42, 5 };
+                    b.notes = 7;
+                    SeriesHud hud;
+                    if (!team)
+                    {
+                        Box("MockLog", new Vector2(0, -150), new Vector2(560, 380), new Color(0.1f, 0.1f, 0.2f, 0.85f));
+                        Box("MockMatchup", new Vector2(0, 110), new Vector2(560, 64), new Color(0.2f, 0.2f, 0.3f, 0.6f));
+                        Box("MockReserve", new Vector2(-500, -452), new Vector2(330, 140), new Color(0.2f, 0.3f, 0.2f, 0.6f));
+                        PreviewCard(canvasRt, a, new Vector2(-500, 36), 1f, "", 0f, false);
+                        PreviewCard(canvasRt, b, new Vector2(500, 36), 1f, "", 0f, false);
+                        float edge = 700f, top = 36f + CardView.Height * 0.5f, hpY = top - 10f - 388f - 16f, bottom = 36f - CardView.Height * 0.5f;
+                        Box("MockStatusP", new Vector2(-(edge + 61f), top - 175f), new Vector2(110f, 350f), new Color(0.4f, 0.2f, 0.2f, 0.4f));
+                        Box("MockStatusE", new Vector2(edge + 61f, top - 175f), new Vector2(110f, 350f), new Color(0.4f, 0.2f, 0.2f, 0.4f));
+                        hud = SeriesHud.Build(canvasRt, mid, new Vector2(0f, 300f), 100f, mid, new Vector2(-(edge + 90f), hpY), new Vector2(edge + 90f, hpY), new Vector2(160f, 84f));
+                        hud.AddBalance(canvasRt, mid, new Vector2(0f, -372f), 500f);
+                        hud.AddTrays(canvasRt, mid, new Vector2(-500f, bottom - 56f), new Vector2(500f, bottom - 56f), 0.85f);
+                    }
+                    else
+                    {
+                        var top = new Vector2(0.5f, 1f);
+                        for (int i = 0; i < 3; i++)
+                        {
+                            PreviewCard(canvasRt, a, new Vector2(-480f + (i - 1) * 272f, 0f), 0.6f, "", 0f, false);
+                            PreviewCard(canvasRt, b, new Vector2(480f + (i - 1) * 272f, 0f), 0.6f, "", 0f, false);
+                        }
+                        Box("MockLog", new Vector2(0, -540 + 116), new Vector2(1860, 200), new Color(0.1f, 0.1f, 0.2f, 0.85f));
+                        Box("MockBarsP", new Vector2(-430, 540 - 238), new Vector2(720, 60), new Color(0.2f, 0.5f, 0.3f, 0.6f));
+                        Box("MockBarsE", new Vector2(430, 540 - 238), new Vector2(720, 60), new Color(0.2f, 0.5f, 0.3f, 0.6f));
+                        Box("MockStatusP", new Vector2(-430, 540 - 300), new Vector2(720, 46), new Color(0.4f, 0.2f, 0.2f, 0.4f));
+                        Box("MockStatusE", new Vector2(430, 540 - 300), new Vector2(720, 46), new Color(0.4f, 0.2f, 0.2f, 0.4f));
+                        hud = SeriesHud.Build(canvasRt, mid, new Vector2(0f, 10f), 110f, top, new Vector2(-870f, -248f), new Vector2(870f, -248f), new Vector2(140f, 72f));
+                        hud.AddBalance(canvasRt, mid, new Vector2(0f, -255f), 600f);
+                        hud.AddTrays(canvasRt, mid, new Vector2(-520f, -262f), new Vector2(520f, -262f), 0.85f);
+                    }
+                    hud.Setup(a, b);
+                    var ev = new BattleEvent { playerPouch = Alchemy.Pack(a), enemyPouch = Alchemy.Pack(b), playerHand = PokerHand.Pack(a), enemyHand = PokerHand.Pack(b),
+                                               playerPokerBonus = 400, playerNotes = 0, enemyNotes = 7, moonStep = -1 };
+                    hud.Apply(ev, true);
+                    hud.Apply(new BattleEvent { tag = "poker", actor = b, amount = (int)PokerRank.FullHouse, playerPouch = ev.playerPouch, enemyPouch = -1,
+                                                playerHand = ev.playerHand, enemyHand = ev.enemyHand, playerPokerBonus = 400, enemyNotes = 7, moonStep = -1 }, false);
+                    hud.Apply(new BattleEvent { tag = "brew", actor = a, amount = 2, playerPouch = ev.playerPouch, enemyPouch = -1,
+                                                playerHand = ev.playerHand, enemyHand = ev.enemyHand, playerPokerBonus = 400, enemyNotes = 7, moonStep = -1 }, false);
+                });
+                Append($"traypreview: wrote {tfile}");
+                break;
+            }
+            case "fxpreview":
+            {
+                // fxpreview[:page[|time]] - edit mode: every buff / debuff drawn on battle cards (CardStatusFx), page a / b / c (c = worst cases:
+                // everything at once, all emblems, Attacking Shield's sideways card), at animation time t, to Logs/AniGameBridge/fx_<page>.png
+                var pdb = CardDatabase.Instance;
+                var pcard = PlayerProfile.Data.cards.FirstOrDefault();
+                if (pdb == null || pcard == null) { Append("fxpreview: no database or card"); break; }
+                var fp = (arg ?? "").Split('|');
+                string page = fp.Length > 0 && fp[0].Length > 0 ? fp[0].Trim().ToLowerInvariant() : "a";
+                float ft = fp.Length > 1 && float.TryParse(fp[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float tv) ? tv : 0.6f;
+                string ffile = Path.Combine(Dir, $"fx_{page}.png");
+                var report = new System.Text.StringBuilder();
+                RenderPreview(ffile, 1920, 1080, canvasRt =>
+                {
+                    var cases = FxCases(page, pdb, pcard);
+                    int cols = 6;
+                    for (int i = 0; i < cases.Count; i++)
+                    {
+                        var c = cases[i];
+                        float x = -800f + (i % cols) * 320f, y = 230f - (i / cols) * 500f;
+                        var v = PreviewCard(canvasRt, c.rt, new Vector2(x, y), c.scale, c.label, ft, c.defense);
+                        var shown = v.StatusFx != null ? v.StatusFx.Shown() : new List<string>();
+                        report.Append($"\n  {c.label}: [{string.Join(",", shown)}]{(v.DefenseMode ? " sideways" : "")}");
+                    }
+                });
+                Append($"fxpreview: wrote {ffile} (t={ft:0.##}){report}");
                 break;
             }
             case "matrixtry":

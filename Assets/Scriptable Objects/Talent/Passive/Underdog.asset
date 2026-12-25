@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d49418cdd1fe64a47a3c67cfadc68c5b, type: 3}
+  m_Name: Underdog
+  m_EditorClassIdentifier: Assembly-CSharp::Underdog
+  talentName: Underdog
+  autoDescription: 1
+  description: 'If the ENEMIES have more ATK or more DEF than ALLIES, ALLIES gain
+    30% (Max 36%) of the bigger lead: a DEF lead gives ATK, an ATK lead gives DEF
+    (only the bigger one counts). It follows the stats at the start of every round.'
+  share: 0.3

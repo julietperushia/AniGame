@@ -38,6 +38,12 @@ Replacing a PNG with one of the same size and name keeps everything working; mov
 "sword_miss" = sword_miss. Variants (_1, _2, _3) are picked at random. Music is streamed (Vorbis), sounds are
 decompressed on load. Music credit: **Forest Folk loop pack by Prompt.fm** (credit required).
 
+`Margaritana/mg_*` (Alchemy & Card Game SFX pack): `mg_buffup` = buff_gain, `mg_debuff` = debuff, `mg_block` = block,
+`mg_shatter` = shield_break, `mg_potion` = heal, `mg_skill` = skill, `mg_awaken` = awaken, `mg_chains` = chains,
+`mg_cardplay` = card_play. Its licence lets the sounds ship inside the game but forbids sharing the files, so this
+folder is git-ignored; without it these ids fall back to synthesised sounds. Credit (appreciated):
+"Sound effects: Margaritana (Tabletop & Card Game SFX)".
+
 ### Third-party art in the town (credits)
 
 - Knight player 1.4 by **@Jump_Button** (credit required for commercial use; no AI/NFT use).
@@ -128,6 +134,7 @@ From `Assets/Scripts/UI/CardFrame.cs`. Effects add up as rarity rises:
 | `Fx/FxBob`, `FxBreathe`, `FxSpin`, `FxShaker`, `FxTween`, `FxParticles` | Small reusable motion components |
 | `AnimeBackground` | Animated background (runs on unscaled time, so slow motion doesn't affect it) |
 | `DamagePopup` | Damage numbers in battle, coloured by damage type |
+| `UI/CardStatusFx` | Buffs and debuffs drawn on battle cards (shield, bubble, flames, ice, chains, Z's, rings, guardian auras...) from the sprites in `Resources/StatusFx` (imported by `Editor/StatusFxImporter`); Attacking Shield's sideways card is `CardView.SetDefenseMode` |
 
 Effects are created at runtime, so screens don't need a scene rebuild to get new effects.
 

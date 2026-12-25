@@ -15,9 +15,9 @@ MonoBehaviour:
   talentName: Jupiter
   autoDescription: 1
   description: 'THIS CARD is in <b><color=#FFA726>SOLAR SYSTEM</color></b> series.
-    Orbit: 5 rounds. Heal 9.73% (Max 11.68%) of missing HP, and Jupiter''s gravity
-    cuts the ENEMIES'' SPD by 5% (Max 6%) for the rest of the battle.'
+    Orbit: 5 rounds. Heal 2% (Max 2.4%) of missing HP, and Jupiter''s gravity cuts
+    the ENEMIES'' SPD by 5% (Max 6%) for the rest of the battle.'
   manaCost: 100
   orbit: 5
-  missingHeal: 0.0973
+  missingHeal: 0.02
   slowPercent: 0.05

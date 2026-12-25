@@ -8,6 +8,77 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Changed (user changes, 25 Dec 2026)
+- **Prism Shift**: one card changes per cast: THIS CARD first, then each ALLY, then each enemy card (into the element
+  THIS CARD beats). The element is chosen on the first cast and kept. 1v1 / 3v3: 88 / 64 -> 68 / 57.
+- **Elemental Fury**: in 3v3, ALLIES' hits with element advantage add their own element's effect at 50% (`allyStrength`).
+  When the same lasting effect is already on (Burn %, healing cut, Blind miss chance), the stronger one counts and the
+  weaker keeps working until a stronger one comes (Blind now keeps the stronger miss chance for every source). 3v3 43 -> 49.
+- **Venus**: the broken cloud burns the ENEMIES only 40% of the time (`burnChance`, was always). 78 / 76 -> 60 / 62.
+- **Talent Orb rerolls**: the reroll window has a TALENT REROLL dropdown. Random talent (1 orb; a God card rerolls both)
+  or, for 2 orbs: a God card keeps one talent and rerolls the other; a series talent becomes a random OTHER talent of its
+  series (a God card keeps active / passive); a species talent becomes the other one of its species (ATK / DEF pairs:
+  Overload, Amplifier, Breaker, Trick Room, Vengeance). A missing orb costs its gold price. When a card has more than the
+  random reroll, the window opens without rolling so you can choose first (`PlayerProfile.TalentRerollOptions`,
+  `RerollTalent(card, build, mode, ...)`). Bridge `rerollpreview`.
+- Self-test: Prism Shift's order (1v1 and 3v3), Venus's 40%, Elemental Fury's 50% / stronger-counts, the reroll options and
+  pools. 19,120 checks passed. Analyzer matrix and 3v3 data refreshed.
+
+### Added (Alchemy and Poker Hand series, 4 single talents: 24 Dec 2026, evening)
+- **Alchemy** series (`Talents/Series/AlchemyRules.cs`): YOUR TEAM's pouch of up to 3 ingredients brews at once, for free
+  (3 same = strong potion; 2 + 1 = the main potion at its 2-ingredient value and the odd one at its 1-ingredient value;
+  3 different = Elixir: heal 15% and remove every debuff). **Metalloids** (P: skill / crit hits -> barrier 3/6/12%),
+  **Minerals** (P: 30% per normal attack taken -> next normal attack +10/20/40% and 0/1/2 Blaze Burn), **Pigments** (P: 30%
+  per attack, x2 own -> 1/2/4 attacks at once at 30%), **Philosopher's Stone** (A: adds the ingredients that complete a brew).
+- **Poker Hand** series: YOUR TEAM's hand (52-card deck); every normal attack that lands deals a card; 5 cards are played
+  and scored (High card 1.5 ... Royal Flush 10, Five of a kind 15 with the Joker); the next normal attack of a Poker Hand
+  card deals x(1 + 50% x Score). **Dealer** (A: draw 2, the best 5 stay), **Joker** (P: a wild card that stays),
+  **All In** (A: play now, at least One Pair), **Card Shark** (P: 30% card when ALLIES attack or are attacked; Three of a
+  Kind or better: the ENEMIES lose 30 Mana).
+- **Overflow** (P: healing above max HP -> 80% as a barrier up to 20% max HP, +10% lifesteal), **Underdog** (P: 30% of the
+  ENEMIES' bigger ATK / DEF lead, crossed, every round), **Adaptation** (P: -8% damage per stack of an attacking element,
+  max 5 each; 30% random stack per attack), **Ricochet** (P: ANY miss, either side -> a 30% follow-up, no chains).
+- Battle HUD: the pouch (3 flasks) and the hand (5 mini cards, waiting bonus, the hand's name when played) under each card
+  (1v1) / each team's cards (3v3) (`UI/SeriesTray.cs`, sprites in `Resources/StatusFx`, event snapshots
+  `BattleEvent.playerPouch/playerHand/...`); chips for a waiting Minerals boost / Poker bonus, Adaptation and Underdog.
+  Icons (new "cards" glyph), Library groups, campaign pack list (LOC 41+ pool), descriptions, analyzer series names.
+- Self-test: exact rule checks (every poker hand with and without the Joker, short hands, the score table, Dealer's
+  best 5, All In's One Pair, the bigger waiting bonus, every brew, Philosopher's Stone's 3 cases, Underdog's example,
+  Overflow's cap, Adaptation's max, Ricochet without chains). 19,103 checks passed. Bridge `traypreview[:1v1|3v3]`.
+- Measured, not tuned (see `Docs/design/talents.md`, balance notes): 1v1 / 3v3 Adaptation 74 / 68, All In 70 / 48,
+  Metalloids 16 / 48, Underdog 17 / 50, Ricochet 20 / 39. The analyzer's matrix and 3v3 data now have 150 talents.
+
+### Added / Fixed (battle effects on the cards, release self-test: 24 Dec 2026)
+- **Buffs and debuffs drawn on the cards** (`UI/CardStatusFx`, sprites in `Resources/StatusFx`, drawn for AniGame):
+  Endurance = a see-through shield with a rim light over the card; barriers = a blue bubble (Venus clouds on top);
+  Blaze = a fire emblem with the stack count above the card plus embers at the bottom edge; Poison = a green emblem,
+  bubbles and drips; Bleed = a red emblem and drops; Frozen = ice over the picture; Stun = stars circling above;
+  Sleep = rising Z's; Silence = chains across the picture; Blind = dark smoke; Regen = rising + marks; Hypno = a
+  turning spiral; Hex = a purple plate; Marked = a red target; Mirror Coat = a light sweep; Charged = a gold glow
+  frame; debuff immunity = a white rim; Saturn = rings around the card (owner only in 3v3); the Four Symbols
+  guardians (dragon, tiger, bird, tortoise) = their aura while awake. Effects fade in and out and play a sound when
+  they appear (first card of each side only, so 3v3 doesn't triple them).
+- **Attacking Shield: defense mode.** While ATK is turned into DEF the card makes a quarter turn and lies sideways
+  (picture on the left, name, bars, stats and statuses on the right, text upright), and stands up when it ends.
+  In 3v3 only the card that has the talent lies down (its row keeps its width).
+- **New battle sounds** from the Alchemy & Card Game SFX pack (Margaritana): `buff_gain`, `debuff`, `block`,
+  `shield_break`, `heal`, `skill`, `awaken`, `chains`, `card_play` (`SoundBankBuilder` rules `mg_*`; files in
+  `Assets/Art/SoundSFX/Margaritana`). Its licence forbids sharing the files, so the folder is **git-ignored**: a fresh
+  clone falls back to the synthesised sounds. Credit added to `Resources/Legal/credits.txt`.
+- Battle text pop-ups for sleep / blind / hex replaced by short coloured flashes (the card now shows them); barriers
+  that break play a shatter sound with shards; the stun sparks only show when the card really skips its turn.
+- **Release self-test** (`Editor/SelfTest.cs`, bridge `selftest[:quick]`, menu Tools › AniGame › Run Self-Test):
+  game data, descriptions at every rarity, every talent's battles (1v1, every pair on one God card, 3v3 one / all
+  three cards, boss teams, extreme stats, 16 talents on one card) checked after every turn (HP, barrier, mana,
+  stacks, stats >= 1, orbits, no NaN, no errors, battle always ends), every on-card effect on and off, Attacking
+  Shield's sideways card, and the save text round trip. Headless: nothing is saved. Report:
+  `Logs/AniGameBridge/selftest.txt`.
+- Bridge `fxpreview[:a|b|c[|time]]` draws cards with every effect in a preview scene (c = worst cases).
+- Fixed: Unity logged "Script error: Awake() can not take parameters" for White Tiger, Vermilion Bird and Black
+  Tortoise on every script reload (a talent method was named `Awake`, which Unity reserves): renamed `IsAwake`.
+- Fixed: a defeated card dropped no effects (flames etc. stayed on it); the effects now fade when HP reaches 0.
+- Self-test result (24 Dec): 16,697 checks passed, 0 failed (11,000+ battles checked turn by turn).
+
 ### Changed (the new talents tuned: 22 Dec 2026)
 - Attacking Shield `damageCut` 15% -> 80% (user), then the Talent Balancer tuned only the 13 new talents (applied):
   Venus cloud 8% -> 3.2%, Saturn rings 60% -> 28.5%, Vermilion Bird heal 30% -> 12.7%, Jupiter heal 20% -> 9.7% of

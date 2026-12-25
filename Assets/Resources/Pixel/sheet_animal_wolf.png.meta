@@ -372,7 +372,17 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      sheet_animal_wolf_0: 2704695725026273620
+      sheet_animal_wolf_1: -7800906224821228145
+      sheet_animal_wolf_2: -3147858880842241440
+      sheet_animal_wolf_3: 2098197945348243116
+      sheet_animal_wolf_4: -7122955368231773619
+      sheet_animal_wolf_5: 3941097363922487156
+      sheet_animal_wolf_6: 2929075235810176315
+      sheet_animal_wolf_7: 156933253905728376
+      sheet_animal_wolf_8: -4293706625170107072
+      sheet_animal_wolf_9: -1021839863745076024
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

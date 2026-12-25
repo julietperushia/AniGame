@@ -33,6 +33,7 @@ var pawn = data.FindByName("Pawn");
 Check("Pawn.damageCut is marked [LowerIsBetter]", pawn?.Better.GetValueOrDefault("damageCut") == "lower");
 Check("active talents' manaCost counts as lower-is-better", data.Talents.Where(t => t.Active && t.Fields.ContainsKey("manaCost")).All(t => t.Better.GetValueOrDefault("manaCost") == "lower"));
 Check("new series get their names (Four Symbols, Solar System)", GameDataService.SeriesName("FourSymbols") == "Four Symbols" && GameDataService.SeriesName("SolarSystem") == "Solar System");
+Check("new series get their names (Alchemy, Poker Hand)", GameDataService.SeriesName("Alchemy") == "Alchemy" && GameDataService.SeriesName("PokerHand") == "Poker Hand");
 var saturn = data.FindByName("Saturn");
 if (saturn != null) // the game data has the Solar System series (21 Dec 2026)
 {

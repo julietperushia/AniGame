@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5239f260256a244189113b46f7280b1, type: 3}
+  m_Name: Philosopher's Stone
+  m_EditorClassIdentifier: Assembly-CSharp::PhilosophersStone
+  talentName: Philosopher's Stone
+  autoDescription: 1
+  description: 'THIS CARD is in <b><color=#4DD0A8>ALCHEMY</color></b> series. Acts
+    on YOUR TEAM''s ingredients: with 1 or none, add 2 of the same random ingredient;
+    with 2 of the same, add a third one of it; with 2 different ones, add the missing
+    kind (an Elixir).'
+  manaCost: 100
+  elixirHeal: 0.15

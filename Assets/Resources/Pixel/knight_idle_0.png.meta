@@ -147,7 +147,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      knight_idle_0_0: 2475071662942714380
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

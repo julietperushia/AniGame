@@ -29,6 +29,7 @@ Last updated: 11 December 2026
 - Forest Folk loop pack by Prompt.fm: "Willow's Waltz", "Mosslight Market", "Tea Beneath the Trees", "Burrow Beneath the Stars"
 - "Twilight Battle" (battle music)
 - Sound effects: menu select, pack opening, sword swing, hit and miss, charge, damage
+- Sound effects: Margaritana (Tabletop & Card Game SFX) - buffs, debuffs, blocks, shield breaks, potions, chains, card plays
 
 ## Licence terms of these assets
 - The art, music and sounds are used under their creators' licences. You may not take them out of AniGame, sell or redistribute them, claim them as yours, or use them for AI / machine-learning, NFT, metaverse or blockchain projects.
