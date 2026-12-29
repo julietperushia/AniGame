@@ -91,6 +91,18 @@ flowchart LR
 
 Full list and file names: `Assets/Art/UserArt/README.txt`. This is a summary, not a copy.
 
+**Card frames and talent icons (Dec 2026)** are now real art in `UserArt/Frames` and `UserArt/Talents`, made by the
+scripts in `Tools/ArtGen` (see their headers to re-run them):
+- `frames.py`: 9 rarity frames, 512x716, ornaments inside the 128 px 9-slice corners (Common rivets -> Rare gems ->
+  Epic / Legendary filigree and star crests -> Mythic crystal wings -> God white wings and sunburst, light so the
+  rainbow tint shows). The band is the same along each edge, so it stretches to any card size.
+- `icons.py` + `mapping.py`: one 256x256 badge per talent with its own game-icons.net symbol (CC BY 3.0, credited in
+  `Resources/Legal/credits.txt`). Circle = active, hexagon = passive; gold rim = active, silver = passive; colour = the
+  talent's type (Attack red, Defense blue, Stat boost amber, Debuff purple, Healing green, Control teal, Special pink),
+  the series colour for series talents, or a theme colour (Blaze fire, Poison green...); series emblem top right,
+  ATK / DEF marker bottom right. **A new talent needs a line in `mapping.py`** (otherwise it gets a star), then
+  `icons.py` and Step 4 (or the bridge's `talenticons`).
+
 | Folder | Count | Size | Notes |
 |---|---|---|---|
 | `Backgrounds/` | 6 (menu, map, battle, cards, gacha, shop) | 1920×1080, opaque | |
@@ -171,7 +183,7 @@ Music and SFX volumes are saved in the save file (`musicVolume`, `sfxVolume`, de
 
 ## Open art and audio questions
 
-- Logo: **TBD** (the game icon is the pixel-art Spire). Card frames and UI art are procedural placeholders unless a
+- Logo: **TBD** (the game icon is the pixel-art Spire). Card frames and talent icons are real art (above); the other UI art is procedural placeholders unless a
   `UserArt` file exists.
 - Music: 5 Prompt.fm tracks (credit required); a dedicated gacha / boss theme is **TBD**.
 - Original or licensed character art before any public release: **TBD**.

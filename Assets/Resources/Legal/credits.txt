@@ -25,6 +25,11 @@ Last updated: 11 December 2026
 - FreeEnvironment pack
 - Portal shard animation
 
+## Talent icons
+- Talent icon symbols from game-icons.net (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/): icons made by Lorc,
+  Delapouite, Skoll, Carl Olsen, Caro Asercion, DarkZaitzev, Faithtoken, Felbrigg, PriorBlue, Quoting, Sbed,
+  Viscious Speed (CC0) and Zeromancer (CC0). Available on https://game-icons.net. The badges around them were made for AniGame.
+
 ## Music and sounds
 - Forest Folk loop pack by Prompt.fm: "Willow's Waltz", "Mosslight Market", "Tea Beneath the Trees", "Burrow Beneath the Stars"
 - "Twilight Battle" (battle music)

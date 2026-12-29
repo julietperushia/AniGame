@@ -8,6 +8,15 @@ and from dated comments in the code. They are not a full record.
 
 ## Unreleased (working tree, 2026-11-29)
 
+### Changed (art: card frames and talent icons, 29 Dec 2026)
+- **Card frames**: 9 new ornate rarity frames in `Assets/Art/UserArt/Frames` (gems, filigree, star crests, wings; God
+  stays light for its rainbow tint), replacing the generated placeholders.
+- **Talent icons**: all 150 talents get their own symbol (was ~25 symbols shared) on a new badge: metal rim (gold
+  active, silver passive), glow, type / series colour, series emblem and ATK / DEF marker. `Assets/Art/UserArt/Talents`.
+- Both made by `Tools/ArtGen` (`frames.py`, `icons.py`, `mapping.py`); symbols from game-icons.net (CC BY 3.0, credit in
+  `Resources/Legal/credits.txt`). Applied with Step 4 (Generate UI Art); the old theme is kept in
+  `Logs/UITheme_before_userart.asset`. A new talent needs a line in `Tools/ArtGen/mapping.py`.
+
 ### Added (Battle Simulator on the analyzer website: 25 Dec 2026)
 - **Battle Simulator** (Battle Log Analyzer, new **Simulator** tab; **Simulate this battle** on an analysis and
   **Simulate** in History): re-runs a saved battle many times with the game's own battle engine, 1v1 and 3v3, with
